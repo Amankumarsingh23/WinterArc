@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import type { Zippable, Unzipped } from 'fflate'
+import type { Picture } from './personal-data'
 import {
   keys,
   problemKey,
@@ -24,11 +26,167 @@ export const backupSchema = z.object({
     activities: z.array(schemas.activities),
     settings: z.array(schemas.settings),
     achievements: z.array(schemas.achievements),
+    memories: z.array(schemas.memories).default([]),
+    domains: z.array(schemas.domains).default([]),
+    skills: z.array(schemas.skills).default([]),
+    learning: z.array(schemas.learning).default([]),
+    letters: z.array(schemas.letters).default([]),
+    village: z.array(schemas.village).default([]),
   }),
 })
-export type Backup = z.infer<typeof backupSchema>
+const zipSchema = backupSchema.extend({
+  version: z.literal(2),
+  checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
+})
+export type Backup = {
+  version: 1 | 2
+  exported: string
+  data: Data
+  pictures?: Picture[]
+}
+const maxArchive = 1_000_000_000
+const attachmentIds = (data: Data) => [
+  ...data.memories.map((r) => 'memory/' + r.id),
+  ...data.letters.filter((r) => r.attachment).map((r) => 'letter/' + r.id),
+]
+const pathFor = (id: string, kind: string) =>
+  'pictures/' + encodeURIComponent(id) + '/' + kind + '.jpg'
+async function checksum(bytes: ArrayBuffer) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join(
+    '',
+  )
+}
+
+export async function zipFiles(files: Zippable) {
+  const { zip } = await import('fflate')
+  return new Promise<Blob>((resolve, reject) =>
+    zip(files, (error, bytes) => {
+      if (error) reject(error)
+      else
+        resolve(new Blob([Uint8Array.from(bytes)], { type: 'application/zip' }))
+    }),
+  )
+}
+
+export async function makeBackup(db: WinterDB, exported: string) {
+  const { strToU8 } = await import('fflate')
+  const [data, pictures] = await db.transaction('r', db.tables, async () => {
+    const data = await db.snapshot()
+    return [data, await db.pictures.bulkGet(attachmentIds(data))] as const
+  })
+  const files: Zippable = {}
+  const checksums: Record<string, string> = {}
+  for (const picture of pictures) {
+    if (!picture) throw Error('A photo attachment is missing.')
+    for (const kind of ['image', 'thumbnail'] as const) {
+      const path = pathFor(picture.id, kind)
+      const bytes = await picture[kind].arrayBuffer()
+      checksums[path] = await checksum(bytes)
+      files[path] = [new Uint8Array(bytes), { level: 0 }]
+    }
+  }
+  files['manifest.json'] = strToU8(
+    JSON.stringify({ version: 2, exported, data, checksums }),
+  )
+  return zipFiles(files)
+}
+
+export async function readBackup(file: Blob): Promise<Backup> {
+  if (file.size > maxArchive) throw Error('The archive exceeds 1 GB.')
+  const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+  if (signature[0] !== 80 || signature[1] !== 75) {
+    if (file.size > 50_000_000) throw Error('The JSON backup exceeds 50 MB.')
+    return parseBackup(await file.text())
+  }
+  const { unzip, strFromU8 } = await import('fflate')
+  let total = 0,
+    invalid = false
+  const names = new Set<string>()
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const files = await new Promise<Unzipped>((resolve, reject) =>
+    unzip(
+      bytes,
+      {
+        filter: (entry) => {
+          total += entry.originalSize
+          if (
+            names.has(entry.name) ||
+            total > maxArchive ||
+            entry.originalSize >
+              (entry.name === 'manifest.json' ? 50_000_000 : 5_000_000)
+          )
+            invalid = true
+          names.add(entry.name)
+          return !invalid
+        },
+      },
+      (error, result) =>
+        error
+          ? reject(Error('Could not read the ZIP archive.'))
+          : resolve(result),
+    ),
+  )
+  if (invalid || !files['manifest.json'])
+    throw Error('The archive has an invalid manifest or file list.')
+  const manifest = JSON.parse(strFromU8(files['manifest.json']))
+  if (manifest?.version !== 2)
+    throw Error('This ZIP backup version is unsupported.')
+  const backup = zipSchema.parse(manifest)
+  validateData(backup.data)
+  const ids = attachmentIds(backup.data)
+  if (
+    names.size !== 1 + ids.length * 2 ||
+    Object.keys(backup.checksums).length !== ids.length * 2
+  )
+    throw Error('The archive file list does not match its manifest.')
+  const pictures = ids.map((id) => {
+    const read = (kind: string) => {
+      const content = files[pathFor(id, kind)]
+      if (
+        !content ||
+        content[0] !== 255 ||
+        content[1] !== 216 ||
+        content.at(-2) !== 255 ||
+        content.at(-1) !== 217
+      )
+        throw Error('A photo attachment is missing or damaged.')
+      return new Blob([Uint8Array.from(content)], { type: 'image/jpeg' })
+    }
+    return { id, image: read('image'), thumbnail: read('thumbnail') }
+  })
+  const expectedSizes = new Map(
+    backup.data.memories.map((row) => ['memory/' + row.id, row.bytes]),
+  )
+  for (const picture of pictures) {
+    const expected = expectedSizes.get(picture.id)
+    if (
+      expected !== undefined &&
+      expected !== picture.image.size + picture.thumbnail.size
+    )
+      throw Error('A photo attachment does not match its manifest.')
+    for (const kind of ['image', 'thumbnail'] as const) {
+      const blob = picture[kind]
+      if (
+        (await checksum(await blob.arrayBuffer())) !==
+        backup.checksums[pathFor(picture.id, kind)]
+      )
+        throw Error('A photo attachment failed its integrity check.')
+      if (typeof createImageBitmap === 'function') {
+        const image = await createImageBitmap(blob).catch(() => {
+          throw Error('A photo attachment could not be decoded.')
+        })
+        image.close()
+      }
+    }
+  }
+  return { ...backup, pictures }
+}
 export function identity(key: Key, row: Data[Key][number]) {
-  if ((key === 'weight' || key === 'journal') && 'date' in row)
+  if (
+    (key === 'weight' || key === 'journal' || key === 'memories') &&
+    'date' in row
+  )
     return [row.arcId, row.date].join('|')
   if (key === 'dsa' && 'mode' in row)
     return [
@@ -38,6 +196,8 @@ export function identity(key: Key, row: Data[Key][number]) {
       row.mode === 'Detailed' ? problemKey(row) : '',
       row.revision ?? false,
     ].join('|')
+  if (key === 'village' && 'milestone' in row)
+    return JSON.stringify([row.arcId, row.milestone])
   if (key === 'achievements' && 'arcId' in row) return row.arcId
   return row.id
 }
@@ -77,11 +237,27 @@ export function validateData(data: Data) {
     throw Error('A reading session references a missing book, page or chapter.')
   if (data.watch.some((r) => media.get(r.mediaId)?.arcId !== r.arcId))
     throw Error('A watch session references a missing title.')
+  const domains = new Map(data.domains.map((r) => [r.id, r.arcId]))
+  const skills = new Map(data.skills.map((r) => [r.id, r.arcId]))
+  if (
+    data.skills.some(
+      (r) =>
+        domains.get(r.domainId) !== r.arcId ||
+        [r.parent, ...r.prerequisites].some(
+          (id) => id && (id === r.id || skills.get(id) !== r.arcId),
+        ),
+    )
+  )
+    throw Error('A skill references a missing domain or concept.')
+  if (data.learning.some((r) => skills.get(r.skillId) !== r.arcId))
+    throw Error('Learning history references a missing skill.')
   return data
 }
 export function parseBackup(raw: string): Backup {
   const backup = backupSchema.parse(JSON.parse(raw))
   validateData(backup.data)
+  if (attachmentIds(backup.data).length)
+    throw Error('Photo attachments require a ZIP backup.')
   return backup
 }
 export async function restore(
@@ -108,6 +284,21 @@ export async function restore(
       }),
     ) as Data
     validateData(result)
+    const existingPictures = new Set(
+      mode === 'merge' ? attachmentIds(current) : [],
+    )
+    const incoming = new Map(
+      (backup.pictures ?? []).map((row) => [row.id, row]),
+    )
+    const additions = attachmentIds(result)
+      .filter((id) => !existingPictures.has(id))
+      .map((id) => {
+        const picture = incoming.get(id)
+        if (!picture) throw Error('A photo attachment is missing.')
+        return picture
+      })
+    if (mode === 'replace') await db.pictures.clear()
+    await db.pictures.bulkPut(additions)
     for (const key of keys) {
       await db.rows(key).clear()
       await db.rows(key).bulkPut(result[key])

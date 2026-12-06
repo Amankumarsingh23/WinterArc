@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Archive, Download, Plus, ShieldCheck, Upload } from 'lucide-react'
 import {
   download,
   exportCsv,
-  parseBackup,
+  makeBackup,
+  readBackup,
   restore,
   type Backup,
 } from './backup'
@@ -17,6 +18,35 @@ import {
   type WinterDB,
 } from './model'
 import { PageHead, type ScreenProps } from './screens'
+
+function StorageUsage({ all }: { all: Data }) {
+  const [estimate, setEstimate] = useState<StorageEstimate>()
+  useEffect(() => {
+    let active = true
+    void navigator.storage
+      ?.estimate?.()
+      .then((value) => {
+        if (active) setEstimate(value)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [all])
+  const mb = (bytes: number) =>
+    (bytes / 1_000_000).toLocaleString(undefined, {
+      maximumFractionDigits: 1,
+    }) + ' MB'
+  return (
+    <p className="hint">
+      Daily photographs across arcs ·{' '}
+      {mb(all.memories.reduce((total, photo) => total + photo.bytes, 0))}
+      {estimate?.usage !== undefined && ' · Site storage ' + mb(estimate.usage)}
+      {estimate?.quota !== undefined &&
+        ' of approximately ' + mb(estimate.quota)}
+    </p>
+  )
+}
 
 export function Settings({
   arc,
@@ -56,19 +86,17 @@ export function Settings({
     }
   }
   async function savePrefs(input: Record<string, unknown>) {
-    await db
-      .rows('settings')
-      .put(
-        schemas.settings.parse({
-          ...prefs,
-          ...input,
-          active: prefs.active,
-          daily: input.daily,
-          weekly: input.weekly,
-          target: input.target,
-          ...stampRow(prefs.id, prefs.created),
-        }),
-      )
+    await db.rows('settings').put(
+      schemas.settings.parse({
+        ...prefs,
+        ...input,
+        active: prefs.active,
+        daily: input.daily,
+        weekly: input.weekly,
+        target: input.target,
+        ...stampRow(prefs.id, prefs.created),
+      }),
+    )
     await saved('Settings saved')
   }
   async function chooseArc(next: Row<'arcs'>) {
@@ -145,13 +173,11 @@ export function Settings({
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await db
-                  .rows('arcs')
-                  .put({
-                    ...arc,
-                    archived: true,
-                    end: arc.end ?? (today >= arc.start ? today : arc.start),
-                  })
+                await db.rows('arcs').put({
+                  ...arc,
+                  archived: true,
+                  end: arc.end ?? (today >= arc.start ? today : arc.start),
+                })
                 await saved('Arc archived')
               })
             }
@@ -167,7 +193,9 @@ export function Settings({
         <p>
           Records are saved in this browser on this device and site address.
           Backups can be used to move them to another device. Winter Arc has no
-          automatic sync. Clearing site data can remove your records.
+          automatic sync. Clearing site data or changing the site address can
+          make the workspace unavailable. ZIP backups include private
+          photographs and letters.
         </p>
         <p className="hint">
           Last backup ·{' '}
@@ -184,20 +212,13 @@ export function Settings({
             onClick={() =>
               void run(async () => {
                 const exported = new Date().toISOString()
-                const backup = {
-                  version: 1,
-                  exported,
-                  data: await db.snapshot(),
-                }
                 download(
-                  new Blob([JSON.stringify(backup, null, 2)], {
-                    type: 'application/json',
-                  }),
-                  'winter-arc-backup-' + today + '.json',
+                  await makeBackup(db, exported),
+                  'winter-arc-backup-' + today + '.zip',
                 )
                 await db
                   .rows('settings')
-                  .put({ ...prefs, lastBackup: exported })
+                  .update(prefs.id, { lastBackup: exported })
                 await saved('Backup downloaded')
               })
             }
@@ -208,22 +229,21 @@ export function Settings({
             <Upload size={16} /> Import backup
             <input
               type="file"
-              accept=".json,application/json"
+              accept=".zip,.json,application/zip,application/json"
               aria-label="Import backup"
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0]
                 event.currentTarget.value = ''
                 if (file)
                   void run(async () => {
-                    if (file.size > 50_000_000)
-                      throw Error('The backup exceeds 50 MB.')
-                    setPreview(parseBackup(await file.text()))
+                    setPreview(await readBackup(file))
                     setMode('merge')
                   })
               }}
             />
           </label>
         </div>
+        <StorageUsage all={all} />
         <div className="actions csv-actions">
           {(['reading', 'dsa', 'watch', 'weight'] as const).map((key) => (
             <button
@@ -289,7 +309,9 @@ export function Settings({
                 preview.data.weight.length +
                 preview.data.journal.length +
                 preview.data.activities.length}{' '}
-              log entries
+              log entries · {preview.data.memories.length} photographs ·{' '}
+              {preview.data.skills.length} skills ·{' '}
+              {preview.data.letters.length} letters
             </p>
             <label className="check">
               <input

@@ -41,8 +41,16 @@ import {
 import { Chart, Cabin, Heatmap, ShelfArt } from './visuals'
 import { labels, type Editor } from './forms'
 import { download } from './backup'
+import { useRef } from 'react'
+import { Camera } from 'lucide-react'
+import { Photo, useAction } from './personal-ui'
+import { letterStage } from './personal-data'
+import { VillagePreview, VillageScene, villageImage } from './village'
+import { villageProgress } from './village-data'
+import type { WinterDB } from './model'
 
 export type ScreenProps = {
+  db?: WinterDB
   data: Data
   arc: Row<'arcs'>
   today: string
@@ -74,10 +82,12 @@ export const PageHead = ({
   title,
   description,
   children,
+  action,
 }: {
   eyebrow: string
   title: string
   description: string
+  action?: React.ReactNode
   children?: React.ReactNode
 }) => (
   <header className="page-head">
@@ -86,7 +96,7 @@ export const PageHead = ({
       <h1>{title}</h1>
       <p>{description}</p>
     </div>
-    {children}
+    {action ?? children}
   </header>
 )
 const Add = ({
@@ -140,7 +150,19 @@ function BookRow({ book, data }: { book: Row<'books'>; data: Data }) {
     </Link>
   )
 }
-export function Today({ data, arc, today, prefs, open, onDay }: ScreenProps) {
+export function Today({
+  data,
+  arc,
+  today,
+  prefs,
+  open,
+  onDay,
+  db,
+}: ScreenProps) {
+  const photo = data.memories.find((row) => row.date === today)
+  const ready = data.letters.filter(
+    (row) => letterStage(row, today) === 'Ready to open',
+  ).length
   const points = series(data, shift(today, -6), today)
   const day = points.at(-1)
   const days = loggedDays(data).filter((d) => d <= today)
@@ -209,6 +231,14 @@ export function Today({ data, arc, today, prefs, open, onDay }: ScreenProps) {
             : 'Winter cabin complete'}
         </div>
       </section>
+      {ready > 0 && (
+        <Link className="panel ready-letter" to="/personal/letters?ready=1">
+          {ready === 1
+            ? 'A letter is ready to open'
+            : ready + ' letters are ready to open'}{' '}
+          <ArrowRight size={15} />
+        </Link>
+      )}
       <section className="today-activity">
         <div className="section-title">
           <h2>Today’s activity</h2>
@@ -231,6 +261,24 @@ export function Today({ data, arc, today, prefs, open, onDay }: ScreenProps) {
         </div>
       </section>
       <div className="dashboard-grid">
+        <VillagePreview data={data} />
+        {photo && db && (
+          <Link
+            className="panel today-photo"
+            to={'/personal/memories?view=' + photo.id}
+          >
+            <Photo
+              db={db}
+              id={'memory/' + photo.id}
+              alt={photo.caption || 'Today’s photograph'}
+              thumb
+            />
+            <div>
+              <h2>Today’s photograph</h2>
+              {photo.caption && <p>{photo.caption}</p>}
+            </div>
+          </Link>
+        )}
         <section className="panel dashboard-panel">
           <div className="section-title">
             <h2>Reading nook</h2>
@@ -914,7 +962,7 @@ function History({
   to = '9999-12-31',
 }: ScreenProps & {
   title: string
-  keys: readonly Log[]
+  keys: readonly (Log | 'memories')[]
   from?: string
   to?: string
 }) {
@@ -936,8 +984,29 @@ function History({
       {rows.length ? (
         <ul className="records">
           {rows.slice(0, limit).map(({ key, row }) => {
+            if (key === 'memories') {
+              const photo = row as Row<'memories'>
+              return (
+                <li key={'memory:' + photo.id}>
+                  <span className="metric-icon amber">
+                    <Camera size={17} />
+                  </span>
+                  <div className="record-info">
+                    <strong>{photo.caption || 'Daily photograph'}</strong>
+                    <small>{formatDay(photo.date)} · Photograph</small>
+                  </div>
+                  <Link
+                    className="secondary"
+                    to={'/personal/memories?view=' + photo.id}
+                  >
+                    View photo
+                  </Link>
+                </li>
+              )
+            }
+            const log = row as Row<Log>
             const Icon = logIcons[key],
-              [name, detail] = describe(key, row, data)
+              [name, detail] = describe(key, log, data)
             return (
               <li key={key + ':' + row.id}>
                 <span className="metric-icon mint">
@@ -954,20 +1023,22 @@ function History({
                     · {labels[key]}
                     {detail ? ' · ' + detail : ''}
                   </small>
-                  {row.notes && <p className="preserve">{row.notes}</p>}
+                  {log.notes && <p className="preserve">{log.notes}</p>}
                 </div>
                 <div className="row-actions">
                   <button
                     className="icon-button"
                     aria-label={'Edit ' + name}
-                    onClick={() => open({ kind: 'quick', tab: key, row })}
+                    onClick={() => open({ kind: 'quick', tab: key, row: log })}
                   >
                     <Pencil size={15} />
                   </button>
                   <button
                     className="icon-button"
                     aria-label={'Delete ' + name}
-                    onClick={() => open({ kind: 'remove', table: key, row })}
+                    onClick={() =>
+                      open({ kind: 'remove', table: key, row: log })
+                    }
                   >
                     <Trash2 size={15} />
                   </button>
@@ -990,7 +1061,7 @@ function History({
 export function Timeline(props: ScreenProps) {
   const { data, today, open, onDay } = props
   const [params, setParams] = useSearchParams()
-  const [category, setCategory] = useState<Log | 'All'>('All')
+  const [category, setCategory] = useState<Log | 'memories' | 'All'>('All')
   const [end, setEnd] = useState('')
   const [calendar, setCalendar] = useState(false)
   const rawDate = params.get('date')
@@ -1098,9 +1169,12 @@ export function Timeline(props: ScreenProps) {
             Category
             <select
               value={category}
-              onChange={(e) => setCategory(e.target.value as Log | 'All')}
+              onChange={(e) =>
+                setCategory(e.target.value as Log | 'memories' | 'All')
+              }
             >
               <option>All</option>
+              <option value="memories">Photographs</option>
               {logs.map((log) => (
                 <option key={log} value={log}>
                   {labels[log]}
@@ -1127,7 +1201,7 @@ export function Timeline(props: ScreenProps) {
             ? formatDay(day, { weekday: 'long', month: 'long', day: 'numeric' })
             : 'Activity history'
         }
-        keys={category === 'All' ? logs : [category]}
+        keys={category === 'All' ? [...logs, 'memories'] : [category]}
         {...props}
         from={day}
         to={end || day || undefined}
@@ -1136,11 +1210,16 @@ export function Timeline(props: ScreenProps) {
   )
 }
 
-export function Insights({ data, arc, today, onDay }: ScreenProps) {
+export function Insights({ data, arc, today, onDay, db }: ScreenProps) {
+  const village = useRef<SVGSVGElement>(null)
+  const progress = villageProgress(data)
+  const action = useAction()
   const [range, setRange] = useState('Last 7 days')
   const [from, setFrom] = useState(arc.start)
   const [to, setTo] = useState(today)
   const [privacy, setPrivacy] = useState({ weight: false, journal: false })
+  const [recapPhoto, setRecapPhoto] = useState('')
+  const [recapLetter, setRecapLetter] = useState('')
   const [heat, setHeat] = useState<Log | 'All'>('All')
   const start =
     range === 'Custom'
@@ -1190,15 +1269,24 @@ export function Insights({ data, arc, today, onDay }: ScreenProps) {
     .sort((a, b) => a.date.localeCompare(b.date))
   const weight =
     weights.length > 1 ? dash(weights.at(-1)!.kg - weights[0].kg) + ' kg' : '—'
+  const photos = data.memories
+    .filter((row) => inRange(row.date))
+    .sort((a, b) => b.date.localeCompare(a.date))
+  const letters = data.letters.filter(
+    (row) => row.opened && inRange(row.opening),
+  )
+  const photo = photos.find((row) => row.id === recapPhoto)
+  const letter = letters.find((row) => row.id === recapLetter)
   const highlights = data.journal
     .filter((j) => inRange(j.date) && j.moment)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3)
     .map((j) => j.moment!)
-  function exportRecap() {
+  async function exportRecap() {
     const canvas = document.createElement('canvas')
     canvas.width = 1080
-    canvas.height = privacy.journal && highlights.length ? 1190 : 1000
+    const contentHeight = privacy.journal && highlights.length ? 1190 : 1000
+    canvas.height = contentHeight + 510 + (photo ? 410 : 0) + (letter ? 210 : 0)
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.fillStyle = '#142333'
@@ -1246,6 +1334,51 @@ export function Insights({ data, arc, today, onDay }: ScreenProps) {
           930,
         ),
       )
+    }
+    if (village.current) {
+      const image = await villageImage(village.current)
+      ctx.drawImage(image, 76, contentHeight - 8, 928, 483)
+      image.close()
+    }
+    let nextY = contentHeight + 520
+    if (photo && db) {
+      const entry = await db.pictures.get('memory/' + photo.id)
+      if (!entry) throw Error('The selected photograph is unavailable.')
+      const bitmap = await createImageBitmap(entry.image)
+      const scale = Math.min(928 / bitmap.width, 335 / bitmap.height)
+      const width = bitmap.width * scale,
+        height = bitmap.height * scale
+      ctx.drawImage(bitmap, 76 + (928 - width) / 2, nextY, width, height)
+      bitmap.close()
+      ctx.fillStyle = '#E9EDF0'
+      ctx.font = '23px Georgia'
+      ctx.fillText(
+        formatDay(photo.date) + (photo.caption ? ' · ' + photo.caption : ''),
+        76,
+        nextY + 366,
+        928,
+      )
+      nextY += 410
+    }
+    if (letter) {
+      ctx.fillStyle = '#F2C078'
+      ctx.font = '29px Georgia'
+      ctx.fillText(letter.title, 76, nextY + 28, 928)
+      ctx.fillStyle = '#E9EDF0'
+      ctx.font = '22px Georgia'
+      const excerpt = letter.body.trim().replace(/\s+/g, ' ').slice(0, 280)
+      const lines = excerpt.match(/.{1,78}(?:\s|$)|.{1,78}/g) ?? []
+      lines
+        .slice(0, 4)
+        .forEach((line, i) =>
+          ctx.fillText(
+            line.trim() +
+              (i === lines.length - 1 && letter.body.length > 280 ? '…' : ''),
+            76,
+            nextY + 64 + i * 27,
+            928,
+          ),
+        )
     }
     canvas.toBlob((blob) => {
       if (blob) download(blob, 'winter-arc-wrapped.png')
@@ -1364,7 +1497,12 @@ export function Insights({ data, arc, today, onDay }: ScreenProps) {
         />
       </section>
       <section className="panel dashboard-panel" id="achievements">
-        <h2>Achievements</h2>
+        <div className="section-title">
+          <h2>Achievements</h2>
+          <Link to="/personal/village">
+            {progress.visible.size} village milestones <ArrowRight size={14} />
+          </Link>
+        </div>
         <ul className="records">
           {awards.map(([name, description]) => (
             <li key={name}>
@@ -1383,7 +1521,11 @@ export function Insights({ data, arc, today, onDay }: ScreenProps) {
       <section className="panel dashboard-panel recap">
         <div className="section-title">
           <h2>Winter Wrapped</h2>
-          <button className="secondary" disabled={!valid} onClick={exportRecap}>
+          <button
+            className="secondary"
+            disabled={!valid || action.busy}
+            onClick={() => void action.run(exportRecap)}
+          >
             Export PNG <ChevronRight size={15} />
           </button>
         </div>
@@ -1394,6 +1536,10 @@ export function Insights({ data, arc, today, onDay }: ScreenProps) {
             : 'No dates selected'}
         </p>
         <Facts items={summaries} />
+        <div className="wrapped-village">
+          <VillageScene progress={progress} sceneRef={village} />
+        </div>
+        {action.error}
         {weights.length > 1 && <p>Weight change · {weight}</p>}
         {highlights.length > 0 && (
           <div>
@@ -1425,6 +1571,43 @@ export function Insights({ data, arc, today, onDay }: ScreenProps) {
           />{' '}
           Include journal highlights in PNG
         </label>
+        {(photos.length > 0 || letters.length > 0) && (
+          <div className="personal-fields recap-private">
+            {photos.length > 0 && (
+              <label>
+                Photograph to include
+                <select
+                  value={photo?.id ?? ''}
+                  onChange={(e) => setRecapPhoto(e.target.value)}
+                >
+                  <option value="">None</option>
+                  {photos.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {formatDay(row.date)}
+                      {row.caption ? ' · ' + row.caption : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {letters.length > 0 && (
+              <label>
+                Opened letter excerpt to include
+                <select
+                  value={letter?.id ?? ''}
+                  onChange={(e) => setRecapLetter(e.target.value)}
+                >
+                  <option value="">None</option>
+                  {letters.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        )}
       </section>
     </>
   )

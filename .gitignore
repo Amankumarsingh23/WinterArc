@@ -5,4 +5,10 @@ playwright-report/
 *.local
 .env*
 winter-arc-*.json
+winter-arc-*.zip
+winter-memories*.zip
+winter-memories*.png
+winter-memories*.jpeg
+winter-arc-wrapped.png
+winter-village-postcard.png
 winter-arc-*.csv

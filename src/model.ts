@@ -1,5 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
+import { villageProgress } from './village-data'
+import { personalSchemas, type Picture } from './personal-data'
 
 export const date = z.iso.date()
 const text = z.string().max(20000)
@@ -14,6 +16,7 @@ const stamp = {
 const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 export const schemas = {
+  ...personalSchemas,
   arcs: z
     .object({
       ...stamp,
@@ -218,6 +221,18 @@ export class WinterDB extends Dexie {
       reading: 'id,arcId,date,bookId,[arcId+date]',
       watch: 'id,arcId,date,mediaId,[arcId+date]',
     })
+    this.version(3).stores({
+      memories: 'id,arcId,&[arcId+date]',
+      pictures: 'id',
+      domains: 'id,arcId',
+      skills: 'id,arcId,domainId',
+      learning: 'id,arcId,skillId',
+      letters: 'id,arcId',
+      village: 'id,arcId,&[arcId+milestone]',
+    })
+  }
+  get pictures(): Table<Picture, string> {
+    return this.table('pictures')
   }
   rows<K extends Key>(key: K): Table<Row<K>, string> {
     return this.table(key)
@@ -325,7 +340,11 @@ export function dsaStats(records: Row<'dsa'>[]) {
 export const problemKey = (r: Row<'dsa'>) =>
   [r.platform?.trim().toLowerCase(), r.title?.trim().toLowerCase()].join(':')
 export function loggedDays(data: Data) {
-  return [...new Set(logs.flatMap((k) => data[k].map((r) => r.date)))].sort()
+  return [
+    ...new Set(
+      [...logs, 'memories' as const].flatMap((k) => data[k].map((r) => r.date)),
+    ),
+  ].sort()
 }
 export function streaks(days: string[], today: string) {
   const sorted = [...new Set(days)].filter((d) => d <= today).sort()
@@ -457,7 +476,21 @@ export function earned(data: Data, today: string) {
 export async function updateAwards(db: WinterDB, id: string, today: string) {
   return db.transaction('rw', db.tables, async () => {
     const old = await db.rows('achievements').get(id)
-    const next = earned(scope(await db.snapshot(), id), today)
+    const data = scope(await db.snapshot(), id)
+    const next = earned(data, today)
+    const progress = villageProgress(data)
+    const recorded = new Set(data.village.map((row) => row.milestone))
+    const unlockedAt = new Date().toISOString()
+    await db.rows('village').bulkAdd(
+      [...progress.earned]
+        .filter((key) => !recorded.has(key))
+        .map((milestone) => ({
+          ...stampRow(),
+          arcId: id,
+          milestone,
+          unlocked: unlockedAt,
+        })),
+    )
     const unlocked = [...new Set([...(old?.unlocked ?? []), ...next.unlocked])]
     const cabin = Math.max(old?.cabin ?? 0, next.cabin)
     if (

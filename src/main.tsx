@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   HashRouter,
@@ -20,6 +20,7 @@ import {
   Film,
   House,
   Menu,
+  Mountain,
   Plus,
   Scale,
   Settings as Gear,
@@ -63,7 +64,19 @@ import {
   Today,
 } from './screens'
 import { Settings } from './settings'
+import { PersonalScreen } from './personal-ui'
+import { Village } from './village'
+import './personal.css'
 
+const Memories = lazy(() =>
+  import('./memories').then((module) => ({ default: module.Memories })),
+)
+const Skills = lazy(() =>
+  import('./skills').then((module) => ({ default: module.Skills })),
+)
+const Letters = lazy(() =>
+  import('./letters').then((module) => ({ default: module.Letters })),
+)
 const dbs = [new WinterDB(), new WinterDB(true)] as const
 const nav = [
   [House, 'Today', '/'],
@@ -74,6 +87,7 @@ const nav = [
   [Activity, 'Timeline', '/timeline'],
   [ChartNoAxesCombined, 'Insights', '/insights'],
   [Gear, 'Settings', '/settings'],
+  [Mountain, 'Personal space', '/personal'],
 ] as const
 type Toast = { text: string; undo?: () => Promise<void>; celebration?: boolean }
 
@@ -134,25 +148,21 @@ async function seedDemo(db: WinterDB) {
       const book = books[i % 2]
       const from = i * 6,
         to = from + 12 + i
-      await db
-        .rows('reading')
-        .add({
-          ...base,
-          bookId: book.id,
-          from,
-          to,
-          pages: to - from,
-          chapters: [],
-        })
+      await db.rows('reading').add({
+        ...base,
+        bookId: book.id,
+        from,
+        to,
+        pages: to - from,
+        chapters: [],
+      })
       if (i % 2 === 0 || offset === 0)
-        await db
-          .rows('dsa')
-          .add({
-            ...base,
-            mode: 'Quick',
-            count: 2 + (i % 5),
-            topic: i % 2 ? 'Graphs' : 'Arrays',
-          })
+        await db.rows('dsa').add({
+          ...base,
+          mode: 'Quick',
+          count: 2 + (i % 5),
+          topic: i % 2 ? 'Graphs' : 'Arrays',
+        })
       if (i % 3 === 0 || offset === 0)
         await db
           .rows('watch')
@@ -162,27 +172,23 @@ async function seedDemo(db: WinterDB) {
           .rows('weight')
           .add({ ...base, kg: Math.round((67.4 + i * 0.06) * 100) / 100 })
     }
-    await db
-      .rows('reading')
-      .add({
-        ...stampRow(),
-        arcId,
-        date: today,
-        bookId: books[0].id,
-        from: 99,
-        to: 123,
-        pages: 24,
-        chapters: [],
-      })
-    await db
-      .rows('journal')
-      .add({
-        ...stampRow(),
-        arcId,
-        date: today,
-        mood: 'Calm',
-        moment: 'Tea on the balcony after sunset.',
-      })
+    await db.rows('reading').add({
+      ...stampRow(),
+      arcId,
+      date: today,
+      bookId: books[0].id,
+      from: 99,
+      to: 123,
+      pages: 24,
+      chapters: [],
+    })
+    await db.rows('journal').add({
+      ...stampRow(),
+      arcId,
+      date: today,
+      mood: 'Calm',
+      moment: 'Tea on the balcony after sunset.',
+    })
   })
 }
 
@@ -369,13 +375,11 @@ function App() {
         if (editor.newArc && !arc.archived) {
           const old = await db.rows('arcs').get(arc.id)
           if (old && !old.archived)
-            await db
-              .rows('arcs')
-              .put({
-                ...old,
-                archived: true,
-                end: old.end ?? (today >= old.start ? today : old.start),
-              })
+            await db.rows('arcs').put({
+              ...old,
+              archived: true,
+              end: old.end ?? (today >= old.start ? today : old.start),
+            })
         }
         await db.rows('arcs').put(next)
         await db.rows('settings').put({ ...prefs, active: next.id })
@@ -428,18 +432,16 @@ function App() {
       })
     }
     if (key === 'media')
-      await db
-        .rows('media')
-        .put(
-          schemas.media.parse({
-            ...input,
-            ...common,
-            completed:
-              input.status === 'Completed'
-                ? (input.completed ?? today)
-                : undefined,
-          }),
-        )
+      await db.rows('media').put(
+        schemas.media.parse({
+          ...input,
+          ...common,
+          completed:
+            input.status === 'Completed'
+              ? (input.completed ?? today)
+              : undefined,
+        }),
+      )
     if (editor.resume) {
       setEditor({
         ...editor.resume,
@@ -521,7 +523,9 @@ function App() {
     })
   }
   const onDay = (date: string) => navigate('/timeline?date=' + date)
-  const props = { data, arc, prefs, today, open: setEditor, onDay }
+  const props = { data, arc, prefs, today, open: setEditor, onDay, db }
+  const personal = { data, db, arcId: arc.id, today, saved }
+  const personalKey = db.name + ':' + arc.id
   const defaults = {
     books: {
       category: 'Technical',
@@ -597,30 +601,68 @@ function App() {
             </button>
           </div>
         )}
-        <Routes>
-          <Route path="/" element={<Today {...props} />} />
-          <Route path="/library" element={<Library {...props} />} />
-          <Route path="/library/:id" element={<Library {...props} />} />
-          <Route path="/dsa" element={<Dsa {...props} />} />
-          <Route path="/cinema" element={<Cinema {...props} />} />
-          <Route path="/body" element={<Body {...props} />} />
-          <Route path="/timeline" element={<Timeline {...props} />} />
-          <Route path="/insights" element={<Insights {...props} />} />
-          <Route
-            path="/settings"
-            element={
-              <Settings
-                {...props}
-                all={all}
-                db={db}
-                demo={demo}
-                toggleDemo={toggleDemo}
-                saved={saved}
-              />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <Routes>
+            <Route path="/" element={<Today {...props} />} />
+            <Route path="/library" element={<Library {...props} />} />
+            <Route path="/library/:id" element={<Library {...props} />} />
+            <Route path="/dsa" element={<Dsa {...props} />} />
+            <Route path="/cinema" element={<Cinema {...props} />} />
+            <Route path="/body" element={<Body {...props} />} />
+            <Route path="/timeline" element={<Timeline {...props} />} />
+            <Route path="/insights" element={<Insights {...props} />} />
+            <Route
+              path="/personal"
+              element={<Navigate to="/personal/village" replace />}
+            />
+            <Route
+              path="/personal/village"
+              element={
+                <PersonalScreen>
+                  <Village key={personalKey} {...personal} />
+                </PersonalScreen>
+              }
+            />
+            <Route
+              path="/personal/memories"
+              element={
+                <PersonalScreen>
+                  <Memories key={personalKey} {...personal} />
+                </PersonalScreen>
+              }
+            />
+            <Route
+              path="/personal/skills"
+              element={
+                <PersonalScreen>
+                  <Skills key={personalKey} {...personal} />
+                </PersonalScreen>
+              }
+            />
+            <Route
+              path="/personal/letters"
+              element={
+                <PersonalScreen>
+                  <Letters key={personalKey} {...personal} />
+                </PersonalScreen>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <Settings
+                  {...props}
+                  all={all}
+                  db={db}
+                  demo={demo}
+                  toggleDemo={toggleDemo}
+                  saved={saved}
+                />
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         <NavLink to="/" end>
@@ -654,7 +696,7 @@ function App() {
         <Dialog title="More" close={() => setMenu(false)}>
           <nav className="more-nav" aria-label="More destinations">
             {nav
-              .filter((_, i) => [2, 3, 4, 6, 7].includes(i))
+              .filter((_, i) => [2, 3, 4, 6, 7, 8].includes(i))
               .map(([Icon, label, href]) => (
                 <NavLink to={href} key={href} onClick={() => setMenu(false)}>
                   <Icon size={18} />
@@ -676,6 +718,14 @@ function App() {
           initialTab={editor.tab}
           bookId={editor.bookId}
           mediaId={editor.mediaId}
+          photo={(date) => {
+            close()
+            navigate('/personal/memories?edit=' + date)
+          }}
+          reviewSkill={(chapter) => {
+            close()
+            navigate('/personal/skills?chapter=' + encodeURIComponent(chapter))
+          }}
           close={close}
           saved={saved}
           open={setEditor}

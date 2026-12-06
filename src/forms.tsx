@@ -423,6 +423,8 @@ export function QuickLog({
   initialTab,
   bookId,
   mediaId,
+  photo,
+  reviewSkill,
   close,
   saved,
   open,
@@ -435,6 +437,8 @@ export function QuickLog({
   initialTab?: Log
   bookId?: string
   mediaId?: string
+  photo: (date: string) => void
+  reviewSkill: (chapter: string) => void
   close: () => void
   saved: (message: string) => Promise<void>
   open: (editor: Editor) => void
@@ -466,6 +470,7 @@ export function QuickLog({
   const [values, set] = useState<Record<string, unknown>>({})
   const [error, fail] = useState('')
   const [confirmation, confirmSave] = useState('')
+  const [review, setReview] = useState<string[]>([])
   const [busy, working] = useState(false)
   const single =
     tab === 'weight'
@@ -601,6 +606,21 @@ export function QuickLog({
       }
       await saveLog(db, tab, schemas[tab].parse(record))
       confirmSave(labels[tab] + ' entry saved.')
+      setReview(
+        tab === 'reading'
+          ? chapters.filter((id) => {
+              const chapter = data.chapters.find((c) => c.id === id)
+              return (
+                !data.reading.some((r) => r.chapters.includes(id)) &&
+                data.skills.some(
+                  (s) =>
+                    s.chapters.includes(id) ||
+                    s.books.includes(chapter?.bookId ?? ''),
+                )
+              )
+            })
+          : [],
+      )
       await saved('Saved ' + labels[tab].toLowerCase() + ' entry')
       set({})
       setChapters([])
@@ -628,10 +648,32 @@ export function QuickLog({
                 set({})
                 fail('')
                 confirmSave('')
+                setReview([])
                 setChapters([])
               }}
             >
               {labels[key]}
+            </button>
+          ))}
+        </div>
+      )}
+      {!initial && (
+        <button
+          className="text-button quick-photo"
+          onClick={() => photo(dayValue)}
+        >
+          Add a daily photograph
+        </button>
+      )}
+      {review.length > 0 && (
+        <div className="chapter-review">
+          {review.map((id) => (
+            <button
+              className="text-button"
+              key={id}
+              onClick={() => reviewSkill(id)}
+            >
+              Review skills for {data.chapters.find((c) => c.id === id)?.title}
             </button>
           ))}
         </div>
