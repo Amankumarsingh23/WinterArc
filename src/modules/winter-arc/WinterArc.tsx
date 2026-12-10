@@ -1,4 +1,5 @@
 import { saveBook, saveChapter } from '../library/repository'
+import { removeScreening, removeTitle, restoreTitle, saveTitle } from '../cinema/repository'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { openCommandPalette } from '../../atlas/command-trigger'
 import {
@@ -334,10 +335,12 @@ export default function WinterArc() {
       )
     }
     if (key === 'media')
-      await db.rows('media').put(
+      await saveTitle(db,
         schemas.media.parse({
+          ...(row ? all?.media.find((item) => item.id === row.id) : undefined),
           ...input,
           ...common,
+          arcId: row ? (row as Row<'media'>).arcId : arc.id,
           completed:
             input.status === 'Completed'
               ? (input.completed ?? today)
@@ -367,7 +370,9 @@ export default function WinterArc() {
   async function remove() {
     if (editor?.kind !== 'remove') return
     const { table, row } = editor
-    const deleted = await db.transaction('rw', db.tables, async () => {
+    const watch = table === 'media' ? await removeTitle(db, row.id, arcId ?? '') : []
+    if (table === 'watch') await removeScreening(db, row.id)
+    const deleted = table === 'media' || table === 'watch' ? { reading: [], chapters: [] } : await db.transaction('rw', db.tables, async () => {
       const reading =
         table === 'books'
           ? await db.rows('reading').where('bookId').equals(row.id).toArray()
@@ -397,10 +402,6 @@ export default function WinterArc() {
         throw Error(
           'Remove commonplace references before deleting this chapter.',
         )
-      const watch =
-        table === 'media'
-          ? await db.rows('watch').where('mediaId').equals(row.id).toArray()
-          : []
       const chapters =
         table === 'books'
           ? await db.rows('chapters').where('bookId').equals(row.id).toArray()
@@ -416,10 +417,9 @@ export default function WinterArc() {
           'Remove this chapter from its reading sessions before deleting.',
         )
       await db.rows('reading').bulkDelete(reading.map((r) => r.id))
-      await db.rows('watch').bulkDelete(watch.map((r) => r.id))
       await db.rows('chapters').bulkDelete(chapters.map((r) => r.id))
       await db.rows(table).delete(row.id)
-      return { reading, watch, chapters }
+      return { reading, chapters }
     })
     close()
     if (table === 'books') navigate('/library')
@@ -427,7 +427,9 @@ export default function WinterArc() {
       text: 'Entry deleted',
       undo: async () => {
         try {
-          if ((logs as readonly string[]).includes(table)) {
+          if (table === 'media') {
+            await restoreTitle(db, row as Row<'media'>, watch)
+          } else if ((logs as readonly string[]).includes(table)) {
             await saveLog(
               db,
               table as (typeof logs)[number],
@@ -435,9 +437,8 @@ export default function WinterArc() {
             )
           } else
             await db.transaction('rw', db.tables, async () => {
-              await db.rows(table).add(row)
+              await db.rows(table).add(row as Row<typeof table>)
               await db.rows('reading').bulkAdd(deleted.reading)
-              await db.rows('watch').bulkAdd(deleted.watch)
               await db.rows('chapters').bulkAdd(deleted.chapters)
             })
           setToast({ text: 'Deletion undone' })

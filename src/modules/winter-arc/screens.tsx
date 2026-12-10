@@ -749,7 +749,7 @@ export function Cinema(props: ScreenProps) {
       </PageHead>
       <Facts
         items={[
-          ['Watch time', sum(data.watch.map((r) => r.minutes)) + ' min'],
+          ['Watch time', sum(data.watch.map((r) => r.minutes ?? 0)) + ' min'],
           [
             'Today',
             points.at(-1)?.mins == null ? '—' : points.at(-1)?.mins + ' min',
@@ -944,7 +944,7 @@ function describe(kind: Log, row: Row<Log>, data: Data): [string, string] {
       return [
         data.media.find((m) => m.id === r.mediaId)?.title ?? 'Cinema',
         [
-          r.minutes + ' min',
+          r.minutes === undefined ? null : r.minutes + ' min',
           r.episodes !== undefined ? r.episodes + ' episodes' : null,
           r.season ? 'Season ' + r.season : null,
           r.episode ? 'Episode ' + r.episode : null,
@@ -1031,7 +1031,9 @@ function History({
                     · {labels[key]}
                     {detail ? ' · ' + detail : ''}
                   </small>
-                  {log.notes && <p className="preserve">{log.notes}</p>}
+                  {log.notes && (key === 'watch'
+                    ? <details><summary>Reveal screening notes</summary><p className="preserve">{log.notes}</p></details>
+                    : <p className="preserve">{log.notes}</p>)}
                 </div>
                 <div className="row-actions">
                   <button

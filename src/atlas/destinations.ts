@@ -36,9 +36,9 @@ export const destinations = [
   },
   {
     id: 'cinema',
-    title: 'Cinema',
+    title: 'Cinema Club',
     description: 'Watchlists, films and series',
-    href: '/cinema',
+    href: '/atlas/cinema',
     icon: Film,
     tone: 'rust',
   },

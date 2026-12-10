@@ -7,6 +7,7 @@ import { strFromU8, unzipSync } from 'fflate'
 
 const base = '/WinterArc/'
 const baseline = process.env.ATLAS_BASELINE_DIST
+const baselineVersion = process.env.ATLAS_BASELINE_VERSION === '4' ? 40 : 30
 
 function database(page: Page, seed = false) {
   return page.evaluate(async (seed) => {
@@ -28,6 +29,8 @@ function database(page: Page, seed = false) {
       'skills',
       'letters',
       'village',
+      'media',
+      'watch',
     ]
     const tx = db.transaction(stores, seed ? 'readwrite' : 'readonly')
     const committed = new Promise<void>((done, fail) => {
@@ -144,6 +147,20 @@ function database(page: Page, seed = false) {
             unlocked: stamp.created,
           },
         ],
+        [
+          'media',
+          {
+            ...owned,
+            id: 'film',
+            title: 'Fictional film',
+            type: 'Movie',
+            status: 'Completed',
+            rating: 8,
+            completed: date,
+            image: document.createElement('canvas').toDataURL('image/png'),
+          },
+        ],
+        ['watch', { ...daily, id: 'viewing', mediaId: 'film', minutes: 45 }],
       ] as const
       for (const [store, row] of rows) tx.objectStore(store).put(row)
     }
@@ -195,7 +212,7 @@ async function onboard(page: Page, url: string) {
   ).toBeVisible()
 }
 
-test('deployed v3 build upgrades and recovers in separate Chromium profiles', async ({
+test('deployed baseline upgrades and recovers in separate Chromium profiles', async ({
   browser,
 }, info) => {
   test.skip(
@@ -260,9 +277,9 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
     await test.step('Open and populate production v3', () => onboard(page, url))
     const before = await test.step('Write fictional v3 records', () =>
       database(page, true))
-    expect(before.version).toBe(30)
+    expect(before.version).toBe(baselineVersion)
     expect(before.rows.map((rows) => rows.length)).toEqual([
-      2, 1, 1, 1, 2, 1, 1, 1, 1,
+      2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1,
     ])
     await page.goto(url + '#/settings')
     const downloading = page.waitForEvent('download', { timeout: 12_000 })
@@ -272,7 +289,7 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
     expect(
       JSON.parse(strFromU8(unzipSync(await readFile(backup))['manifest.json']))
         .version,
-    ).toBe(2)
+    ).toBe(baselineVersion === 40 ? 3 : 2)
     await page.evaluate(() =>
       navigator.serviceWorker
         .register('/WinterArc/sw.js', { scope: '/WinterArc/' })
@@ -299,9 +316,9 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
     const blocker = await context.newPage()
     await blocker.goto(new URL('/hold.html', url).href)
     await blocker.evaluate(
-      () =>
+      (version) =>
         new Promise<void>((done, fail) => {
-          const request = indexedDB.open('WinterArc', 30)
+          const request = indexedDB.open('WinterArc', version)
           request.onerror = () => fail(request.error)
           request.onsuccess = () => {
             request.result.onversionchange = () => {
@@ -310,9 +327,19 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
             done()
           }
         }),
+      baselineVersion,
     )
 
     root = candidate
+    await oldTab.evaluate(() => {
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        () => {
+          document.documentElement.dataset.workerUpdated = 'yes'
+        },
+        { once: true },
+      )
+    })
     await page.evaluate(async () =>
       (await navigator.serviceWorker.getRegistration('/WinterArc/'))!.update(),
     )
@@ -331,15 +358,20 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
         }, entry),
       )
       .toBe(true)
+    await expect(oldTab.locator('html')).toHaveAttribute(
+      'data-worker-updated',
+      'yes',
+      { timeout: 20_000 },
+    )
     await page.goto(url + '?release=1#/atlas/library')
     await expect(blocker).toHaveTitle('Upgrade waiting')
     await blocker.close()
     await expect(
       page.getByRole('heading', { name: 'Reading Room' }),
     ).toBeVisible()
-    expect(await database(page)).toEqual({ ...before, version: 40 })
+    expect(await database(page)).toEqual({ ...before, version: 50 })
     await page.reload()
-    expect(await database(page)).toEqual({ ...before, version: 40 })
+    expect(await database(page)).toEqual({ ...before, version: 50 })
     await context.close()
 
     context = await chromium.launchPersistentContext(profile, {
@@ -350,7 +382,7 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
     await expect(
       page.getByRole('heading', { name: 'A life in progress.' }),
     ).toBeVisible()
-    expect(await database(page)).toEqual({ ...before, version: 40 })
+    expect(await database(page)).toEqual({ ...before, version: 50 })
     await context.setOffline(true)
     await page.reload()
     await expect(
@@ -369,7 +401,7 @@ test('deployed v3 build upgrades and recovers in separate Chromium profiles', as
       await review.getByRole('button', { name: 'Confirm replace' }).click()
       await expect(fresh.locator('.toast')).toContainText('Backup restored')
       expect(await database(fresh)).toEqual(before)
-      expect(await database(page)).toEqual({ ...before, version: 40 })
+      expect(await database(page)).toEqual({ ...before, version: 50 })
     } finally {
       await recovery.close()
     }

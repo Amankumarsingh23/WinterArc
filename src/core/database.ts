@@ -145,7 +145,7 @@ export const schemas = {
         ctx.addIssue({ code: 'custom', message: 'Enter a problem name.' })
     }),
   media: z.object({
-    ...owned,
+    ...bookOwnership,
     title: text.min(1),
     type: z.enum([
       'Movie',
@@ -153,10 +153,27 @@ export const schemas = {
       'Web series',
       'Anime',
       'Documentary',
+      'Short film',
       'Other',
     ]),
     year: positive.optional(),
-    status: z.enum(['Watchlist', 'Watching', 'Completed', 'Dropped']),
+    status: z.enum(['Watchlist', 'Watching', 'Completed', 'Paused', 'Dropped', 'Archived']),
+    genre: text.optional(),
+    language: text.optional(),
+    country: text.optional(),
+    creator: text.optional(),
+    runtime: positive.optional(),
+    seasons: positive.optional(),
+    seasonTotals: z.record(z.string().regex(/^[1-9]\d*$/), positive).optional(),
+    tags: z.array(text).max(30).optional(),
+    favorite: z.boolean().optional(),
+    priority: int.max(3).optional(),
+    reference: z.url({ protocol: /^https?$/ }).optional(),
+    spoilers: z.boolean().optional(),
+    reflection: text.optional(),
+    characters: text.optional(),
+    scenes: text.optional(),
+    quote: text.optional(),
     total: positive.optional(),
     season: positive.optional(),
     episode: int.optional(),
@@ -171,11 +188,23 @@ export const schemas = {
   }),
   watch: z.object({
     ...entry,
+    arcId: owned.arcId.optional(),
     mediaId: z.string(),
     episodes: z.number().nonnegative().optional(),
     season: positive.optional(),
     episode: text.optional(),
-    minutes: int,
+    minutes: int.optional(),
+    episodeIds: z.array(positive).max(500).optional(),
+    outcome: z.enum(['partial', 'watched', 'season', 'completed']).optional(),
+    rewatch: z.boolean().optional(),
+    spoilers: z.boolean().optional(),
+  }),
+  cinemaAwards: z.object({
+    ...stamp,
+    year: int.min(1900).max(9999),
+    category: text.min(1),
+    mediaId: z.string().min(1).optional(),
+    reflection: text.optional(),
   }),
   weight: z.object({
     ...entry,
@@ -254,6 +283,11 @@ export class WinterDB extends Dexie {
       reading: 'id,arcId,date,bookId,[arcId+date],[bookId+date]',
       readingGoals: 'id,bookId',
       commonplace: 'id,bookId,chapterId,date',
+    })
+    this.version(5).stores({
+      media: 'id,arcId,status,title,completed,updated,type',
+      watch: 'id,arcId,date,mediaId,[arcId+date],[mediaId+date],[outcome+date]',
+      cinemaAwards: 'id,year,mediaId',
     })
   }
   get pictures(): Table<Picture, string> {

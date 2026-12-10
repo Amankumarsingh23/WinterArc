@@ -72,3 +72,25 @@ The shelf renders at most 48 books initially and the journal renders 25 sessions
 - Keep Atlas startup below 150 KiB gzipped JavaScript including its shared vendor code. Load module code and charts on demand. Track each initial route separately and treat existing Winter Arc chunk sizes as a baseline to improve.
 - Target a local home or launcher transition within 100 ms after load and a useful initial render within 2.5 seconds on a mid-range mobile device. Add representative large fictional workspaces before treating either goal as a release gate.
 - Keep schema, restore, route compatibility, navigation and offline tests in regression coverage. Measure desktop and mobile layouts, verify reduced motion, and inspect exported builds under the repository path.
+
+## Phase 2A Cinema Club
+
+`#/atlas/cinema` is a lazy module. Legacy `#/cinema` retains the Winter Arc view. Both write canonical titles and screenings through the Cinema repository. Atlas Home and Library require only navigation metadata. Cinema starts with bounded indexed reads for active titles, the queue, recent screenings and completion cycles. The unfiltered Archive and Diary query bounded pages. Filtered catalogue searches and Analytics can read a larger selection. Analytics, awards, Wrapped and ticket PNG rendering load on demand.
+
+Poster uploads use the shared local thumbnail processor and the compatible inline poster field. Cinema contributes typed timeline metadata derived from screening IDs. Artwork uses SVG and browser styles. No external dependency or network service was added.
+
+### Phase 2A verification and performance
+
+Lint, TypeScript, 33 Vitest tests, 26 Chromium tests with the pinned Release 1 build, and the production build passed. A separate Chromium run using the older v3 production build also passed. The upgrade rehearsal compares IDs, catalogue posters, media history, archived arcs, reading, skills, sealed letters, attachment hashes and village records after reload and browser restart. It restores the source archive into a fresh Chromium profile and waits for the service worker to take control before starting the upgrade.
+
+Measurements use local Windows Chromium, a 390 CSS pixel viewport, and 4× CPU slowdown. The stress run uses two workers and reports one observation per size. Lobby timings include visible workspace data, and save timings include the button action and dialog dismissal. The IndexedDB probe reads the newest 25 date-indexed sessions.
+
+| Titles | Screenings | Indexed query | Lobby reload | Archive navigation | Save screening |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 200 | 12 ms | 859 ms | 418 ms | 285 ms |
+| 200 | 2,000 | 26 ms | 879 ms | 376 ms | 350 ms |
+| 2,000 | 20,000 | 45 ms | 1,139 ms | 285 ms | 1,336 ms |
+
+In three separate cold runs with an empty workspace, median time to the heading was 611 ms on Release 1 Atlas Home, 604 ms on candidate Atlas Home, and 621 ms on the Cinema Lobby. Atlas Home transferred 130,079 bytes gzipped on Release 1 and 130,318 bytes on the candidate. Cinema requested 157,043 bytes gzipped, including the shared entry and vendor code. The Cinema route chunk contributes 8.98 kB gzip and the lazy Analytics chunk contributes 2.70 kB gzip. Small timing differences between these local runs may reflect normal variance.
+
+An additional fixture used 200 distinct synthetic 240×360 JPEG posters with 9.14 million inline data URL characters. The Archive rendered 24 poster elements, and the first poster decoded after 231 ms. These are synthetic local results. Physical-device latency, very large poster-filtered searches, and browser print output outside Chromium remain unmeasured.

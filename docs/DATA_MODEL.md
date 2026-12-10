@@ -35,3 +35,13 @@ The original book primary key is the canonical Library ID. A legacy book's arc i
 A stored total of zero denotes an unknown book length. A chapter with both page fields at zero has no page range. Session effort is the number of pages read. Bookmark position is derived separately from the baseline and dated sessions. Rereading leaves the bookmark in place. A deliberate correction sets it to the entered page, with zero inferred effort. Legacy sessions retain their high-water semantics. New sessions can mark page effort as unrecorded.
 
 Commonplace rows reference a book and optionally a chapter or page. Goals cover books completed, pages read, or one named book in a date range. Completion dates live on the book. Arc-filtered completion reports show books associated with that arc, so their counts describe association and cannot be summed across arcs.
+
+## Cinema Club
+
+Schema v5 adds catalogue and watch indexes and the `cinemaAwards` store. The migration preserves existing rows. `media` owns the canonical title ID, optional original arc, catalogue status, metadata, inline poster and private reviews. `watch` owns the session ID, canonical `mediaId`, screening date and independent optional arc. Winter Arc displays its original catalogue and titles referenced by sessions in the selected arc. Cinema includes sessions outside an arc. Identical title names and remakes retain separate IDs.
+
+Ratings use the existing zero-to-ten scale. Want to watch maps to `Watchlist`. Paused and Archived extend the existing statuses. Catalogue status is editable. An explicit screening outcome records a partial, watched segment, completed season or completed cycle. Manual series positions and optional season totals live on the title.
+
+Viewing effort sums recorded minutes by session. Unrecorded duration stays absent. Identified episodes are deduplicated by title, season and episode number for the selected range. Count-only entries are reported separately. Partial sessions and rewatches contribute effort and are excluded from episode completion totals. The app cannot infer time overlaps because sessions contain dates and optional duration without start times.
+
+Tickets use source record IDs. Explicit completions use `screening-{watch.id}`. A dated catalogue completion uses `catalogue-{media.id}` unless an initial screening records the same title and date. Correcting or deleting a source changes the ticket projection. My Film Awards stores user-assigned annual categories, optional title references and private reflections.

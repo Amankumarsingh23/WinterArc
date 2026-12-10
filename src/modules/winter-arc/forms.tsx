@@ -111,14 +111,14 @@ export const catalogFields = {
     select(
       'type',
       'Type',
-      ['Movie', 'TV series', 'Web series', 'Anime', 'Documentary', 'Other'],
+      ['Movie', 'TV series', 'Web series', 'Anime', 'Documentary', 'Short film', 'Other'],
       true,
     ),
     number('year', 'Release year', false, 1),
     select(
       'status',
       'Status',
-      ['Watchlist', 'Watching', 'Completed', 'Dropped'],
+      ['Watchlist', 'Watching', 'Completed', 'Paused', 'Dropped', 'Archived'],
       true,
     ),
     number('total', 'Total episodes', false, 1),
@@ -546,7 +546,7 @@ export function QuickLog({
       break
     case 'watch':
       fields = [
-        number('minutes', 'Minutes watched', true),
+        number('minutes', 'Minutes watched'),
         number('episodes', 'Episodes watched', false, 0, undefined, 'any'),
         number('season', 'Season', false, 1),
         f('episode', 'Episode or range'),

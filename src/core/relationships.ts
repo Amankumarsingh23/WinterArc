@@ -7,6 +7,13 @@ export function scope(data: Data, arcId: string): Data {
     (book) => book.arcId === arcId || bookIds.has(book.id),
   )
   for (const book of books) bookIds.add(book.id)
+  const watch = data.watch.filter((row) => row.arcId === arcId)
+  const mediaIds = new Set(watch.map((row) => row.mediaId))
+  const completions = new Map<string, string>()
+  for (const row of watch) {
+    if (row.outcome === 'completed' && row.date > (completions.get(row.mediaId) ?? ''))
+      completions.set(row.mediaId, row.date)
+  }
   return {
     ...data,
     ...Object.fromEntries(
@@ -20,6 +27,14 @@ export function scope(data: Data, arcId: string): Data {
     books,
     chapters: data.chapters.filter((chapter) => bookIds.has(chapter.bookId)),
     reading,
+    watch,
+    media: data.media.filter((row) => row.arcId === arcId || mediaIds.has(row.id)).map((row) => {
+      const completed = completions.get(row.id)
+      if (completed) return { ...row, completed, status: 'Completed' }
+      if (row.arcId !== arcId && row.status === 'Completed')
+        return { ...row, completed: undefined, status: 'Watching' }
+      return row
+    }),
   }
 }
 export const problemKey = (r: Row<'dsa'>) =>

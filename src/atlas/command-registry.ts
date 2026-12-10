@@ -2,6 +2,7 @@ import {
   BookOpen,
   Bookmark,
   Compass,
+  Film,
   Plus,
   Search,
   Settings,
@@ -91,7 +92,15 @@ export function commandResults(
           icon: Plus,
         },
       ]
-  return [...actions, ...available, ...libraryActions, ...contributions]
+  const cinemaActions: AtlasCommand[] = settings.hidden.includes('cinema') ? [] : [
+    { id: 'cinema-find', title: 'Find a movie or series', keywords: 'cinema film archive search', href: '/atlas/cinema/archive?find=1', icon: Search },
+    { id: 'cinema-add', title: 'Add a title', keywords: 'cinema movie series', href: '/atlas/cinema?action=add', icon: Plus },
+    { id: 'cinema-log', title: 'Log viewing', keywords: 'quick capture screening watch session', href: '/atlas/cinema?action=log', icon: Film },
+    { id: 'cinema-resume', title: 'Resume watching', keywords: 'cinema continue show', href: '/atlas/cinema?action=resume', icon: Bookmark },
+    { id: 'cinema-watchlist', title: 'Open watchlist', keywords: 'cinema queue', href: '/atlas/cinema/watchlist', icon: Film },
+    { id: 'cinema-next', title: 'Choose next screening', keywords: 'cinema watchlist', href: '/atlas/cinema/watchlist?choose=1', icon: Film },
+  ]
+  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

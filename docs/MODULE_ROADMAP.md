@@ -21,3 +21,5 @@
 These are potential views over existing records. The roadmap follows the [Atlas Constitution](ATLAS_CONSTITUTION.md) on privacy and attention.
 
 Phase 1 added standalone Library and tested its shared reading repository against historical arcs and ZIP restoration. Next comes production review with the browser backup gate, then Phase 2 extraction one existing world at a time. A library-wide Commonplace search across other media, designed retrospective templates, a binary cover store and virtual scrolling remain later options. Keep the same canonical IDs through subsequent module extractions.
+
+Phase 2A adds Cinema Club on its dedicated development branch. Optional external metadata, a full episode catalogue, and physical-device benchmarking remain later work. Production promotion requires a separate review and a newly verified personal-workspace backup.

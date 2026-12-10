@@ -22,6 +22,7 @@ export const backupSchema = z.object({
     achievements: z.array(schemas.achievements),
     readingGoals: z.array(schemas.readingGoals).default([]),
     commonplace: z.array(schemas.commonplace).default([]),
+    cinemaAwards: z.array(schemas.cinemaAwards).default([]),
     memories: z.array(schemas.memories).default([]),
     domains: z.array(schemas.domains).default([]),
     skills: z.array(schemas.skills).default([]),
@@ -31,11 +32,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3)]),
+  version: z.union([z.literal(2), z.literal(3), z.literal(4)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3
+  version: 1 | 2 | 3 | 4
   exported: string
   data: Data
   pictures?: Picture[]
@@ -85,7 +86,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 3, exported, data, checksums }),
+    JSON.stringify({ version: 4, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -128,7 +129,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (manifest?.version !== 2 && manifest?.version !== 3)
+  if (![2, 3, 4].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -257,8 +258,10 @@ export function validateData(data: Data) {
     )
   )
     throw Error('A commonplace entry references a missing book or chapter.')
-  if (data.watch.some((r) => media.get(r.mediaId)?.arcId !== r.arcId))
+  if (data.watch.some((r) => !media.has(r.mediaId)))
     throw Error('A watch session references a missing title.')
+  if (data.cinemaAwards.some((r) => r.mediaId && !media.has(r.mediaId)))
+    throw Error('A cinema award references a missing title.')
   const domains = new Map(data.domains.map((r) => [r.id, r.arcId]))
   const skills = new Map(data.skills.map((r) => [r.id, r.arcId]))
   if (

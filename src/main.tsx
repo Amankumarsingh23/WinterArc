@@ -9,6 +9,7 @@ import { GlobalCommands } from './atlas/GlobalCommands'
 const Atlas = lazy(() => import('./atlas/Atlas'))
 const WinterArc = lazy(() => import('./modules/winter-arc/WinterArc'))
 const Library = lazy(() => import('./modules/library/Library'))
+const Cinema = lazy(() => import('./modules/cinema/Cinema'))
 
 if (!window.location.hash) {
   window.history.replaceState(window.history.state, '', '#/atlas')
@@ -27,6 +28,7 @@ createRoot(document.getElementById('root')!).render(
       >
         <Routes>
           <Route path="/atlas/library/*" element={<Library />} />
+          <Route path="/atlas/cinema/*" element={<Cinema />} />
           <Route path="/atlas/*" element={<Atlas />} />
           <Route path="/*" element={<WinterArc />} />
         </Routes>

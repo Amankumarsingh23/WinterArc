@@ -1,4 +1,5 @@
 import { saveSession } from '../library/repository'
+import { saveScreening } from '../cinema/repository'
 import { position } from '../library/reading-model'
 import {
   schemas,
@@ -136,7 +137,7 @@ export function series(data: Data, start: string, end: string) {
         : null
       const solved = dsa.has(day) ? dsaStats(dsa.get(day)!).total : null
       const mins = watch.has(day)
-        ? sum(watch.get(day)!.map((r) => r.minutes))
+        ? sum(watch.get(day)!.map((r) => r.minutes ?? 0))
         : null
       const kg = weights.get(day)?.[0]?.kg ?? null
       const window = Array.from(
@@ -252,6 +253,7 @@ export async function saveLog<K extends Log>(
   value: Row<K>,
 ) {
   if (key === 'reading') return saveSession(db, value as Row<'reading'>)
+  if (key === 'watch') return saveScreening(db, value as Row<'watch'>)
   const row = schemas[key].parse(value) as Row<K>
   return db.transaction('rw', db.tables, async () => {
     const previous = await db.rows(key).get(row.id)
@@ -278,11 +280,6 @@ export async function saveLog<K extends Log>(
         throw Error(
           'This problem was already logged. Mark it as a revision to record another practice session.',
         )
-    }
-    if (key === 'watch') {
-      const r = row as Row<'watch'>
-      if ((await db.rows('media').get(r.mediaId))?.arcId !== r.arcId)
-        throw Error('Choose a title from this arc.')
     }
     if (key === 'weight' || key === 'journal' || key === 'dsa') {
       const same = (

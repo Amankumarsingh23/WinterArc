@@ -48,3 +48,24 @@ The first implementation review brought current-arc context ahead of favourites,
 | Observatory  | [Desktop](atlas/home-desktop.png)                | [Mobile](atlas/home-mobile.png)                |
 | Launcher     | [Desktop](atlas/modules-desktop.png)             | [Mobile](atlas/modules-mobile.png)             |
 | Settings     | [Desktop](atlas/settings-desktop.png)            | [Mobile](atlas/settings-mobile.png)            |
+
+## Phase 2A Cinema Club
+
+Cinema black `#191419` and burgundy `#652c3a` frame antique brass and cream ticket paper. Fraunces carries marquee headings and DM Sans carries controls. The local SVG marquee uses brass rules, stage curtains and footlights. The diary uses a perforated film-strip edge. Tickets use cream paper and a brief stamp animation that becomes static with reduced motion.
+
+| Study | Desktop | Mobile | Evaluation |
+| --- | --- | --- | --- |
+| The Marquee | [Desktop](atlas/cinema/marquee-desktop.png) | [Mobile](atlas/cinema/marquee-mobile.png) | Centred theatre artwork establishes the setting. The final Lobby moves the action controls ahead of the illustration to shorten mobile capture. |
+| The Projection Room | [Desktop](atlas/cinema/projection-room-desktop.png) | [Mobile](atlas/cinema/projection-room-mobile.png) | Poster-first browsing gives the collection more presence. The artwork and posting order suit the Archive and reviews, while the Lobby favours quick viewing capture. |
+
+The first visual pass corrected poster and form sizing and eliminated Archive overflow. The second reduced the mobile marquee illustration and tightened the action row, while keeping the capture and resume controls visible. Both studies and the final screens were rendered with fictional records.
+
+| Final screen | Desktop | Mobile |
+| --- | --- | --- |
+| Lobby | [Desktop](atlas/cinema/lobby-desktop.png) | [Mobile](atlas/cinema/lobby-mobile.png) |
+| Film Archive | [Desktop](atlas/cinema/archive-desktop.png) | [Mobile](atlas/cinema/archive-mobile.png) |
+| Title detail | [Desktop](atlas/cinema/title-desktop.png) | [Mobile](atlas/cinema/title-mobile.png) |
+| Next Screening | [Desktop](atlas/cinema/watchlist-desktop.png) | [Mobile](atlas/cinema/watchlist-mobile.png) |
+| Screening Diary | [Desktop](atlas/cinema/diary-desktop.png) | [Mobile](atlas/cinema/diary-mobile.png) |
+| Ticket Collection | [Desktop](atlas/cinema/tickets-desktop.png) | [Mobile](atlas/cinema/tickets-mobile.png) |
+| Analytics | [Desktop](atlas/cinema/analytics-desktop.png) | [Mobile](atlas/cinema/analytics-mobile.png) |
