@@ -5,6 +5,9 @@
   --atlas-muted: #c1b6a3;
   --atlas-gold: #d7b981;
   --atlas-line: #403a31;
+  --atlas-danger: #e2a98f;
+  --atlas-success: #b6c49a;
+  --atlas-info: #a5c7cc;
   --atlas-heading: Fraunces, Georgia, serif;
   color-scheme: dark;
   display: grid;
@@ -118,7 +121,7 @@
 .atlas-mobile-brand {
   display: none;
 }
-.atlas-shell :is(.atlas-switch-button, .atlas-button, .atlas-icon-button) {
+.atlas-shell :is(.atlas-switch-button, .atlas-button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,8 +136,7 @@
   cursor: pointer;
   text-align: center;
 }
-.atlas-shell
-  :is(.atlas-switch-button, .atlas-button-outline, .atlas-icon-button):hover {
+.atlas-shell :is(.atlas-switch-button, .atlas-button-outline):hover {
   background: #393126;
   border-color: #6c5639;
 }
@@ -145,54 +147,6 @@
   color: var(--atlas-muted);
   border-radius: 4px;
   font-size: 11px;
-}
-.atlas-hero {
-  min-height: clamp(390px, 35vw, 470px);
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: center;
-  overflow: hidden;
-  background: #231f19;
-  border: 1px solid #503e2c;
-  border-radius: 17px;
-}
-.atlas-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    #231f19 30%,
-    #231f1960 55%,
-    transparent 78%
-  );
-}
-.atlas-compass {
-  position: absolute;
-  z-index: -2;
-  width: min(64%, 650px);
-  height: 100%;
-  right: 0;
-  top: 0;
-  object-fit: contain;
-}
-.atlas-hero-copy {
-  padding: clamp(29px, 4vw, 67px);
-  width: min(100%, 580px);
-}
-.atlas-hero h1 {
-  font-size: clamp(62px, 7.2vw, 112px);
-  line-height: 0.93;
-  letter-spacing: -0.066em;
-  color: var(--atlas-ivory);
-}
-.atlas-hero p {
-  max-width: 370px;
-  color: var(--atlas-muted);
-  margin-top: 21px;
-  font-size: 16px;
 }
 .atlas-actions {
   display: flex;
@@ -218,8 +172,7 @@
   gap: 10px;
   margin-bottom: 13px;
 }
-.atlas-section h2,
-.atlas-switcher h2 {
+.atlas-section h2 {
   font-size: 25px;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -383,54 +336,6 @@
   height: 16px;
   margin: 0;
 }
-.atlas-switcher {
-  position: fixed;
-  inset: 0;
-  width: min(92vw, 570px);
-  max-height: 80dvh;
-  margin: auto;
-  overflow: auto;
-  color: var(--atlas-ivory);
-  background: var(--atlas-panel);
-  border: 1px solid #66523a;
-  border-radius: 13px;
-  padding: 18px;
-}
-.atlas-switcher::backdrop {
-  background: #0c0b09c4;
-}
-.atlas-switcher-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.atlas-switcher .atlas-search {
-  width: 100%;
-}
-.atlas-switcher-results {
-  display: grid;
-  gap: 2px;
-  margin-top: 12px;
-}
-.atlas-switcher-results a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px;
-  border-radius: 8px;
-}
-.atlas-switcher-results a:hover {
-  background: #393126;
-}
-.atlas-switcher-results a svg:last-child {
-  margin-left: auto;
-}
-.atlas-switcher-results p {
-  padding: 10px;
-  color: var(--atlas-muted);
-}
 @media (max-width: 1120px) {
   .atlas-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -483,38 +388,6 @@
     gap: 3px;
     font-size: 11px;
     padding: 6px;
-  }
-  .atlas-hero {
-    min-height: 475px;
-    align-items: end;
-  }
-  .atlas-hero::after {
-    background: linear-gradient(
-      0deg,
-      #231f19 26%,
-      #231f19bb 47%,
-      transparent 83%
-    );
-  }
-  .atlas-compass {
-    width: 100%;
-    height: 64%;
-    right: 0;
-    top: 0;
-  }
-  .atlas-hero-copy {
-    padding: 21px;
-  }
-  .atlas-hero h1 {
-    font-size: clamp(52px, 10vw, 74px);
-  }
-  .atlas-hero p {
-    margin-top: 14px;
-    font-size: 14px;
-  }
-  .atlas-actions {
-    margin-top: 16px;
-    gap: 8px;
   }
   .atlas-shell .atlas-button {
     padding-inline: 9px;

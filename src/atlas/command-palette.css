@@ -1,0 +1,94 @@
+.atlas-command-dialog {
+  position: fixed;
+  inset: min(13vh, 110px) 0 auto;
+  margin: 0 auto;
+  width: min(92vw, 575px);
+  max-height: 72dvh;
+  padding: 0;
+  background: #24211d;
+  border: 1px solid #6a5639;
+  border-radius: 15px;
+  color: #f5ecda;
+  font:
+    15px/1.5 'DM Sans Variable',
+    system-ui,
+    sans-serif;
+  color-scheme: dark;
+  box-shadow: 0 22px 90px #0008;
+  box-sizing: border-box;
+  overflow: auto;
+}
+.atlas-command-dialog::backdrop {
+  background: #0e0c09bb;
+}
+.atlas-command-top {
+  display: flex;
+  padding: 10px 12px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #574632;
+}
+.atlas-command-top label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  color: #d7b981;
+}
+.atlas-command-top input {
+  width: 100%;
+  min-width: 0;
+  color: #f5ecda;
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  outline: none;
+  font: inherit;
+}
+.atlas-command-top input::placeholder {
+  color: #c1b6a3;
+}
+.atlas-command-top button {
+  background: none;
+  border: 0;
+  color: #f5ecda;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.atlas-command-top:focus-within {
+  box-shadow: inset 0 -1px 0 #d7b981;
+}
+.atlas-command-top button:focus-visible {
+  outline: 2px solid #d7b981;
+}
+.atlas-command-results {
+  max-height: min(48dvh, 330px);
+  overflow: auto;
+  padding: 6px;
+}
+.atlas-command-results > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.atlas-command-results > div span {
+  flex: 1;
+}
+.atlas-command-results svg {
+  flex: none;
+  color: #d7b981;
+}
+.atlas-command-results [aria-selected='true'] {
+  background: #403124;
+}
+.atlas-command-dialog p {
+  padding: 0 14px 13px;
+  margin: 0;
+  color: #c1b6a3;
+}

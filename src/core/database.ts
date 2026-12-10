@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { date } from './dates'
 import { personalSchemas } from './personal-schema'
 import type { Picture } from './attachment-record'
+import { workspaceName } from './workspace-identity'
 
 const text = z.string().max(20000)
 const int = z.number().int().nonnegative()
@@ -174,7 +175,7 @@ export type Data = { [K in Key]: Row<K>[] }
 export const keys = Object.keys(schemas) as Key[]
 export class WinterDB extends Dexie {
   constructor(demo = false) {
-    super(demo ? 'WinterArcDemo' : 'WinterArc')
+    super(workspaceName(demo))
     const tables = {
       arcs: 'id,start',
       books: 'id,arcId',

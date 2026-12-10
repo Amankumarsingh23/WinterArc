@@ -1,0 +1,88 @@
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { ArrowRight, Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { winterArc, type Destination } from './destinations'
+import { ObservatoryArtwork, DeskCompass } from './ObservatoryArtwork'
+import { localSky } from './local-sky'
+import { readResume, resumeDestination } from './resume'
+import './observatory.css'
+
+const ObservatoryContext = lazy(() => import('./ObservatoryContext'))
+
+export function Observatory({
+  items,
+  children,
+}: {
+  items: Destination[]
+  children: ReactNode
+}) {
+  const [now, setNow] = useState(() => new Date())
+  const [resume] = useState(readResume)
+  useEffect(() => {
+    const update = () => setNow(new Date())
+    const timer = window.setInterval(update, 30000)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
+  const { phase, greeting, season } = localSky(now)
+  const candidate = resumeDestination(resume)
+  const previous =
+    candidate && items.some((item) => item.id === candidate.id)
+      ? candidate
+      : null
+  return (
+    <>
+      <section className="observatory" data-sky={phase} data-season={season}>
+        <div className="observatory-copy">
+          <p className="observatory-greeting">
+            {greeting} <span aria-hidden="true">·</span>{' '}
+            <time>
+              {new Intl.DateTimeFormat(undefined, {
+                weekday: 'long',
+                month: 'short',
+                day: 'numeric',
+              }).format(now)}
+            </time>
+          </p>
+          <h1>A life in progress.</h1>
+          <div className="atlas-actions">
+            <Link
+              className="atlas-button atlas-button-primary"
+              to={winterArc.capture}
+            >
+              <Plus size={17} /> Quick capture
+            </Link>
+            <Link
+              className="atlas-button atlas-button-outline"
+              to="/atlas/modules"
+            >
+              Open launcher <ArrowRight size={17} />
+            </Link>
+          </div>
+          {previous && (
+            <Link className="observatory-resume" to={resume}>
+              Continue in {previous.title}
+              <ArrowRight size={15} />
+            </Link>
+          )}
+        </div>
+        <div className="observatory-scene">
+          <ObservatoryArtwork />
+          <DeskCompass />
+        </div>
+      </section>
+      <div className="observatory-desk">
+        <Suspense fallback={children}>
+          <ObservatoryContext
+            showMemories={items.some((item) => item.id === 'memories')}
+          >
+            {children}
+          </ObservatoryContext>
+        </Suspense>
+      </div>
+    </>
+  )
+}

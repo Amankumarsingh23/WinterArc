@@ -1,0 +1,129 @@
+import Dexie from 'dexie'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { usePicture } from '../core/attachments'
+import { pictureKey, type Picture } from '../core/attachment-record'
+import type { Row, WinterDB } from '../core/database'
+import { formatDay } from '../core/date-label'
+import { isDemoWorkspace, workspaceName } from '../core/workspace-identity'
+
+function MemoryNote({
+  db,
+  memory,
+}: {
+  db: Pick<WinterDB, 'pictures'>
+  memory: Row<'memories'>
+}) {
+  const url = usePicture(db, pictureKey('memory', memory.id), true)
+  return (
+    <Link
+      className="observatory-memory"
+      to={'/personal/memories?view=' + encodeURIComponent(memory.id)}
+    >
+      <span className="observatory-photo">
+        {url && <img src={url} alt="" width="120" height="92" loading="lazy" />}
+      </span>
+      <span>
+        <time dateTime={memory.date}>{formatDay(memory.date)}</time>
+        <strong>{memory.caption || 'Daily photograph'}</strong>
+      </span>
+      <ArrowUpRight size={16} aria-hidden="true" />
+    </Link>
+  )
+}
+
+const workspaces = [
+  new Dexie(workspaceName(false)),
+  new Dexie(workspaceName(true)),
+] as const
+
+export default function ObservatoryContext({
+  showMemories,
+  children,
+}: {
+  showMemories: boolean
+  children: React.ReactNode
+}) {
+  const [demo] = useState(isDemoWorkspace)
+  const db = workspaces[Number(demo)]
+  const context = useLiveQuery(async () => {
+    try {
+      if (!db.isOpen()) await db.open()
+      const settings = db.table<Row<'settings'>, string>('settings')
+      const arcs = db.table<Row<'arcs'>, string>('arcs')
+      const memoryTable =
+        showMemories && db.tables.find((table) => table.name === 'memories')
+      const memories = memoryTable
+        ? db.table<Row<'memories'>, string>('memories')
+        : undefined
+      return await db.transaction(
+        'r',
+        memories ? [settings, arcs, memories] : [settings, arcs],
+        async () => {
+          const preferences = await settings.get('preferences')
+          const rows = await arcs.toArray()
+          const arc =
+            rows.find((row) => row.id === preferences?.active) ??
+            rows.find((row) => !row.archived) ??
+            rows[0]
+          if (!arc) return null
+          const recent = await memories
+            ?.where('[arcId+date]')
+            .between([arc.id, Dexie.minKey], [arc.id, Dexie.maxKey], true, true)
+            .reverse()
+            .limit(2)
+            .toArray()
+          return { arc, memories: recent ?? [] }
+        },
+      )
+    } catch {
+      return null
+    }
+  }, [db, showMemories])
+  return (
+    <>
+      {context && (
+        <section
+          className="observatory-arc"
+          aria-label={
+            context.arc.archived ? 'Viewing archived arc' : 'Current arc'
+          }
+        >
+          <span>
+            {demo
+              ? 'Demo workspace'
+              : context.arc.archived
+                ? 'Viewing archived arc'
+                : 'Current arc'}
+          </span>
+          <Link to="/">
+            <strong>{context.arc.name}</strong>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </section>
+      )}
+      {children}
+      {context && context.memories.length > 0 && (
+        <section className="atlas-section observatory-memories">
+          <div className="atlas-section-title">
+            <h2>Recent memories</h2>
+            <Link to="/personal/memories">
+              Memory Wall <ArrowUpRight size={15} />
+            </Link>
+          </div>
+          <div className="observatory-memory-grid">
+            {context.memories.map((memory) => (
+              <MemoryNote
+                key={memory.id}
+                memory={memory}
+                db={{ pictures: db.table<Picture, string>('pictures') }}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}

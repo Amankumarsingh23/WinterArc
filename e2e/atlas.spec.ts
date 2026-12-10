@@ -1,5 +1,7 @@
 import { mkdir } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+test.use({ timezoneId: 'Asia/Kolkata' })
 
 test('Atlas capture uses the existing journal and keeps legacy hash routes working', async ({
   page,
@@ -75,10 +77,19 @@ test('mobile launcher search and preferences persist, including on an offline re
     page.getByRole('link', { name: /Reading library/ }),
   ).toBeVisible()
   await expect(page.getByRole('link', { name: /Time Capsule/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'List', exact: true }).click()
+  await expect(page.locator('.atlas-compact-worlds')).toBeVisible()
+  await page.getByRole('link', { name: /Reading library/ }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Start your arc' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Close dialog' }).click()
+  await page.goto('./#/atlas/modules')
+  await expect(page.locator('.atlas-compact-worlds')).toBeVisible()
   await page.keyboard.press('Control+k')
-  const switcher = page.getByRole('dialog', { name: 'Switch destination' })
-  await expect(switcher.getByRole('searchbox')).toBeFocused()
-  await switcher.getByRole('searchbox').fill('memory')
+  const switcher = page.getByRole('dialog', { name: 'Command palette' })
+  await expect(switcher.getByRole('combobox')).toBeFocused()
+  await switcher.getByRole('combobox').fill('memory')
   await expect(switcher.getByText('No destinations found.')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(switcher).toHaveCount(0)
@@ -102,11 +113,164 @@ test('mobile launcher search and preferences persist, including on an offline re
   ).toBeChecked()
 })
 
+async function seedObservatory(page: Page) {
+  await page.clock.setFixedTime(new Date('2026-12-10T13:30:00Z'))
+  await page.goto('./#/')
+  await page.getByRole('button', { name: 'Start your arc' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Arc name').fill('Fictional Winter Arc')
+  await dialog.getByRole('button', { name: 'Start tracking' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 360
+    canvas.height = 240
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#7c8f9c'
+    ctx.fillRect(0, 0, 360, 240)
+    ctx.fillStyle = '#f3d49a'
+    ctx.beginPath()
+    ctx.arc(254, 75, 27, 0, 2 * Math.PI)
+    ctx.fill()
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = ['#566b62', '#465e61', '#223e40'][i]
+      ctx.beginPath()
+      ctx.moveTo(0, 240)
+      for (let x = 0; x <= 360; x += 6)
+        ctx.lineTo(
+          x,
+          115 +
+            i * 38 +
+            24 * Math.sin(x / 62 + i * 2) +
+            11 * Math.cos(x / 23 + i),
+        )
+      ctx.lineTo(360, 240)
+      ctx.fill()
+    }
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((jpeg) => resolve(jpeg!), 'image/jpeg'),
+    )
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('WinterArc')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(
+          ['settings', 'memories', 'pictures'],
+          'readwrite',
+        )
+        const active = tx.objectStore('settings').get('preferences')
+        active.onsuccess = () => {
+          const id = 'atlas-fictional-memory'
+          const stamp = new Date().toISOString()
+          tx.objectStore('memories').put({
+            id,
+            arcId: active.result.active,
+            created: stamp,
+            updated: stamp,
+            date: '2026-12-09',
+            caption: 'The ridge at dusk',
+            location: '',
+            tags: [],
+            bytes: blob.size * 2,
+          })
+          tx.objectStore('pictures').put({
+            id: 'memory/' + id,
+            image: blob,
+            thumbnail: blob,
+          })
+        }
+        tx.oncomplete = () => resolve()
+        tx.onerror = () => reject(tx.error)
+        tx.onabort = () => reject(tx.error)
+      })
+    } finally {
+      db.close()
+    }
+  })
+  await page.goto('./#/library')
+  await expect(
+    page.getByRole('heading', { name: 'Library', level: 1 }),
+  ).toBeVisible()
+  await page.goto('./#/atlas')
+  await expect(
+    page.getByRole('link', { name: 'Fictional Winter Arc' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: /The ridge at dusk/ }),
+  ).toBeVisible()
+}
+
+test('the observatory follows local time and opens real memory and resume routes from isolated fixtures', async ({
+  page,
+}) => {
+  await seedObservatory(page)
+  await expect(page.locator('.observatory')).toHaveAttribute('data-sky', 'dusk')
+  await expect(page.locator('.observatory')).toHaveAttribute(
+    'data-season',
+    'winter',
+  )
+  await expect(
+    page.getByRole('link', { name: 'Continue in Reading library' }),
+  ).toHaveAttribute('href', '#/library')
+  await expect(page.locator('.observatory-photo img')).toHaveJSProperty(
+    'complete',
+    true,
+  )
+  await page.getByRole('link', { name: /The ridge at dusk/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('The ridge at dusk')
+  await page.clock.setFixedTime(new Date('2026-06-10T00:30:00Z'))
+  await page.goto('./#/atlas')
+  await expect(page.locator('.observatory')).toHaveAttribute('data-sky', 'dawn')
+  await expect(page.locator('.observatory')).toHaveAttribute(
+    'data-season',
+    'summer',
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const compass = page.getByRole('button', { name: 'Align the compass' })
+  await compass.click()
+  await expect(compass).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.compass-needle')).toHaveCSS(
+    'transition-duration',
+    '0s',
+  )
+})
+
+test('global palette keyboard navigation and mobile access route to available commands', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await seedObservatory(page)
+  await page.keyboard.press('Meta+k')
+  const modal = page.getByRole('dialog', { name: 'Command palette' })
+  const search = modal.getByRole('combobox')
+  await expect(search).toHaveAttribute('aria-expanded', 'true')
+  await search.fill('reading')
+  await search.press('ArrowDown')
+  await search.press('ArrowUp')
+  await expect(modal.getByRole('option', { selected: true })).toContainText(
+    'Reading library',
+  )
+  await search.press('Enter')
+  await expect(
+    page.getByRole('heading', { name: 'Library', level: 1 }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByRole('button', { name: 'Command palette' }).click()
+  await expect(search).toBeFocused()
+  await search.fill('quick capture')
+  await search.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'Quick log' })).toBeVisible()
+})
+
 test('Atlas desktop and mobile screenshots', async ({ page }, info) => {
   const dir = process.env.UPDATE_ATLAS_SCREENSHOTS
     ? 'docs/atlas'
     : info.outputPath('screenshots')
   await mkdir(dir, { recursive: true })
+  await seedObservatory(page)
   for (const [mode, width, height] of [
     ['desktop', 1440, 940],
     ['mobile', 390, 844],
@@ -125,6 +289,7 @@ test('Atlas desktop and mobile screenshots', async ({ page }, info) => {
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(width)
       await page.evaluate(() => document.fonts.ready)
+      await page.mouse.move(0, 0)
       await page.screenshot({
         path: dir + '/' + route + '-' + mode + '.png',
         fullPage: true,

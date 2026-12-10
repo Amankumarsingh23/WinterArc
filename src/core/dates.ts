@@ -20,10 +20,4 @@ export function shift(day: string, n: number) {
 }
 export const distance = (first: string, last: string) =>
   Math.round((Date.parse(last) - Date.parse(first)) / 86400000)
-export const formatDay = (
-  day: string,
-  options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' },
-) =>
-  new Intl.DateTimeFormat('en-IN', { ...options, timeZone: 'UTC' }).format(
-    new Date(day + 'T12:00:00Z'),
-  )
+export { formatDay } from './date-label'

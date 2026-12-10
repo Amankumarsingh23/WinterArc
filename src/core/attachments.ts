@@ -54,7 +54,7 @@ export async function processPhoto(file: Blob, id: string): Promise<Picture> {
 }
 
 export function usePicture(
-  db: WinterDB,
+  db: Pick<WinterDB, 'pictures'>,
   id: string | undefined,
   thumbnail: boolean,
 ) {

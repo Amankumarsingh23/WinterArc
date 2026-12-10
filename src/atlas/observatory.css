@@ -1,0 +1,257 @@
+.observatory {
+  --sky-high: #14233b;
+  --sky-low: #39526a;
+  --sky-mountain: #4f6275;
+  --sky-hills: #40595a;
+  --sky-snow: #b6c4c7;
+  --sky-field: #29403d;
+  --sky-trees: #172c2d;
+  --sky-orb: #e9d4ab;
+  --orbit-x: 467px;
+  --orbit-y: 77px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  overflow: hidden;
+  background: #24201b;
+  border: 1px solid #574531;
+  border-radius: 16px;
+  isolation: isolate;
+}
+.observatory[data-sky='dawn'] {
+  --sky-high: #645975;
+  --sky-low: #e4a787;
+  --sky-orb: #ffe1a1;
+  --sky-mountain: #77798b;
+  --sky-hills: #697b6e;
+  --orbit-x: 195px;
+  --orbit-y: 130px;
+}
+.observatory[data-sky='daylight'] {
+  --sky-high: #568298;
+  --sky-low: #b2d0cb;
+  --sky-orb: #ffe7b0;
+  --sky-mountain: #718a96;
+  --sky-hills: #657e69;
+  --orbit-x: 342px;
+  --orbit-y: 66px;
+}
+.observatory[data-sky='dusk'] {
+  --sky-high: #454765;
+  --sky-low: #d18673;
+  --sky-orb: #f9ba81;
+  --sky-mountain: #626482;
+  --sky-hills: #546957;
+  --orbit-x: 446px;
+  --orbit-y: 127px;
+}
+.observatory[data-season='winter'] {
+  --sky-field: #718787;
+  --sky-trees: #274443;
+  --sky-snow: #dfebe4;
+}
+.observatory[data-season='spring'] {
+  --sky-field: #627c59;
+  --sky-trees: #2f5148;
+}
+.observatory[data-season='summer'] {
+  --sky-field: #576742;
+  --sky-trees: #334831;
+}
+.observatory[data-season='autumn'] {
+  --sky-field: #776544;
+  --sky-trees: #453e29;
+  --sky-snow: #b19d83;
+}
+.observatory-copy {
+  align-self: center;
+  padding: clamp(24px, 4vw, 56px);
+}
+.observatory-copy h1 {
+  font-size: clamp(52px, 6.1vw, 99px);
+  line-height: 0.94;
+  letter-spacing: -0.063em;
+  max-width: 560px;
+}
+.observatory-copy .atlas-actions {
+  gap: 8px;
+  margin-top: 23px;
+}
+.observatory-greeting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px !important;
+  color: var(--atlas-gold);
+}
+.observatory-greeting time {
+  color: var(--atlas-muted);
+}
+.observatory-copy .observatory-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--atlas-gold);
+}
+.observatory-copy .observatory-resume:hover {
+  text-decoration: underline;
+}
+.observatory-scene {
+  align-self: center;
+  position: relative;
+  min-width: 0;
+}
+.observatory-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 630 / 365;
+}
+.observatory-orb {
+  transform: translate(var(--orbit-x), var(--orbit-y));
+  transition: transform var(--atlas-motion-special) ease;
+}
+.observatory-stars {
+  transition: opacity var(--atlas-motion-navigation) ease;
+}
+.observatory[data-sky='daylight'] .observatory-stars,
+.observatory:not([data-sky='night']) .observatory-moon {
+  opacity: 0;
+}
+.observatory[data-sky='dawn'] .observatory-stars,
+.observatory[data-sky='dusk'] .observatory-stars {
+  opacity: 0.43;
+}
+.desk-compass {
+  position: absolute;
+  left: 21%;
+  bottom: 4%;
+  width: clamp(44px, 11%, 68px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.desk-compass svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.compass-needle {
+  transform: rotate(-24deg);
+  transform-origin: 45px 43px;
+  transition: transform var(--atlas-motion-special)
+    cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.desk-compass:hover .compass-needle {
+  transform: rotate(-15deg);
+}
+.desk-compass[aria-pressed='true'] .compass-needle {
+  transform: rotate(0);
+}
+.observatory-desk {
+  display: grid;
+  gap: 0 23px;
+}
+.observatory-arc {
+  border-bottom: 1px solid var(--atlas-line);
+  margin-top: 8px;
+  padding: 10px 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.observatory-arc > span {
+  color: var(--atlas-muted);
+  font-size: 13px;
+}
+.observatory-arc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--atlas-gold);
+  overflow-wrap: anywhere;
+}
+.observatory-memory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.observatory-memory {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  background: var(--atlas-panel);
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  padding: 8px 13px 8px 8px;
+  min-height: 66px;
+}
+.observatory-memory:hover {
+  border-color: var(--atlas-gold);
+}
+.observatory-memory strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.observatory-memory time {
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.observatory-photo {
+  display: block;
+  aspect-ratio: 4/3;
+  border: 3px solid #c6ad88;
+  border-radius: 4px;
+  background: #493929;
+  overflow: hidden;
+}
+.observatory-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 980px) {
+  .observatory-copy {
+    padding: 22px;
+  }
+  .observatory-copy h1 {
+    font-size: clamp(48px, 7vw, 67px);
+  }
+}
+@media (max-width: 700px) {
+  .observatory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .observatory-copy {
+    padding: 17px 17px 15px;
+  }
+  .observatory-copy h1 {
+    font-size: clamp(43px, 11vw, 63px);
+    max-width: 560px;
+  }
+  .observatory-copy .atlas-actions {
+    margin-top: 15px;
+  }
+  .observatory-copy .observatory-resume {
+    margin-top: 11px;
+  }
+  .observatory-greeting {
+    margin-bottom: 8px !important;
+    font-size: 13px;
+  }
+  .observatory-memory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

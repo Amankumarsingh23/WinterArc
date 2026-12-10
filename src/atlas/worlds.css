@@ -1,0 +1,187 @@
+.atlas-shell {
+  --atlas-space-1: 4px;
+  --atlas-space-2: 8px;
+  --atlas-space-3: 12px;
+  --atlas-space-4: 16px;
+  --atlas-space-5: 24px;
+  --atlas-space-6: 32px;
+  --atlas-motion-feedback: 100ms;
+  --atlas-motion-hover: 130ms;
+  --atlas-motion-navigation: 200ms;
+  --atlas-motion-special: 420ms;
+}
+.atlas-main > :is(section, .atlas-page-head) {
+  animation: atlas-arrive var(--atlas-motion-navigation) ease-out both;
+}
+@keyframes atlas-arrive {
+  from {
+    opacity: 0.76;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.atlas-shell
+  :is(
+    .atlas-button,
+    .atlas-switch-button,
+    .atlas-destination,
+    .atlas-world,
+    .atlas-view-toggle button
+  ) {
+  transition:
+    background-color var(--atlas-motion-hover),
+    border-color var(--atlas-motion-hover),
+    color var(--atlas-motion-hover),
+    transform var(--atlas-motion-feedback);
+}
+.atlas-shell :is(.atlas-button, .atlas-switch-button):active {
+  transform: translateY(1px);
+}
+.atlas-shell [role='alert'] {
+  border-color: var(--atlas-danger);
+}
+.atlas-launcher-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.atlas-launcher-tools .atlas-search {
+  flex: 0 1 460px;
+}
+.atlas-view-toggle {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  background: var(--atlas-panel);
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+}
+.atlas-view-toggle button {
+  border: 0;
+  color: var(--atlas-muted);
+  background: none;
+  border-radius: 5px;
+  padding: 6px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.atlas-view-toggle button[aria-pressed='true'] {
+  color: var(--atlas-ivory);
+  background: #493829;
+}
+.atlas-compact-worlds {
+  display: grid;
+  gap: 5px;
+}
+.atlas-compact-worlds .atlas-destination {
+  min-height: 58px;
+  padding: 8px 13px;
+}
+.atlas-compact-worlds .atlas-destination-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.atlas-shell .atlas-world {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  overflow: hidden;
+  min-width: 0;
+  background: var(--atlas-panel);
+  border: 1px solid var(--atlas-line);
+  border-radius: 11px;
+  padding-bottom: 13px;
+}
+.atlas-world .world-art {
+  display: block;
+  width: 100%;
+  height: 112px;
+  transition: filter var(--atlas-motion-hover);
+}
+.atlas-world:hover {
+  border-color: var(--atlas-item);
+  background: #2d261e;
+}
+.atlas-world:hover .world-art {
+  filter: saturate(1.15) brightness(1.1);
+}
+.atlas-world-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+}
+.atlas-world-title strong {
+  font: 1.42rem/1.15 var(--atlas-heading);
+  overflow-wrap: anywhere;
+}
+.atlas-world-title svg {
+  color: var(--atlas-item);
+  flex: none;
+}
+.atlas-world small {
+  color: var(--atlas-muted);
+  font-size: 12px;
+  padding: 0 12px;
+}
+.atlas-world-star {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px;
+  box-sizing: content-box;
+  color: #f5db9e;
+  background: #1b1815bd;
+  border-radius: 50%;
+}
+@media (min-width: 1121px) {
+  .atlas-world[data-world='winter']:first-child:not(:only-child) {
+    grid-column: span 2;
+  }
+  .atlas-worlds:has(> [data-world='winter']:first-child:not(:only-child))
+    > :nth-child(-n + 2)
+    .world-art {
+    height: 140px;
+  }
+}
+@media (max-width: 760px) {
+  .atlas-launcher-tools .atlas-search {
+    flex: 1 1 100%;
+  }
+  .atlas-shell .atlas-worlds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atlas-world .world-art {
+    height: 85px;
+  }
+  .atlas-world-title {
+    padding-inline: 8px;
+  }
+  .atlas-world-title strong {
+    font-size: 1.12rem;
+  }
+  .atlas-world small {
+    padding-inline: 8px;
+  }
+  .atlas-favourite-grid .atlas-destination {
+    min-height: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-shell *,
+  .atlas-shell *::before,
+  .atlas-shell *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+  .atlas-shell :is(.atlas-button, .atlas-switch-button):active {
+    transform: none;
+  }
+}

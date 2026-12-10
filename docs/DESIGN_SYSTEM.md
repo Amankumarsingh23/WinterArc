@@ -1,7 +1,37 @@
 # Design system
 
-Atlas uses midnight charcoal (`#191918`), warm ivory (`#f5ecda`) and muted gold (`#d7b981`). Fraunces is used for display headings and DM Sans for everyday interface text. Atlas applies its tokens inside the shell. Winter Arc retains its navy, glacier, mint, and amber theme and its own light-mode and motion preferences.
+## Atlas shell
 
-Use a compact desktop rail and a mobile bottom bar for Atlas navigation. The launcher keeps shortcuts to working destinations within each live module. A favourite moves a destination toward the front of the launcher. Choosing to hide a destination removes its launcher shortcut while existing direct URLs and records stay accessible.
+Midnight charcoal `#191918` is the background, warm ivory `#f5ecda` is the primary text, and muted gold `#d7b981` marks actions and selected states. Raised surfaces use `#22211e`, secondary text uses `#c1b6a3`, and rules use `#403a31`. Keep semantic meaning in labels and iconography alongside colour. Pair Fraunces for editorial headings with DM Sans for interface copy.
 
-Each future module should define its own layout and colour tokens within its route boundary. Share accessible controls, focus handling, date inputs and navigation where the interaction is the same. Keep menus keyboard accessible, check contrast and reduced motion, and use a single main landmark per screen. Validate narrow widths down to 320 CSS pixels.
+Keep a compact desktop rail and mobile bottom bar. Start with a spacing rhythm of 4, 8, 12, 16, 24 and 32 CSS pixels. Use generous working margins on desktop and preserve primary actions at 320 CSS pixels. Each screen should have one main landmark, an unambiguous heading and predictable keyboard order.
+
+## World personalities
+
+Treat palette overrides and illustration as clues to a place. The launcher uses glacier ink for snow and constellations, leaf and timber for reading and the village, rust and paper for photographs and tickets, and amber for letters and archived pages. Winter Arc retains its existing theme and settings. Future worlds should choose layouts appropriate to their material, such as a shelf, a contact sheet or a chronological journal.
+
+Create artwork as local SVG shapes with a sized view box and decorative accessibility semantics. Compass, arch, wood grain and cartographic lines carry the identity. Keep illustrated entrances legible at mobile sizes and offer a compact list using the same destinations, search, favourites, and visibility settings. Use actual workspace records for text and photographs.
+
+## Motion and input
+
+The transition tokens are 100 ms for immediate feedback, 130 ms for hover, 200 ms for navigation and 420 ms for special gestures such as aligning the compass. Use transitions that reverse on interruption. The sky changes with local time and the landscape uses fixed Northern Hemisphere seasons. The sky itself needs no continuous animation.
+
+Respect `prefers-reduced-motion` by eliminating transition durations and providing the final selected state. Use visible focus, keyboard-reachable controls, and native modal focus management. The global command palette supports Ctrl/Cmd+K, arrow-key selection, Enter, Escape, and touch. Favourites and visibility affect both launcher and navigation results. Use concise accessible names and keep commands scoped to implemented routes.
+
+## Phase 0.5 exploration and review
+
+| Direction       | Desktop                                          | Mobile                                         | Evaluation                                                                                                                                                                                                                                                                                          |
+| --------------- | ------------------------------------------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Observatory | [Desktop](atlas/explorations/window-desktop.png) | [Mobile](atlas/explorations/window-mobile.png) | A room and changing view frame the everyday actions. The split layout makes it possible to show the greeting, capture and resume ahead of the illustration on narrow screens. Selected.                                                                                                             |
+| The Field Atlas | [Desktop](atlas/explorations/map-desktop.png)    | [Mobile](atlas/explorations/map-mobile.png)    | A map leads a destination-first composition, with a smaller action strip and named regions. The larger illustration takes space away from workspace context and suggests map navigation that is hard to expose consistently on touch and keyboard. Keep the cartographic character in the branding. |
+
+Both explorations were rendered in Chromium as schematic prototypes using fictional content. Both use small inline vector scenes. The Field Atlas introduces map labels and a larger visual area, while the Observatory leaves the interaction and reading order to regular HTML links.
+
+The first implementation review brought current-arc context ahead of favourites, gave recent memories framed thumbnails, and sized the artwork independently of stored content. A second review widened the Winter Arc entrance artwork for desktop, aligned the first row, and tightened the launcher toolbar across breakpoints.
+
+| Screen       | Desktop                                          | Mobile                                         |
+| ------------ | ------------------------------------------------ | ---------------------------------------------- |
+| Phase 0 home | [Desktop](atlas/explorations/before-desktop.png) | [Mobile](atlas/explorations/before-mobile.png) |
+| Observatory  | [Desktop](atlas/home-desktop.png)                | [Mobile](atlas/home-mobile.png)                |
+| Launcher     | [Desktop](atlas/modules-desktop.png)             | [Mobile](atlas/modules-mobile.png)             |
+| Settings     | [Desktop](atlas/settings-desktop.png)            | [Mobile](atlas/settings-mobile.png)            |

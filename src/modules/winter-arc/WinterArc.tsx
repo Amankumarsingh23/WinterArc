@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { openCommandPalette } from '../../atlas/command-trigger'
 import {
   NavLink,
   Navigate,
@@ -25,6 +26,7 @@ import {
   Settings as Gear,
   ShieldCheck,
   Snowflake,
+  Search,
   Sparkles,
 } from 'lucide-react'
 import './style.css'
@@ -611,6 +613,15 @@ export default function WinterArc() {
       {menu && (
         <Dialog title="More" close={() => setMenu(false)}>
           <nav className="more-nav" aria-label="More destinations">
+            <button
+              className="winter-command"
+              onClick={() => {
+                setMenu(false)
+                openCommandPalette()
+              }}
+            >
+              <Search size={18} /> Command palette <ChevronRight size={16} />
+            </button>
             <NavLink to="/atlas" onClick={() => setMenu(false)}>
               <Compass size={18} /> Atlas home <ChevronRight size={16} />
             </NavLink>

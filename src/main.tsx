@@ -4,6 +4,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/fraunces/latin-400.css'
 import './base.css'
+import { GlobalCommands } from './atlas/GlobalCommands'
 
 const Atlas = lazy(() => import('./atlas/Atlas'))
 const WinterArc = lazy(() => import('./modules/winter-arc/WinterArc'))
@@ -11,6 +12,7 @@ const WinterArc = lazy(() => import('./modules/winter-arc/WinterArc'))
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
+      <GlobalCommands />
       <Suspense
         fallback={
           <p className="route-loading" role="status">

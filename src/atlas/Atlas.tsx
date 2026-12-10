@@ -1,17 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   ArrowDownRight,
-  ArrowRight,
   ArrowUpRight,
   Compass,
   Grid2X2,
   Home,
-  Plus,
   Search,
   Settings,
   Snowflake,
   Star,
-  X,
 } from 'lucide-react'
 import {
   Link,
@@ -33,78 +30,20 @@ import {
   writeLauncherSettings,
   type LauncherSettings,
 } from './launcher-settings'
+import { openCommandPalette } from './command-trigger'
+import { WorldArtwork } from './WorldArtwork'
 import './atlas.css'
+import './worlds.css'
+
+const Observatory = lazy(() =>
+  import('./Observatory').then((module) => ({ default: module.Observatory })),
+)
 
 const navigation = [
   { href: '/atlas', title: 'Home', icon: Home },
   { href: '/atlas/modules', title: 'Launcher', icon: Grid2X2 },
   { href: '/atlas/settings', title: 'Settings', icon: Settings },
 ] as const
-
-function CompassArtwork() {
-  return (
-    <svg className="atlas-compass" viewBox="0 0 560 440" aria-hidden="true">
-      <defs>
-        <radialGradient id="atlas-wash">
-          <stop stopColor="#bb8f54" stopOpacity=".22" />
-          <stop offset="1" stopColor="#bb8f54" stopOpacity="0" />
-        </radialGradient>
-        <pattern
-          id="atlas-grid"
-          width="28"
-          height="28"
-          patternUnits="userSpaceOnUse"
-        >
-          <path
-            d="M28 0H0v28"
-            stroke="#b7a078"
-            strokeOpacity=".13"
-            fill="none"
-          />
-        </pattern>
-      </defs>
-      <rect width="560" height="440" fill="url(#atlas-grid)" />
-      <circle cx="306" cy="221" r="207" fill="url(#atlas-wash)" />
-      <g fill="none" stroke="#b69d71" strokeOpacity=".35">
-        <circle cx="306" cy="221" r="175" strokeDasharray="2 6" />
-        <circle cx="306" cy="221" r="150" />
-        <circle cx="306" cy="221" r="128" />
-        <circle cx="306" cy="221" r="96" />
-        <path d="M306 25v391M110 221h392M166 81l280 280M166 361 446 81" />
-        <path d="M22 305q91-89 201-75t167-79q65-59 159-42M46 339q91-83 190-68t167-67q68-58 153-43M20 373q91-83 218-62t183-59q64-57 136-51" />
-      </g>
-      <g transform="translate(306 221)">
-        <path
-          fill="#dfc18a"
-          d="M0-136 20-20 136 0 20 20 0 136-20 20-136 0-20-20Z"
-        />
-        <path fill="#8c6f49" d="M0-136V0H-136l116-20ZM136 0H0v136l20-116Z" />
-        <path
-          fill="#261f19"
-          d="M0-85 12-12 85 0 12 12 0 85-12 12-85 0-12-12Z"
-        />
-        <path fill="#ecd4a2" d="M0-65 9-9 65 0 9 9 0 65-9 9-65 0-9-9Z" />
-        <circle r="11" fill="#251e17" />
-        <circle r="4" fill="#ecd4a2" />
-        <g
-          fill="#c7af80"
-          fontSize="12"
-          textAnchor="middle"
-          fontFamily="Georgia"
-        >
-          <text y="-156">N</text>
-          <text x="159" y="4">
-            E
-          </text>
-          <text y="169">S</text>
-          <text x="-159" y="4">
-            W
-          </text>
-        </g>
-      </g>
-    </svg>
-  )
-}
 
 function DestinationCard({
   item,
@@ -135,57 +74,37 @@ function DestinationCard({
   )
 }
 
-function AtlasHome({ favourites }: { favourites: Destination[] }) {
+function AtlasHome({
+  favourites,
+  items,
+}: {
+  favourites: Destination[]
+  items: Destination[]
+}) {
   return (
-    <>
-      <section className="atlas-hero">
-        <CompassArtwork />
-        <div className="atlas-hero-copy">
-          <h1>
-            A life in
-            <br />
-            progress.
-          </h1>
-          <p>
-            A home for the things you do, the ideas you keep, and the days you
-            want to remember.
-          </p>
-          <div className="atlas-actions">
-            <Link
-              className="atlas-button atlas-button-primary"
-              to="/atlas/modules"
-            >
-              Open the launcher <ArrowRight size={17} />
-            </Link>
-            <Link
-              className="atlas-button atlas-button-outline"
-              to={winterArc.capture}
-            >
-              <Plus size={17} /> Quick capture
+    <Suspense fallback={<p role="status">Opening the observatory…</p>}>
+      <Observatory items={items}>
+        <section className="atlas-section">
+          <div className="atlas-section-title">
+            <h2>Favourites</h2>
+            <Link to="/atlas/settings">
+              Manage favourites <ArrowUpRight size={15} />
             </Link>
           </div>
-        </div>
-      </section>
-      <section className="atlas-section">
-        <div className="atlas-section-title">
-          <h2>Favourites</h2>
-          <Link to="/atlas/settings">
-            Manage favourites <ArrowUpRight size={15} />
-          </Link>
-        </div>
-        {favourites.length ? (
-          <div className="atlas-grid">
-            {favourites.map((item) => (
-              <DestinationCard key={item.id} item={item} favourite />
-            ))}
-          </div>
-        ) : (
-          <p className="atlas-empty">
-            Choose favourites in Settings for one-tap access.
-          </p>
-        )}
-      </section>
-    </>
+          {favourites.length ? (
+            <div className="atlas-grid atlas-favourite-grid">
+              {favourites.map((item) => (
+                <DestinationCard key={item.id} item={item} favourite />
+              ))}
+            </div>
+          ) : (
+            <p className="atlas-empty">
+              Choose favourites in Settings for one-tap access.
+            </p>
+          )}
+        </section>
+      </Observatory>
+    </Suspense>
   )
 }
 
@@ -197,6 +116,24 @@ function Launcher({
   settings: LauncherSettings
 }) {
   const [query, setQuery] = useState('')
+  const [compact, setCompact] = useState(() => {
+    try {
+      return localStorage.getItem('atlas.launcher.presentation') === 'list'
+    } catch {
+      return false
+    }
+  })
+  function showList(value: boolean) {
+    setCompact(value)
+    try {
+      localStorage.setItem(
+        'atlas.launcher.presentation',
+        value ? 'list' : 'art',
+      )
+    } catch {
+      /* The current view still works. */
+    }
+  }
   const matches = items.filter((item) =>
     matchesSearch(query, [item.title, item.description]),
   )
@@ -206,16 +143,26 @@ function Launcher({
         <h1>Launcher</h1>
         <p>Open a destination in your Winter Arc workspace.</p>
       </header>
-      <label className="atlas-search">
-        <Search aria-hidden="true" size={18} />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          type="search"
-          placeholder="Find a destination"
-          aria-label="Find a destination"
-        />
-      </label>
+      <div className="atlas-launcher-tools">
+        <label className="atlas-search">
+          <Search aria-hidden="true" size={18} />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            type="search"
+            placeholder="Find a destination"
+            aria-label="Find a destination"
+          />
+        </label>
+        <div className="atlas-view-toggle" aria-label="Launcher view">
+          <button aria-pressed={!compact} onClick={() => showList(false)}>
+            Illustrated
+          </button>
+          <button aria-pressed={compact} onClick={() => showList(true)}>
+            List
+          </button>
+        </div>
+      </div>
       <section className="atlas-section">
         <div className="atlas-section-title">
           <h2>Winter Arc</h2>
@@ -224,14 +171,41 @@ function Launcher({
           </Link>
         </div>
         {matches.length ? (
-          <div className="atlas-grid">
-            {matches.map((item) => (
-              <DestinationCard
-                key={item.id}
-                item={item}
-                favourite={settings.favourites.includes(item.id)}
-              />
-            ))}
+          <div
+            className={
+              compact ? 'atlas-compact-worlds' : 'atlas-grid atlas-worlds'
+            }
+          >
+            {matches.map((item) =>
+              compact ? (
+                <DestinationCard
+                  key={item.id}
+                  item={item}
+                  favourite={settings.favourites.includes(item.id)}
+                />
+              ) : (
+                <Link
+                  key={item.id}
+                  to={item.href}
+                  className={'atlas-world atlas-' + item.tone}
+                  data-world={item.id}
+                >
+                  <WorldArtwork id={item.id} />
+                  <span className="atlas-world-title">
+                    <strong>{item.title}</strong>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </span>
+                  <small>{item.description}</small>
+                  {settings.favourites.includes(item.id) && (
+                    <Star
+                      className="atlas-world-star"
+                      size={15}
+                      aria-label="Favourite"
+                    />
+                  )}
+                </Link>
+              ),
+            )}
           </div>
         ) : (
           <p className="atlas-empty">
@@ -300,94 +274,13 @@ function AtlasSettings({
   )
 }
 
-function Switcher({
-  items,
-  close,
-}: {
-  items: Destination[]
-  close: () => void
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const search = useRef<HTMLInputElement>(null)
-  const [query, setQuery] = useState('')
-  const matches = items.filter((item) =>
-    matchesSearch(query, [item.title, item.description]),
-  )
-  useEffect(() => {
-    const dialog = ref.current!
-    dialog.showModal()
-    search.current?.focus()
-    return () => dialog.close()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      className="atlas-switcher"
-      aria-label="Switch destination"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          event.preventDefault()
-          close()
-        }
-      }}
-      onCancel={(e) => {
-        e.preventDefault()
-        close()
-      }}
-    >
-      <div className="atlas-switcher-head">
-        <h2>Switch destination</h2>
-        <button
-          className="atlas-icon-button"
-          aria-label="Close switcher"
-          onClick={close}
-        >
-          <X size={20} />
-        </button>
-      </div>
-      <label className="atlas-search">
-        <Search size={18} />
-        <input
-          type="search"
-          aria-label="Search destinations"
-          placeholder="Search destinations"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          ref={search}
-        />
-      </label>
-      <div className="atlas-switcher-results">
-        {matches.map((item) => (
-          <Link to={item.href} key={item.id} onClick={close}>
-            <item.icon size={17} />
-            {item.title}
-            <ArrowUpRight size={16} />
-          </Link>
-        ))}
-        {!matches.length && <p>No destinations found.</p>}
-      </div>
-    </dialog>
-  )
-}
-
 export default function Atlas() {
   const [settings, setSettings] = useState(readLauncherSettings)
-  const [switching, setSwitching] = useState(false)
   const [warning, setWarning] = useState('')
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setSwitching((value) => !value)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
   const items = destinations
     .filter((item) => !settings.hidden.includes(item.id))
     .sort(
@@ -442,11 +335,8 @@ export default function Atlas() {
           <Link className="atlas-mobile-brand" to="/atlas">
             <Compass size={22} /> Atlas
           </Link>
-          <button
-            className="atlas-switch-button"
-            onClick={() => setSwitching(true)}
-          >
-            <Search size={17} /> Switch destination <kbd>Ctrl K</kbd>
+          <button className="atlas-switch-button" onClick={openCommandPalette}>
+            <Search size={17} /> Command palette <kbd>Ctrl / &#8984; K</kbd>
           </button>
         </header>
         {warning && (
@@ -459,6 +349,7 @@ export default function Atlas() {
             index
             element={
               <AtlasHome
+                items={items}
                 favourites={items.filter((item) =>
                   settings.favourites.includes(item.id),
                 )}
@@ -476,9 +367,6 @@ export default function Atlas() {
           <Route path="*" element={<Navigate to="/atlas" replace />} />
         </Routes>
       </main>
-      {switching && (
-        <Switcher items={items} close={() => setSwitching(false)} />
-      )}
     </div>
   )
 }

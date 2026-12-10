@@ -33,6 +33,18 @@ Lint, type checking, all 14 Vitest tests, all 10 Chromium journeys and the produ
 
 The Atlas route's shared entry and route dependencies total about 91 kB of gzipped JavaScript. The largest generated chunk is the lazy chart bundle at about 459 kB minified and 129 kB gzip. These are build sizes. Device latency and very large workspace behaviour remain to be measured.
 
+## Phase 0.5
+
+The Observatory route shows the locally selected arc and up to two memory thumbnails from that arc. Its optional read bundle opens existing workspace tables through Dexie without registering a schema upgrade. The command palette is a lazy global extension of quick switching. The illustrated launcher is a projection of existing destinations. Resume paths and launcher presentation preferences are device-local.
+
+### Phase 0.5 measurements
+
+The initial Observatory route requested 399,338 bytes of JavaScript, or 129,434 bytes when gzip-compressed per asset, including its deferred workspace reader. The art ships as inline SVG with no standalone illustration requests. The two artwork source files total 16,019 bytes, or 5,085 bytes compressed separately.
+
+Three cold local Chromium runs used Pixel 7 emulation at 412 CSS pixels, 4× CPU slowdown, 40 ms network latency, and 1.6 Mbps download. Median first contentful paint was 0.80 s, and the home heading became visible after a median 1.26 s. The median launcher click-to-visible-heading time was 0.49 s, including Playwright input and visibility sampling. The largest initial layout shift sum was 0.00054 in the empty workspace, with no horizontal overflow. Real-device latency and performance in large populated workspaces remain unmeasured. Separate browser journeys covered populated fixtures and the 320 px launcher.
+
+Phase 0.5 passed lint, type checking, 27 unit and integration tests, all 12 Chromium journeys, and the production build. Package manifests and lockfiles are unchanged.
+
 ## Proposed verification and budgets
 
 - Keep Atlas startup below 150 KiB gzipped JavaScript including its shared vendor code. Load module code and charts on demand. Track each initial route separately and treat existing Winter Arc chunk sizes as a baseline to improve.

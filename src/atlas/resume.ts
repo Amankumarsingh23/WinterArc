@@ -1,0 +1,31 @@
+import { destinations } from './destinations'
+import { isDemoWorkspace } from '../core/workspace-identity'
+
+export function resumeDestination(path: string) {
+  return destinations.find(
+    (item) =>
+      item.href === path ||
+      (item.id === 'library' && /^\/library\/[a-z0-9-]+$/i.test(path)),
+  )
+}
+
+function resumeKey() {
+  return isDemoWorkspace() ? 'atlas.resume.demo' : 'atlas.resume.personal'
+}
+
+export function enterDestination(path: string) {
+  if (!resumeDestination(path)) return
+  try {
+    localStorage.setItem(resumeKey(), path)
+  } catch {
+    /* Browser storage is optional for navigation. */
+  }
+}
+
+export function readResume() {
+  try {
+    return localStorage.getItem(resumeKey()) ?? ''
+  } catch {
+    return ''
+  }
+}
