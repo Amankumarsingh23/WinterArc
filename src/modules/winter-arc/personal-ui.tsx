@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Camera, Compass, Mail, Mountain } from 'lucide-react'
 import type { Data, WinterDB } from './model'
-import { usePicture } from './pictures'
+import { usePicture } from '../../core/attachments'
 
 export type PersonalProps = {
   db: WinterDB

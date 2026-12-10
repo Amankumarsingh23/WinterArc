@@ -7,7 +7,7 @@ import {
   readBackup,
   restore,
   type Backup,
-} from './backup'
+} from '../../core/backup'
 import { catalogFields, Dialog, EditForm } from './forms'
 import {
   formatDay,

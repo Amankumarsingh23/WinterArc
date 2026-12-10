@@ -6,6 +6,14 @@ A little better every day. Winter Arc is a local-first journal for reading, DSA 
 
 ![Desktop Today dashboard in the isolated demo workspace](docs/desktop.png)
 
+## Atlas Phase 0 development
+
+The `atlas-foundation` branch adds the Atlas home at `#/atlas`, plus a launcher, quick capture and launcher settings. Run the app locally and open `#/atlas`, or choose **Atlas home** from Winter Arc. The production link above still opens Winter Arc on `main`.
+
+[Vision](docs/ATLAS_VISION.md) · [Audit and architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) · [Migration plan](docs/MIGRATION_PLAN.md) · [Roadmap](docs/MODULE_ROADMAP.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Privacy and backups](docs/PRIVACY_AND_BACKUPS.md)
+
+[Atlas desktop](docs/atlas/home-desktop.png) · [Atlas mobile](docs/atlas/home-mobile.png)
+
 ## What you can track
 
 - **Library** — Technical and literature books, chapter checklists, session history, pace and progress. “From” is the last page already finished, so going from 20 to 35 records 15 pages. Page 0 is before the first page. Manual counts track rereading effort independently of the furthest page reached.

@@ -12,13 +12,14 @@ import {
   type Row,
 } from './model'
 import { letterStage } from './personal-data'
-import { processPhoto } from './pictures'
+import { pictureKey } from '../../core/attachment-record'
+import { processPhoto } from '../../core/attachments'
 import { Photo, useAction, type PersonalProps } from './personal-ui'
 import { PageHead } from './screens'
 
 type Letter = Row<'letters'>
 const stages = ['Drafts', 'Sealed', 'Ready to open', 'Opened'] as const
-const attachmentId = (id: string) => 'letter/' + id
+const attachmentId = (id: string) => pictureKey('letter', id)
 const countdown = (today: string, opening: string) => {
   const days = distance(today, opening)
   return 'Opens in ' + days + (days === 1 ? ' day' : ' days')

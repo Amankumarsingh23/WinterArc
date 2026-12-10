@@ -1,0 +1,17 @@
+# Privacy and backups
+
+Winter Arc stores personal records and attachments in IndexedDB at the hosting origin, inside the browser profile that created them. The repository and development environment contain code and fictional fixtures. They cannot inspect or back up the actual browser workspace.
+
+## Export a complete backup from production
+
+1. Open [Winter Arc](https://amankumarsingh23.github.io/WinterArc/) using the same browser, profile and device where you normally record data.
+2. If the demo banner appears, choose **Exit demo**. Check that your own arc and familiar records are visible.
+3. Open **Settings** from the sidebar or under **More** on mobile. In **Data and privacy**, choose **Export backup**. This exports the complete current workspace, including archived arcs and attachment files. CSV downloads cover selected record types and are intended for analysis.
+4. Confirm the download completed and locate the dated `winter-arc-backup-YYYY-MM-DD.zip` file. Check that **Last backup** has updated. Keep a second copy in a private location. Repeat from any other device or browser profile that holds separate records.
+5. To validate the export in the original workspace, select that file through **Import backup**, wait for **Review backup import**, and check the displayed counts. Close the review dialog before choosing a merge or replace action. For a full restore rehearsal, use a separate browser profile, start a temporary arc there, then import and explicitly confirm **Replace** in that isolated profile. Check representative records and photographs before confirming the backup is ready.
+
+The ZIP includes private photographs, letter bodies, reflections, and other activity records. Sealing limits in-app visibility by local date. Browser storage and the exported archive contain readable letter content. Keep backups off public repositories and shared folders.
+
+The Phase 0 launcher uses device-local visibility and favourite settings. Personal records, module settings and attachments continue to travel via the workspace backup. The launcher settings are excluded from that ZIP.
+
+The production migration gate requires user confirmation of a complete backup and review of the migration plan. Test restores use fictional databases only.

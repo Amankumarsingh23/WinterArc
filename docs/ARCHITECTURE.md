@@ -1,0 +1,40 @@
+# Atlas architecture and baseline audit
+
+## Baseline
+
+Commit `97da06cbbbe9567a6aaf565f77a9d7a1d21a1eb8` on `main`. Repository [WinterArc](https://github.com/Amankumarsingh23/WinterArc) deploys to [GitHub Pages](https://amankumarsingh23.github.io/WinterArc/) via `.github/workflows/pages.yml`. The workflow checks Node 24 builds and runs ESLint, TypeScript, Vitest and Playwright before publishing from `main`. Vite PWA precaches the application shell, routes and local fonts. Routes use a hash router under `/WinterArc/`. The installed PWA name, manifest identity and service worker scope are preserved during this phase.
+
+The stack is React 19, React Router 7, TypeScript 5.9, Vite 8, Dexie 4, Zod 4, Tailwind CSS 4, Recharts, Lucide, local fonts and fflate. Vitest and fake-indexeddb exercise storage logic. Playwright exercises the real browser with isolated contexts.
+
+Implemented at baseline:
+
+- Today, era management and archives, quick logging, reading catalogue and chapters, DSA, entertainment, nightly weight, journal and general activities.
+- Timeline history and calendar, Insights, existing badges and cabin, Winter Wrapped exports, demo isolation and preferences.
+- Memory Wall with local photo processing, calendar, slideshow and collage export. Skill graph with starter topics, status history and reading links. Future letters with reflections. Village with permanent arc-scoped milestones and postcard export.
+- Backup ZIP v2 holds a JSON manifest and separately validated JPEG attachments. JSON v1 imports remain available. Merge keeps existing matching records, and confirmed Replace restores a full workspace in one transaction. CSV and recaps are partial exports.
+
+Baseline verification passed lint, type checking, 13 Vitest tests, seven Chromium journeys and the production build. The largest generated JavaScript chunk was 564 kB minified, or 176 kB gzip, and triggered Vite's size warning.
+
+The existing application did not provide a standalone launcher, lifetime catalogue, general-purpose cross-module search, or any of the other proposed Atlas modules. Camera capture depends on the device and browser. The letter lock is an app interaction driven by local date. ZIP imports and exports assemble archives in memory. Winter Arc queries a full metadata snapshot before scoping records to an arc. Dense history and very large archives merit separate performance work.
+
+## Foundation
+
+`src/main.tsx` owns the hash router and lazy top-level module boundaries. `src/atlas` owns the personal home, launcher, shared navigation and device-local launcher preferences. Winter Arc keeps its pages, business logic, its workspace repository and record operations, and visual treatment under `src/modules/winter-arc`. Its established deep links remain valid. The root remains Today. `#/atlas` is the Atlas home, `#/atlas/settings` holds launcher controls, and the existing `#/settings` owns workspace preferences, arcs and backups.
+
+Core services cover schema and DB transactions, IDs and record stamps, local dates, shared relationships, workspace settings, binary attachment processing, backup/import/export, lightweight text search, timeline ordering and analytics primitives. Only one module is live. Capture routes to its existing quick log and uses its existing writes and validation. Type and schema boundaries are shared so a later module can query the same records without copying them.
+
+Future modules should expose a route and explicit repository operations. Timeline contributors should project typed events from their own records. Use the source module, source entity ID, event kind, date in the configured zone and an optional era reference. Derive event identity from the source record so it stays stable. Expose display metadata appropriate for the timeline. Sealed letter bodies and private attachments stay in their owner. Introduce a shared timeline index only when indexed queries over source records are insufficient.
+
+Possible synchronization can later use stable IDs, timestamps and explicit ownership. Conflict tracking, deletion tombstones, authentication and network transport are outside Phase 0.
+
+## Phase 0 verification
+
+Lint, type checking, all 14 Vitest tests, all 10 Chromium journeys and the production build passed. The browser suite was verified with one worker and a 90-second timeout to account for local runner contention. A legacy navigation race found in that suite was fixed by completing catalogue redirects before background achievement updates.
+
+The Atlas route's shared entry and route dependencies total about 91 kB of gzipped JavaScript. The largest generated chunk is the lazy chart bundle at about 459 kB minified and 129 kB gzip. These are build sizes. Device latency and very large workspace behaviour remain to be measured.
+
+## Proposed verification and budgets
+
+- Keep Atlas startup below 150 KiB gzipped JavaScript including its shared vendor code. Load module code and charts on demand. Track each initial route separately and treat existing Winter Arc chunk sizes as a baseline to improve.
+- Target a local home or launcher transition within 100 ms after load and a useful initial render within 2.5 seconds on a mid-range mobile device. Add representative large fictional workspaces before treating either goal as a release gate.
+- Keep schema, restore, route compatibility, navigation and offline tests in regression coverage. Measure desktop and mobile layouts, verify reduced motion, and inspect exported builds under the repository path.

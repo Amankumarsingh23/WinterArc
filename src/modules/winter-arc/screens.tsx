@@ -40,7 +40,9 @@ import {
 } from './model'
 import { Chart, Cabin, Heatmap, ShelfArt } from './visuals'
 import { labels, type Editor } from './forms'
-import { download } from './backup'
+import { pictureKey } from '../../core/attachment-record'
+import { newestFirst } from '../../core/timeline'
+import { download } from '../../core/backup'
 import { useRef } from 'react'
 import { Camera } from 'lucide-react'
 import { Photo, useAction } from './personal-ui'
@@ -269,7 +271,7 @@ export function Today({
           >
             <Photo
               db={db}
-              id={'memory/' + photo.id}
+              id={pictureKey('memory', photo.id)}
               alt={photo.caption || 'Today’s photograph'}
               thumb
             />
@@ -973,11 +975,7 @@ function History({
         .filter((row) => row.date >= from && row.date <= to)
         .map((row) => ({ key, row })),
     )
-    .sort(
-      (a, b) =>
-        b.row.date.localeCompare(a.row.date) ||
-        b.row.created.localeCompare(a.row.created),
-    )
+    .sort((a, b) => newestFirst(a.row, b.row))
   return (
     <section className="panel dashboard-panel history">
       <h2>{title}</h2>
@@ -1342,7 +1340,7 @@ export function Insights({ data, arc, today, onDay, db }: ScreenProps) {
     }
     let nextY = contentHeight + 520
     if (photo && db) {
-      const entry = await db.pictures.get('memory/' + photo.id)
+      const entry = await db.pictures.get(pictureKey('memory', photo.id))
       if (!entry) throw Error('The selected photograph is unavailable.')
       const bitmap = await createImageBitmap(entry.image)
       const scale = Math.min(928 / bitmap.width, 335 / bitmap.height)

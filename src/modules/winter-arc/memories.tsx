@@ -9,11 +9,13 @@ import {
   schemas,
   stampRow,
 } from './model'
-import { exportCollage, processPhoto } from './pictures'
+import { exportCollage } from './pictures'
+import { processPhoto } from '../../core/attachments'
+import { pictureKey } from '../../core/attachment-record'
 import { Photo, useAction, type PersonalProps } from './personal-ui'
 import { PageHead } from './screens'
 
-const photoId = (id: string) => 'memory/' + id
+const photoId = (id: string) => pictureKey('memory', id)
 
 export function Memories(props: PersonalProps) {
   const { db, data, today } = props

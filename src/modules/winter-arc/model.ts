@@ -1,177 +1,29 @@
-import Dexie, { type Table } from 'dexie'
-import { z } from 'zod'
+import {
+  schemas,
+  type Data,
+  type Row,
+  type WinterDB,
+} from '../../core/database'
+import { distance, shift } from '../../core/dates'
+import { stampRow } from '../../core/identity'
+import { sum } from '../../core/analytics'
+import { problemKey, scope } from '../../core/relationships'
 import { villageProgress } from './village-data'
-import { personalSchemas, type Picture } from './personal-data'
 
-export const date = z.iso.date()
-const text = z.string().max(20000)
-const int = z.number().int().nonnegative()
-const positive = int.min(1)
-const rating = z.number().min(0).max(10).optional()
-const stamp = {
-  id: z.string().min(1),
-  created: z.iso.datetime(),
-  updated: z.iso.datetime(),
-}
-const owned = { ...stamp, arcId: z.string().min(1) }
-const entry = { ...owned, date, notes: text.optional() }
-export const schemas = {
-  ...personalSchemas,
-  arcs: z
-    .object({
-      ...stamp,
-      name: text.min(1),
-      start: date,
-      end: date.optional(),
-      archived: z.boolean(),
-    })
-    .refine((a) => !a.end || a.end >= a.start),
-  books: z
-    .object({
-      ...owned,
-      title: text.min(1),
-      author: text,
-      category: z.enum(['Technical', 'Literature']),
-      edition: text.optional(),
-      total: positive,
-      starting: int,
-      current: int,
-      start: date,
-      completed: date.optional(),
-      status: z.enum(['Planned', 'Reading', 'Paused', 'Completed']),
-      image: z
-        .string()
-        .max(2500000)
-        .regex(/^data:image\/(png|jpeg|webp|gif);base64,/)
-        .optional(),
-      description: text.optional(),
-      rating,
-      notes: text.optional(),
-    })
-    .refine((b) => b.starting <= b.current && b.current <= b.total),
-  chapters: z
-    .object({
-      ...owned,
-      bookId: z.string(),
-      title: text.min(1),
-      number: positive,
-      first: positive,
-      last: positive,
-    })
-    .refine((c) => c.first <= c.last),
-  reading: z.object({
-    ...entry,
-    bookId: z.string(),
-    from: int,
-    to: int,
-    pages: int,
-    chapters: z.array(z.string()),
-    minutes: int.optional(),
-    concepts: text.optional(),
-  }),
-  dsa: z
-    .object({
-      ...entry,
-      mode: z.enum(['Quick', 'Detailed']),
-      count: int.optional(),
-      topic: text.optional(),
-      easy: int.optional(),
-      medium: int.optional(),
-      hard: int.optional(),
-      minutes: int.optional(),
-      title: text.optional(),
-      platform: text.optional(),
-      url: z.url({ protocol: /^https?$/ }).optional(),
-      difficulty: z.enum(['Easy', 'Medium', 'Hard']).optional(),
-      revision: z.boolean().optional(),
-    })
-    .superRefine((r, ctx) => {
-      if (
-        r.mode === 'Quick' &&
-        (r.count === undefined ||
-          (r.easy ?? 0) + (r.medium ?? 0) + (r.hard ?? 0) > r.count)
-      )
-        ctx.addIssue({
-          code: 'custom',
-          message: 'Difficulty totals must fit within the daily total.',
-        })
-      if (r.mode === 'Detailed' && !r.title)
-        ctx.addIssue({ code: 'custom', message: 'Enter a problem name.' })
-    }),
-  media: z.object({
-    ...owned,
-    title: text.min(1),
-    type: z.enum([
-      'Movie',
-      'TV series',
-      'Web series',
-      'Anime',
-      'Documentary',
-      'Other',
-    ]),
-    year: positive.optional(),
-    status: z.enum(['Watchlist', 'Watching', 'Completed', 'Dropped']),
-    total: positive.optional(),
-    season: positive.optional(),
-    episode: int.optional(),
-    image: z
-      .string()
-      .max(2500000)
-      .regex(/^data:image\/(png|jpeg|webp|gif);base64,/)
-      .optional(),
-    rating,
-    review: text.optional(),
-    completed: date.optional(),
-  }),
-  watch: z.object({
-    ...entry,
-    mediaId: z.string(),
-    episodes: z.number().nonnegative().optional(),
-    season: positive.optional(),
-    episode: text.optional(),
-    minutes: int,
-  }),
-  weight: z.object({
-    ...entry,
-    kg: z.number().positive().max(1000),
-    time: z.iso.time().optional(),
-  }),
-  journal: z.object({
-    ...entry,
-    mood: z.enum(['', 'Bright', 'Calm', 'Neutral', 'Low', 'Heavy']),
-    moment: text.optional(),
-  }),
-  activities: z.object({ ...entry, title: text.min(1) }),
-  settings: z.object({
-    ...stamp,
-    id: z.literal('preferences'),
-    name: text,
-    zone: z.string().refine((zone) => {
-      try {
-        new Intl.DateTimeFormat('en', { timeZone: zone })
-        return true
-      } catch {
-        return false
-      }
-    }),
-    theme: z.enum(['Dark', 'Light']),
-    animation: z.boolean(),
-    active: z.string().optional(),
-    daily: int.optional(),
-    weekly: int.optional(),
-    target: z.number().positive().optional(),
-    lastBackup: z.iso.datetime().optional(),
-  }),
-  achievements: z.object({
-    ...owned,
-    unlocked: z.array(z.string()),
-    cabin: int,
-  }),
-}
-export type Key = keyof typeof schemas
-export type Row<K extends Key> = z.infer<(typeof schemas)[K]>
-export type Data = { [K in Key]: Row<K>[] }
-export const keys = Object.keys(schemas) as Key[]
+export {
+  schemas,
+  keys,
+  WinterDB,
+  type Data,
+  type Row,
+  type Key,
+} from '../../core/database'
+export { date, distance, formatDay, localDay, shift } from '../../core/dates'
+export { stampRow, newId } from '../../core/identity'
+export { preferences } from '../../core/settings'
+export { sum } from '../../core/analytics'
+export { problemKey, scope } from '../../core/relationships'
+
 export const logs = [
   'reading',
   'dsa',
@@ -181,115 +33,7 @@ export const logs = [
   'activities',
 ] as const
 export type Log = (typeof logs)[number]
-export const newId = () => crypto.randomUUID()
-export function stampRow(
-  id: string = newId(),
-  created = new Date().toISOString(),
-) {
-  return { id, created, updated: new Date().toISOString() }
-}
-export function preferences(): Row<'settings'> {
-  return {
-    ...stampRow('preferences'),
-    id: 'preferences',
-    name: '',
-    zone: 'Asia/Kolkata',
-    theme: 'Dark',
-    animation: true,
-  }
-}
-export class WinterDB extends Dexie {
-  constructor(demo = false) {
-    super(demo ? 'WinterArcDemo' : 'WinterArc')
-    const tables = {
-      arcs: 'id,start',
-      books: 'id,arcId',
-      chapters: 'id,arcId,bookId',
-      reading: 'id,arcId,date,bookId',
-      dsa: 'id,arcId,date',
-      media: 'id,arcId',
-      watch: 'id,arcId,date,mediaId',
-      weight: 'id,arcId,date',
-      journal: 'id,arcId,date',
-      activities: 'id,arcId,date',
-      settings: 'id',
-      achievements: 'id,arcId',
-    }
-    this.version(1).stores(tables)
-    this.version(2).stores({
-      ...tables,
-      reading: 'id,arcId,date,bookId,[arcId+date]',
-      watch: 'id,arcId,date,mediaId,[arcId+date]',
-    })
-    this.version(3).stores({
-      memories: 'id,arcId,&[arcId+date]',
-      pictures: 'id',
-      domains: 'id,arcId',
-      skills: 'id,arcId,domainId',
-      learning: 'id,arcId,skillId',
-      letters: 'id,arcId',
-      village: 'id,arcId,&[arcId+milestone]',
-    })
-  }
-  get pictures(): Table<Picture, string> {
-    return this.table('pictures')
-  }
-  rows<K extends Key>(key: K): Table<Row<K>, string> {
-    return this.table(key)
-  }
-  async snapshot(): Promise<Data> {
-    return this.transaction(
-      'r',
-      this.tables,
-      async () =>
-        Object.fromEntries(
-          await Promise.all(
-            keys.map(async (k) => [k, await this.rows(k).toArray()]),
-          ),
-        ) as Data,
-    )
-  }
-}
-export function localDay(zone: string, now = new Date()) {
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: zone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(now)
-  return ['year', 'month', 'day']
-    .map((type) => parts.find((part) => part.type === type)?.value)
-    .join('-')
-}
-export function shift(day: string, n: number) {
-  const d = new Date(day + 'T12:00:00Z')
-  d.setUTCDate(d.getUTCDate() + n)
-  return d.toISOString().slice(0, 10)
-}
-export const distance = (first: string, last: string) =>
-  Math.round((Date.parse(last) - Date.parse(first)) / 86400000)
 export const pageCount = (from: number, to: number) => Math.max(0, to - from)
-export const formatDay = (
-  day: string,
-  options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' },
-) =>
-  new Intl.DateTimeFormat('en-IN', { ...options, timeZone: 'UTC' }).format(
-    new Date(day + 'T12:00:00Z'),
-  )
-export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
-export function scope(data: Data, arcId: string): Data {
-  return {
-    ...data,
-    ...Object.fromEntries(
-      keys
-        .filter((k) => k !== 'arcs' && k !== 'settings')
-        .map((k) => [
-          k,
-          data[k].filter((row) => 'arcId' in row && row.arcId === arcId),
-        ]),
-    ),
-  }
-}
 export function completion(book: Row<'books'>, sessions: Row<'reading'>[]) {
   return Math.max(
     book.current,
@@ -337,8 +81,6 @@ export function dsaStats(records: Row<'dsa'>[]) {
   difficulty.Unspecified = (difficulty.Unspecified ?? 0) + remaining
   return { total, topics, difficulty }
 }
-export const problemKey = (r: Row<'dsa'>) =>
-  [r.platform?.trim().toLowerCase(), r.title?.trim().toLowerCase()].join(':')
 export function loggedDays(data: Data) {
   return [
     ...new Set(

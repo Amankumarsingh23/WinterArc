@@ -69,14 +69,3 @@ export const personalSchemas = {
     unlocked: z.iso.datetime(),
   }),
 }
-
-export type Picture = { id: string; image: Blob; thumbnail: Blob }
-
-export function letterStage(
-  letter: z.infer<typeof personalSchemas.letters>,
-  today: string,
-) {
-  if (letter.opened) return 'Opened'
-  if (!letter.sealed) return 'Drafts'
-  return letter.opening <= today ? 'Ready to open' : 'Sealed'
-}

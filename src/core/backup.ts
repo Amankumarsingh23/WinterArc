@@ -1,14 +1,8 @@
 import { z } from 'zod'
 import type { Zippable, Unzipped } from 'fflate'
-import type { Picture } from './personal-data'
-import {
-  keys,
-  problemKey,
-  schemas,
-  type Data,
-  type Key,
-  type WinterDB,
-} from './model'
+import { pictureKey, type Picture } from './attachment-record'
+import { problemKey } from './relationships'
+import { keys, schemas, type Data, type Key, type WinterDB } from './database'
 
 export const backupSchema = z.object({
   version: z.literal(1),
@@ -46,8 +40,10 @@ export type Backup = {
 }
 const maxArchive = 1_000_000_000
 const attachmentIds = (data: Data) => [
-  ...data.memories.map((r) => 'memory/' + r.id),
-  ...data.letters.filter((r) => r.attachment).map((r) => 'letter/' + r.id),
+  ...data.memories.map((r) => pictureKey('memory', r.id)),
+  ...data.letters
+    .filter((r) => r.attachment)
+    .map((r) => pictureKey('letter', r.id)),
 ]
 const pathFor = (id: string, kind: string) =>
   'pictures/' + encodeURIComponent(id) + '/' + kind + '.jpg'
@@ -156,7 +152,10 @@ export async function readBackup(file: Blob): Promise<Backup> {
     return { id, image: read('image'), thumbnail: read('thumbnail') }
   })
   const expectedSizes = new Map(
-    backup.data.memories.map((row) => ['memory/' + row.id, row.bytes]),
+    backup.data.memories.map((row) => [
+      pictureKey('memory', row.id),
+      row.bytes,
+    ]),
   )
   for (const picture of pictures) {
     const expected = expectedSizes.get(picture.id)

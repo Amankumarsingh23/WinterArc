@@ -21,7 +21,7 @@ import {
   WinterDB,
   type Row,
 } from './model'
-import { exportCsv, parseBackup, restore } from './backup'
+import { exportCsv, parseBackup, restore } from '../../core/backup'
 
 const day = '2026-12-06'
 const base = (id: string, date = day) => ({ ...stampRow(id), arcId: 'a', date })

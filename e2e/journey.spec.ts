@@ -184,14 +184,20 @@ test('mobile navigation and local writes survive offline reload', async ({
     ).toBe(360)
   }
 })
-test('demo preview screenshots', async ({ page }) => {
+test('demo preview screenshots', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1100 })
   await page.goto('./')
   await page.getByRole('button', { name: 'Try the demo' }).click()
   await expect(page.getByText('Demo workspace · sample data')).toBeVisible()
-  await page.screenshot({ path: 'docs/desktop.png', animations: 'disabled' })
+  await page.screenshot({
+    path: info.outputPath('winter-desktop.png'),
+    animations: 'disabled',
+  })
   await page.setViewportSize({ width: 360, height: 800 })
-  await page.screenshot({ path: 'docs/mobile.png', animations: 'disabled' })
+  await page.screenshot({
+    path: info.outputPath('winter-mobile.png'),
+    animations: 'disabled',
+  })
   await page.getByRole('button', { name: 'Exit demo', exact: true }).click()
   await expect(
     page.getByRole('button', { name: 'Start your arc' }),

@@ -7,7 +7,7 @@ import {
   readBackup,
   restore,
   zipFiles,
-} from './backup'
+} from '../../core/backup'
 import {
   WinterDB,
   scope,
