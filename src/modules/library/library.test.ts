@@ -1,0 +1,218 @@
+import 'fake-indexeddb/auto'
+import { afterEach, expect, it } from 'vitest'
+import { WinterDB } from '../../core/database'
+import {
+  makeBackup,
+  readBackup,
+  restore,
+  validateData,
+} from '../../core/backup'
+import { scope } from '../../core/relationships'
+import {
+  removeSession,
+  saveBook,
+  saveChapter,
+  saveCommonplace,
+  saveGoal,
+  saveSession,
+  type Book,
+  type Session,
+} from './repository'
+import { goalValue, position, readingReport } from './reading-model'
+
+const stamp = {
+  created: '2025-01-01T00:00:00.000Z',
+  updated: '2025-01-01T00:00:00.000Z',
+}
+const dbs: WinterDB[] = []
+afterEach(async () => {
+  await Promise.all(dbs.splice(0).map((db) => db.delete()))
+})
+
+async function workspace() {
+  const db = new WinterDB()
+  dbs.push(db)
+  await db.rows('arcs').bulkAdd([
+    {
+      ...stamp,
+      id: 'first',
+      name: 'First winter',
+      start: '2025-01-01',
+      end: '2025-02-01',
+      archived: true,
+    },
+    {
+      ...stamp,
+      id: 'second',
+      name: 'Second winter',
+      start: '2026-01-01',
+      archived: false,
+    },
+  ])
+  return db
+}
+const book: Book = {
+  ...stamp,
+  id: 'canonical',
+  arcId: 'first',
+  title: 'A common title',
+  edition: '1',
+  author: 'An author',
+  category: 'Technical',
+  start: '2025-01-01',
+  total: 350,
+  current: 2,
+  starting: 2,
+  status: 'Reading',
+}
+const session = (id: string, date: string, arcId?: string): Session => ({
+  ...stamp,
+  id,
+  date,
+  arcId,
+  bookId: book.id,
+  from: 2,
+  to: 22,
+  pages: 20,
+  chapters: [],
+})
+
+it('uses canonical IDs across two arcs and outside arcs while keeping same-title editions separate', async () => {
+  const db = await workspace()
+  await saveBook(db, book)
+  await saveBook(db, {
+    ...book,
+    id: 'edition-2',
+    edition: '2',
+    total: 0,
+    arcId: undefined,
+  })
+  await saveSession(db, session('s1', '2025-01-02', 'first'))
+  await saveSession(db, {
+    ...session('s2', '2026-01-02', 'second'),
+    minutes: 40,
+  })
+  await saveSession(db, session('s3', '2026-01-03'))
+  const data = await db.snapshot()
+  expect(data.books.map((row) => row.id)).toEqual(['canonical', 'edition-2'])
+  expect(scope(data, 'first').reading.map((row) => row.id)).toEqual(['s1'])
+  expect(scope(data, 'second').reading.map((row) => row.id)).toEqual(['s2'])
+  expect(scope(data, 'second').books.map((row) => row.id)).toEqual([
+    'canonical',
+  ])
+  expect(data.reading.map((row) => row.arcId)).toEqual([
+    'first',
+    'second',
+    undefined,
+  ])
+  expect(
+    readingReport(
+      data.books,
+      data.reading,
+      { start: '', end: '', arc: '' },
+      '2026-12-10',
+    ),
+  ).toMatchObject({ pages: 60, minutes: 40, timed: 1 })
+  expect(
+    readingReport(
+      data.books,
+      data.reading,
+      { start: '', end: '', arc: 'outside' },
+      '2026-12-10',
+    ),
+  ).toMatchObject({ pages: 20, minutes: undefined })
+  expect(() => validateData(data)).not.toThrow()
+  await expect(saveBook(db, { ...book, arcId: 'second' })).rejects.toThrow(
+    'original arc',
+  )
+})
+
+it('recalculates bookmark position, effort and chapter completion after corrections, rereads and deletion', async () => {
+  const db = await workspace()
+  await saveBook(db, book)
+  await saveChapter(db, {
+    ...stamp,
+    id: 'chapter',
+    bookId: book.id,
+    arcId: 'first',
+    number: 1,
+    title: 'Chapter only',
+    first: 0,
+    last: 0,
+  })
+  await saveSession(db, session('start', '2025-01-02', 'first'))
+  await saveSession(db, {
+    ...session('correct', '2025-01-03'),
+    position: 'set',
+    to: 10,
+    pages: 0,
+  })
+  await saveSession(db, {
+    ...session('reread', '2025-01-04'),
+    position: 'reread',
+    to: 25,
+    pages: 16,
+    chapters: ['chapter'],
+  })
+  const original = await db.rows('reading').toArray()
+  expect(position(book, original)).toBe(10)
+  expect(original.flatMap((row) => row.chapters)).toEqual(['chapter'])
+  await saveSession(db, {
+    ...original.find((row) => row.id === 'reread')!,
+    pages: 18,
+    chapters: [],
+  })
+  expect((await db.rows('reading').get('reread'))?.pages).toBe(18)
+  expect((await db.rows('reading').get('reread'))?.chapters).toEqual([])
+  await removeSession(db, 'correct')
+  expect(position(book, await db.rows('reading').toArray())).toBe(22)
+  expect(await db.rows('reading').count()).toBe(2)
+  await expect(
+    saveSession(db, { ...session('bad', '2025-01-05'), chapters: ['unknown'] }),
+  ).rejects.toThrow('valid pages or chapters')
+})
+
+it('exports and restores new reading fields, goals and passages into the isolated demo database', async () => {
+  const db = await workspace()
+  const isolated = new WinterDB(true)
+  dbs.push(isolated)
+  await saveBook(db, {
+    ...book,
+    total: 0,
+    status: 'Completed',
+    completed: '2025-01-08',
+    image: 'data:image/jpeg;base64,/9j/2Q==',
+    tags: ['systems'],
+    reflection: 'Private sample',
+  })
+  await saveSession(db, session('outside', '2025-01-07'))
+  const goal = {
+    ...stamp,
+    id: 'goal',
+    bookId: book.id,
+    title: 'Finish the sample',
+    kind: 'book' as const,
+    target: 1,
+    start: '2025-01-01',
+    end: '2025-12-31',
+  }
+  await saveGoal(db, goal)
+  await saveCommonplace(db, {
+    ...stamp,
+    id: 'passage',
+    bookId: book.id,
+    kind: 'Passage',
+    date: '2025-01-07',
+    text: 'Fictional passage',
+    page: 122,
+  })
+  expect(await isolated.rows('books').count()).toBe(0)
+  const backup = await makeBackup(db, stamp.created)
+  const parsed = await readBackup(backup)
+  expect(parsed.version).toBe(3)
+  await restore(isolated, parsed, 'replace')
+  const restored = await isolated.snapshot()
+  expect(restored).toEqual(await db.snapshot())
+  expect(goalValue(goal, restored.books, restored.reading)).toBe(1)
+  expect(restored.books[0].image).toEqual('data:image/jpeg;base64,/9j/2Q==')
+})

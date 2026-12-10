@@ -81,9 +81,8 @@ test('mobile launcher search and preferences persist, including on an offline re
   await expect(page.locator('.atlas-compact-worlds')).toBeVisible()
   await page.getByRole('link', { name: /Reading library/ }).click()
   await expect(
-    page.getByRole('dialog', { name: 'Start your arc' }),
+    page.getByRole('heading', { name: 'Reading Room', level: 1 }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Close dialog' }).click()
   await page.goto('./#/atlas/modules')
   await expect(page.locator('.atlas-compact-worlds')).toBeVisible()
   await page.keyboard.press('Control+k')
@@ -255,8 +254,9 @@ test('global palette keyboard navigation and mobile access route to available co
   )
   await search.press('Enter')
   await expect(
-    page.getByRole('heading', { name: 'Library', level: 1 }),
+    page.getByRole('heading', { name: 'Reading Room', level: 1 }),
   ).toBeVisible()
+  await page.goto('./#/library')
   await page.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('button', { name: 'Command palette' }).click()
   await expect(search).toBeFocused()

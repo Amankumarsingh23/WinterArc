@@ -6,13 +6,15 @@ A little better every day. Winter Arc is a local-first journal for reading, DSA 
 
 ![Desktop Today dashboard in the isolated demo workspace](docs/desktop.png)
 
-## Atlas Phase 0 development
+## Atlas development
 
 The `atlas-foundation` branch adds the Atlas home at `#/atlas`, plus a launcher, quick capture and launcher settings. Run the app locally and open `#/atlas`, or choose **Atlas home** from Winter Arc. The production link above still opens Winter Arc on `main`.
 
 [Vision](docs/ATLAS_VISION.md) · [Audit and architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) · [Migration plan](docs/MIGRATION_PLAN.md) · [Roadmap](docs/MODULE_ROADMAP.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Privacy and backups](docs/PRIVACY_AND_BACKUPS.md)
 
-[Atlas desktop](docs/atlas/home-desktop.png) · [Atlas mobile](docs/atlas/home-mobile.png)
+The lifetime Library opens at `#/atlas/library` or from the Atlas launcher. Books can have reading sessions across several arcs and outside any arc. Winter Arc's existing Library route still shows reading for the selected arc. Library development uses schema v4 and exports ZIP v3. It can also restore earlier ZIP v2 and JSON v1 backups. Review the migration plan before promotion.
+
+[Atlas desktop](docs/atlas/home-desktop.png) · [Atlas mobile](docs/atlas/home-mobile.png) · [Library desktop](docs/atlas/library/room-desktop.png) · [Library mobile](docs/atlas/library/room-mobile.png)
 
 ## What you can track
 

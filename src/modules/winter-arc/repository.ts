@@ -4,13 +4,11 @@ import {
   preferences,
   shift,
   stampRow,
-  WinterDB,
+  type WinterDB,
   type Row,
 } from './model'
 
-const dbs = [new WinterDB(), new WinterDB(true)] as const
-
-export const winterWorkspace = (demo: boolean) => dbs[Number(demo)]
+export { workspace as winterWorkspace } from '../../core/workspace'
 
 export async function seedDemo(db: WinterDB) {
   await db.transaction('rw', db.tables, async () => {

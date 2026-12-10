@@ -84,14 +84,14 @@ export const catalogFields = {
     f('author', 'Author'),
     select('category', 'Category', ['Technical', 'Literature'], true),
     f('edition', 'Edition'),
-    number('total', 'Total pages', true, 1),
+    number('total', 'Total pages', true, 0),
     number('starting', 'Starting page', true),
     number('current', 'Current page', true),
     f('start', 'Start date', 'date', true),
     select(
       'status',
       'Status',
-      ['Planned', 'Reading', 'Paused', 'Completed'],
+      ['Planned', 'Reading', 'Paused', 'Completed', 'Abandoned'],
       true,
     ),
     f('completed', 'Completion date', 'date'),
@@ -103,8 +103,8 @@ export const catalogFields = {
   chapters: [
     f('title', 'Chapter title', 'text', true),
     number('number', 'Chapter number', true, 1),
-    number('first', 'First page', true, 1),
-    number('last', 'Last page', true, 1),
+    number('first', 'First page', true, 0),
+    number('last', 'Last page', true, 0),
   ],
   media: [
     f('title', 'Title', 'text', true),
@@ -502,8 +502,20 @@ export function QuickLog({
   switch (tab) {
     case 'reading':
       fields = [
-        number('from', 'Last page already finished', true, 0, bookRow?.total),
-        number('to', 'Last page finished in session', true, 0, bookRow?.total),
+        number(
+          'from',
+          'Last page already finished',
+          true,
+          0,
+          bookRow?.total || undefined,
+        ),
+        number(
+          'to',
+          'Last page finished in session',
+          true,
+          0,
+          bookRow?.total || undefined,
+        ),
         number('pages', 'Manual pages read', false, 0),
         number('minutes', 'Minutes'),
         f('concepts', 'Concepts learned', 'textarea'),

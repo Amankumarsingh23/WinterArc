@@ -20,6 +20,8 @@ export const backupSchema = z.object({
     activities: z.array(schemas.activities),
     settings: z.array(schemas.settings),
     achievements: z.array(schemas.achievements),
+    readingGoals: z.array(schemas.readingGoals).default([]),
+    commonplace: z.array(schemas.commonplace).default([]),
     memories: z.array(schemas.memories).default([]),
     domains: z.array(schemas.domains).default([]),
     skills: z.array(schemas.skills).default([]),
@@ -29,11 +31,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.literal(2),
+  version: z.union([z.literal(2), z.literal(3)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2
+  version: 1 | 2 | 3
   exported: string
   data: Data
   pictures?: Picture[]
@@ -83,7 +85,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 2, exported, data, checksums }),
+    JSON.stringify({ version: 3, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -126,7 +128,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (manifest?.version !== 2)
+  if (manifest?.version !== 2 && manifest?.version !== 3)
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -184,7 +186,8 @@ export async function readBackup(file: Blob): Promise<Backup> {
 export function identity(key: Key, row: Data[Key][number]) {
   if (
     (key === 'weight' || key === 'journal' || key === 'memories') &&
-    'date' in row
+    'date' in row &&
+    'arcId' in row
   )
     return [row.arcId, row.date].join('|')
   if (key === 'dsa' && 'mode' in row)
@@ -212,7 +215,11 @@ export function validateData(data: Data) {
       new Set(rows.map((r) => identity(key, r))).size !== rows.length
     )
       throw Error('Duplicate ' + key + ' records.')
-    if (rows.some((r) => 'arcId' in r && !arcs.has(r.arcId)))
+    if (
+      rows.some(
+        (r) => 'arcId' in r && r.arcId !== undefined && !arcs.has(r.arcId),
+      )
+    )
       throw Error('A ' + key + ' record references a missing arc.')
   }
   if (data.settings.some((r) => r.active && !arcs.has(r.active)))
@@ -220,20 +227,36 @@ export function validateData(data: Data) {
   if (
     data.chapters.some(
       (c) =>
-        books.get(c.bookId)?.arcId !== c.arcId ||
-        c.last > (books.get(c.bookId)?.total ?? 0),
+        !books.has(c.bookId) ||
+        (Boolean(books.get(c.bookId)?.total) &&
+          c.last > books.get(c.bookId)!.total),
     )
   )
     throw Error('A chapter has a missing book or invalid page range.')
   if (
     data.reading.some(
       (r) =>
-        books.get(r.bookId)?.arcId !== r.arcId ||
-        Math.max(r.from, r.to) > (books.get(r.bookId)?.total ?? 0) ||
+        !books.has(r.bookId) ||
+        (Boolean(books.get(r.bookId)?.total) &&
+          Math.max(r.from, r.to) > books.get(r.bookId)!.total) ||
         r.chapters.some((id) => chapters.get(id)?.bookId !== r.bookId),
     )
   )
     throw Error('A reading session references a missing book, page or chapter.')
+  if (
+    data.readingGoals.some(
+      (row) => row.kind === 'book' && !books.has(row.bookId!),
+    )
+  )
+    throw Error('A reading goal references a missing book.')
+  if (
+    data.commonplace.some(
+      (row) =>
+        !books.has(row.bookId) ||
+        (row.chapterId && chapters.get(row.chapterId)?.bookId !== row.bookId),
+    )
+  )
+    throw Error('A commonplace entry references a missing book or chapter.')
   if (data.watch.some((r) => media.get(r.mediaId)?.arcId !== r.arcId))
     throw Error('A watch session references a missing title.')
   const domains = new Map(data.domains.map((r) => [r.id, r.arcId]))

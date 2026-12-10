@@ -1,0 +1,309 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mkdir } from 'node:fs/promises'
+
+const root = './#/atlas/library'
+test.use({ timezoneId: 'Asia/Kolkata' })
+
+async function fixture(page: Page) {
+  await page.clock.setFixedTime(new Date('2026-12-10T13:30:00Z'))
+  await page.goto(root)
+  await expect(
+    page.getByRole('heading', { name: 'Reading Room' }),
+  ).toBeVisible()
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('WinterArc')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(
+          ['arcs', 'books', 'reading', 'chapters', 'settings'],
+          'readwrite',
+        )
+        const stamp = {
+          created: '2026-01-01T12:00:00.000Z',
+          updated: '2026-01-01T12:00:00.000Z',
+        }
+        tx.objectStore('arcs').put({
+          ...stamp,
+          id: 'first',
+          name: 'First Winter',
+          start: '2026-01-01',
+          end: '2026-02-01',
+          archived: true,
+        })
+        tx.objectStore('arcs').put({
+          ...stamp,
+          id: 'next',
+          name: 'New Arc',
+          start: '2026-12-01',
+          archived: false,
+        })
+        tx.objectStore('settings').put({
+          ...stamp,
+          id: 'preferences',
+          zone: 'Asia/Kolkata',
+          active: 'next',
+          name: '',
+          theme: 'Dark',
+          animation: true,
+        })
+        const titles = [
+          'Stories from the Ridge',
+          'Notes on Systems',
+          'The Floating Library',
+          'Evening Field Notes',
+          'A Book of Hours',
+          'Small Ways of Seeing',
+          'Old Mountain Roads',
+          'The Last Lantern',
+          'Reading the City',
+        ]
+        for (const [i, title] of titles.entries()) {
+          const id = 'book-' + i
+          tx.objectStore('books').put({
+            ...stamp,
+            id,
+            title,
+            author: ['Asha Sen', 'N. Mehra', 'Daniel West'][i % 3],
+            arcId: 'first',
+            edition: i === 1 ? 'Second edition' : undefined,
+            category: i === 1 ? 'Technical' : 'Literature',
+            status: [
+              'Reading',
+              'Reading',
+              'Planned',
+              'Completed',
+              'Paused',
+              'Planned',
+              'Completed',
+              'Planned',
+              'Reading',
+            ][i],
+            total: i === 5 ? 0 : 264 + i * 12,
+            current: 0,
+            starting: 0,
+            start: '2026-01-01',
+            completed: i === 3 || i === 6 ? '2026-12-03' : undefined,
+            reflection: i === 3 ? 'A quiet, generous book.' : undefined,
+            rating: i === 3 ? 9 : undefined,
+          })
+        }
+        tx.objectStore('chapters').put({
+          ...stamp,
+          id: 'ch-one',
+          arcId: 'first',
+          bookId: 'book-0',
+          number: 1,
+          title: 'The garden path',
+          first: 1,
+          last: 50,
+        })
+        tx.objectStore('reading').put({
+          ...stamp,
+          id: 'old-read',
+          arcId: 'first',
+          bookId: 'book-0',
+          date: '2026-01-02',
+          from: 0,
+          to: 64,
+          pages: 64,
+          minutes: 38,
+          chapters: ['ch-one'],
+          notes: 'Winter bookmark',
+        })
+        tx.objectStore('reading').put({
+          ...stamp,
+          id: 'fresh-read',
+          arcId: 'next',
+          bookId: 'book-0',
+          date: '2026-12-08',
+          from: 64,
+          to: 76,
+          pages: 12,
+          minutes: 22,
+          chapters: [],
+          notes: 'Read by the window.',
+        })
+        tx.objectStore('reading').put({
+          ...stamp,
+          id: 'other-read',
+          bookId: 'book-1',
+          date: '2026-12-07',
+          from: 0,
+          to: 20,
+          pages: 20,
+          chapters: [],
+        })
+        tx.oncomplete = () => resolve()
+        tx.onabort = () => reject(tx.error)
+        tx.onerror = () => reject(tx.error)
+      })
+    } finally {
+      db.close()
+    }
+  })
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Resume reading' })).toBeVisible()
+}
+
+test('reads one book across arcs, records outside an arc, and preserves historical Winter Arc links', async ({
+  page,
+  context,
+}) => {
+  await fixture(page)
+  await page.getByRole('link', { name: 'Resume reading' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Stories from the Ridge', level: 1 }),
+  ).toBeVisible()
+  await expect(page.getByText('Page 76 of 264', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('The garden path', { exact: false }).first(),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Log reading', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Log reading' })
+  await expect(dialog.getByLabel('Arc', { exact: true })).toHaveValue('')
+  await dialog.getByLabel('Ending page').fill('90')
+  await dialog
+    .getByLabel('Notes', { exact: true })
+    .fill('Outside reading fixture')
+  await dialog.getByRole('button', { name: 'Save session' }).click()
+  await expect(page.getByText('Page 90 of 264', { exact: true })).toBeVisible()
+  const row = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Outside reading fixture' })
+  await expect(row).toContainText('Outside any arc')
+  await row.getByRole('button', { name: 'Edit session' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit reading session' })
+  await edit.getByLabel('Reading progress').selectOption('reread')
+  await edit.getByLabel('Pages read').fill('31')
+  await edit.getByRole('button', { name: 'Save changes' }).click()
+  await expect(row).toContainText('31 pages')
+  await expect(page.getByText('Page 76 of 264', { exact: true })).toBeVisible()
+  page.once('dialog', (dialog) => dialog.accept())
+  await row.getByRole('button', { name: 'Delete session' }).click()
+  await expect(row).toHaveCount(0)
+  await page.goto('./#/library/book-0')
+  await expect(
+    page.getByRole('heading', { name: 'Stories from the Ridge', level: 1 }),
+  ).toBeVisible()
+  await expect(page.getByText('Read by the window.')).toBeVisible()
+  await expect(page.getByText('Winter bookmark', { exact: true })).toHaveCount(
+    0,
+  )
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await context.setOffline(true)
+  await page.goto(root + '/book/book-0')
+  await page.reload()
+  await expect(
+    page.getByRole('heading', { name: 'Stories from the Ridge', level: 1 }),
+  ).toBeVisible()
+  await expect(page.getByText('Winter bookmark', { exact: true })).toBeVisible()
+})
+
+test('creates a standalone chapter-based book, writes a passage and adds a reading goal from mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(root)
+  await page.getByRole('button', { name: 'Command palette' }).click()
+  const palette = page.getByRole('dialog', { name: 'Command palette' })
+  await palette.getByRole('combobox').fill('add a book')
+  await palette.getByRole('combobox').press('Enter')
+  const add = page.getByRole('dialog', { name: 'Add a book' })
+  await add.getByLabel('Title', { exact: true }).fill('The Outside Reader')
+  await add.getByLabel('Status').selectOption('Reading')
+  await add.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(
+    page.getByRole('heading', { name: 'The Outside Reader', level: 1 }),
+  ).toBeVisible()
+  await expect(page.getByText('Page total unknown')).toBeVisible()
+  await expect(page.locator('.lib-book-detail')).toHaveCSS(
+    'animation-duration',
+    '0s',
+  )
+  await page.getByRole('button', { name: 'Add chapter' }).click()
+  const chapter = page.getByRole('dialog', { name: 'Add chapter' })
+  await chapter.getByLabel('Chapter title').fill('Arrival')
+  await chapter.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Log reading', exact: true }).click()
+  const capture = page.getByRole('dialog', { name: 'Log reading' })
+  await capture.getByText('Chapters finished', { exact: true }).click()
+  await capture.getByLabel('1. Arrival').check()
+  await capture.getByRole('button', { name: 'Save session' }).click()
+  await expect(page.locator('.lib-chapters')).toContainText('Finished')
+  await page.getByRole('button', { name: 'Add entry' }).click()
+  const entry = page.getByRole('dialog', { name: 'Add to Commonplace Book' })
+  await entry.getByLabel('Entry', { exact: true }).fill('A fictional passage.')
+  await entry.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('A fictional passage.')).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Library navigation' })
+    .getByRole('link', { name: 'Goals' })
+    .click()
+  await page.getByRole('button', { name: 'Add goal' }).click()
+  const goal = page.getByRole('dialog', { name: 'Add reading goal' })
+  await goal.getByLabel('Goal name').fill('A year of rereading')
+  await goal.getByRole('button', { name: 'Save' }).click()
+  await expect(
+    page.getByText('A year of rereading', { exact: true }),
+  ).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  )
+})
+
+test('Library screenshots from a fictional workspace', async ({
+  page,
+}, info) => {
+  await fixture(page)
+  const dir = process.env.UPDATE_LIBRARY_SCREENSHOTS
+    ? 'docs/atlas/library'
+    : info.outputPath('library')
+  await mkdir(dir, { recursive: true })
+  for (const [device, width, height] of [
+    ['desktop', 1440, 970],
+    ['mobile', 390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    for (const [slug, name] of [
+      ['', 'Reading Room'],
+      ['/shelf', 'Bookshelf'],
+      ['/book/book-0', 'Stories from the Ridge'],
+      ['/analytics', 'Reading Analytics'],
+    ]) {
+      await page.goto(root + slug)
+      await expect(
+        page.getByRole('heading', { name, level: 1, exact: true }),
+      ).toBeVisible()
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width)
+      if (slug === '/analytics') {
+        await expect(page.getByText('A quiet, generous book.')).toHaveCount(0)
+        await expect(
+          page.getByRole('heading', { name: 'Reading Wrapped' }),
+        ).toBeVisible()
+      }
+      await page.evaluate(() => document.fonts.ready)
+      await page.mouse.move(0, 0)
+      await page.screenshot({
+        path:
+          dir +
+          '/' +
+          (slug.includes('/book') ? 'detail' : slug.slice(1) || 'room') +
+          '-' +
+          device +
+          '.png',
+        fullPage: true,
+        animations: 'disabled',
+        style:
+          '@media(max-width:800px){.library-world{position:relative}.lib-rail{position:absolute}}',
+      })
+    }
+  }
+})

@@ -16,6 +16,7 @@ const stamp = {
 }
 const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
+const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
   ...personalSchemas,
   arcs: z
@@ -29,17 +30,26 @@ export const schemas = {
     .refine((a) => !a.end || a.end >= a.start),
   books: z
     .object({
-      ...owned,
+      ...bookOwnership,
       title: text.min(1),
       author: text,
       category: z.enum(['Technical', 'Literature']),
       edition: text.optional(),
-      total: positive,
+      total: int,
       starting: int,
       current: int,
       start: date,
       completed: date.optional(),
-      status: z.enum(['Planned', 'Reading', 'Paused', 'Completed']),
+      status: z.enum([
+        'Planned',
+        'Reading',
+        'Paused',
+        'Completed',
+        'Abandoned',
+      ]),
+      genre: text.optional(),
+      tags: z.array(text).max(30).optional(),
+      reflection: text.optional(),
       image: z
         .string()
         .max(2500000)
@@ -49,19 +59,24 @@ export const schemas = {
       rating,
       notes: text.optional(),
     })
-    .refine((b) => b.starting <= b.current && b.current <= b.total),
+    .refine(
+      (b) => b.starting <= b.current && (!b.total || b.current <= b.total),
+    ),
   chapters: z
     .object({
-      ...owned,
+      ...bookOwnership,
       bookId: z.string(),
       title: text.min(1),
       number: positive,
-      first: positive,
-      last: positive,
+      first: int,
+      last: int,
     })
-    .refine((c) => c.first <= c.last),
+    .refine((c) => c.first <= c.last && Boolean(c.first) === Boolean(c.last)),
   reading: z.object({
     ...entry,
+    arcId: owned.arcId.optional(),
+    position: z.enum(['advance', 'reread', 'set']).optional(),
+    pagesRecorded: z.boolean().optional(),
     bookId: z.string(),
     from: int,
     to: int,
@@ -69,6 +84,36 @@ export const schemas = {
     chapters: z.array(z.string()),
     minutes: int.optional(),
     concepts: text.optional(),
+  }),
+  readingGoals: z
+    .object({
+      ...stamp,
+      title: text.min(1),
+      start: date,
+      end: date,
+      kind: z.enum(['books', 'pages', 'book']),
+      target: positive,
+      bookId: z.string().optional(),
+    })
+    .refine(
+      (row) =>
+        row.start <= row.end &&
+        (row.kind !== 'book' || (Boolean(row.bookId) && row.target === 1)),
+    ),
+  commonplace: z.object({
+    ...stamp,
+    bookId: z.string().min(1),
+    chapterId: z.string().optional(),
+    page: positive.optional(),
+    kind: z.enum([
+      'Passage',
+      'Observation',
+      'Question',
+      'Concept',
+      'Reflection',
+    ]),
+    date,
+    text: text.min(1),
   }),
   dsa: z
     .object({
@@ -204,6 +249,11 @@ export class WinterDB extends Dexie {
       learning: 'id,arcId,skillId',
       letters: 'id,arcId',
       village: 'id,arcId,&[arcId+milestone]',
+    })
+    this.version(4).stores({
+      reading: 'id,arcId,date,bookId,[arcId+date],[bookId+date]',
+      readingGoals: 'id,bookId',
+      commonplace: 'id,bookId,chapterId,date',
     })
   }
   get pictures(): Table<Picture, string> {

@@ -18,6 +18,19 @@ The transition tokens are 100 ms for immediate feedback, 130 ms for hover, 200 m
 
 Respect `prefers-reduced-motion` by eliminating transition durations and providing the final selected state. Use visible focus, keyboard-reachable controls, and native modal focus management. The global command palette supports Ctrl/Cmd+K, arrow-key selection, Enter, Escape, and touch. Favourites and visibility affect both launcher and navigation results. Use concise accessible names and keep commands scoped to implemented routes.
 
+## Phase 1 Library
+
+Forest green `#242c25` anchors the rail and reading desk, walnut `#79553b` holds the shelf edges, and paper `#ece2cb` and brass `#d7b67e` support contrast. Leather red carries errors and book-spine accents. Use Fraunces for headings, DM Sans for everyday forms, and a brief 180 ms book-open transition with a static reduced-motion result.
+
+| Direction    | Desktop                                             | Mobile                                            | Evaluation                                                                                                                                                                                          |
+| ------------ | --------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reading Desk | [Desktop](atlas/library/explore-desk-desktop.png)   | [Mobile](atlas/library/explore-desk-mobile.png)   | Selected. Puts resume and capture before the illustrations on narrow screens. One local SVG and a short action hierarchy suit repeat visits and keyboard navigation.                                |
+| The Stacks   | [Desktop](atlas/library/explore-stacks-desktop.png) | [Mobile](atlas/library/explore-stacks-mobile.png) | Collection-first scene with a wall of titles. Better suited to deliberate browsing, where covers may load incrementally. Using it as home would move capture below several rows of books on mobile. |
+
+The first review reduced mobile desk artwork and simplified compact book-cover treatment so the current-reading list starts sooner. The second clarified completed-book summaries and made Wishlist and Archive available directly from the shelf toolbar.
+
+Final [Reading Room desktop](atlas/library/room-desktop.png), [Reading Room mobile](atlas/library/room-mobile.png), [Bookshelf desktop](atlas/library/shelf-desktop.png), and [Bookshelf mobile](atlas/library/shelf-mobile.png) were captured with fictional records.
+
 ## Phase 0.5 exploration and review
 
 | Direction       | Desktop                                          | Mobile                                         | Evaluation                                                                                                                                                                                                                                                                                          |

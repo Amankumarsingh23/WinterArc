@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
+import { strFromU8, strToU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
 import { pictureKey } from '../../core/attachment-record'
-import { makeBackup, readBackup, restore } from '../../core/backup'
+import { makeBackup, readBackup, restore, zipFiles } from '../../core/backup'
 import { keys, WinterDB, type Data } from '../../core/database'
 import { loggedDays, scope, series } from './model'
 import { villageProgress } from './village-data'
@@ -16,6 +17,8 @@ const jpeg = new Blob([Uint8Array.of(255, 216, 255, 217)], {
   type: 'image/jpeg',
 })
 const rows: Data = {
+  readingGoals: [],
+  commonplace: [],
   arcs: [
     { ...stamp('era'), name: 'Original era', start: date, archived: false },
     {
@@ -175,20 +178,27 @@ test('opens every deployed v3 store in place and round-trips the whole workspace
     pictureKey('letter', 'letter'),
   ].map((id) => ({ id, image: jpeg, thumbnail: jpeg }))
   try {
-    for (const key of keys) await original.table(key).bulkAdd(rows[key])
+    const legacyKeys = keys.filter((key) => key in deployedV3)
+    for (const key of legacyKeys) await original.table(key).bulkAdd(rows[key])
     await original.table('pictures').bulkAdd(pictures)
-    const expected = Object.fromEntries(
-      await Promise.all(
-        keys.map(async (key) => [key, await original.table(key).toArray()]),
+    const expected = {
+      ...rows,
+      ...Object.fromEntries(
+        await Promise.all(
+          legacyKeys.map(async (key) => [
+            key,
+            await original.table(key).toArray(),
+          ]),
+        ),
       ),
-    ) as Data
+    }
     original.close()
 
     expect(await db.snapshot()).toEqual(expected)
     expect(db.name).toBe('WinterArc')
-    expect(db.verno).toBe(3)
+    expect(db.verno).toBe(4)
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      Object.keys(deployedV3).sort(),
+      [...Object.keys(deployedV3), 'readingGoals', 'commonplace'].sort(),
     )
     expect(metrics(await db.snapshot())).toEqual(metrics(expected))
     expect(metrics(expected).activity[0]).toMatchObject({
@@ -204,7 +214,13 @@ test('opens every deployed v3 store in place and round-trips the whole workspace
     ).toBe(1)
 
     const backup = await makeBackup(db, timestamp)
-    await restore(isolated, await readBackup(backup), 'replace')
+    const files = unzipSync(new Uint8Array(await backup.arrayBuffer()))
+    const manifest = JSON.parse(strFromU8(files['manifest.json']))
+    manifest.version = 2
+    delete manifest.data.commonplace
+    delete manifest.data.readingGoals
+    files['manifest.json'] = strToU8(JSON.stringify(manifest))
+    await restore(isolated, await readBackup(await zipFiles(files)), 'replace')
     expect(isolated.name).toBe('WinterArcDemo')
     expect(await isolated.snapshot()).toEqual(expected)
     expect(metrics(await isolated.snapshot())).toEqual(metrics(expected))

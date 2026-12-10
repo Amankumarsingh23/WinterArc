@@ -1,4 +1,12 @@
-import { Compass, Plus, Settings, type LucideIcon } from 'lucide-react'
+import {
+  BookOpen,
+  Bookmark,
+  Compass,
+  Plus,
+  Search,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react'
 import { destinations, winterArc } from './destinations'
 import { matchesSearch } from '../core/search'
 import type { LauncherSettings } from './launcher-settings'
@@ -51,7 +59,39 @@ export function commandResults(
       icon: item.icon,
       favourite: settings.favourites.includes(item.id),
     }))
-  return [...actions, ...available, ...contributions]
+  const libraryActions: AtlasCommand[] = settings.hidden.includes('library')
+    ? []
+    : [
+        {
+          id: 'library-find',
+          title: 'Find a book',
+          keywords: 'library bookshelf search',
+          href: '/atlas/library/shelf?find=1',
+          icon: Search,
+        },
+        {
+          id: 'library-resume',
+          title: 'Resume reading',
+          keywords: 'library continue bookmark',
+          href: '/atlas/library?action=resume',
+          icon: Bookmark,
+        },
+        {
+          id: 'library-log',
+          title: 'Log reading',
+          keywords: 'library capture session pages',
+          href: '/atlas/library?action=log',
+          icon: BookOpen,
+        },
+        {
+          id: 'library-add',
+          title: 'Add a book',
+          keywords: 'library wishlist new title',
+          href: '/atlas/library?action=add',
+          icon: Plus,
+        },
+      ]
+  return [...actions, ...available, ...libraryActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

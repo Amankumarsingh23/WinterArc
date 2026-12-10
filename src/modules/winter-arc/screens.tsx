@@ -78,7 +78,9 @@ export const logIcons = {
 const dash = (value: number | null | undefined) =>
   value == null ? '—' : Number(value.toFixed(2))
 const percent = (book: Row<'books'>, data: Data) =>
-  Math.round((completion(book, data.reading) / book.total) * 100)
+  book.total
+    ? Math.round((completion(book, data.reading) / book.total) * 100)
+    : 0
 export const PageHead = ({
   eyebrow,
   title,
@@ -175,7 +177,9 @@ export function Today({
   )
   const award = data.achievements[0]
   const reading = data.books.filter(
-    (b) => b.status === 'Reading' && completion(b, data.reading) < b.total,
+    (b) =>
+      b.status === 'Reading' &&
+      (!b.total || completion(b, data.reading) < b.total),
   )
   const watching = data.media.filter((m) => m.status === 'Watching')
   const dayCount = award?.cabin ?? days.length
@@ -457,7 +461,8 @@ export function Library(props: ScreenProps) {
         />
         <section className="panel dashboard-panel">
           <h2>
-            Page {page} of {book.total}
+            Page {page}
+            {book.total ? ' of ' + book.total : ''}
           </h2>
           <div className="progress">
             <i style={{ width: percent(book, data) + '%' }} />
@@ -547,9 +552,14 @@ export function Library(props: ScreenProps) {
         title="Library"
         description="A place for textbooks, novels, and everything in between."
       >
-        <Add action={() => open({ kind: 'catalog', table: 'books' })}>
-          Add book
-        </Add>
+        <div className="actions">
+          <Link className="button" to="/atlas/library">
+            Lifetime Library
+          </Link>
+          <Add action={() => open({ kind: 'catalog', table: 'books' })}>
+            Add book
+          </Add>
+        </div>
       </PageHead>
       <Facts
         items={[

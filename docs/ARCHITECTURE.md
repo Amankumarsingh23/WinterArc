@@ -45,6 +45,28 @@ Three cold local Chromium runs used Pixel 7 emulation at 412 CSS pixels, 4× CPU
 
 Phase 0.5 passed lint, type checking, 27 unit and integration tests, all 12 Chromium journeys, and the production build. Package manifests and lockfiles are unchanged.
 
+## Phase 1 Library
+
+`#/atlas/library` owns the lifetime reading experience. Winter Arc retains `#/library` and `#/library/:id`. Both use the Library repository for validated, transactional book, chapter, and session writes. Winter Arc projects only its scoped sessions. Library queries catalogue and sessions together, groups sessions by book once per observed snapshot, and retrieves chapters and commonplace notes by book on demand. Bookshelf and Journal bound rendered rows with incremental pages. Reading Analytics loads in a separate route chunk using SVG and native meters. No chart library is loaded by Library.
+
+The command palette includes Find a book, Resume reading, Log reading and Add a book. Retrospectives use a deterministic print layout. Completion reflections require an explicit checkbox. Passages and session notes are kept in their private screens. Manual book covers reuse the existing local thumbnail processor and legacy inline cover field.
+
+### Phase 1 verification and stress measurements
+
+Lint, type checking, 30 unit and integration tests, all 18 Chromium journeys, and the production build passed. Coverage includes opening a populated v3 database, restoring legacy ZIP v2 and new ZIP v3 with attachments, canonical IDs across arcs, old deep links, outside-arc reading, mobile capture, and offline access. Dependencies are unchanged.
+
+The initial Library route requested 509,521 bytes of JavaScript in the production build, or 158,958 bytes compressed per asset. The Library route chunk alone was 34.5 KB minified and about 9.7 KB gzip. Reading Analytics adds about 2.2 KB gzip on demand. Initial Library navigation does not fetch Recharts. The lamp and book spines use local inline artwork; the stylesheet is about 3.8 KB gzip.
+
+The reproducible Chromium fixture in `e2e/library-stress.spec.ts` spans six fictional years. The query probe times a local IndexedDB transaction over the same stores and date index used by the Library. Subsequent timings use 390 px mobile emulation with 4× CPU throttling and include Playwright visibility sampling. Reloads use a warm local build. One observation per size is shown.
+
+| Books | Sessions | IndexedDB query | Reading Room visible after reload | Bookshelf heading after selecting it | Search result after entering title |
+| ----: | -------: | --------------: | --------------------------------: | -----------------------------------: | ---------------------------------: |
+|    12 |      144 |           55 ms |                            836 ms |                               251 ms |                             124 ms |
+|   100 |    1,200 |          127 ms |                          1,742 ms |                               454 ms |                             242 ms |
+| 1,000 |   12,000 |        1,280 ms |                          3,281 ms |                               392 ms |                             206 ms |
+
+The shelf renders at most 48 books initially and the journal renders 25 sessions. Initial reading metadata still includes the full session history. Legacy covers remain inline in book records, and new cover uploads reuse compressed thumbnails. These fixtures use generated spines, so large cover collections and physical-device performance remain unmeasured. A paged indexed aggregate and separate cover-blob store would address the startup bottleneck if needed.
+
 ## Proposed verification and budgets
 
 - Keep Atlas startup below 150 KiB gzipped JavaScript including its shared vendor code. Load module code and charts on demand. Track each initial route separately and treat existing Winter Arc chunk sizes as a baseline to improve.

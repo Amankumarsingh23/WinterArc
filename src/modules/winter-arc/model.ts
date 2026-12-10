@@ -1,3 +1,5 @@
+import { saveSession } from '../library/repository'
+import { position } from '../library/reading-model'
 import {
   schemas,
   type Data,
@@ -35,10 +37,7 @@ export const logs = [
 export type Log = (typeof logs)[number]
 export const pageCount = (from: number, to: number) => Math.max(0, to - from)
 export function completion(book: Row<'books'>, sessions: Row<'reading'>[]) {
-  return Math.max(
-    book.current,
-    ...sessions.filter((r) => r.bookId === book.id).map((r) => r.to),
-  )
+  return position(book, sessions)
 }
 export const completedChapters = (sessions: Row<'reading'>[]) =>
   new Set(sessions.flatMap((r) => r.chapters))
@@ -252,10 +251,11 @@ export async function saveLog<K extends Log>(
   key: K,
   value: Row<K>,
 ) {
+  if (key === 'reading') return saveSession(db, value as Row<'reading'>)
   const row = schemas[key].parse(value) as Row<K>
   return db.transaction('rw', db.tables, async () => {
     const previous = await db.rows(key).get(row.id)
-    if (!(await db.rows('arcs').get(row.arcId)))
+    if (!row.arcId || !(await db.rows('arcs').get(row.arcId)))
       throw Error('The arc no longer exists.')
     if (key === 'dsa') {
       const record = row as Row<'dsa'>
@@ -278,23 +278,6 @@ export async function saveLog<K extends Log>(
         throw Error(
           'This problem was already logged. Mark it as a revision to record another practice session.',
         )
-    }
-    if (key === 'reading') {
-      const r = row as Row<'reading'>
-      const book = await db.rows('books').get(r.bookId)
-      const chapters = await db
-        .rows('chapters')
-        .where('bookId')
-        .equals(r.bookId)
-        .toArray()
-      if (
-        !book ||
-        book.arcId !== r.arcId ||
-        r.from > book.total ||
-        r.to > book.total ||
-        r.chapters.some((id) => !chapters.some((c) => c.id === id))
-      )
-        throw Error('Choose a book and valid pages or chapters.')
     }
     if (key === 'watch') {
       const r = row as Row<'watch'>

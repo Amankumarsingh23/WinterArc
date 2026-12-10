@@ -30,7 +30,7 @@ export const destinations = [
     id: 'library',
     title: 'Reading library',
     description: 'Books, chapters and reading sessions',
-    href: '/library',
+    href: '/atlas/library',
     icon: BookOpen,
     tone: 'leaf',
   },

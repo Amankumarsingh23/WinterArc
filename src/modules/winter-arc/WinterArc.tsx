@@ -1,3 +1,4 @@
+import { saveBook, saveChapter } from '../library/repository'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { openCommandPalette } from '../../atlas/command-trigger'
 import {
@@ -301,50 +302,36 @@ export default function WinterArc() {
       })
     }
     if (key === 'books') {
+      const previous = row as Row<'books'> | undefined
       const next = schemas.books.parse({
+        ...previous,
         ...input,
         ...common,
+        arcId: previous ? previous.arcId : arc.id,
         author: input.author ?? '',
         completed:
           input.status === 'Completed' ? (input.completed ?? today) : undefined,
-        current: input.status === 'Completed' ? input.total : input.current,
+        current:
+          input.status === 'Completed' && input.total
+            ? input.total
+            : input.current,
       })
-      await db.transaction('rw', db.tables, async () => {
-        const [sessions, chapters] = await Promise.all([
-          db.rows('reading').where('bookId').equals(next.id).toArray(),
-          db.rows('chapters').where('bookId').equals(next.id).toArray(),
-        ])
-        if (
-          sessions.some((s) => s.from > next.total || s.to > next.total) ||
-          chapters.some((c) => c.last > next.total)
-        )
-          throw Error(
-            'The total is smaller than an existing session or chapter.',
-          )
-        await db.rows('books').put(next)
-      })
+      await saveBook(db, next)
     }
     if (key === 'chapters') {
-      const next = schemas.chapters.parse({
-        ...input,
-        ...common,
-        bookId: editor.parent,
-      })
-      await db.transaction('rw', db.tables, async () => {
-        const book = await db.rows('books').get(next.bookId)
-        if (!book || book.arcId !== arc.id || next.last > book.total)
-          throw Error('Enter a page range within this book.')
-        if (
-          await db
-            .rows('chapters')
-            .where('bookId')
-            .equals(next.bookId)
-            .filter((c) => c.id !== next.id && c.number === next.number)
-            .count()
-        )
-          throw Error('That chapter number already exists.')
-        await db.rows('chapters').put(next)
-      })
+      const previous = row as Row<'chapters'> | undefined
+      const book = data.books.find(
+        (candidate) => candidate.id === editor.parent,
+      )
+      await saveChapter(
+        db,
+        schemas.chapters.parse({
+          ...input,
+          ...common,
+          arcId: previous ? previous.arcId : book?.arcId,
+          bookId: editor.parent,
+        }),
+      )
     }
     if (key === 'media')
       await db.rows('media').put(
@@ -385,6 +372,31 @@ export default function WinterArc() {
         table === 'books'
           ? await db.rows('reading').where('bookId').equals(row.id).toArray()
           : []
+      if (
+        table === 'books' &&
+        (row.arcId !== arcId ||
+          reading.some((session) => session.arcId !== arcId) ||
+          (await db
+            .rows('commonplace')
+            .where('bookId')
+            .equals(row.id)
+            .count()) ||
+          (await db
+            .rows('readingGoals')
+            .where('bookId')
+            .equals(row.id)
+            .count()))
+      )
+        throw Error(
+          'This book has lifetime Library links. Archive it by changing its status.',
+        )
+      if (
+        table === 'chapters' &&
+        (await db.rows('commonplace').where('chapterId').equals(row.id).count())
+      )
+        throw Error(
+          'Remove commonplace references before deleting this chapter.',
+        )
       const watch =
         table === 'media'
           ? await db.rows('watch').where('mediaId').equals(row.id).toArray()
