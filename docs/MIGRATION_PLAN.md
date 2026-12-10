@@ -14,7 +14,17 @@ Versions 1–3 required the reading session and book to share an arc. Phase 1 us
 
 The app reads the new ZIP v3, legacy ZIP v2, and legacy JSON v1. ZIP v3 includes goals, commonplace entries, optional arc context and new reading metadata. It uses a new archive version so older apps reject it clearly. Existing picture checksums and files retain their ZIP structure. An export from before upgrading is the recovery point for the old app.
 
-Before promotion verify a ZIP backup on the live origin. Rehearse v4 in a separate profile using a copy. If rollback is required, retain a separate v4 export to preserve new work. Open the old app in a fresh disposable profile and restore the verified pre-upgrade ZIP there. IndexedDB does not downgrade in place. Inspect recovered arcs and records before planning changes to the original browser storage.
+The original production build is pinned by the annotated tag `winter-arc-production-v2`. Atlas Home opens at the existing bare production URL. An explicit `#/` still opens Winter Arc Today, and saved hash links retain their destinations. The installed app keeps its name, start URL, scope and icons.
+
+## Release 1 recovery
+
+1. Before promotion, export and verify the pre-upgrade ZIP using the instructions below. Keep that ZIP in private storage.
+2. If Atlas appears stale or a data screen stays on its opening message, finish any edits in other windows and close every Winter Arc tab and installed app window for the same browser profile. Reopen the production URL while online. If the old shell still appears, reload once after the service worker has updated. Clearing site data would delete the workspace.
+3. If a problem persists, preserve the original browser profile and its upgraded IndexedDB. If Settings still opens, export a separate ZIP v3 to capture work since the upgrade. Keep both archives.
+4. Prefer a forward fix on the existing origin that still opens schema v4. Rebuilding or redeploying the v3 code alone cannot reopen an already upgraded database.
+5. For emergency read access, build the pinned v3 tag and serve it on an isolated local origin in a fresh browser profile. Start a temporary arc, open **Settings → Import backup**, choose the verified pre-upgrade ZIP, inspect the review, and confirm **Replace** in that fresh workspace. Check the archived arcs, counts and photograph previews. Keep the original upgraded workspace intact. The pre-upgrade ZIP represents the time of export. Use a v4-capable build to read or restore the later ZIP v3.
+
+The Chromium release rehearsal serves the pinned v3 build and the candidate on the same local origin. It creates a real ZIP v2 with fictional rows, exercises the service worker update and a blocked upgrade, compares stored rows and attachment hashes after a reload and browser restart, and restores the ZIP in a separate Chromium context. To repeat it, build the tag and candidate with `PAGES_BASE=/WinterArc/`, set `ATLAS_BASELINE_DIST` to the tag's absolute `dist` path, and run `npm run e2e -- e2e/release.spec.ts --workers=1` from the candidate checkout.
 
 ## Promotion gate
 

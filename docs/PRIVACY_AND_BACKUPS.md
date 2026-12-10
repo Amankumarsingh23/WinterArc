@@ -15,3 +15,7 @@ The ZIP includes private photographs, letter bodies, reflections, and other acti
 The Phase 0 launcher uses device-local visibility and favourite settings. Personal records, module settings and attachments continue to travel via the workspace backup. The launcher settings are excluded from that ZIP.
 
 The production migration gate requires user confirmation of a complete backup and review of the migration plan. Test restores use fictional databases only.
+
+## After Release 1 promotion
+
+Open **Winter Arc Today** from Atlas. In your usual browser profile, verify current and archived arcs, reading history, DSA, entertainment, weight history, photo previews, skills, future letters and village progression. Open **Lifetime Library** and check that a familiar book and its historical reading sessions agree with Winter Arc. Then export a fresh ZIP v3 from Winter Arc Settings. Keep it alongside the pre-upgrade ZIP.

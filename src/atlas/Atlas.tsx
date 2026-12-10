@@ -326,7 +326,7 @@ export default function Atlas() {
         <div className="atlas-rail-foot">
           <Link to={winterArc.href}>
             <Snowflake size={16} />
-            Winter Arc <ArrowDownRight size={15} />
+            Winter Arc Today <ArrowDownRight size={15} />
           </Link>
         </div>
       </aside>
@@ -334,6 +334,9 @@ export default function Atlas() {
         <header className="atlas-top">
           <Link className="atlas-mobile-brand" to="/atlas">
             <Compass size={22} /> Atlas
+          </Link>
+          <Link className="atlas-mobile-today" to={winterArc.href}>
+            Winter Arc Today
           </Link>
           <button className="atlas-switch-button" onClick={openCommandPalette}>
             <Search size={17} /> Command palette <kbd>Ctrl / &#8984; K</kbd>

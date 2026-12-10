@@ -3,6 +3,24 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.use({ timezoneId: 'Asia/Kolkata' })
 
+test('the bare production URL opens Atlas and mobile users can reach legacy Today', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 })
+  await page.goto('./?entry=release')
+  await expect(page).toHaveURL(/\?entry=release#\/atlas$/)
+  await expect(
+    page.getByRole('heading', { name: 'A life in progress.' }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: 'Winter Arc Today', exact: true }).click()
+  await expect(page).toHaveURL(/#\/$/)
+  await page.reload()
+  await expect(page).toHaveURL(/#\/$/)
+  await expect(
+    page.getByRole('button', { name: 'Start your arc' }),
+  ).toBeVisible()
+})
+
 test('Atlas capture uses the existing journal and keeps legacy hash routes working', async ({
   page,
 }) => {

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function start(page: Page) {
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('button', { name: 'Start your arc' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Arc name').fill('A quiet winter')
@@ -186,7 +186,7 @@ test('mobile navigation and local writes survive offline reload', async ({
 })
 test('demo preview screenshots', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1100 })
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('button', { name: 'Try the demo' }).click()
   await expect(page.getByText('Demo workspace · sample data')).toBeVisible()
   await page.screenshot({

@@ -7,7 +7,7 @@ const route = (page: Page, path: string) => page.goto('./#/' + path)
 const dialog = (page: Page) => page.getByRole('dialog')
 async function start(page: Page) {
   await page.clock.setFixedTime(fixed)
-  await page.goto('./')
+  await page.goto('./#/')
   await page.getByRole('button', { name: 'Start your arc' }).click()
   await dialog(page).getByRole('button', { name: 'Start tracking' }).click()
   await expect(

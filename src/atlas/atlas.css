@@ -118,7 +118,8 @@
   margin-bottom: 25px;
   gap: 8px;
 }
-.atlas-mobile-brand {
+.atlas-mobile-brand,
+.atlas-mobile-today {
   display: none;
 }
 .atlas-shell :is(.atlas-switch-button, .atlas-button) {
@@ -360,6 +361,10 @@
   }
   .atlas-mobile-brand svg {
     color: var(--atlas-gold);
+  }
+  .atlas-shell .atlas-mobile-today {
+    display: inline-block;
+    font-size: 13px;
   }
   .atlas-switch-button kbd,
   .atlas-rail :is(.atlas-brand, .atlas-rail-foot) {

@@ -1,0 +1,382 @@
+import { chromium, expect, test, type Page } from '@playwright/test'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { extname, join, resolve } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
+
+const base = '/WinterArc/'
+const baseline = process.env.ATLAS_BASELINE_DIST
+
+function database(page: Page, seed = false) {
+  return page.evaluate(async (seed) => {
+    const picture = await new Promise<Blob | null>((done) =>
+      document.createElement('canvas').toBlob(done, 'image/jpeg'),
+    )
+    const open = indexedDB.open('WinterArc')
+    const db = await new Promise<IDBDatabase>((done, fail) => {
+      open.onsuccess = () => done(open.result)
+      open.onerror = () => fail(open.error)
+    })
+    const stores = [
+      'arcs',
+      'books',
+      'reading',
+      'memories',
+      'pictures',
+      'domains',
+      'skills',
+      'letters',
+      'village',
+    ]
+    const tx = db.transaction(stores, seed ? 'readwrite' : 'readonly')
+    const committed = new Promise<void>((done, fail) => {
+      tx.oncomplete = () => done()
+      tx.onabort = () => fail(tx.error)
+    })
+    if (seed) {
+      const date = '2025-01-01'
+      const stamp = {
+        created: date + 'T12:00:00.000Z',
+        updated: date + 'T12:00:00.000Z',
+      }
+      const owned = { ...stamp, arcId: 'archive' }
+      const daily = { ...owned, date }
+      const rows = [
+        [
+          'arcs',
+          {
+            ...stamp,
+            id: 'archive',
+            name: 'Fictional archive',
+            start: date,
+            end: '2025-12-31',
+            archived: true,
+          },
+        ],
+        [
+          'books',
+          {
+            ...owned,
+            id: 'book',
+            title: 'Fictional book',
+            author: '',
+            category: 'Technical',
+            total: 200,
+            starting: 0,
+            current: 30,
+            start: date,
+            status: 'Reading',
+          },
+        ],
+        [
+          'reading',
+          {
+            ...daily,
+            id: 'session',
+            bookId: 'book',
+            from: 0,
+            to: 30,
+            pages: 30,
+            chapters: [],
+          },
+        ],
+        [
+          'memories',
+          {
+            ...daily,
+            id: 'photo',
+            caption: 'Fictional photo',
+            location: '',
+            tags: [],
+            bytes: picture!.size * 2,
+          },
+        ],
+        [
+          'pictures',
+          { id: 'memory/photo', image: picture, thumbnail: picture },
+        ],
+        [
+          'pictures',
+          { id: 'letter/letter', image: picture, thumbnail: picture },
+        ],
+        ['domains', { ...owned, id: 'domain', name: 'Fictional domain' }],
+        [
+          'skills',
+          {
+            ...owned,
+            id: 'skill',
+            domainId: 'domain',
+            name: 'Fictional skill',
+            status: 'Understood',
+            description: '',
+            notes: '',
+            evidence: '',
+            prerequisites: [],
+            books: ['book'],
+            chapters: [],
+            sessions: ['session'],
+            resource: '',
+            started: date,
+            understood: date,
+          },
+        ],
+        [
+          'letters',
+          {
+            ...owned,
+            id: 'letter',
+            title: 'Fictional letter',
+            body: 'Fictional contents',
+            opening: '2099-01-01',
+            occasion: '',
+            color: 'Mint',
+            attachment: true,
+            sealed: stamp.created,
+          },
+        ],
+        [
+          'village',
+          {
+            ...owned,
+            id: 'unlock',
+            milestone: 'gallery:1',
+            unlocked: stamp.created,
+          },
+        ],
+      ] as const
+      for (const [store, row] of rows) tx.objectStore(store).put(row)
+    }
+    const rows = await Promise.all(
+      stores.map(
+        (store) =>
+          new Promise<Record<string, unknown>[]>((done, fail) => {
+            const request = tx.objectStore(store).getAll()
+            request.onsuccess = () => done(request.result)
+            request.onerror = () => fail(request.error)
+          }),
+      ),
+    )
+    await committed
+    db.close()
+    const attachments = await Promise.all(
+      rows[4].map(async ({ id, image, thumbnail }) => ({
+        id,
+        hashes: await Promise.all(
+          [image, thumbnail].map(async (blob) =>
+            Array.from(
+              new Uint8Array(
+                await crypto.subtle.digest(
+                  'SHA-256',
+                  await (blob as Blob).arrayBuffer(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      })),
+    )
+    rows[4] = attachments
+    return { version: db.version, rows }
+  }, seed)
+}
+
+async function onboard(page: Page, url: string) {
+  await page.goto(url + '#/')
+  await page.getByRole('button', { name: 'Start your arc' }).click()
+  await page
+    .getByRole('dialog')
+    .getByLabel('Arc name')
+    .fill('Fictional release arc')
+  await page.getByRole('dialog').getByLabel('Display name').fill('Reader')
+  await page.getByRole('button', { name: 'Start tracking' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Welcome back, Reader.' }),
+  ).toBeVisible()
+}
+
+test('deployed v3 build upgrades and recovers in separate Chromium profiles', async ({
+  browser,
+}, info) => {
+  test.skip(
+    !baseline,
+    'Build the production baseline and set ATLAS_BASELINE_DIST',
+  )
+  test.setTimeout(120_000)
+  const candidate = resolve('dist')
+  const index = await readFile(resolve(candidate, 'index.html'), 'utf8')
+  const entry = index.match(/assets\/index-[^"]+\.js/)![0]
+  let root = baseline!
+  const contentTypes: Record<string, string> = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.webmanifest': 'application/manifest+json',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml',
+  }
+  const server = createServer(async (request, response) => {
+    const pathname = new URL(request.url!, 'http://localhost').pathname
+    if (pathname === '/hold.html') {
+      response
+        .writeHead(200, { 'Content-Type': 'text/html' })
+        .end('<!doctype html><title>Fictional older connection</title>')
+      return
+    }
+    const file = pathname.slice(base.length) || 'index.html'
+    if (
+      !pathname.startsWith(base) ||
+      !/^[\w./-]+$/.test(file) ||
+      file.includes('..')
+    ) {
+      response.writeHead(404).end()
+      return
+    }
+    try {
+      const content = await readFile(resolve(root, file))
+      response
+        .writeHead(200, {
+          'Content-Type':
+            contentTypes[extname(file)] ?? 'application/octet-stream',
+          'Cache-Control': 'no-store',
+        })
+        .end(content)
+    } catch {
+      response.writeHead(404).end()
+    }
+  })
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+  const address = server.address()
+  if (!address || typeof address === 'string')
+    throw new Error('Missing test HTTP address')
+  const url = 'http://127.0.0.1:' + address.port + base
+  const profile = await mkdtemp(join(tmpdir(), 'atlas-release-profile-'))
+  let context = await chromium.launchPersistentContext(profile, {
+    channel: 'chromium',
+  })
+  context.setDefaultTimeout(12_000)
+  try {
+    let page = context.pages()[0]
+    await test.step('Open and populate production v3', () => onboard(page, url))
+    const before = await test.step('Write fictional v3 records', () =>
+      database(page, true))
+    expect(before.version).toBe(30)
+    expect(before.rows.map((rows) => rows.length)).toEqual([
+      2, 1, 1, 1, 2, 1, 1, 1, 1,
+    ])
+    await page.goto(url + '#/settings')
+    const downloading = page.waitForEvent('download', { timeout: 12_000 })
+    await page.getByRole('button', { name: 'Export backup' }).click()
+    const backup = info.outputPath('fictional-v2.zip')
+    await (await downloading).saveAs(backup)
+    expect(
+      JSON.parse(strFromU8(unzipSync(await readFile(backup))['manifest.json']))
+        .version,
+    ).toBe(2)
+    await page.evaluate(() =>
+      navigator.serviceWorker
+        .register('/WinterArc/sw.js', { scope: '/WinterArc/' })
+        .then(() => undefined),
+    )
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async () =>
+            (await navigator.serviceWorker.getRegistration())?.active?.state,
+        ),
+      )
+      .toBe('activated')
+    const oldTab = await context.newPage()
+    await oldTab.goto(url + '#/settings')
+    await expect(
+      oldTab.getByRole('heading', { name: 'Settings', exact: true }),
+    ).toBeVisible()
+    await expect
+      .poll(() =>
+        oldTab.evaluate(() => navigator.serviceWorker.controller?.scriptURL),
+      )
+      .toBe(url + 'sw.js')
+    const blocker = await context.newPage()
+    await blocker.goto(new URL('/hold.html', url).href)
+    await blocker.evaluate(
+      () =>
+        new Promise<void>((done, fail) => {
+          const request = indexedDB.open('WinterArc', 30)
+          request.onerror = () => fail(request.error)
+          request.onsuccess = () => {
+            request.result.onversionchange = () => {
+              document.title = 'Upgrade waiting'
+            }
+            done()
+          }
+        }),
+    )
+
+    root = candidate
+    await page.evaluate(async () =>
+      (await navigator.serviceWorker.getRegistration('/WinterArc/'))!.update(),
+    )
+    await expect
+      .poll(() =>
+        page.evaluate(async (entry) => {
+          for (const key of await caches.keys()) {
+            if (
+              (await (await caches.open(key)).keys()).some(({ url }) =>
+                url.includes(entry),
+              )
+            )
+              return true
+          }
+          return false
+        }, entry),
+      )
+      .toBe(true)
+    await page.goto(url + '?release=1#/atlas/library')
+    await expect(blocker).toHaveTitle('Upgrade waiting')
+    await blocker.close()
+    await expect(
+      page.getByRole('heading', { name: 'Reading Room' }),
+    ).toBeVisible()
+    expect(await database(page)).toEqual({ ...before, version: 40 })
+    await page.reload()
+    expect(await database(page)).toEqual({ ...before, version: 40 })
+    await context.close()
+
+    context = await chromium.launchPersistentContext(profile, {
+      channel: 'chromium',
+    })
+    page = context.pages()[0]
+    await page.goto(url)
+    await expect(
+      page.getByRole('heading', { name: 'A life in progress.' }),
+    ).toBeVisible()
+    expect(await database(page)).toEqual({ ...before, version: 40 })
+    await context.setOffline(true)
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { name: 'A life in progress.' }),
+    ).toBeVisible()
+
+    root = baseline!
+    const recovery = await browser.newContext()
+    try {
+      const fresh = await recovery.newPage()
+      await onboard(fresh, url)
+      await fresh.goto(url + '#/settings')
+      await fresh.getByLabel('Import backup').setInputFiles(backup)
+      const review = fresh.getByRole('dialog')
+      await review.getByText('Replace all records', { exact: false }).click()
+      await review.getByRole('button', { name: 'Confirm replace' }).click()
+      await expect(fresh.locator('.toast')).toContainText('Backup restored')
+      expect(await database(fresh)).toEqual(before)
+      expect(await database(page)).toEqual({ ...before, version: 40 })
+    } finally {
+      await recovery.close()
+    }
+  } finally {
+    await context.close()
+    server.closeAllConnections()
+    server.close()
+    await rm(profile, { recursive: true, force: true, maxRetries: 3 })
+  }
+})
