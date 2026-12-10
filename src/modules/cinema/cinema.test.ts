@@ -123,6 +123,10 @@ test('upgrades populated v4 in place and round-trips v3 and v4 ZIPs with origina
     expect(await diary(db, { arc: 'second' }, 10)).toEqual([cycle])
     expect(await diary(db, {}, 10)).toHaveLength(3)
     const data = await db.snapshot()
+    expect(aggregateScreenings(data.watch)).toMatchObject({
+      minutes: 70,
+      unknown: 1,
+    })
     expect(scope(data, 'second').media[0]).toMatchObject({
       id: title.id,
       status: 'Completed',
@@ -147,11 +151,19 @@ test('upgrades populated v4 in place and round-trips v3 and v4 ZIPs with origina
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(data)
     await saveScreening(db, { ...cycle, minutes: 30, outcome: 'partial' })
+    expect(aggregateScreenings(await diary(db, {}, 10))).toMatchObject({
+      minutes: 100,
+      unknown: 0,
+    })
     expect(
       tickets(data.media, await diary(db, {}, 10)).map((stub) => stub.id),
     ).not.toContain('screening-new-cycle')
     await removeScreening(db, cycle.id)
     expect(await diary(db, { arc: 'second' }, 10)).toEqual([])
+    expect(aggregateScreenings(await diary(db, {}, 10))).toMatchObject({
+      minutes: 70,
+      unknown: 0,
+    })
   } finally {
     old.close()
     await Promise.all([db.delete(), demo.delete()])

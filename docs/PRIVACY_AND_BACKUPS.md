@@ -23,3 +23,7 @@ Open **Winter Arc Today** from Atlas. In your usual browser profile, verify curr
 ## Cinema Club candidate
 
 ZIP v4 includes Cinema catalogue metadata, processed poster data, screenings, private notes and annual awards. Older ZIP v2 and v3 and JSON v1 still import. Cinema Wrapped includes aggregate activity, award selections and ticket art. Private reviews and reflections require explicit inclusion. Spoiler text is concealed in private previews until revealed and is omitted from global timeline metadata. Keep personal archives and printed exports private.
+
+## After Release 2 promotion
+
+In your usual browser profile, verify existing Winter Arc records and archived arcs, Library goals and Commonplace entries, Cinema titles and screenings, original arc links, poster and photograph previews, skills, future letters and village progress. Then export a fresh ZIP v4 and keep it privately alongside the verified pre-upgrade ZIP v3.

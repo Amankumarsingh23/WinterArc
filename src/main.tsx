@@ -1,15 +1,36 @@
-import { lazy, StrictMode, Suspense } from 'react'
+import { lazy, StrictMode, Suspense, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/fraunces/latin-400.css'
 import './base.css'
 import { GlobalCommands } from './atlas/GlobalCommands'
+import {
+  isUpgradeBlocked,
+  subscribeToUpgradeStatus,
+} from './core/upgrade-status'
 
 const Atlas = lazy(() => import('./atlas/Atlas'))
 const WinterArc = lazy(() => import('./modules/winter-arc/WinterArc'))
 const Library = lazy(() => import('./modules/library/Library'))
 const Cinema = lazy(() => import('./modules/cinema/Cinema'))
+
+function UpgradeNotice() {
+  const blocked = useSyncExternalStore(
+    subscribeToUpgradeStatus,
+    isUpgradeBlocked,
+  )
+  return (
+    blocked && (
+      <div className="upgrade-notice" role="alert">
+        <strong>Atlas is waiting to update your workspace.</strong> Save any
+        open edits, then close other Winter Arc or Atlas tabs and installed app
+        windows. Keep this tab open so the update can continue. Leave browser
+        storage intact.
+      </div>
+    )
+  )
+}
 
 if (!window.location.hash) {
   window.history.replaceState(window.history.state, '', '#/atlas')
@@ -18,6 +39,7 @@ if (!window.location.hash) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
+      <UpgradeNotice />
       <GlobalCommands />
       <Suspense
         fallback={

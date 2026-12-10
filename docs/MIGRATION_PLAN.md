@@ -48,3 +48,11 @@ An isolated Chromium profile opened before deployment detected the candidate in 
 Schema v5 adds indexes on `media` and `watch` and the `cinemaAwards` store. It retains the database identities. Existing inline posters, IDs, ratings, historical arc associations and other module records stay in place.
 
 Cinema exports ZIP v4. It accepts ZIP v2 and v3 and JSON v1, validating relationships before transactional restoration. Release 1 reports ZIP v4 as unsupported. Before a future promotion, confirm a fresh private ZIP v3 from the actual Release 1 workspace. Preserve the upgraded IndexedDB profile and prefer a v5-compatible forward fix. For emergency read access with Release 1, run the `atlas-release-1` build on an isolated origin and restore the verified pre-upgrade ZIP v3 in a fresh profile. Keep a distinct ZIP v4 for restoring post-upgrade work with a v5-capable build.
+
+### Release 2 preparation
+
+When an older connection blocks the upgrade, Atlas displays instructions to save open edits and close the other Atlas or Winter Arc tabs and installed app windows. Keep the upgrading tab open. The notice clears once IndexedDB opens successfully. If a stale shell persists, reopen the existing production URL online with the other windows closed and keep the browser's storage intact.
+
+The release rehearsal serves the pinned Release 1 build and candidate on one local origin. It waits for the candidate worker to take control, holds an older database connection open, verifies the visible guidance, then closes that connection and compares fictional records after upgrade, reload and restart. It restores the pre-upgrade ZIP in separate v4 and v5 profiles and restores the new ZIP v4 in another isolated v5 profile.
+
+To repeat the Release 1 rehearsal, build the `atlas-release-1` tag with `PAGES_BASE=/WinterArc/`. Set `ATLAS_BASELINE_DIST` to that build's absolute `dist` path and `ATLAS_BASELINE_VERSION=4`, then run `npm run e2e -- e2e/release.spec.ts --workers=1` on the candidate.

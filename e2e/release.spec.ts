@@ -32,6 +32,7 @@ function database(page: Page, seed = false) {
       'media',
       'watch',
     ]
+    if (db.version >= 40) stores.push('readingGoals', 'commonplace')
     const tx = db.transaction(stores, seed ? 'readwrite' : 'readonly')
     const committed = new Promise<void>((done, fail) => {
       tx.oncomplete = () => done()
@@ -163,6 +164,27 @@ function database(page: Page, seed = false) {
         ['watch', { ...daily, id: 'viewing', mediaId: 'film', minutes: 45 }],
       ] as const
       for (const [store, row] of rows) tx.objectStore(store).put(row)
+      if (db.version >= 40) {
+        tx.objectStore('readingGoals').put({
+          ...stamp,
+          id: 'goal',
+          title: 'Finish the fictional book',
+          kind: 'book',
+          bookId: 'book',
+          target: 1,
+          start: date,
+          end: '2025-12-31',
+        })
+        tx.objectStore('commonplace').put({
+          ...stamp,
+          id: 'passage',
+          bookId: 'book',
+          date,
+          page: 17,
+          kind: 'Passage',
+          text: 'A fictional passage',
+        })
+      }
     }
     const rows = await Promise.all(
       stores.map(
@@ -196,6 +218,16 @@ function database(page: Page, seed = false) {
     rows[4] = attachments
     return { version: db.version, rows }
   }, seed)
+}
+
+async function restoreInFreshPage(page: Page, url: string, backup: string) {
+  await onboard(page, url)
+  await page.goto(url + '#/settings')
+  await page.getByLabel('Import backup').setInputFiles(backup)
+  const review = page.getByRole('dialog')
+  await review.getByText('Replace all records', { exact: false }).click()
+  await review.getByRole('button', { name: 'Confirm replace' }).click()
+  await expect(page.locator('.toast')).toContainText('Backup restored')
 }
 
 async function onboard(page: Page, url: string) {
@@ -274,17 +306,33 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
   context.setDefaultTimeout(12_000)
   try {
     let page = context.pages()[0]
-    await test.step('Open and populate production v3', () => onboard(page, url))
-    const before = await test.step('Write fictional v3 records', () =>
+    await test.step('Open and populate the pinned build', () =>
+      onboard(page, url))
+    const before = await test.step('Write fictional records', () =>
       database(page, true))
     expect(before.version).toBe(baselineVersion)
     expect(before.rows.map((rows) => rows.length)).toEqual([
-      2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1,
+      2,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      ...(baselineVersion === 40 ? [1, 1] : []),
     ])
+    const upgraded = {
+      version: 50,
+      rows: baselineVersion === 40 ? before.rows : [...before.rows, [], []],
+    }
     await page.goto(url + '#/settings')
     const downloading = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const backup = info.outputPath('fictional-v2.zip')
+    const backup = info.outputPath('fictional-pre-upgrade.zip')
     await (await downloading).saveAs(backup)
     expect(
       JSON.parse(strFromU8(unzipSync(await readFile(backup))['manifest.json']))
@@ -365,13 +413,39 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     )
     await page.goto(url + '?release=1#/atlas/library')
     await expect(blocker).toHaveTitle('Upgrade waiting')
+    await expect(page.getByRole('alert')).toContainText(
+      'close other Winter Arc or Atlas tabs',
+    )
     await blocker.close()
     await expect(
       page.getByRole('heading', { name: 'Reading Room' }),
     ).toBeVisible()
-    expect(await database(page)).toEqual({ ...before, version: 50 })
+    await expect(
+      page.getByText('Atlas is waiting to update your workspace.'),
+    ).toHaveCount(0)
+    expect(await database(page)).toEqual(upgraded)
     await page.reload()
-    expect(await database(page)).toEqual({ ...before, version: 50 })
+    expect(await database(page)).toEqual(upgraded)
+    await page.goto(url + '#/settings')
+    const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
+    await page.getByRole('button', { name: 'Export backup' }).click()
+    const latestBackup = info.outputPath('fictional-v4.zip')
+    await (await exportingV4).saveAs(latestBackup)
+    expect(
+      JSON.parse(
+        strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
+      ).version,
+    ).toBe(4)
+    for (const archive of [backup, latestBackup]) {
+      const candidateRecovery = await browser.newContext()
+      try {
+        const fresh = await candidateRecovery.newPage()
+        await restoreInFreshPage(fresh, url, archive)
+        expect(await database(fresh)).toEqual(upgraded)
+      } finally {
+        await candidateRecovery.close()
+      }
+    }
     await context.close()
 
     context = await chromium.launchPersistentContext(profile, {
@@ -382,7 +456,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await expect(
       page.getByRole('heading', { name: 'A life in progress.' }),
     ).toBeVisible()
-    expect(await database(page)).toEqual({ ...before, version: 50 })
+    expect(await database(page)).toEqual(upgraded)
     await context.setOffline(true)
     await page.reload()
     await expect(
@@ -393,15 +467,9 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     const recovery = await browser.newContext()
     try {
       const fresh = await recovery.newPage()
-      await onboard(fresh, url)
-      await fresh.goto(url + '#/settings')
-      await fresh.getByLabel('Import backup').setInputFiles(backup)
-      const review = fresh.getByRole('dialog')
-      await review.getByText('Replace all records', { exact: false }).click()
-      await review.getByRole('button', { name: 'Confirm replace' }).click()
-      await expect(fresh.locator('.toast')).toContainText('Backup restored')
+      await restoreInFreshPage(fresh, url, backup)
       expect(await database(fresh)).toEqual(before)
-      expect(await database(page)).toEqual({ ...before, version: 50 })
+      expect(await database(page)).toEqual(upgraded)
     } finally {
       await recovery.close()
     }

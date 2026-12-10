@@ -4,6 +4,7 @@ import { date } from './dates'
 import { personalSchemas } from './personal-schema'
 import type { Picture } from './attachment-record'
 import { workspaceName } from './workspace-identity'
+import { setUpgradeBlocked } from './upgrade-status'
 
 const text = z.string().max(20000)
 const int = z.number().int().nonnegative()
@@ -250,6 +251,9 @@ export const keys = Object.keys(schemas) as Key[]
 export class WinterDB extends Dexie {
   constructor(demo = false) {
     super(workspaceName(demo))
+    this.on('blocked', () => { setUpgradeBlocked(this, true) })
+    this.on('ready', () => { setUpgradeBlocked(this, false) }, true)
+    this.on('close', () => { setUpgradeBlocked(this, false) })
     const tables = {
       arcs: 'id,start',
       books: 'id,arcId',
