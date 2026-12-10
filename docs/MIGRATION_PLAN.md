@@ -34,3 +34,11 @@ The Chromium release rehearsal serves the pinned v3 build and the candidate on t
 - Keep origin, repository base and service worker scope stable during a later promotion. After rollout, verify existing data in the user’s browser and confirm that the production shell and cached routes work.
 
 Future data changes should use explicit versioned, additive migrations with pre- and post-migration checks. Any destructive cleanup needs its own reviewed process.
+
+## Release 1 deployment record
+
+GitHub Pages deployed commit `32240d43dafa95c01f15cc3c9e35f7b051ca794d` on 10 December 2026 after the workspace owner confirmed a verified private backup. The release tag is `atlas-release-1`. The pre-release baseline remains available as `winter-arc-production-v2`. [GitHub Actions checks and deployment](https://github.com/Amankumarsingh23/WinterArc/actions/runs/48600302619)
+
+The release passed 30 local unit and integration tests and 20 Chromium E2E tests, including the v3-to-v4 upgrade and recovery rehearsal. Production Chromium checks verified the bare entry, launcher, command palette, Lifetime Library, Winter Arc Today and legacy route reloads. Atlas Home, Lifetime Library and Winter Arc Today also reloaded offline. The production manifest retains the Winter Arc identity and `/WinterArc/` scope. The active service worker completed an update check and cached the candidate under that scope. [Atlas production](https://amankumarsingh23.github.io/WinterArc/)
+
+An isolated Chromium profile opened before deployment detected the candidate in the service worker cache but timed out waiting for Atlas Home during rollout. A fresh isolated profile passed the post-rollout checks. If an older tab shows a stale shell, close the existing tabs and installed app windows, then reopen the production URL online. The local v3-to-v4 rehearsal verified preservation of fictional records across reload and restart. The owner's records and installed app still require the [post-release checks](PRIVACY_AND_BACKUPS.md#after-release-1-promotion).
