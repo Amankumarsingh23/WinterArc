@@ -63,7 +63,7 @@ test('adds v3 stores to a populated v2 database without modifying records', asyn
   old.close()
   expect(await db.rows('weight').get('weigh')).toEqual(existing)
   expect(await db.rows('arcs').get('a')).toMatchObject({ name: 'a' })
-  expect(db.verno).toBe(7)
+  expect(db.verno).toBe(8)
   expect(await db.pictures.count()).toBe(0)
   expect(await db.rows('skills').count()).toBe(0)
 })
@@ -201,7 +201,7 @@ test('restores both attachment types and rejects invalid ZIP and transaction inp
   const exported = new Date().toISOString()
   const zipped = await makeBackup(db, exported)
   const parsed = await readBackup(zipped)
-  expect(parsed.version).toBe(6)
+  expect(parsed.version).toBe(7)
   await expect(
     restore(db, { ...parsed, pictures: [] }, 'replace'),
   ).rejects.toThrow('missing')

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { learningFields, skillFields } from './skill-schema'
 
 const stamp = {
   id: z.string().min(1),
@@ -53,9 +54,11 @@ export const personalSchemas = {
     (!row.cover || row.photos.includes(row.cover)) &&
     Object.keys(row.captions ?? {}).every((id) => row.photos.includes(id)),
   ),
-  domains: z.object({ ...stamp, name: label }),
+  domains: z.object({ ...stamp, arcId: stamp.arcId.optional(), name: label, description: notes.optional() }),
   skills: z.object({
     ...stamp,
+    arcId: stamp.arcId.optional(),
+    ...skillFields,
     domainId: z.string(),
     name: label,
     status,
@@ -74,10 +77,12 @@ export const personalSchemas = {
   }),
   learning: z.object({
     ...stamp,
+    arcId: stamp.arcId.optional(),
+    ...learningFields,
     skillId: z.string(),
     date: z.iso.date(),
     status,
-  }),
+  }).refine(row => row.kind === 'session' ? row.conceptIds?.[0] === row.skillId : row.kind === 'mastery' ? Boolean(row.from && row.to && row.from !== row.to) : true),
   letters: z
     .object({
       ...stamp,

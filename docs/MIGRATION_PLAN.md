@@ -70,3 +70,10 @@ Production continues from Release 2 while Vitality builds on the verified Memory
 Schema v7 adds indexes and Vitality stores in place. ZIP v6 carries the new records and preferences. JSON v1 and ZIP v2 through v5 remain readable. The production promotion is separate. Confirm a complete, verified backup that covers the owner's actual workspace at promotion time. Preserve upgraded storage. Prefer a v7-compatible forward fix. To recover the pre-upgrade archive, use the matching older build and restore in an isolated fresh browser profile. Do not downgrade IndexedDB in place.
 
 To repeat either browser rehearsal, build the baseline at `/WinterArc/`, point `ATLAS_BASELINE_DIST` at its absolute build directory, set `ATLAS_BASELINE_VERSION` to `5` or `6`, and run `npm run e2e -- e2e/release.spec.ts --workers=1` from the candidate. The fixture checks historical weight, reading, films and awards, personal photographs, sealed letter attachments, and memory collections where the baseline supported them.
+
+
+## Phase 2D Skill Universe
+
+Schema v8 adds indexes and four stores without rewriting rows. Existing database names and attachment keys are preserved. ZIP v7 includes Skill Universe records and preferences and keeps the existing attachment manifests and checksums. JSON v1 and ZIP v2 through v6 remain readable. Rehearse upgrades from production v5 and the cumulative development build v7 using fictional workspaces. Older open tabs receive the existing close-tab guidance.
+
+Keep production and the release recovery references in place during this phase. At consolidated promotion, use a verified backup covering the owner's actual workspace. If a problem is found after upgrade, keep the upgraded database and prefer a v8-compatible fix. For pre-upgrade recovery, use the matching saved application and restore the pre-upgrade archive in an isolated profile, then compare counts and representative contents. Do not attempt an IndexedDB downgrade in the upgraded profile.

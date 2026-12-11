@@ -140,3 +140,26 @@ The local Windows Chromium benchmark used a 390 CSS pixel viewport and 4x CPU th
 | 2,000 | 1,046 ms | 257 ms | 1,801 ms |
 
 Across three separate cold local runs at 4x CPU slowdown with service workers blocked for comparable asset requests, the median Vitality heading appeared in 925 ms. Its initial JavaScript was 156,179 gzip-compressed bytes including shared modules. Atlas Home medians were 782 ms on the Memory Lane checkpoint and 965 ms on the candidate, with run ranges of 694–803 ms and 764–1,215 ms respectively. Atlas Home requested 365 additional gzip-compressed JavaScript bytes. The Vitality route, capture and analysis chunks were absent from Atlas Home's initial requests. Physical-device and non-Chromium performance were outside these measurements.
+
+
+## Phase 2D Skill Universe
+
+The lifetime routes start at `#/atlas/skills`. The home reads bounded indexed queries for active expeditions, recent learning and assessments, due dates, and evidence. The graph, catalogue, journals, revision and analysis load in separate route chunks. The Galaxy renders at most 16 immediate neighbours and queries the parent index for children. It uses a deterministic radial layout with a keyboard-accessible list view. Catalogue results and chronology load 24 records at a time. Domain and date queries use IndexedDB indexes. Alias and tag substring matching scans the selected index range and returns one page. Analytics reads the history only when opened.
+
+Winter Arc and Skill Universe share the domain, concept and learning stores. Mastery assessments keep their own dated events. A session can associate several concepts with one duration, an optional expedition, and an optional historical arc. Expedition checkpoints and revision schedules do not change mastery.
+
+### Phase 2D startup measurements
+
+Seven cold Chromium runs per route used a 390 CSS pixel viewport, 4x CPU slowdown, and local hosting with service workers blocked for comparable asset requests. Skill Universe's median heading render was 690 ms, with 155,735 gzip-compressed JavaScript bytes including shared modules. Atlas Home's median was 867 ms on the Vitality checkpoint and 823 ms on the candidate. The ranges were 683–5,907 ms and 617–879 ms, respectively. Other local checks were active during the measurement. The large spread means the timing does not establish an Atlas Home speedup. Atlas Home requested 71 extra gzip-compressed JavaScript bytes, and the Skill Universe rooms stayed out of those requests.
+
+The populated benchmark used fictional records, the same mobile viewport and 4x CPU slowdown. Each row is one observation from the two-worker regression suite. The measurements include input and visibility sampling. The search was an alias query. Physical-device and non-Chromium performance remain unmeasured.
+
+| Domains | Concepts | Learning sessions | Render Galaxy | Open concept | Alias search | Save session | Open analytics |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 100 | 100 | 710 ms | 371 ms | 1,056 ms | 208 ms | 203 ms |
+| 30 | 1,000 | 1,000 | 1,304 ms | 263 ms | 1,363 ms | 210 ms | 283 ms |
+| 30 | 5,000 | 20,000 | 1,329 ms | 283 ms | 1,267 ms | 203 ms | 2,707 ms |
+
+### Phase 2D verification
+
+Lint, type checking, 38 unit and integration tests, the production build, and all 42 Chromium regression cases passed. The opt-in 365-photo complete export and restore ran separately with the stress flag. The production v5 and Vitality v7 upgrade rehearsals used fictional records and tested blocked upgrades, service worker transitions, record and attachment comparisons across restart, and restoration of the original and ZIP v7 archives in isolated profiles. The new browser journeys exercised keyboard selection, command palette navigation, multi-concept capture, recall, evidence with a missing source, print privacy and offline reload. Both home compositions and the principal rooms were reviewed at desktop and mobile sizes.

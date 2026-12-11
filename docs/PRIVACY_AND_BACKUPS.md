@@ -37,3 +37,8 @@ A photograph or album can be excluded from resurfacing. Story and comparison pri
 ## Vitality candidate
 
 Health, training, sleep, nutrition and wellbeing records are stored locally. No external health services, telemetry or automatic nutrition estimates are used. ZIP v6 is the private workspace backup and includes Vitality data. The printable retrospective omits weight, body measurements and private reflections by default. An explicit checkbox includes them when requested. Global timeline projections supply the record type, date and identity without measurements or reflections. The browser profile can access its own records, so use a private profile and trusted backup storage.
+
+
+## Phase 2D Skill Universe
+
+Skill Universe remains local. ZIP v7 is a complete private archive and includes concept notes, learning difficulties, expedition reflections, and revision answers. External resources are opened only through explicit links. Timeline previews omit private journal content. The printable retrospective excludes notes by default and can include recent journal notes with explicit consent. Review dates are manual. Snooze moves the later of today or the existing review date forward seven days.

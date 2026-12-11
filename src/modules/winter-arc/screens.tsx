@@ -1086,7 +1086,8 @@ export function Timeline(props: ScreenProps) {
   const nextMonth = shift(first, 32).slice(0, 7)
   const dayCount = distance(first, nextMonth + '-01')
   const offset = (new Date(first + 'T12:00Z').getUTCDay() + 6) % 7
-  const recorded = new Set(loggedDays(data))
+  const learning = data.learning.filter(row => row.kind === 'session' && (!day || row.date >= day) && (!(end || day) || row.date <= (end || day))).sort(newestFirst)
+  const recorded = new Set([...loggedDays(data), ...data.learning.filter(row => row.kind === 'session').map(row => row.date)])
   return (
     <>
       <PageHead
@@ -1210,6 +1211,13 @@ export function Timeline(props: ScreenProps) {
           </button>
         )}
       </section>
+      {category === 'All' && learning.length > 0 && (
+        <section className="panel dashboard-panel">
+          <h2>Learning sessions</h2>
+          <ul>{learning.slice(0, 12).map(row => <li key={row.id}><Link to={'/atlas/skills/journal/' + encodeURIComponent(row.id)}>{formatDay(row.date)} ? Learning session</Link></li>)}</ul>
+          <Link to={'/atlas/skills/chronicle?arc=' + encodeURIComponent(props.arc.id)}>Open this arc in the Intellectual Chronicle</Link>
+        </section>
+      )}
       <History
         title={
           day && !end

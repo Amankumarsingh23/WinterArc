@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Compass, List, Plus, Waypoints } from 'lucide-react'
 import { Dialog } from './forms'
 import { formatDay, schemas, stampRow, type Row } from './model'
 import { states } from './personal-data'
 import { useAction, type PersonalProps } from './personal-ui'
+import { legacyStage, saveConcept, saveDomain, stage } from '../skills/repository'
 import { PageHead } from './screens'
 
 type Skill = Row<'skills'>
@@ -104,7 +105,7 @@ export function Skills(props: PersonalProps) {
   )
   const stageCount = (value: Skill['status']) =>
     data.skills.filter((r) => r.status === value).length
-  const recent = [...data.learning].sort((a, b) =>
+  const recent = data.learning.filter(row => row.kind !== 'session').sort((a, b) =>
     b.created.localeCompare(a.created),
   )
   const results = new Map(data.skills.map((r) => [r.id, r.name]))
@@ -175,6 +176,7 @@ export function Skills(props: PersonalProps) {
           </button>
         }
       />
+      <p><Link to="/atlas/skills">Open lifetime Skill Universe</Link></p>
       {chapter && (
         <p className="panel chapter-prompt">
           Review concepts linked to this chapter or its book. Status changes are
@@ -567,7 +569,7 @@ export function Skills(props: PersonalProps) {
                   arcId,
                   name,
                 })
-                await db.rows('domains').put(row)
+                await saveDomain(db, { ...(domainEditor === 'new' ? {} : domainEditor), ...row })
                 setDomain(row.id)
                 editDomain(undefined)
                 await saved('Domain saved')
@@ -819,6 +821,7 @@ function SkillEditor({
         size={Math.max(2, Math.min(4, rows.length))}
       >
         {options(rows)}
+        {options((initial?.[field] ?? []).filter(id => !rows.some(item => item.id === id)).map(id => ({ id, name: 'Linked record outside this arc or unavailable' })))}
       </select>
     </label>
   )
@@ -833,11 +836,13 @@ function SkillEditor({
             const status = f.get('status') as Skill['status']
             const level = states.indexOf(status)
             const row = schemas.skills.parse({
+              ...initial,
               ...stampRow(initial?.id, initial?.created),
               arcId,
               domainId: branch,
               name: f.get('name'),
               status,
+              mastery: initial && status === legacyStage(stage(initial)) ? initial.mastery : undefined,
               description: f.get('description'),
               notes: f.get('notes'),
               evidence: f.get('evidence'),
@@ -854,39 +859,7 @@ function SkillEditor({
             })
             const advanced =
               level > states.indexOf(initial?.status ?? 'Not started')
-            await db.transaction('rw', db.tables, async () => {
-              const latest = await db.rows('skills').get(row.id)
-              if (latest?.updated !== initial?.updated)
-                throw Error(
-                  'The skill changed in another tab. Reopen the editor.',
-                )
-              const skills = new Map(
-                (
-                  await db.rows('skills').where('arcId').equals(arcId).toArray()
-                ).map((item) => [item.id, item]),
-              )
-              const visited = new Set([row.id])
-              for (
-                let parent = row.parent;
-                parent;
-                parent = skills.get(parent)?.parent
-              ) {
-                if (visited.has(parent))
-                  throw Error(
-                    'Select a parent outside this skill’s own branch.',
-                  )
-                visited.add(parent)
-              }
-              await db.rows('skills').put(row)
-              if (status !== (initial?.status ?? 'Not started'))
-                await db.rows('learning').add({
-                  ...stampRow(),
-                  arcId,
-                  skillId: row.id,
-                  date: today,
-                  status,
-                })
-            })
+            await saveConcept(db, row, initial, today, arcId)
             onSave(row.id, advanced)
             await saved('Skill saved')
           })
@@ -921,6 +894,9 @@ function SkillEditor({
             <select name="parent" key={branch} defaultValue={initial?.parent}>
               <option value="">None</option>
               {options(related.filter((r) => r.domainId === branch))}
+              {initial?.parent && !related.some(r => r.id === initial.parent && r.domainId === branch) && (
+                <option value={initial.parent}>Linked parent outside this domain</option>
+              )}
             </select>
           </label>
         </div>

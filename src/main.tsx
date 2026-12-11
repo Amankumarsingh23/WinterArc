@@ -15,6 +15,7 @@ const WinterArc = lazy(() => import('./modules/winter-arc/WinterArc'))
 const Library = lazy(() => import('./modules/library/Library'))
 const Cinema = lazy(() => import('./modules/cinema/Cinema'))
 const MemoryLane = lazy(() => import('./modules/memories/MemoryLane'))
+const SkillUniverse = lazy(() => import('./modules/skills/SkillUniverse'))
 const Vitality = lazy(() => import('./modules/vitality/Vitality'))
 
 function UpgradeNotice() {
@@ -54,6 +55,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/atlas/library/*" element={<Library />} />
           <Route path="/atlas/cinema/*" element={<Cinema />} />
           <Route path="/atlas/memories/*" element={<MemoryLane />} />
+          <Route path="/atlas/skills/*" element={<SkillUniverse />} />
           <Route path="/atlas/vitality/*" element={<Vitality />} />
           <Route path="/atlas/*" element={<Atlas />} />
           <Route path="/*" element={<WinterArc />} />

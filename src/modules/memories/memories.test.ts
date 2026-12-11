@@ -174,7 +174,7 @@ test('preserves v5 daily IDs, bytes, historical arcs and letter files while new 
     ).toThrow('Duplicate')
     const zip = await makeBackup(db, time)
     const read = await readBackup(zip)
-    expect(read.version).toBe(6)
+    expect(read.version).toBe(7)
     await restore(demo, read, 'replace')
     expect(await demo.snapshot()).toEqual(snapshot)
     expect(await demo.pictures.count()).toBe(6)

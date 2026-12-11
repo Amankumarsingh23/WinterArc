@@ -117,7 +117,16 @@ export function commandResults(
     { id: 'vitality-meal', title: 'Record meal', keywords: 'vitality kitchen nutrition', href: '/atlas/vitality/kitchen?log=meal', icon: Plus },
     { id: 'vitality-checkin', title: 'Wellbeing check-in', keywords: 'vitality journal energy mood', href: '/atlas/vitality/journal?log=checkin', icon: Plus },
   ]
-  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...contributions]
+
+  const skillActions: AtlasCommand[] = settings.hidden.includes('skills') ? [] : [
+    { id: 'skills-find', title: 'Find a concept', keywords: 'skills search knowledge', href: '/atlas/skills/concepts', icon: Search },
+    { id: 'skills-add', title: 'Add a concept', keywords: 'skills capture knowledge', href: '/atlas/skills/concepts/new', icon: Plus },
+    { id: 'skills-log', title: 'Log learning', keywords: 'skills quick capture journal', href: '/atlas/skills/journal/new', icon: Plus },
+    { id: 'skills-expedition', title: 'Continue expedition', keywords: 'skills active learning', href: '/atlas/skills/expeditions?continue=1', icon: Bookmark },
+    { id: 'skills-review', title: 'Review concepts', keywords: 'skills revision recall', href: '/atlas/skills/revision', icon: Search },
+    { id: 'skills-galaxy', title: 'Open Knowledge Galaxy', keywords: 'skills constellation graph', href: '/atlas/skills/galaxy', icon: Search },
+  ]
+  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

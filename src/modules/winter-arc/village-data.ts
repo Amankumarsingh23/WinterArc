@@ -122,7 +122,7 @@ export function villageProgress(data: Data) {
     gallery: new Set(data.memories.map((r) => r.date)).size,
     lodge: new Set(data.weight.map((r) => r.date)).size,
     observatory: new Set(
-      [...data.skills, ...data.learning]
+      [...data.skills, ...data.learning.filter(row => row.kind !== 'session')]
         .filter((r) => r.status === 'Understood' || r.status === 'Applied')
         .map((r) => ('skillId' in r ? r.skillId : r.id)),
     ).size,

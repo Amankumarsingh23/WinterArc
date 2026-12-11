@@ -115,3 +115,25 @@ The desktop review separated illustration and content and removed duplicate capt
 | Garden | [Desktop](atlas/vitality/garden-desktop.png) | [Mobile](atlas/vitality/garden-mobile.png) |
 | Analytics | [Desktop](atlas/vitality/analytics-desktop.png) | [Mobile](atlas/vitality/analytics-mobile.png) |
 | Retrospective | [Desktop](atlas/vitality/wrapped-desktop.png) | [Mobile](atlas/vitality/wrapped-mobile.png) |
+
+
+## Phase 2D Skill Universe
+
+Knowledge Galaxy is the default home. Its constellation links directly to exploration, while the Explorer?s Journal brings the latest active expedition and quick capture forward. Both compositions are available through preferences. The celestial palette uses midnight, indigo, starlight, nebula and antique gold with Fraunces headings and DM Sans body text. The original SVG has no animation. The Galaxy diagram uses distinct line patterns for relationship types, zoom with scrolling, and a compact list alternative.
+
+The following Chromium captures use fictional workspaces.
+
+| View | Desktop | Mobile |
+| --- | --- | --- |
+| Galaxy home | [Desktop](atlas/skills/galaxy-home-desktop.png) | [Mobile](atlas/skills/galaxy-home-mobile.png) |
+| Journal home | [Desktop](atlas/skills/journal-home-desktop.png) | [Mobile](atlas/skills/journal-home-mobile.png) |
+| Knowledge Galaxy | [Desktop](atlas/skills/galaxy-desktop.png) | [Mobile](atlas/skills/galaxy-mobile.png) |
+| Concept Atlas | [Desktop](atlas/skills/concepts-desktop.png) | [Mobile](atlas/skills/concepts-mobile.png) |
+| Concept detail | [Desktop](atlas/skills/concept-desktop.png) | [Mobile](atlas/skills/concept-mobile.png) |
+| Expeditions | [Desktop](atlas/skills/expeditions-desktop.png) | [Mobile](atlas/skills/expeditions-mobile.png) |
+| Learning Journal | [Desktop](atlas/skills/journal-desktop.png) | [Mobile](atlas/skills/journal-mobile.png) |
+| Revision Room | [Desktop](atlas/skills/revision-desktop.png) | [Mobile](atlas/skills/revision-mobile.png) |
+| Evidence Portfolio | [Desktop](atlas/skills/evidence-desktop.png) | [Mobile](atlas/skills/evidence-mobile.png) |
+| Intellectual Chronicle | [Desktop](atlas/skills/chronicle-desktop.png) | [Mobile](atlas/skills/chronicle-mobile.png) |
+| Analytics | [Desktop](atlas/skills/analytics-desktop.png) | [Mobile](atlas/skills/analytics-mobile.png) |
+| Retrospective | [Desktop](atlas/skills/retrospective-desktop.png) | [Mobile](atlas/skills/retrospective-mobile.png) |

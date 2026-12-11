@@ -52,9 +52,9 @@ export const destinations = [
   },
   {
     id: 'skills',
-    title: 'Knowledge Universe',
+    title: 'Skill Universe',
     description: 'Your concepts and learning progress',
-    href: '/personal/skills',
+    href: '/atlas/skills',
     icon: Waypoints,
     tone: 'glacier',
   },

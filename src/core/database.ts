@@ -7,6 +7,8 @@ import { workspaceName } from './workspace-identity'
 import { setUpgradeBlocked } from './upgrade-status'
 import { vitalityKinds, vitalitySchemas } from './vitality-schema'
 
+import { sections, skillSchemas } from './skill-schema'
+
 const text = z.string().max(20000)
 const int = z.number().int().nonnegative()
 const positive = int.min(1)
@@ -20,6 +22,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...skillSchemas,
   ...vitalitySchemas,
   ...personalSchemas,
   arcs: z
@@ -241,6 +244,8 @@ export const schemas = {
     target: z.number().positive().optional(),
     lastBackup: z.iso.datetime().optional(),
     vitalityHidden: z.array(z.enum(['weight', ...vitalityKinds])).optional(),
+    skillHidden: z.array(z.enum(sections)).optional(),
+    skillHome: z.enum(['Galaxy', 'Journal']).optional(),
     vitalityNutrition: z.boolean().optional(),
   }),
   achievements: z.object({
@@ -306,6 +311,15 @@ export class WinterDB extends Dexie {
       weight: 'id,arcId,date,[arcId+date]',
       vitalityEntries: 'id,date,arcId,[kind+date],[arcId+date]',
       vitalityLibrary: 'id,kind',
+    })
+    this.version(8).stores({
+      domains: 'id,arcId,name',
+      skills: 'id,arcId,domainId,name,status,updated,parent,*prerequisites,*related,*tags',
+      learning: 'id,arcId,skillId,date,[arcId+date],[kind+date],kind,*conceptIds',
+      expeditions: 'id,state,updated,[state+updated]',
+      skillEvidence: 'id,date,*conceptIds',
+      revisions: 'id,due,&conceptId',
+      skillReviews: 'id,conceptId,date,[conceptId+date]',
     })
   }
   get pictures(): Table<Picture, string> {

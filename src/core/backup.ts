@@ -16,6 +16,10 @@ export const backupSchema = z.object({
     media: z.array(schemas.media),
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
+    expeditions: z.array(schemas.expeditions).default([]),
+    skillEvidence: z.array(schemas.skillEvidence).default([]),
+    revisions: z.array(schemas.revisions).default([]),
+    skillReviews: z.array(schemas.skillReviews).default([]),
     vitalityEntries: z.array(schemas.vitalityEntries).default([]),
     vitalityLibrary: z.array(schemas.vitalityLibrary).default([]),
     journal: z.array(schemas.journal),
@@ -35,11 +39,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
+  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7
   exported: string
   data: Data
   pictures?: Picture[]
@@ -89,7 +93,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 6, exported, data, checksums }),
+    JSON.stringify({ version: 7, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -132,7 +136,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -188,6 +192,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   return { ...backup, pictures }
 }
 export function identity(key: Key, row: Data[Key][number]) {
+  if (key === 'revisions' && 'conceptId' in row) return row.conceptId
   if (key === 'weight' && 'kg' in row)
     return JSON.stringify([row.arcId ?? null, row.date])
   if (key === 'memories' && 'caption' in row && 'date' in row)
@@ -283,15 +288,27 @@ export function validateData(data: Data) {
   if (
     data.skills.some(
       (r) =>
-        domains.get(r.domainId) !== r.arcId ||
-        [r.parent, ...r.prerequisites].some(
-          (id) => id && (id === r.id || skills.get(id) !== r.arcId),
+        !domains.has(r.domainId) || domains.get(r.domainId) !== r.arcId ||
+        [r.parent, ...r.prerequisites, ...(r.related ?? [])].some(
+          (id) => id && (id === r.id || !skills.has(id)),
         ),
     )
   )
     throw Error('A skill references a missing domain or concept.')
-  if (data.learning.some((r) => skills.get(r.skillId) !== r.arcId))
+  if (data.learning.some((r) =>
+    !skills.has(r.skillId) ||
+    (!r.kind && skills.get(r.skillId) !== r.arcId) ||
+    (r.conceptIds ?? []).some(id => !skills.has(id)),
+  ))
     throw Error('Learning history references a missing skill.')
+  const expeditionIds = new Set(data.expeditions.map(row => row.id))
+  if (
+    data.expeditions.some(row => [...row.prerequisites, ...row.checkpoints.flatMap(task => task.conceptId ? [task.conceptId] : [])].some(id => !skills.has(id))) ||
+    data.learning.some(row => row.expeditionId && !expeditionIds.has(row.expeditionId)) ||
+    data.skillEvidence.some(row => row.conceptIds.some(id => !skills.has(id))) ||
+    [...data.revisions, ...data.skillReviews].some(row => !skills.has(row.conceptId)) ||
+    new Set(data.revisions.map(row => row.conceptId)).size !== data.revisions.length
+  ) throw Error('Skill Universe records contain a missing or duplicate reference.')
   return data
 }
 export function parseBackup(raw: string): Backup {
