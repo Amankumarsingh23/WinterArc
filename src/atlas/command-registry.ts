@@ -109,7 +109,15 @@ export function commandResults(
     { id: 'memory-anniversary', title: 'View On This Day', keywords: 'memory lane past anniversary', href: '/atlas/memories/on-this-day', icon: Camera },
     { id: 'memory-story', title: 'Create a photo story', keywords: 'memory lane essay', href: '/atlas/memories/stories?new=1', icon: Plus },
   ]
-  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...contributions]
+  const vitalityActions: AtlasCommand[] = settings.hidden.includes('body') ? [] : [
+    { id: 'vitality-weight', title: 'Record weight', keywords: 'vitality body quick capture', href: '/atlas/vitality?log=weight', icon: Plus },
+    { id: 'vitality-workout', title: 'Start workout', keywords: 'vitality training exercise', href: '/atlas/vitality/training?log=workout', icon: Plus },
+    { id: 'vitality-sport', title: 'Log sports activity', keywords: 'vitality sports activity', href: '/atlas/vitality/sports?log=sport', icon: Plus },
+    { id: 'vitality-sleep', title: 'Log sleep', keywords: 'vitality sleep nap', href: '/atlas/vitality/sleep?log=sleep', icon: Plus },
+    { id: 'vitality-meal', title: 'Record meal', keywords: 'vitality kitchen nutrition', href: '/atlas/vitality/kitchen?log=meal', icon: Plus },
+    { id: 'vitality-checkin', title: 'Wellbeing check-in', keywords: 'vitality journal energy mood', href: '/atlas/vitality/journal?log=checkin', icon: Plus },
+  ]
+  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

@@ -62,3 +62,11 @@ To repeat the Release 1 rehearsal, build the `atlas-release-1` tag with `PAGES_B
 Memory Lane adds IndexedDB v6 and ZIP v5. The original daily compound uniqueness and binary keys remain. Gallery arc associations are indexed separately. Existing rows are preserved in place. Complete ZIP v5 includes all collection references and checksums. The reader accepts ZIP v2, v3 and v4 and JSON v1. Release 2 reports ZIP v5 as unsupported.
 
 For a future production promotion, close older Atlas tabs and installed app windows and verify a fresh ZIP v4 from the real Release 2 workspace first. Preserve any upgraded browser storage. Recover with v6-compatible application code on the existing origin, or restore the pre-upgrade ZIP v4 in a fresh profile with the pinned `atlas-release-2` build on an isolated origin. Export changes recorded after upgrade to a separate ZIP v5 when available. IndexedDB does not downgrade in place.
+
+## Phase 2 development and consolidated release
+
+Production continues from Release 2 while Vitality builds on the verified Memory Lane commit. Phase-specific fixtures and checkpoints remain usable throughout development. Rehearse the cumulative v5-to-v7 upgrade against the pinned Release 2 build and the v6-to-v7 upgrade against the Memory Lane checkpoint.
+
+Schema v7 adds indexes and Vitality stores in place. ZIP v6 carries the new records and preferences. JSON v1 and ZIP v2 through v5 remain readable. The production promotion is separate. Confirm a complete, verified backup that covers the owner's actual workspace at promotion time. Preserve upgraded storage. Prefer a v7-compatible forward fix. To recover the pre-upgrade archive, use the matching older build and restore in an isolated fresh browser profile. Do not downgrade IndexedDB in place.
+
+To repeat either browser rehearsal, build the baseline at `/WinterArc/`, point `ATLAS_BASELINE_DIST` at its absolute build directory, set `ATLAS_BASELINE_VERSION` to `5` or `6`, and run `npm run e2e -- e2e/release.spec.ts --workers=1` from the candidate. The fixture checks historical weight, reading, films and awards, personal photographs, sealed letter attachments, and memory collections where the baseline supported them.

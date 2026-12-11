@@ -5,6 +5,7 @@ export function resumeDestination(path: string) {
   return destinations.find(
     (item) =>
       item.href === path ||
+      (item.id === 'body' && (path === '/body' || path.startsWith('/atlas/vitality/'))) ||
       (item.id === 'memories' && (path === '/personal/memories' || path.startsWith('/atlas/memories/'))) ||
       (item.id === 'cinema' && (path === '/cinema' || path.startsWith('/atlas/cinema/'))) ||
       (item.id === 'library' &&

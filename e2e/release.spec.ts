@@ -31,8 +31,11 @@ function database(page: Page, seed = false) {
       'village',
       'media',
       'watch',
+      'weight',
     ]
     if (db.version >= 40) stores.push('readingGoals', 'commonplace')
+    if (db.version >= 50) stores.push('cinemaAwards')
+    if (db.version >= 60) stores.push('photoCollections')
     const tx = db.transaction(stores, seed ? 'readwrite' : 'readonly')
     const committed = new Promise<void>((done, fail) => {
       tx.oncomplete = () => done()
@@ -162,8 +165,35 @@ function database(page: Page, seed = false) {
           },
         ],
         ['watch', { ...daily, id: 'viewing', mediaId: 'film', minutes: 45 }],
+        [
+          'weight',
+          {
+            ...daily,
+            id: 'historical-weight',
+            kg: 70.1,
+            time: '21:30',
+            notes: 'Fictional',
+          },
+        ],
       ] as const
       for (const [store, row] of rows) tx.objectStore(store).put(row)
+      if (db.version >= 50)
+        tx.objectStore('cinemaAwards').put({
+          ...stamp,
+          id: 'award',
+          year: 2025,
+          category: 'Fictional screening',
+          mediaId: 'film',
+        })
+      if (db.version >= 60)
+        tx.objectStore('photoCollections').put({
+          ...stamp,
+          id: 'album',
+          kind: 'album',
+          title: 'Fictional album',
+          photos: ['photo'],
+          cover: 'photo',
+        })
       if (db.version >= 40) {
         tx.objectStore('readingGoals').put({
           ...stamp,
@@ -323,11 +353,19 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       1,
       1,
       1,
+      1,
       ...(baselineVersion >= 40 ? [1, 1] : []),
+      ...(baselineVersion >= 50 ? [1] : []),
+      ...(baselineVersion >= 60 ? [1] : []),
     ])
     const upgraded = {
-      version: 60,
-      rows: baselineVersion >= 40 ? before.rows : [...before.rows, [], []],
+      version: 70,
+      rows: [
+        ...before.rows,
+        ...(baselineVersion < 40 ? [[], []] : []),
+        ...(baselineVersion < 50 ? [[]] : []),
+        ...(baselineVersion < 60 ? [[]] : []),
+      ],
     }
     await page.goto(url + '#/settings')
     const downloading = page.waitForEvent('download', { timeout: 12_000 })
@@ -429,13 +467,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v5.zip')
+    const latestBackup = info.outputPath('fictional-v6.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(5)
+    ).toBe(6)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

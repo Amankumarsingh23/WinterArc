@@ -209,7 +209,7 @@ it('exports and restores new reading fields, goals and passages into the isolate
   expect(await isolated.rows('books').count()).toBe(0)
   const backup = await makeBackup(db, stamp.created)
   const parsed = await readBackup(backup)
-  expect(parsed.version).toBe(5)
+  expect(parsed.version).toBe(6)
   await restore(isolated, parsed, 'replace')
   const restored = await isolated.snapshot()
   expect(restored).toEqual(await db.snapshot())

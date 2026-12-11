@@ -84,7 +84,7 @@ test('upgrades populated v4 in place and round-trips v3 and v4 ZIPs with origina
     old.close()
     expect(await db.rows('media').get(title.id)).toEqual(title)
     expect(await db.rows('watch').get(legacy.id)).toEqual(legacy)
-    expect(db.verno).toBe(6)
+    expect(db.verno).toBe(7)
     const previous = unzipSync(
       new Uint8Array(await (await makeBackup(db, time)).arrayBuffer()),
     )
@@ -147,7 +147,7 @@ test('upgrades populated v4 in place and round-trips v3 and v4 ZIPs with origina
     )
     expect(await demo.rows('watch').count()).toBe(1)
     const backup = await readBackup(await makeBackup(db, time))
-    expect(backup.version).toBe(5)
+    expect(backup.version).toBe(6)
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(data)
     await saveScreening(db, { ...cycle, minutes: 30, outcome: 'partial' })

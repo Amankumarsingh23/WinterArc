@@ -17,6 +17,8 @@ const jpeg = new Blob([Uint8Array.of(255, 216, 255, 217)], {
   type: 'image/jpeg',
 })
 const rows: Data = {
+  vitalityEntries: [],
+  vitalityLibrary: [],
   photoCollections: [],
   cinemaAwards: [],
   readingGoals: [],
@@ -196,9 +198,9 @@ test('opens every deployed v3 store in place and round-trips the whole workspace
 
     expect(await db.snapshot()).toEqual(expected)
     expect(db.name).toBe('WinterArc')
-    expect(db.verno).toBe(6)
+    expect(db.verno).toBe(7)
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      [...Object.keys(deployedV3), 'readingGoals', 'commonplace', 'cinemaAwards', 'photoCollections'].sort(),
+      [...Object.keys(deployedV3), 'readingGoals', 'commonplace', 'cinemaAwards', 'photoCollections', 'vitalityEntries', 'vitalityLibrary'].sort(),
     )
     expect(metrics(await db.snapshot())).toEqual(metrics(expected))
     expect(metrics(expected).activity[0]).toMatchObject({

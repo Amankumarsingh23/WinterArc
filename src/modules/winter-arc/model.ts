@@ -1,5 +1,6 @@
 import { saveSession } from '../library/repository'
 import { saveScreening } from '../cinema/repository'
+import { saveWeight } from '../vitality/repository'
 import { position } from '../library/reading-model'
 import {
   schemas,
@@ -254,6 +255,7 @@ export async function saveLog<K extends Log>(
 ) {
   if (key === 'reading') return saveSession(db, value as Row<'reading'>)
   if (key === 'watch') return saveScreening(db, value as Row<'watch'>)
+  if (key === 'weight') return saveWeight(db, value as Row<'weight'>)
   const row = schemas[key].parse(value) as Row<K>
   return db.transaction('rw', db.tables, async () => {
     const previous = await db.rows(key).get(row.id)
@@ -281,7 +283,7 @@ export async function saveLog<K extends Log>(
           'This problem was already logged. Mark it as a revision to record another practice session.',
         )
     }
-    if (key === 'weight' || key === 'journal' || key === 'dsa') {
+    if (key === 'journal' || key === 'dsa') {
       const same = (
         await db.rows(key).where('date').equals(row.date).toArray()
       ).filter((r) => r.arcId === row.arcId && r.id !== row.id)

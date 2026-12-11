@@ -84,9 +84,9 @@ export const destinations = [
   },
   {
     id: 'body',
-    title: 'Body',
+    title: 'Vitality',
     description: 'Weight measurements and trends',
-    href: '/body',
+    href: '/atlas/vitality',
     icon: Scale,
     tone: 'gold',
   },

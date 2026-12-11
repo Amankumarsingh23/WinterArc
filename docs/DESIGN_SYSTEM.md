@@ -92,3 +92,26 @@ The first refinement brought capture above the illustrations and grouped gallery
 | On This Day | [Desktop](atlas/memories/anniversary-desktop.png) | [Mobile](atlas/memories/anniversary-mobile.png) |
 | Storage | [Desktop](atlas/memories/storage-desktop.png) | [Mobile](atlas/memories/storage-mobile.png) |
 | Exports | [Desktop](atlas/memories/exports-desktop.png) | [Mobile](atlas/memories/exports-mobile.png) |
+
+## Phase 2C Vitality
+
+Forest and sage anchor the navigation and original botanical SVG. Ivory holds entries and graphs, with terracotta and lavender accents. Fraunces carries headings and DM Sans carries controls. Garden elements reflect days of documented participation and remain visible across gaps.
+
+| Composition | Desktop | Mobile | Evaluation |
+| --- | --- | --- | --- |
+| The Garden | [Desktop](atlas/vitality/garden-home-desktop.png) | [Mobile](atlas/vitality/garden-home-mobile.png) | Selected. Places weight capture, workout capture and resume above the illustration on mobile. |
+| The Wellness Journal | [Desktop](atlas/vitality/journal-study-desktop.png) | [Mobile](atlas/vitality/journal-study-mobile.png) | Prioritizes the editorial activity record. Its dated entries inform the final home's recent records section. |
+
+The desktop review separated illustration and content and removed duplicate capture actions. The mobile review reduced the illustration height and gave secondary capture controls more space. Charts use plotted observations with labeled date ranges and explicit units. All screenshots use fictional records.
+
+| View | Desktop | Mobile |
+| --- | --- | --- |
+| Body Chronicle | [Desktop](atlas/vitality/body-desktop.png) | [Mobile](atlas/vitality/body-mobile.png) |
+| Training Room | [Desktop](atlas/vitality/training-desktop.png) | [Mobile](atlas/vitality/training-mobile.png) |
+| Sports Club | [Desktop](atlas/vitality/sports-desktop.png) | [Mobile](atlas/vitality/sports-mobile.png) |
+| Sleep Sanctuary | [Desktop](atlas/vitality/sleep-desktop.png) | [Mobile](atlas/vitality/sleep-mobile.png) |
+| The Kitchen | [Desktop](atlas/vitality/kitchen-desktop.png) | [Mobile](atlas/vitality/kitchen-mobile.png) |
+| Wellbeing Journal | [Desktop](atlas/vitality/wellbeing-desktop.png) | [Mobile](atlas/vitality/wellbeing-mobile.png) |
+| Garden | [Desktop](atlas/vitality/garden-desktop.png) | [Mobile](atlas/vitality/garden-mobile.png) |
+| Analytics | [Desktop](atlas/vitality/analytics-desktop.png) | [Mobile](atlas/vitality/analytics-mobile.png) |
+| Retrospective | [Desktop](atlas/vitality/wrapped-desktop.png) | [Mobile](atlas/vitality/wrapped-mobile.png) |

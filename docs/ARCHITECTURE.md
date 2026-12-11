@@ -120,3 +120,23 @@ The Windows Chromium gallery benchmark uses a 390 CSS pixel viewport and 4× CPU
 The mixed-batch journey kept one successful upload when another file was corrupt. The separate, unthrottled complete backup run exported 365 photographs as a 44.18 MB ZIP in 1.63 s and previewed and restored it in 2.83 s in a fresh browser context. The larger fixture tests browsing and writes, with no complete ZIP benchmark at that scale. Available memory and browser quotas vary. No physical-device performance, HEIC decoding or camera hardware measurement was made.
 
 In three cold local Chromium runs per route at 4× CPU slowdown, the median Memory Room heading appeared in 983 ms. Memory Lane loaded 156,657 bytes of gzip-compressed JavaScript, including shared code. Atlas Home medians were 1,200 ms on Release 2 and 1,293 ms on the candidate. Atlas Home JavaScript grew by 309 gzip-compressed bytes, and the Memory Lane route chunk stayed out of its initial requests. Timing varied across runs.
+
+## Phase 2C Vitality
+
+The lazy Vitality route owns Body Chronicle, Training, Sports, Sleep, Kitchen, Wellbeing, Garden and retrospective views. Winter Arc retains its arc-specific Body screen and uses the same canonical weight repository. The home reads bounded recent activity, user-created goals and the latest unfinished workout. Category histories page 24 records at a time. Charts and retrospective queries load on demand and use SVG. Editing and catalogues load separately.
+
+Training entries use one ordered array of exercises and their logged sets. Templates copy their exercise sequence into a workout while stable exercise identifiers link progression. Drafts are explicit. Qualitative check-ins, nutritional fields and all categories are optional. The Garden's cosmetic milestones use recorded participation days and ignore body weight, calories and activity intensity.
+
+### Phase 2C verification and performance
+
+Lint, type checking, 37 unit and integration tests, 37 Chromium browser tests and the production build passed. The full browser suite rehearsed the upgrade from the pinned Release 2 v5 build. A separate browser run repeated the migration and recovery from the accepted Memory Lane v6 build. Both runs used fictional data, checked an older open database connection, and compared records and attachment bytes across restart. They exercised isolated restoration of the original archive and the new ZIP v6 archive.
+
+The local Windows Chromium benchmark used a 390 CSS pixel viewport and 4x CPU throttling. Each row is one observation from the two-worker suite. The fixture contains the specified number of historical records in each of four categories, plus a meal and check-in. Times include browser input and visibility sampling.
+
+| Records per category | Vitality reload | Save a weight | Open analytics |
+| ---: | ---: | ---: | ---: |
+| 30 | 1,012 ms | 171 ms | 181 ms |
+| 365 | 633 ms | 288 ms | 741 ms |
+| 2,000 | 1,046 ms | 257 ms | 1,801 ms |
+
+Across three separate cold local runs at 4x CPU slowdown with service workers blocked for comparable asset requests, the median Vitality heading appeared in 925 ms. Its initial JavaScript was 156,179 gzip-compressed bytes including shared modules. Atlas Home medians were 782 ms on the Memory Lane checkpoint and 965 ms on the candidate, with run ranges of 694–803 ms and 764–1,215 ms respectively. Atlas Home requested 365 additional gzip-compressed JavaScript bytes. The Vitality route, capture and analysis chunks were absent from Atlas Home's initial requests. Physical-device and non-Chromium performance were outside these measurements.

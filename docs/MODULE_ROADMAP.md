@@ -27,3 +27,5 @@ Phase 1 added standalone Library and tested its shared reading repository agains
 Phase 2A shipped Cinema Club in Atlas Release 2. Optional external metadata, a full episode catalogue, and physical-device benchmarking remain later work.
 
 Phase 2B adds Memory Lane with daily capture, a lifetime archive, photo collections, viewing and export tools. External geocoding, face recognition, persistent comparison collections and streaming workspace backups remain outside this phase. Production promotion requires a separate review and a new actual-workspace backup.
+
+Phase 2C adds Vitality on its development branch, based on the Memory Lane checkpoint. Complete the remaining worlds as independent development checkpoints and batch production promotion unless the owner requests an earlier release. Each checkpoint retains migration and regression verification. The consolidated release retains a backup gate appropriate to the owner's current data and the cumulative migration.

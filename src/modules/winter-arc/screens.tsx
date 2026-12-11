@@ -855,13 +855,14 @@ export function Body(props: ScreenProps) {
   return (
     <>
       <PageHead
-        eyebrow="Night measurements"
+        eyebrow="Winter Arc · arc-specific"
         title="Body"
         description="One weight per evening, whenever you feel like recording it."
       >
-        <Add action={() => open({ kind: 'quick', tab: 'weight' })}>
-          Log weight
-        </Add>
+        <div className="actions">
+          <Link className="secondary" to="/atlas/vitality/body">Lifetime Vitality</Link>
+          <Add action={() => open({ kind: 'quick', tab: 'weight' })}>Log weight</Add>
+        </div>
       </PageHead>
       <Facts
         items={[

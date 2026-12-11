@@ -16,6 +16,8 @@ export const backupSchema = z.object({
     media: z.array(schemas.media),
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
+    vitalityEntries: z.array(schemas.vitalityEntries).default([]),
+    vitalityLibrary: z.array(schemas.vitalityLibrary).default([]),
     journal: z.array(schemas.journal),
     activities: z.array(schemas.activities),
     settings: z.array(schemas.settings),
@@ -33,11 +35,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5
+  version: 1 | 2 | 3 | 4 | 5 | 6
   exported: string
   data: Data
   pictures?: Picture[]
@@ -87,7 +89,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 5, exported, data, checksums }),
+    JSON.stringify({ version: 6, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -130,7 +132,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -186,6 +188,8 @@ export async function readBackup(file: Blob): Promise<Backup> {
   return { ...backup, pictures }
 }
 export function identity(key: Key, row: Data[Key][number]) {
+  if (key === 'weight' && 'kg' in row)
+    return JSON.stringify([row.arcId ?? null, row.date])
   if (key === 'memories' && 'caption' in row && 'date' in row)
     return 'kind' in row && row.kind === 'gallery'
       ? JSON.stringify(['gallery', row.id])

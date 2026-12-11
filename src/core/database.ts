@@ -5,6 +5,7 @@ import { personalSchemas } from './personal-schema'
 import type { Picture } from './attachment-record'
 import { workspaceName } from './workspace-identity'
 import { setUpgradeBlocked } from './upgrade-status'
+import { vitalityKinds, vitalitySchemas } from './vitality-schema'
 
 const text = z.string().max(20000)
 const int = z.number().int().nonnegative()
@@ -19,6 +20,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...vitalitySchemas,
   ...personalSchemas,
   arcs: z
     .object({
@@ -209,6 +211,7 @@ export const schemas = {
   }),
   weight: z.object({
     ...entry,
+    arcId: owned.arcId.optional(),
     kg: z.number().positive().max(1000),
     time: z.iso.time().optional(),
   }),
@@ -237,6 +240,8 @@ export const schemas = {
     weekly: int.optional(),
     target: z.number().positive().optional(),
     lastBackup: z.iso.datetime().optional(),
+    vitalityHidden: z.array(z.enum(['weight', ...vitalityKinds])).optional(),
+    vitalityNutrition: z.boolean().optional(),
   }),
   achievements: z.object({
     ...owned,
@@ -296,6 +301,11 @@ export class WinterDB extends Dexie {
     this.version(6).stores({
       memories: 'id,arcId,date,&[arcId+date],[galleryArcId+date],*tags',
       photoCollections: 'id,kind,updated,*photos,albumId',
+    })
+    this.version(7).stores({
+      weight: 'id,arcId,date,[arcId+date]',
+      vitalityEntries: 'id,date,arcId,[kind+date],[arcId+date]',
+      vitalityLibrary: 'id,kind',
     })
   }
   get pictures(): Table<Picture, string> {
