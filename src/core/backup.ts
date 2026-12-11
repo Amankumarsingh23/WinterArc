@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Zippable, Unzipped } from 'fflate'
 import { pictureKey, type Picture } from './attachment-record'
+import { envelope } from './envelope'
 import { problemKey } from './relationships'
 import { keys, schemas, type Data, type Key, type WinterDB } from './database'
 
@@ -16,6 +17,9 @@ export const backupSchema = z.object({
     media: z.array(schemas.media),
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
+    capsuleBoxes: z.array(schemas.capsuleBoxes).default([]),
+    predictions: z.array(schemas.predictions).default([]),
+    interviews: z.array(schemas.interviews).default([]),
     expeditions: z.array(schemas.expeditions).default([]),
     skillEvidence: z.array(schemas.skillEvidence).default([]),
     revisions: z.array(schemas.revisions).default([]),
@@ -39,11 +43,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]),
+  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
   exported: string
   data: Data
   pictures?: Picture[]
@@ -93,7 +97,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 7, exported, data, checksums }),
+    JSON.stringify({ version: 8, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -136,7 +140,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -356,6 +360,8 @@ export async function restore(
         return picture
       })
     if (mode === 'replace') await db.pictures.clear()
+    await db.envelopes.clear()
+    await db.envelopes.bulkPut(result.letters.map(envelope))
     await db.pictures.bulkPut(additions)
     for (const key of keys) {
       await db.rows(key).clear()

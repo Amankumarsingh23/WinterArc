@@ -137,3 +137,23 @@ The following Chromium captures use fictional workspaces.
 | Intellectual Chronicle | [Desktop](atlas/skills/chronicle-desktop.png) | [Mobile](atlas/skills/chronicle-mobile.png) |
 | Analytics | [Desktop](atlas/skills/analytics-desktop.png) | [Mobile](atlas/skills/analytics-mobile.png) |
 | Retrospective | [Desktop](atlas/skills/retrospective-desktop.png) | [Mobile](atlas/skills/retrospective-mobile.png) |
+
+
+## Phase 2E Time Capsule
+
+The illustrated Future Post Office is the default entry, with navigation by delivery state. The alternate Correspondence Desk puts the latest draft first. The artwork uses original SVG shelves and stationery with parchment, walnut, wax red, postal olive and brass. Fraunces is used for headings and DM Sans for forms and navigation. Opened letters have a short entrance transition that is removed under reduced motion. The archive also offers a compact list.
+
+Fictional Chromium captures show both layouts and the principal rooms.
+
+| View | Desktop | Mobile |
+| --- | --- | --- |
+| Future Post Office | [Desktop](atlas/time-capsule/post-office-desktop.png) | [Mobile](atlas/time-capsule/post-office-mobile.png) |
+| Correspondence Desk | [Desktop](atlas/time-capsule/writing-desk-desktop.png) | [Mobile](atlas/time-capsule/writing-desk-mobile.png) |
+| Correspondence Archive | [Desktop](atlas/time-capsule/archive-desktop.png) | [Mobile](atlas/time-capsule/archive-mobile.png) |
+| Draft | [Desktop](atlas/time-capsule/draft-desktop.png) | [Mobile](atlas/time-capsule/draft-mobile.png) |
+| Sealed letter | [Desktop](atlas/time-capsule/sealed-letter-desktop.png) | [Mobile](atlas/time-capsule/sealed-letter-mobile.png) |
+| Opened letter | [Desktop](atlas/time-capsule/opened-letter-desktop.png) | [Mobile](atlas/time-capsule/opened-letter-mobile.png) |
+| Memory Boxes | [Desktop](atlas/time-capsule/boxes-desktop.png) | [Mobile](atlas/time-capsule/boxes-mobile.png) |
+| Prediction | [Desktop](atlas/time-capsule/prediction-desktop.png) | [Mobile](atlas/time-capsule/prediction-mobile.png) |
+| Annual Life Interview | [Desktop](atlas/time-capsule/interview-desktop.png) | [Mobile](atlas/time-capsule/interview-mobile.png) |
+| Print preview | [Desktop](atlas/time-capsule/print-desktop.png) | [Mobile](atlas/time-capsule/print-mobile.png) |

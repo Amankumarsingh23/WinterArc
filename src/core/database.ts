@@ -7,6 +7,8 @@ import { workspaceName } from './workspace-identity'
 import { setUpgradeBlocked } from './upgrade-status'
 import { vitalityKinds, vitalitySchemas } from './vitality-schema'
 
+import { capsuleSchemas } from './capsule-schema'
+import { envelope, type Envelope } from './envelope'
 import { sections, skillSchemas } from './skill-schema'
 
 const text = z.string().max(20000)
@@ -22,6 +24,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...capsuleSchemas,
   ...skillSchemas,
   ...vitalitySchemas,
   ...personalSchemas,
@@ -245,6 +248,7 @@ export const schemas = {
     lastBackup: z.iso.datetime().optional(),
     vitalityHidden: z.array(z.enum(['weight', ...vitalityKinds])).optional(),
     skillHidden: z.array(z.enum(sections)).optional(),
+    capsuleReadiness: z.boolean().optional(),
     skillHome: z.enum(['Galaxy', 'Journal']).optional(),
     vitalityNutrition: z.boolean().optional(),
   }),
@@ -321,6 +325,15 @@ export class WinterDB extends Dexie {
       revisions: 'id,due,&conceptId',
       skillReviews: 'id,conceptId,date,[conceptId+date]',
     })
+    this.version(9).stores({
+      envelopes: 'id,arcId,created,updated,opening,opened,[state+updated],[state+eligibility],conversation,type,*tags',
+      capsuleBoxes: 'id,created,opening',
+      predictions: 'id,created,written,review',
+      interviews: 'id,date,kind',
+    }).upgrade(tx => tx.table('letters').each(row => { void tx.table('envelopes').put(envelope(row)) }))
+  }
+  get envelopes(): Table<Envelope, string> {
+    return this.table('envelopes')
   }
   get pictures(): Table<Picture, string> {
     return this.table('pictures')

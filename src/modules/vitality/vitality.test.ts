@@ -105,7 +105,7 @@ test('keeps canonical v6 weight and photo records and round-trips optional local
     legacy.close()
     expect(db.name).toBe('WinterArc')
     expect(await db.rows('weight').get(measurements.id)).toEqual(measurements)
-    expect(db.verno).toBe(8)
+    expect(db.verno).toBe(9)
     await saveWeight(db, {
       ...measurements,
       ...stamp('other'),
@@ -181,7 +181,7 @@ test('keeps canonical v6 weight and photo records and round-trips optional local
     expect(vitalityEvent(privateRow)).not.toHaveProperty('notes')
     expect(await demo.rows('weight').count()).toBe(0)
     const zip = await readBackup(await makeBackup(db, date + 'T14:00:00Z'))
-    expect(zip.version).toBe(7)
+    expect(zip.version).toBe(8)
     await restore(demo, zip, 'replace')
     expect(await demo.snapshot()).toEqual(await db.snapshot())
     expect(

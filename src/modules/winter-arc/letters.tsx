@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { LockKeyhole, Mail, MailOpen, PenLine, Plus } from 'lucide-react'
 import { Dialog } from './forms'
 import {
@@ -12,14 +12,13 @@ import {
   type Row,
 } from './model'
 import { letterStage } from './personal-data'
-import { pictureKey } from '../../core/attachment-record'
+import { attachmentId, changeLetter, saveDraft } from '../time-capsule/repository'
 import { processPhoto } from '../../core/attachments'
 import { Photo, useAction, type PersonalProps } from './personal-ui'
 import { PageHead } from './screens'
 
 type Letter = Row<'letters'>
 const stages = ['Drafts', 'Sealed', 'Ready to open', 'Opened'] as const
-const attachmentId = (id: string) => pictureKey('letter', id)
 const countdown = (today: string, opening: string) => {
   const days = distance(today, opening)
   return 'Opens in ' + days + (days === 1 ? ' day' : ' days')
@@ -37,32 +36,8 @@ export function Letters(props: PersonalProps) {
   const action = useAction()
   const reading = data.letters.find((r) => r.id === selected)
   const rows = [...data.letters].sort((a, b) =>
-    a.opening.localeCompare(b.opening),
+    (a.opening ?? '').localeCompare(b.opening ?? ''),
   )
-  async function change(
-    row: Letter,
-    transform: (latest: Letter) => Letter | undefined,
-  ) {
-    await db.transaction('rw', db.tables, async () => {
-      const latest = await db.rows('letters').get(row.id)
-      if (!latest || latest.updated !== row.updated)
-        throw Error('This letter changed in another tab.')
-      const next = transform(latest)
-      if (next)
-        await db
-          .rows('letters')
-          .put(
-            schemas.letters.parse({
-              ...next,
-              ...stampRow(row.id, row.created),
-            }),
-          )
-      else {
-        await db.rows('letters').delete(row.id)
-        await db.pictures.delete(attachmentId(row.id))
-      }
-    })
-  }
   return (
     <>
       <PageHead
@@ -75,6 +50,7 @@ export function Letters(props: PersonalProps) {
           </button>
         }
       />
+      <p><Link to="/atlas/time-capsule">Open the lifetime Future Post Office</Link></p>
       <p className="letter-privacy">
         <LockKeyhole size={18} /> Sealing hides the letter in Winter Arc. Its
         contents are readable in browser storage and backups, and the opening
@@ -116,9 +92,9 @@ export function Letters(props: PersonalProps) {
               </span>
               <strong>{row.title}</strong>
               <small>
-                {row.occasion || formatDay(row.opening, { dateStyle: 'long' })}
+                {row.occasion || (row.opening ? formatDay(row.opening, { dateStyle: 'long' }) : 'Open When')}
               </small>
-              {stage === 'Sealed' && (
+              {stage === 'Sealed' && row.opening && (
                 <small>{countdown(today, row.opening)}</small>
               )}
             </button>
@@ -168,7 +144,7 @@ export function Letters(props: PersonalProps) {
           <div className="form">
             <p className="hint">
               Written {new Date(reading.created).toLocaleDateString()} · Opening
-              date {formatDay(reading.opening, { dateStyle: 'long' })}
+              date {reading.opening ? formatDay(reading.opening, { dateStyle: 'long' }) : 'Open When'}
             </p>
             {reading.occasion && <p>{reading.occasion}</p>}
             {letterStage(reading, today) === 'Ready to open' && (
@@ -177,11 +153,8 @@ export function Letters(props: PersonalProps) {
                 disabled={action.busy}
                 onClick={() =>
                   void action.run(async () => {
-                    await change(reading, (latest) => {
-                      if (letterStage(latest, today) !== 'Ready to open')
-                        throw Error('This letter is not ready to open.')
-                      return { ...latest, opened: new Date().toISOString() }
-                    })
+                    if (reading.condition && !window.confirm('Has this opening condition occurred?')) return
+                    await changeLetter(db, reading, 'open', { today, conditionConfirmed: true })
                     animate('opening')
                     setStage('Opened')
                     await saved('Letter opened')
@@ -191,7 +164,7 @@ export function Letters(props: PersonalProps) {
                 Open envelope
               </button>
             )}
-            {letterStage(reading, today) === 'Sealed' && (
+            {letterStage(reading, today) === 'Sealed' && reading.opening && (
               <p>
                 <LockKeyhole size={16} /> {countdown(today, reading.opening)}.
               </p>
@@ -216,10 +189,7 @@ export function Letters(props: PersonalProps) {
                       new FormData(e.currentTarget).get('reflection'),
                     )
                     void action.run(async () => {
-                      await change(reading, (latest) => ({
-                        ...latest,
-                        reflection,
-                      }))
+                      await changeLetter(db, reading, 'reflect', { reflection })
                       await saved('Reflection saved')
                     })
                   }}
@@ -251,7 +221,7 @@ export function Letters(props: PersonalProps) {
                 )
                   return
                 void action.run(async () => {
-                  await change(reading, () => undefined)
+                  await changeLetter(db, reading, 'delete')
                   select(undefined)
                   await saved('Letter deleted')
                 })
@@ -333,6 +303,7 @@ function LetterEditor({
                 : undefined
             const remove = f.has('remove') && !picture
             const letter = schemas.letters.parse({
+              ...initial,
               ...stampRow(id, initial?.created),
               arcId,
               title: f.get('title'),
@@ -343,14 +314,7 @@ function LetterEditor({
               attachment: Boolean(picture || (initial?.attachment && !remove)),
               sealed: seal ? new Date().toISOString() : undefined,
             })
-            await db.transaction('rw', db.tables, async () => {
-              const latest = await db.rows('letters').get(id)
-              if (latest?.sealed || latest?.updated !== initial?.updated)
-                throw Error('This draft has changed. Reopen it before saving.')
-              await db.rows('letters').put(letter)
-              if (picture) await db.pictures.put(picture)
-              else if (remove) await db.pictures.delete(attachmentId(id))
-            })
+            await saveDraft(db, letter, initial?.updated, picture, remove, seal ? today : undefined)
             onSave(seal)
             await saved(seal ? 'Letter sealed' : 'Draft saved')
           })
@@ -442,13 +406,7 @@ function LetterEditor({
               onClick={() => {
                 if (!window.confirm('Permanently delete this draft?')) return
                 void action.run(async () => {
-                  await db.transaction('rw', db.tables, async () => {
-                    const latest = await db.rows('letters').get(initial.id)
-                    if (latest?.sealed || latest?.updated !== initial.updated)
-                      throw Error('This draft has changed.')
-                    await db.rows('letters').delete(initial.id)
-                    await db.pictures.delete(attachmentId(initial.id))
-                  })
+                  await changeLetter(db, initial, 'delete')
                   close()
                   await saved('Draft deleted')
                 })

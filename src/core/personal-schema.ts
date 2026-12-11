@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { letterExtras } from './capsule-schema'
 import { learningFields, skillFields } from './skill-schema'
 
 const stamp = {
@@ -86,17 +87,19 @@ export const personalSchemas = {
   letters: z
     .object({
       ...stamp,
-      title: label,
-      body: notes.min(1),
+      arcId: stamp.arcId.optional(),
+      ...letterExtras,
+      title: z.string().max(160),
+      body: notes,
       occasion: z.string().max(160),
-      opening: z.iso.date(),
+      opening: z.iso.date().optional(),
       color: z.enum(['Amber', 'Mint', 'Glacier']),
       attachment: z.boolean(),
       sealed: z.iso.datetime().optional(),
       opened: z.iso.datetime().optional(),
       reflection: notes.optional(),
     })
-    .refine((row) => !row.opened || Boolean(row.sealed)),
+    .refine(row => (!row.opened || Boolean(row.sealed)) && (!row.sealed || Boolean(row.opening || row.condition))),
   village: z.object({
     ...stamp,
     milestone: z.string(),

@@ -126,7 +126,15 @@ export function commandResults(
     { id: 'skills-review', title: 'Review concepts', keywords: 'skills revision recall', href: '/atlas/skills/revision', icon: Search },
     { id: 'skills-galaxy', title: 'Open Knowledge Galaxy', keywords: 'skills constellation graph', href: '/atlas/skills/galaxy', icon: Search },
   ]
-  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...contributions]
+
+  const capsuleActions: AtlasCommand[] = settings.hidden.includes('letters') ? [] : [
+    { id: 'capsule-write', title: 'Write a letter', keywords: 'future self time capsule quick capture', href: '/atlas/time-capsule/letter/new', icon: Plus },
+    { id: 'capsule-continue', title: 'Continue draft', keywords: 'time capsule letter', href: '/atlas/time-capsule/continue', icon: Bookmark },
+    { id: 'capsule-ready', title: 'View letters ready to open', keywords: 'time capsule future delivery', href: '/atlas/time-capsule/archive?ready=1', icon: Search },
+    { id: 'capsule-box', title: 'Create a Memory Box', keywords: 'time capsule keepsake', href: '/atlas/time-capsule/boxes/new', icon: Plus },
+    { id: 'capsule-interview', title: 'Start annual interview', keywords: 'time capsule annual life', href: '/atlas/time-capsule/interviews/new', icon: Plus },
+  ]
+  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

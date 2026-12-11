@@ -42,3 +42,12 @@ Health, training, sleep, nutrition and wellbeing records are stored locally. No 
 ## Phase 2D Skill Universe
 
 Skill Universe remains local. ZIP v7 is a complete private archive and includes concept notes, learning difficulties, expedition reflections, and revision answers. External resources are opened only through explicit links. Timeline previews omit private journal content. The printable retrospective excludes notes by default and can include recent journal notes with explicit consent. Review dates are manual. Snooze moves the later of today or the existing review date forward seven days.
+
+
+## Phase 2E Time Capsule
+
+Sealing is a local interface feature. Browser storage, device access, developer tools and complete workspace ZIP backups can reveal the original text and photographs, and the device clock can affect eligibility. Release and date previews show only envelope metadata. The Observatory readiness link uses a Boolean result with no title, opening condition or other letter details. Timeline links identify opened correspondence generically. The archive can search sealed letters by title, type and tags. It searches body text only for opened letters.
+
+An opening date is a calendar date in the configured workspace time zone. The date is the earliest opening day, with late opening allowed. An Open When condition requires the owner to confirm it, and a date alongside a condition must also be reached. Opening is deliberate and records an actual timestamp. Returning an unopened letter to drafts is an explicit cancellation that clears the current seal. The original creation timestamp is preserved. Calendars receive a generic all-day event with the chosen date and no letter text.
+
+Print views contain selected opened correspondence. Photographs, private reflections and interview answers each require explicit inclusion. ZIP v8 retains all of these for recovery. Memory Boxes keep references to existing photos and letters. Sealing a box affects only what its own interface reveals, and later edits, deletion or visibility changes to a referenced item still apply. Time Capsule checks for ready letters on visits and while its page is active. It does not schedule externally delivered notifications.

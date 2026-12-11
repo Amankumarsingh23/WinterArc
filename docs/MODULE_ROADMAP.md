@@ -34,3 +34,19 @@ Phase 2C adds Vitality on its development branch, based on the Memory Lane check
 ## Phase 2D checkpoint
 
 Skill Universe builds on the accepted Vitality development checkpoint and keeps concepts, learning, evidence and revisions available offline. Treat v8 as the current development schema. Production remains on Release 2 pending a separate consolidated promotion. Time Capsule is the next independent development phase.
+
+
+## Phase 2E checkpoint and agreed sequencing
+
+Time Capsule is the local correspondence and reflection module. Finish Phase 2F as the next independent checkpoint, then run the consolidated Phase 2 production promotion. Move the first edition of The Aman Times forward to Phase 2.5. It will draw from worlds that are already available, and new departments can join as their parent worlds arrive. Reuse canonical records and explicit inclusion rules for private content.
+
+The following candidates are proposals for later planning.
+
+| Parent | Candidates |
+| --- | --- |
+| Life in Chapters and Life Calendar | Personal Almanac, Parallel Lives, Day Machine, Firsts Collection |
+| Decision and career reflections | Decision Observatory, Unfinished Museum |
+| Inner Circle and Memory Lane | Family Heritage Archive, Personal Documentary |
+| Second Brain | Personal Book of Wisdom, Idea Incubator |
+| Time Capsule | Annual Life Interview extensions |
+| Publishing and durability | Atlas Printing Press, Atlas Forever Export |

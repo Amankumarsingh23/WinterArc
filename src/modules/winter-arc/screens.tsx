@@ -1087,6 +1087,7 @@ export function Timeline(props: ScreenProps) {
   const dayCount = distance(first, nextMonth + '-01')
   const offset = (new Date(first + 'T12:00Z').getUTCDay() + 6) % 7
   const learning = data.learning.filter(row => row.kind === 'session' && (!day || row.date >= day) && (!(end || day) || row.date <= (end || day))).sort(newestFirst)
+  const openedLetters = data.letters.filter(row => row.opened && (!day || row.opened.slice(0, 10) >= day) && (!(end || day) || row.opened.slice(0, 10) <= (end || day))).sort((a, b) => (b.opened ?? '').localeCompare(a.opened ?? ''))
   const recorded = new Set([...loggedDays(data), ...data.learning.filter(row => row.kind === 'session').map(row => row.date)])
   return (
     <>
@@ -1211,6 +1212,12 @@ export function Timeline(props: ScreenProps) {
           </button>
         )}
       </section>
+      {category === 'All' && openedLetters.length > 0 && (
+        <section className="panel dashboard-panel">
+          <h2>Opened correspondence</h2>
+          <ul>{openedLetters.slice(0, 12).map(row => <li key={row.id}><Link to={'/atlas/time-capsule/letter/' + encodeURIComponent(row.id)}>{formatDay(row.opened!.slice(0, 10))} ? Opened letter</Link></li>)}</ul>
+        </section>
+      )}
       {category === 'All' && learning.length > 0 && (
         <section className="panel dashboard-panel">
           <h2>Learning sessions</h2>

@@ -16,7 +16,7 @@ async function seed(
   ).toBeVisible()
   await page.evaluate(
     async ({ domainCount, count, sessions }) => {
-      const req = indexedDB.open('WinterArc', 80)
+      const req = indexedDB.open('WinterArc')
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         req.onsuccess = () => resolve(req.result)
         req.onerror = () => reject(req.error)

@@ -38,7 +38,10 @@ function database(page: Page, seed = false) {
     if (db.version >= 50) stores.push('cinemaAwards')
     if (db.version >= 60) stores.push('photoCollections')
     if (db.version >= 70) stores.push('vitalityEntries', 'vitalityLibrary')
-    if (db.version >= 80) stores.push('expeditions', 'skillEvidence', 'revisions', 'skillReviews')
+    if (db.version >= 80)
+      stores.push('expeditions', 'skillEvidence', 'revisions', 'skillReviews')
+    if (db.version >= 90)
+      stores.push('capsuleBoxes', 'predictions', 'interviews')
     const tx = db.transaction(stores, seed ? 'readwrite' : 'readonly')
     const committed = new Promise<void>((done, fail) => {
       tx.oncomplete = () => done()
@@ -179,10 +182,64 @@ function database(page: Page, seed = false) {
           },
         ],
       ] as const
-      tx.objectStore('learning').put({ ...daily, id: 'assessment', skillId: 'skill', status: 'Understood' })
+      tx.objectStore('learning').put({
+        ...daily,
+        id: 'assessment',
+        skillId: 'skill',
+        status: 'Understood',
+      })
+      if (db.version >= 80) {
+        tx.objectStore('expeditions').put({
+          ...stamp,
+          id: 'trip',
+          title: 'Fictional expedition',
+          objective: '',
+          state: 'Active',
+          checkpoints: [],
+          prerequisites: ['skill'],
+          resources: [],
+          reflection: '',
+        })
+        tx.objectStore('skillEvidence').put({
+          ...stamp,
+          date,
+          id: 'evidence',
+          title: 'Fictional project',
+          kind: 'Project',
+          description: '',
+          conceptIds: ['skill'],
+          resources: [],
+        })
+        tx.objectStore('revisions').put({
+          ...stamp,
+          id: 'plan',
+          conceptId: 'skill',
+          question: '',
+          answer: '',
+          practice: false,
+          dismissed: false,
+        })
+        tx.objectStore('skillReviews').put({
+          ...stamp,
+          id: 'review',
+          date,
+          conceptId: 'skill',
+        })
+      }
       if (db.version >= 70) {
-        tx.objectStore('vitalityEntries').put({ ...daily, id: 'sport', kind: 'sport', title: 'Hiking', minutes: 30 })
-        tx.objectStore('vitalityLibrary').put({ ...stamp, id: 'hiking', kind: 'sport', title: 'Hiking' })
+        tx.objectStore('vitalityEntries').put({
+          ...daily,
+          id: 'sport',
+          kind: 'sport',
+          title: 'Hiking',
+          minutes: 30,
+        })
+        tx.objectStore('vitalityLibrary').put({
+          ...stamp,
+          id: 'hiking',
+          kind: 'sport',
+          title: 'Hiking',
+        })
       }
       for (const [store, row] of rows) tx.objectStore(store).put(row)
       if (db.version >= 50)
@@ -367,16 +424,20 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 50 ? [1] : []),
       ...(baselineVersion >= 60 ? [1] : []),
       ...(baselineVersion >= 70 ? [1, 1] : []),
+      ...(baselineVersion >= 80 ? [1, 1, 1, 1] : []),
     ])
     const upgraded = {
-      version: 80,
+      version: 90,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
         ...(baselineVersion < 50 ? [[]] : []),
         ...(baselineVersion < 60 ? [[]] : []),
         ...(baselineVersion < 70 ? [[], []] : []),
-        [], [], [], [],
+        ...(baselineVersion < 80 ? [[], [], [], []] : []),
+        [],
+        [],
+        [],
       ],
     }
     await page.goto(url + '#/settings')
@@ -474,18 +535,25 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       page.getByText('Atlas is waiting to update your workspace.'),
     ).toHaveCount(0)
     expect(await database(page)).toEqual(upgraded)
+    await page.goto(url + '#/atlas/time-capsule/letter/letter')
+    await expect(
+      page.getByRole('heading', { name: 'Fictional letter', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByText('Fictional contents', { exact: true }),
+    ).toHaveCount(0)
     await page.reload()
     expect(await database(page)).toEqual(upgraded)
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v7.zip')
+    const latestBackup = info.outputPath('fictional-v8.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(7)
+    ).toBe(8)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

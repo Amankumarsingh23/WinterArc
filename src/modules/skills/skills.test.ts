@@ -1,4 +1,4 @@
-﻿import 'fake-indexeddb/auto'
+import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { expect, test } from 'vitest'
 import { makeBackup, readBackup, restore } from '../../core/backup'
@@ -190,7 +190,7 @@ test('upgrades canonical records, validates cross-domain links and restores all 
     const backup = await readBackup(
       await makeBackup(db, stamp('backup').created),
     )
-    expect(backup.version).toBe(7)
+    expect(backup.version).toBe(8)
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(await db.snapshot())
     expect(await report(demo)).toMatchObject({

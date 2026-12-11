@@ -163,3 +163,28 @@ The populated benchmark used fictional records, the same mobile viewport and 4x 
 ### Phase 2D verification
 
 Lint, type checking, 38 unit and integration tests, the production build, and all 42 Chromium regression cases passed. The opt-in 365-photo complete export and restore ran separately with the stress flag. The production v5 and Vitality v7 upgrade rehearsals used fictional records and tested blocked upgrades, service worker transitions, record and attachment comparisons across restart, and restoration of the original and ZIP v7 archives in isolated profiles. The new browser journeys exercised keyboard selection, command palette navigation, multi-concept capture, recall, evidence with a missing source, print privacy and offline reload. Both home compositions and the principal rooms were reviewed at desktop and mobile sizes.
+
+
+## Phase 2E Time Capsule
+
+The lifetime module starts at `#/atlas/time-capsule`. The entry room, letter editor/archive, private collections and printing use lazy-loaded routes. The standalone home and Observatory use an IndexedDB envelope projection for readiness. Archive filters read that projection in pages of 18. Searching across message text reads only letters that have been opened. The full photograph is decoded on explicit request and its object URL follows the existing shared cleanup lifecycle.
+
+Both letter interfaces use the same local repository. Each write updates its envelope projection and picture in the same transaction. Autosave in the lifetime editor starts once meaningful draft fields are present and serializes revisions. File selections are stored on explicit save or sealing. Replies use separate letter IDs. Backup restoration regenerates projections from canonical letters.
+
+### Phase 2E startup measurements
+
+Five cold local Chromium runs per route used a 390 CSS pixel viewport and 4x CPU throttling. Service workers were blocked for the asset comparison. Other checks were active on the same machine. The final Time Capsule home median heading render was 1,652 ms and requested 155,584 gzip-compressed JavaScript bytes including shared modules. Atlas Home medians were 1,829 ms on Skill Universe and 1,764 ms on the candidate, with ranges of 1,681–1,964 ms and 1,639–2,025 ms. Initial Atlas Home JavaScript grew by 431 gzip-compressed bytes. Splitting the lightweight date formatter from the date validation schema removed the extra validation payload seen in the first comparison.
+
+The separate 2,000-letter workload with 120 fictional JPEG attachment pairs exported its complete workspace in 1,372 ms and previewed and restored the archive in an isolated profile in 1,241 ms. The fixture shares the generated image pattern across attachments. These are local observations and do not establish timing on physical devices or with large original photographs.
+
+The populated interaction benchmarks used the same mobile viewport and 4x CPU throttle. Each row is one observation during the two-worker Chromium suite. Timing includes input and browser visibility checks.
+
+| Letters | JPEG attachment pairs | Home reload | Archive | Save draft | Seal | Open | Show attachment |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 | 5 | 815 ms | 791 ms | 319 ms | 158 ms | 240 ms | 150 ms |
+| 500 | 24 | 919 ms | 695 ms | 253 ms | 147 ms | 109 ms | 106 ms |
+| 2,000 | 120 | 745 ms | 240 ms | 445 ms | 142 ms | 120 ms | 134 ms |
+
+### Phase 2E verification
+
+Lint, type checking, the production build and 40 unit and integration tests passed. Fictional Chromium rehearsals upgraded the deployed Release 2 schema v5 and Skill Universe schema v8 to v9. They verified blocked-upgrade guidance, service worker changes, exact rows and attachment hashes across restarts, and recovery from the pre-upgrade archives and ZIP v8 in isolated profiles. The standalone module tests covered local draft persistence, explicit opening, Open When, private print options, references, interview comparison, and offline access. The collection and large backup tests were rerun with explicit waits for the save and onboarding confirmations.

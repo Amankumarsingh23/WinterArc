@@ -109,7 +109,8 @@ test('mobile launcher search and preferences persist, including on an offline re
   const switcher = page.getByRole('dialog', { name: 'Command palette' })
   await expect(switcher.getByRole('combobox')).toBeFocused()
   await switcher.getByRole('combobox').fill('memory')
-  await expect(switcher.getByText('No destinations found.')).toBeVisible()
+  await expect(switcher.getByRole('option', { name: /Memory Lane|photograph|gallery/ })).toHaveCount(0)
+  await expect(switcher.getByRole('option', { name: 'Create a Memory Box' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(switcher).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(

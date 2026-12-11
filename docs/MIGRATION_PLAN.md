@@ -77,3 +77,10 @@ To repeat either browser rehearsal, build the baseline at `/WinterArc/`, point `
 Schema v8 adds indexes and four stores without rewriting rows. Existing database names and attachment keys are preserved. ZIP v7 includes Skill Universe records and preferences and keeps the existing attachment manifests and checksums. JSON v1 and ZIP v2 through v6 remain readable. Rehearse upgrades from production v5 and the cumulative development build v7 using fictional workspaces. Older open tabs receive the existing close-tab guidance.
 
 Keep production and the release recovery references in place during this phase. At consolidated promotion, use a verified backup covering the owner's actual workspace. If a problem is found after upgrade, keep the upgraded database and prefer a v8-compatible fix. For pre-upgrade recovery, use the matching saved application and restore the pre-upgrade archive in an isolated profile, then compare counts and representative contents. Do not attempt an IndexedDB downgrade in the upgraded profile.
+
+
+## Phase 2E Time Capsule
+
+Schema v9 adds the envelope projection and the Memory Box, prediction and interview stores. A versioned transaction indexes existing letter metadata without writing to the original letter or picture stores. ZIP v8 carries the canonical additions and preserves the established picture path and checksum format. JSON v1 and ZIP v2?v7 imports remain supported. Both replacement and merge restoration reconstruct the envelope projection from the resulting canonical letters.
+
+The upgrade keeps the original personal and demo database names. Close obsolete tabs or installed app windows if the upgrade notice appears. Keep the upgraded database intact during recovery. Prefer a v9-compatible forward fix. To recover from a pre-upgrade ZIP, open the matching saved build in a fresh isolated profile, restore there, and compare counts, original messages and attachments. Keep the existing release backup gate for the later consolidated production promotion.

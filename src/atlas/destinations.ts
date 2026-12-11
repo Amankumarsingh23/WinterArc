@@ -62,7 +62,7 @@ export const destinations = [
     id: 'letters',
     title: 'Time Capsule',
     description: 'Letters for the days ahead',
-    href: '/personal/letters',
+    href: '/atlas/time-capsule',
     icon: Mail,
     tone: 'gold',
   },
