@@ -993,6 +993,7 @@ export default function Cinema() {
         <div>
           <Link to="/atlas">Atlas</Link>
           <Link to="/">Winter Arc Today</Link>
+          <Link to="/cinema">Winter Arc Cinema</Link>
           <button onClick={openCommandPalette}>Command palette</button>
         </div>
         <nav aria-label="Cinema Club navigation">

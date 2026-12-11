@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { privatePhotoIds } from '../../core/relationships'
 import {
   ArrowRight,
   BookOpen,
@@ -163,7 +164,8 @@ export function Today({
   onDay,
   db,
 }: ScreenProps) {
-  const photo = data.memories.find((row) => row.date === today)
+  const hiddenPhotos = privatePhotoIds(data)
+  const photo = data.memories.find((row) => row.date === today && !hiddenPhotos.has(row.id))
   const ready = data.letters.filter(
     (row) => letterStage(row, today) === 'Ready to open',
   ).length
@@ -733,9 +735,10 @@ export function Cinema(props: ScreenProps) {
       <PageHead
         eyebrow="The screening room"
         title="Cinema"
-        description="Keep track of what you watched and what you want to see."
+        description="Entertainment in the selected Winter Arc."
       >
         <div className="actions">
+          <Link className="secondary" to="/atlas/cinema">Lifetime Cinema Club</Link>
           <button
             className="secondary"
             onClick={() => open({ kind: 'quick', tab: 'watch' })}
@@ -979,10 +982,11 @@ function History({
   to?: string
 }) {
   const [limit, setLimit] = useState(30)
+  const hiddenPhotos = privatePhotoIds(data)
   const rows = keys
     .flatMap((key) =>
       data[key]
-        .filter((row) => row.date >= from && row.date <= to)
+        .filter((row) => row.date >= from && row.date <= to && (key !== 'memories' || !hiddenPhotos.has(row.id)))
         .map((row) => ({ key, row })),
     )
     .sort((a, b) => newestFirst(a.row, b.row))

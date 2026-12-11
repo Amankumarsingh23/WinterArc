@@ -18,6 +18,7 @@ import {
 } from './model'
 import { letterStage } from './personal-data'
 import { villageProgress } from './village-data'
+import { savePhoto } from '../memories/repository'
 
 const day = '2026-12-06'
 const arc = (id: string) => ({
@@ -62,7 +63,7 @@ test('adds v3 stores to a populated v2 database without modifying records', asyn
   old.close()
   expect(await db.rows('weight').get('weigh')).toEqual(existing)
   expect(await db.rows('arcs').get('a')).toMatchObject({ name: 'a' })
-  expect(db.verno).toBe(5)
+  expect(db.verno).toBe(6)
   expect(await db.pictures.count()).toBe(0)
   expect(await db.rows('skills').count()).toBe(0)
 })
@@ -79,8 +80,8 @@ test('enforces one photograph per day per arc and retains permanent village unlo
   })
   await db.rows('memories').add(photo('a1', 'a', day))
   await expect(
-    db.rows('memories').add(photo('dup', 'a', day)),
-  ).rejects.toMatchObject({ name: 'ConstraintError' })
+    savePhoto(db, photo('dup', 'a', day)),
+  ).rejects.toThrow('already a daily photograph')
   await db.rows('memories').add(photo('b1', 'b', day))
   await db
     .rows('memories')
@@ -200,7 +201,7 @@ test('restores both attachment types and rejects invalid ZIP and transaction inp
   const exported = new Date().toISOString()
   const zipped = await makeBackup(db, exported)
   const parsed = await readBackup(zipped)
-  expect(parsed.version).toBe(4)
+  expect(parsed.version).toBe(5)
   await expect(
     restore(db, { ...parsed, pictures: [] }, 'replace'),
   ).rejects.toThrow('missing')

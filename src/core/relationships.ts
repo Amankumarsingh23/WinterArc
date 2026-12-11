@@ -28,6 +28,8 @@ export function scope(data: Data, arcId: string): Data {
     chapters: data.chapters.filter((chapter) => bookIds.has(chapter.bookId)),
     reading,
     watch,
+    memories: data.memories.filter((row) => row.arcId === arcId && row.kind !== 'gallery'),
+    photoCollections: data.photoCollections.filter((row) => row.kind === 'album' && row.hidden),
     media: data.media.filter((row) => row.arcId === arcId || mediaIds.has(row.id)).map((row) => {
       const completed = completions.get(row.id)
       if (completed) return { ...row, completed, status: 'Completed' }
@@ -37,5 +39,10 @@ export function scope(data: Data, arcId: string): Data {
     }),
   }
 }
+export const privatePhotoIds = (data: Pick<Data, 'photoCollections' | 'memories'>) =>
+  new Set([
+    ...data.memories.filter((row) => row.hidden).map((row) => row.id),
+    ...data.photoCollections.filter((row) => row.kind === 'album' && row.hidden).flatMap((row) => row.photos),
+  ])
 export const problemKey = (r: Row<'dsa'>) =>
   [r.platform?.trim().toLowerCase(), r.title?.trim().toLowerCase()].join(':')

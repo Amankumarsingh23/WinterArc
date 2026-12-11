@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Camera, CalendarDays, Images, Plus, Shuffle } from 'lucide-react'
 import { Dialog } from './forms'
 import {
   date as dateSchema,
   formatDay,
   newId,
-  schemas,
   stampRow,
 } from './model'
 import { exportCollage } from './pictures'
@@ -14,6 +13,7 @@ import { processPhoto } from '../../core/attachments'
 import { pictureKey } from '../../core/attachment-record'
 import { Photo, useAction, type PersonalProps } from './personal-ui'
 import { PageHead } from './screens'
+import { dailyAt, removePhoto, savePhoto } from '../memories/repository'
 
 const photoId = (id: string) => pictureKey('memory', id)
 
@@ -79,11 +79,12 @@ export function Memories(props: PersonalProps) {
       <PageHead
         eyebrow="Personal space"
         title="Memory Wall"
-        description="One photograph for each day you want to remember."
+        description="Daily photographs from the selected Winter Arc."
         action={
+          <div className="actions"><Link className="secondary" to="/atlas/memories">Lifetime Memory Lane</Link>
           <button className="primary" onClick={() => setParams({ add: today })}>
             <Plus size={17} /> Add photograph
-          </button>
+          </button></div>
         }
       />
       <div className="memory-toolbar panel">
@@ -455,37 +456,13 @@ function MemoryEditor({
           void action.run(async () => {
             if (!file && !original) throw Error('Choose a photograph.')
             const id = original?.id ?? newId()
-            const picture = file && (await processPhoto(file, photoId(id)))
-            let conflict = await db
-              .rows('memories')
-              .where('[arcId+date]')
-              .equals([arcId, date])
-              .first()
+            const picture = file ? await processPhoto(file, photoId(id)) : undefined
+            const conflict = await dailyAt(db, arcId, date)
             if ((conflict && conflict.id !== id) || (original && file)) {
               if (!window.confirm('Replace the saved photograph?')) return
             }
-            const confirmed = conflict
-            await db.transaction('rw', db.tables, async () => {
-              conflict = await db
-                .rows('memories')
-                .where('[arcId+date]')
-                .equals([arcId, date])
-                .first()
-              const latest = original && (await db.rows('memories').get(id))
-              if (
-                conflict?.updated !== confirmed?.updated ||
-                (original && latest?.updated !== original.updated)
-              )
-                throw Error(
-                  'The photograph changed in another tab. Reopen the editor and try again.',
-                )
-              if (conflict && conflict.id !== id) {
-                await db.pictures.delete(photoId(conflict.id))
-                await db.rows('memories').delete(conflict.id)
-              }
-              if (picture) await db.pictures.put(picture)
-              await db.rows('memories').put(
-                schemas.memories.parse({
+            await savePhoto(db, {
+                  ...original,
                   ...stampRow(id, original?.created),
                   arcId,
                   date,
@@ -499,12 +476,7 @@ function MemoryEditor({
                         .filter(Boolean),
                     ),
                   ],
-                  bytes: picture
-                    ? picture.image.size + picture.thumbnail.size
-                    : latest?.bytes,
-                }),
-              )
-            })
+                }, picture, { previous: original, replace: conflict })
             close()
             await saved('Photograph saved')
           })
@@ -574,15 +546,9 @@ function MemoryEditor({
               className="danger"
               disabled={action.busy}
               onClick={() => {
-                if (!window.confirm('Delete this daily photograph?')) return
+                if (!window.confirm('Delete this photograph and remove it from all Memory Lane collections?')) return
                 void action.run(async () => {
-                  await db.transaction('rw', db.tables, async () => {
-                    const latest = await db.rows('memories').get(original.id)
-                    if (latest?.updated !== original.updated)
-                      throw Error('The photograph changed. Reopen the editor.')
-                    await db.rows('memories').delete(original.id)
-                    await db.pictures.delete(photoId(original.id))
-                  })
+                  await removePhoto(db, original)
                   close()
                   await saved('Photograph deleted')
                 })

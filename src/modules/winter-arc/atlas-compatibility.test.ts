@@ -17,6 +17,7 @@ const jpeg = new Blob([Uint8Array.of(255, 216, 255, 217)], {
   type: 'image/jpeg',
 })
 const rows: Data = {
+  photoCollections: [],
   cinemaAwards: [],
   readingGoals: [],
   commonplace: [],
@@ -195,9 +196,9 @@ test('opens every deployed v3 store in place and round-trips the whole workspace
 
     expect(await db.snapshot()).toEqual(expected)
     expect(db.name).toBe('WinterArc')
-    expect(db.verno).toBe(5)
+    expect(db.verno).toBe(6)
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      [...Object.keys(deployedV3), 'readingGoals', 'commonplace', 'cinemaAwards'].sort(),
+      [...Object.keys(deployedV3), 'readingGoals', 'commonplace', 'cinemaAwards', 'photoCollections'].sort(),
     )
     expect(metrics(await db.snapshot())).toEqual(metrics(expected))
     expect(metrics(expected).activity[0]).toMatchObject({
@@ -219,6 +220,7 @@ test('opens every deployed v3 store in place and round-trips the whole workspace
     delete manifest.data.commonplace
     delete manifest.data.readingGoals
     delete manifest.data.cinemaAwards
+    delete manifest.data.photoCollections
     files['manifest.json'] = strToU8(JSON.stringify(manifest))
     await restore(isolated, await readBackup(await zipFiles(files)), 'replace')
     expect(isolated.name).toBe('WinterArcDemo')

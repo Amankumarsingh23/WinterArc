@@ -24,6 +24,7 @@ export const backupSchema = z.object({
     commonplace: z.array(schemas.commonplace).default([]),
     cinemaAwards: z.array(schemas.cinemaAwards).default([]),
     memories: z.array(schemas.memories).default([]),
+    photoCollections: z.array(schemas.photoCollections).default([]),
     domains: z.array(schemas.domains).default([]),
     skills: z.array(schemas.skills).default([]),
     learning: z.array(schemas.learning).default([]),
@@ -32,11 +33,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4
+  version: 1 | 2 | 3 | 4 | 5
   exported: string
   data: Data
   pictures?: Picture[]
@@ -86,7 +87,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 4, exported, data, checksums }),
+    JSON.stringify({ version: 5, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -129,7 +130,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4].includes(manifest?.version))
+  if (![2, 3, 4, 5].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -185,8 +186,12 @@ export async function readBackup(file: Blob): Promise<Backup> {
   return { ...backup, pictures }
 }
 export function identity(key: Key, row: Data[Key][number]) {
+  if (key === 'memories' && 'caption' in row && 'date' in row)
+    return 'kind' in row && row.kind === 'gallery'
+      ? JSON.stringify(['gallery', row.id])
+      : JSON.stringify(['daily', row.arcId ?? null, row.date])
   if (
-    (key === 'weight' || key === 'journal' || key === 'memories') &&
+    (key === 'weight' || key === 'journal') &&
     'date' in row &&
     'arcId' in row
   )
@@ -206,6 +211,13 @@ export function identity(key: Key, row: Data[Key][number]) {
 }
 export function validateData(data: Data) {
   const arcs = new Set(data.arcs.map((r) => r.id))
+  const photos = new Set(data.memories.map((row) => row.id))
+  if (data.memories.some((row) => row.galleryArcId && !arcs.has(row.galleryArcId)))
+    throw Error('A gallery photograph references a missing arc.')
+  const albums = new Set(data.photoCollections.filter((row) => row.kind === 'album').map((row) => row.id))
+  if (data.photoCollections.some((row) =>
+    row.photos.some((id) => !photos.has(id)) || (row.albumId && (!albums.has(row.albumId) || row.albumId === row.id))))
+    throw Error('A collection references a missing photograph or album.')
   const books = new Map(data.books.map((r) => [r.id, r]))
   const chapters = new Map(data.chapters.map((r) => [r.id, r]))
   const media = new Map(data.media.map((r) => [r.id, r]))

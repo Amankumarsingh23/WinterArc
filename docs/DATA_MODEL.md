@@ -45,3 +45,11 @@ Ratings use the existing zero-to-ten scale. Want to watch maps to `Watchlist`. P
 Viewing effort sums recorded minutes by session. Unrecorded duration stays absent. Identified episodes are deduplicated by title, season and episode number for the selected range. Count-only entries are reported separately. Partial sessions and rewatches contribute effort and are excluded from episode completion totals. The app cannot infer time overlaps because sessions contain dates and optional duration without start times.
 
 Tickets use source record IDs. Explicit completions use `screening-{watch.id}`. A dated catalogue completion uses `catalogue-{media.id}` unless an initial screening records the same title and date. Correcting or deleting a source changes the ticket projection. My Film Awards stores user-assigned annual categories, optional title references and private reflections.
+
+## Memory Lane
+
+Schema v6 retains the original `memories` rows and the unique `[arcId+date]` index. A missing `kind` identifies a legacy daily record. Arc-specific daily photographs use `arcId`. Gallery photographs use the separate optional `galleryArcId` with its own date index, so several can share an arc and date without occupying the daily slot. Daily photographs outside an arc use a transactional date check. Winter Village credits arc-specific daily photographs only. All photographs use the original `memory/<id>` JPEG image and separate thumbnail keys.
+
+`photoCollections` owns albums, stories and exhibitions, with ordered photograph IDs, optional cover and captions, optional date range, and optional album and arc references. Album deletion removes collection references and preserves photographs. Photograph deletion atomically removes its attachment and all collection memberships, cover references and captions. Letter image keys are separate. The hidden flag on a photograph or album excludes matching images from incidental resurfacing.
+
+On This Day uses the same month and day in earlier years. Leap-day matches therefore surface on February 29 only. Exact date strings preserve local calendar intent. Then & Now is an on-demand comparison and does not create another record or image.

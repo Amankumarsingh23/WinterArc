@@ -69,3 +69,26 @@ The first visual pass corrected poster and form sizing and eliminated Archive ov
 | Screening Diary | [Desktop](atlas/cinema/diary-desktop.png) | [Mobile](atlas/cinema/diary-mobile.png) |
 | Ticket Collection | [Desktop](atlas/cinema/tickets-desktop.png) | [Mobile](atlas/cinema/tickets-mobile.png) |
 | Analytics | [Desktop](atlas/cinema/analytics-desktop.png) | [Mobile](atlas/cinema/analytics-mobile.png) |
+
+## Phase 2B Memory Lane
+
+Album paper, walnut and terracotta frame photographs and keep the archive distinct from Cinema Club. Fraunces is used for headings and DM Sans for controls. A small inline SVG album anchors the empty room. The archive uses white-bordered prints, a film-dark contact-sheet option and a brief image reveal with a static reduced-motion state. The photographs in these captures are generated landscape fixtures.
+
+| Composition | Desktop | Mobile | Evaluation |
+| --- | --- | --- | --- |
+| Memory Room study | [Desktop](atlas/memories/room-study-desktop.png) | [Mobile](atlas/memories/room-study-mobile.png) | The centred album is recognizable. The final room moves art beside the heading on desktop and below capture on mobile. |
+| Contact Sheet study | [Desktop](atlas/memories/contact-study-desktop.png) | [Mobile](atlas/memories/contact-study-mobile.png) | The opening strip helps browsing. The final room keeps capture first and uses the contact-sheet treatment in the gallery and print tools. |
+
+The first refinement brought capture above the illustrations and grouped gallery prints by calendar month. The second reduced the mobile illustration and collapsed secondary filters, leaving search and arc selection visible so photographs appear sooner.
+
+| Final screen | Desktop | Mobile |
+| --- | --- | --- |
+| Memory Room | [Desktop](atlas/memories/room-desktop.png) | [Mobile](atlas/memories/room-mobile.png) |
+| Lifetime Gallery | [Desktop](atlas/memories/gallery-desktop.png) | [Mobile](atlas/memories/gallery-mobile.png) |
+| Daily calendar | [Desktop](atlas/memories/calendar-desktop.png) | [Mobile](atlas/memories/calendar-mobile.png) |
+| Album collection | [Desktop](atlas/memories/albums-desktop.png) | [Mobile](atlas/memories/albums-mobile.png) |
+| Album detail | [Desktop](atlas/memories/album-desktop.png) | [Mobile](atlas/memories/album-mobile.png) |
+| Photo Story | [Desktop](atlas/memories/story-desktop.png) | [Mobile](atlas/memories/story-mobile.png) |
+| On This Day | [Desktop](atlas/memories/anniversary-desktop.png) | [Mobile](atlas/memories/anniversary-mobile.png) |
+| Storage | [Desktop](atlas/memories/storage-desktop.png) | [Mobile](atlas/memories/storage-mobile.png) |
+| Exports | [Desktop](atlas/memories/exports-desktop.png) | [Mobile](atlas/memories/exports-mobile.png) |

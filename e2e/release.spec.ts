@@ -7,7 +7,7 @@ import { strFromU8, unzipSync } from 'fflate'
 
 const base = '/WinterArc/'
 const baseline = process.env.ATLAS_BASELINE_DIST
-const baselineVersion = process.env.ATLAS_BASELINE_VERSION === '4' ? 40 : 30
+const baselineVersion = Number(process.env.ATLAS_BASELINE_VERSION ?? '3') * 10
 
 function database(page: Page, seed = false) {
   return page.evaluate(async (seed) => {
@@ -323,11 +323,11 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       1,
       1,
       1,
-      ...(baselineVersion === 40 ? [1, 1] : []),
+      ...(baselineVersion >= 40 ? [1, 1] : []),
     ])
     const upgraded = {
-      version: 50,
-      rows: baselineVersion === 40 ? before.rows : [...before.rows, [], []],
+      version: 60,
+      rows: baselineVersion >= 40 ? before.rows : [...before.rows, [], []],
     }
     await page.goto(url + '#/settings')
     const downloading = page.waitForEvent('download', { timeout: 12_000 })
@@ -337,7 +337,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     expect(
       JSON.parse(strFromU8(unzipSync(await readFile(backup))['manifest.json']))
         .version,
-    ).toBe(baselineVersion === 40 ? 3 : 2)
+    ).toBe(baselineVersion / 10 - 1)
     await page.evaluate(() =>
       navigator.serviceWorker
         .register('/WinterArc/sw.js', { scope: '/WinterArc/' })
@@ -429,13 +429,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v4.zip')
+    const latestBackup = info.outputPath('fictional-v5.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(4)
+    ).toBe(5)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

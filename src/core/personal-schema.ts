@@ -18,12 +18,41 @@ const status = z.enum(states)
 export const personalSchemas = {
   memories: z.object({
     ...stamp,
+    arcId: stamp.arcId.optional(),
+    galleryArcId: stamp.arcId.optional(),
     date: z.iso.date(),
     caption: z.string().max(500),
     location: z.string().max(160),
     tags: z.array(label).max(20),
     bytes: z.number().int().positive(),
-  }),
+    kind: z.enum(['daily', 'gallery']).optional(),
+    description: notes.optional(),
+    favorite: z.boolean().optional(),
+    hidden: z.boolean().optional(),
+  }).refine((row) => row.kind === 'gallery' ? !row.arcId : !row.galleryArcId),
+  photoCollections: z.object({
+    ...stamp,
+    arcId: stamp.arcId.optional(),
+    kind: z.enum(['album', 'story', 'exhibition']),
+    title: label,
+    intro: notes.optional(),
+    narrative: notes.optional(),
+    location: z.string().max(160).optional(),
+    start: z.iso.date().optional(),
+    end: z.iso.date().optional(),
+    tags: z.array(label).max(20).optional(),
+    photos: z.array(z.string().min(1)),
+    cover: z.string().optional(),
+    captions: z.record(z.string(), z.string().max(500)).optional(),
+    albumId: z.string().optional(),
+    archived: z.boolean().optional(),
+    hidden: z.boolean().optional(),
+  }).refine((row) =>
+    (!row.start || !row.end || row.start <= row.end) &&
+    new Set(row.photos).size === row.photos.length &&
+    (!row.cover || row.photos.includes(row.cover)) &&
+    Object.keys(row.captions ?? {}).every((id) => row.photos.includes(id)),
+  ),
   domains: z.object({ ...stamp, name: label }),
   skills: z.object({
     ...stamp,

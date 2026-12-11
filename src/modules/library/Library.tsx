@@ -1145,6 +1145,7 @@ export default function Library() {
       </aside>
       <main className="lib-main">
         <div className="lib-top">
+          <Link to="/library" className="lib-mobile-atlas">Winter Arc reading</Link>
           <Link to="/atlas" className="lib-mobile-atlas">
             <Compass size={18} /> Atlas
           </Link>

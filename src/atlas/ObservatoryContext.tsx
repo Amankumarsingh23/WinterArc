@@ -20,7 +20,7 @@ function MemoryNote({
   return (
     <Link
       className="observatory-memory"
-      to={'/personal/memories?view=' + encodeURIComponent(memory.id)}
+      to={'/atlas/memories/photo/' + encodeURIComponent(memory.id)}
     >
       <span className="observatory-photo">
         {url && <img src={url} alt="" width="120" height="92" loading="lazy" />}
@@ -58,9 +58,12 @@ export default function ObservatoryContext({
       const memories = memoryTable
         ? db.table<Row<'memories'>, string>('memories')
         : undefined
+      const collections = memories && db.tables.some((table) => table.name === 'photoCollections')
+        ? db.table<Row<'photoCollections'>, string>('photoCollections')
+        : undefined
       return await db.transaction(
         'r',
-        memories ? [settings, arcs, memories] : [settings, arcs],
+        [settings, arcs, ...(memories ? [memories] : []), ...(collections ? [collections] : [])],
         async () => {
           const preferences = await settings.get('preferences')
           const rows = await arcs.toArray()
@@ -73,9 +76,13 @@ export default function ObservatoryContext({
             ?.where('[arcId+date]')
             .between([arc.id, Dexie.minKey], [arc.id, Dexie.maxKey], true, true)
             .reverse()
-            .limit(2)
+            .filter((row) => !row.hidden && row.kind !== 'gallery')
+            .limit(12)
             .toArray()
-          return { arc, memories: recent ?? [] }
+          const ids = recent?.map((row) => row.id) ?? []
+          const related = ids.length ? await collections?.where('photos').anyOf(ids).distinct().toArray() : undefined
+          const hidden = new Set(related?.filter((row) => row.kind === 'album' && row.hidden).flatMap((row) => row.photos))
+          return { arc, memories: (recent ?? []).filter((row) => !hidden.has(row.id)).slice(0, 2) }
         },
       )
     } catch {
@@ -109,8 +116,8 @@ export default function ObservatoryContext({
         <section className="atlas-section observatory-memories">
           <div className="atlas-section-title">
             <h2>Recent memories</h2>
-            <Link to="/personal/memories">
-              Memory Wall <ArrowUpRight size={15} />
+            <Link to="/atlas/memories">
+              Memory Lane <ArrowUpRight size={15} />
             </Link>
           </div>
           <div className="observatory-memory-grid">

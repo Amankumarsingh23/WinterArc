@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises'
+﻿import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 test.use({ timezoneId: 'Asia/Kolkata' })
@@ -12,7 +12,9 @@ test('the bare production URL opens Atlas and mobile users can reach legacy Toda
   await expect(
     page.getByRole('heading', { name: 'A life in progress.' }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Winter Arc Today', exact: true }).click()
+  await page
+    .getByRole('link', { name: 'Winter Arc Today', exact: true })
+    .click()
   await expect(page).toHaveURL(/#\/$/)
   await page.reload()
   await expect(page).toHaveURL(/#\/$/)
@@ -82,11 +84,11 @@ test('mobile launcher search and preferences persist, including on an offline re
   await page.goto('./#/atlas')
   const nav = page.getByRole('navigation', { name: 'Atlas navigation' })
   await nav.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('checkbox', { name: 'Show Memory Wall' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Show Memory Lane' }).uncheck()
   await page.getByRole('checkbox', { name: 'Favourite Time Capsule' }).check()
   await nav.getByRole('link', { name: 'Home' }).click()
   await expect(page.getByRole('link', { name: /Time Capsule/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Memory Wall/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Memory Lane/ })).toHaveCount(0)
   await nav.getByRole('link', { name: 'Launcher' }).click()
   await page
     .getByRole('searchbox', { name: 'Find a destination' })
@@ -120,10 +122,10 @@ test('mobile launcher search and preferences persist, including on an offline re
   await expect(
     page.getByRole('heading', { level: 1, name: 'Launcher' }),
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: /Memory Wall/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Memory Lane/ })).toHaveCount(0)
   await nav.getByRole('link', { name: 'Settings' }).click()
   await expect(
-    page.getByRole('checkbox', { name: 'Show Memory Wall' }),
+    page.getByRole('checkbox', { name: 'Show Memory Lane' }),
   ).not.toBeChecked()
   await expect(
     page.getByRole('checkbox', { name: 'Favourite Time Capsule' }),
@@ -237,7 +239,9 @@ test('the observatory follows local time and opens real memory and resume routes
     true,
   )
   await page.getByRole('link', { name: /The ridge at dusk/ }).click()
-  await expect(page.getByRole('dialog')).toContainText('The ridge at dusk')
+  await expect(
+    page.getByRole('heading', { name: 'The ridge at dusk' }),
+  ).toBeVisible()
   await page.clock.setFixedTime(new Date('2026-06-10T00:30:00Z'))
   await page.goto('./#/atlas')
   await expect(page.locator('.observatory')).toHaveAttribute('data-sky', 'dawn')

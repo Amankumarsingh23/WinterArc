@@ -293,6 +293,10 @@ export class WinterDB extends Dexie {
       watch: 'id,arcId,date,mediaId,[arcId+date],[mediaId+date],[outcome+date]',
       cinemaAwards: 'id,year,mediaId',
     })
+    this.version(6).stores({
+      memories: 'id,arcId,date,&[arcId+date],[galleryArcId+date],*tags',
+      photoCollections: 'id,kind,updated,*photos,albumId',
+    })
   }
   get pictures(): Table<Picture, string> {
     return this.table('pictures')

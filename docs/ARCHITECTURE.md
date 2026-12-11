@@ -98,3 +98,25 @@ An additional fixture used 200 distinct synthetic 240×360 JPEG posters with 9.1
 For future modules and Library optimization, use a date compound index when a view filters by owner and time, retrieve only the first visible page plus one row to detect more results, and bulk-fetch metadata for that page's unique parent IDs. These patterns let Cinema open without materializing its full session history. Keep aggregate reports behind lazy route boundaries, and load image decoding or rendering work only on the views that use it.
 
 The Release 2 candidate measured 157,349 bytes of initial Cinema JavaScript gzip-compressed per asset. Across three cold local Chromium runs at 4× CPU slowdown, the median Lobby heading appeared in 630 ms. Atlas Home medians were 612 ms on Release 1 and 638 ms on the candidate. In the separate 2,000-title and 20,000-screening regression run, the indexed 25-row query took 29 ms, Lobby reload took 1,358 ms, Archive navigation took 561 ms, and saving a screening took 762 ms. These measurements use emulation and include browser scheduling and visibility sampling.
+
+## Phase 2B Memory Lane
+
+`#/atlas/memories` loads the standalone photo archive. Winter Arc Memory Wall remains at `#/personal/memories` and uses the same repository to write daily photos. Memory Lane queries date and arc indexes, reads 25 metadata records for each 24-photo gallery page, and fetches thumbnails for the rendered photos. Full stored images are opened in the viewer and selected exports. Capture, collections and the storage/export workshop have separate route chunks. Batch processing decodes and commits one file at a time, reporting failed files separately.
+
+The storage scan takes batches of 32 attachment keys and reports image and thumbnail bytes separately. Complete workspace backups retain the original in-memory ZIP implementation. Portable ZIPs use the stored JPEGs and are limited to 40 selected photos and 30 MB. Canvas collages use up to 12 photos per sheet, capped at 60 selected photos in Memory Lane. Print routes use the current selection and default to withholding private text.
+
+### Phase 2B verification and performance
+
+Lint, type checking, 35 unit and integration tests, 32 Chromium E2E tests and the production build passed. The browser rehearsal used the pinned Release 2 build with a populated v5 workspace. It exercised service worker control, an older open connection, blocked-upgrade guidance, byte and row comparisons across restart, and isolated restoration using both the pre-upgrade and new archives.
+
+The Windows Chromium gallery benchmark uses a 390 CSS pixel viewport and 4× CPU throttling. Each size is one observation from the two-worker suite. The attachment fixture uses 16 generated landscape variants with realistic JPEG size and distinct stored image and thumbnail blobs. The measurement includes browser input and visibility sampling.
+
+| Photos | Image and thumbnail data | Room reload | Gallery and first thumbnail | Full image | One photo save |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 | 3.62 MB | 1,045 ms | 474 ms | 544 ms | 530 ms |
+| 365 | 44.05 MB | 1,001 ms | 460 ms | 394 ms | 564 ms |
+| 2,000 | 241.39 MB | 1,075 ms | 693 ms | 399 ms | 704 ms |
+
+The mixed-batch journey kept one successful upload when another file was corrupt. The separate, unthrottled complete backup run exported 365 photographs as a 44.18 MB ZIP in 1.63 s and previewed and restored it in 2.83 s in a fresh browser context. The larger fixture tests browsing and writes, with no complete ZIP benchmark at that scale. Available memory and browser quotas vary. No physical-device performance, HEIC decoding or camera hardware measurement was made.
+
+In three cold local Chromium runs per route at 4× CPU slowdown, the median Memory Room heading appeared in 983 ms. Memory Lane loaded 156,657 bytes of gzip-compressed JavaScript, including shared code. Atlas Home medians were 1,200 ms on Release 2 and 1,293 ms on the candidate. Atlas Home JavaScript grew by 309 gzip-compressed bytes, and the Memory Lane route chunk stayed out of its initial requests. Timing varied across runs.

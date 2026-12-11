@@ -27,3 +27,9 @@ ZIP v4 includes Cinema catalogue metadata, processed poster data, screenings, pr
 ## After Release 2 promotion
 
 In your usual browser profile, verify existing Winter Arc records and archived arcs, Library goals and Commonplace entries, Cinema titles and screenings, original arc links, poster and photograph previews, skills, future letters and village progress. Then export a fresh ZIP v4 and keep it privately alongside the verified pre-upgrade ZIP v3.
+
+## Memory Lane candidate
+
+Photographs, exact date and manually entered location labels, captions, albums and stories stay in the local browser database. Canvas processing re-encodes uploads as JPEG and avoids carrying the original metadata into the stored image. Browser camera and HEIC decoding support varies. Stored images are resized to a maximum edge of 1,920 pixels and may differ from the originals in resolution and quality. Keep original files separately when original fidelity matters.
+
+A photograph or album can be excluded from resurfacing. Story and comparison print layouts hide private text by default. Portable photo ZIPs contain chosen stored photographs and basic metadata; they cannot restore an Atlas workspace. Complete ZIP v5 archives include everything and should be kept privately. Browser storage may be lost or evicted. A persistence grant reduces eviction risk and does not replace an independent backup. An ordinary unlocked browser profile can access these records.

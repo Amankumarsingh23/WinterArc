@@ -804,6 +804,8 @@
   }
   .lib-top {
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .lib-top .lib-mobile-atlas {
     display: inline-flex;

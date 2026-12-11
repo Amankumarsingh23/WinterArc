@@ -3,6 +3,7 @@ import {
   Bookmark,
   Compass,
   Film,
+  Camera,
   Plus,
   Search,
   Settings,
@@ -100,7 +101,15 @@ export function commandResults(
     { id: 'cinema-watchlist', title: 'Open watchlist', keywords: 'cinema queue', href: '/atlas/cinema/watchlist', icon: Film },
     { id: 'cinema-next', title: 'Choose next screening', keywords: 'cinema watchlist', href: '/atlas/cinema/watchlist?choose=1', icon: Film },
   ]
-  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...contributions]
+  const memoryActions: AtlasCommand[] = settings.hidden.includes('memories') ? [] : [
+    { id: 'memory-add', title: 'Add a photograph', keywords: 'memory lane upload camera quick capture', href: '/atlas/memories?capture=gallery', icon: Camera },
+    { id: 'memory-today', title: 'Add today’s memory', keywords: 'daily photograph quick capture', href: '/atlas/memories?capture=daily', icon: Camera },
+    { id: 'memory-find', title: 'Find a photograph', keywords: 'memory lane search gallery', href: '/atlas/memories/gallery?find=1', icon: Search },
+    { id: 'memory-albums', title: 'Open albums', keywords: 'memory lane collections', href: '/atlas/memories/albums', icon: Camera },
+    { id: 'memory-anniversary', title: 'View On This Day', keywords: 'memory lane past anniversary', href: '/atlas/memories/on-this-day', icon: Camera },
+    { id: 'memory-story', title: 'Create a photo story', keywords: 'memory lane essay', href: '/atlas/memories/stories?new=1', icon: Plus },
+  ]
+  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

@@ -56,3 +56,9 @@ When an older connection blocks the upgrade, Atlas displays instructions to save
 The release rehearsal serves the pinned Release 1 build and candidate on one local origin. It waits for the candidate worker to take control, holds an older database connection open, verifies the visible guidance, then closes that connection and compares fictional records after upgrade, reload and restart. It restores the pre-upgrade ZIP in separate v4 and v5 profiles and restores the new ZIP v4 in another isolated v5 profile.
 
 To repeat the Release 1 rehearsal, build the `atlas-release-1` tag with `PAGES_BASE=/WinterArc/`. Set `ATLAS_BASELINE_DIST` to that build's absolute `dist` path and `ATLAS_BASELINE_VERSION=4`, then run `npm run e2e -- e2e/release.spec.ts --workers=1` on the candidate.
+
+## Phase 2B candidate migration
+
+Memory Lane adds IndexedDB v6 and ZIP v5. The original daily compound uniqueness and binary keys remain. Gallery arc associations are indexed separately. Existing rows are preserved in place. Complete ZIP v5 includes all collection references and checksums. The reader accepts ZIP v2, v3 and v4 and JSON v1. Release 2 reports ZIP v5 as unsupported.
+
+For a future production promotion, close older Atlas tabs and installed app windows and verify a fresh ZIP v4 from the real Release 2 workspace first. Preserve any upgraded browser storage. Recover with v6-compatible application code on the existing origin, or restore the pre-upgrade ZIP v4 in a fresh profile with the pinned `atlas-release-2` build on an isolated origin. Export changes recorded after upgrade to a separate ZIP v5 when available. IndexedDB does not downgrade in place.

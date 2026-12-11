@@ -44,9 +44,9 @@ export const destinations = [
   },
   {
     id: 'memories',
-    title: 'Memory Wall',
+    title: 'Memory Lane',
     description: 'Daily photographs and collages',
-    href: '/personal/memories',
+    href: '/atlas/memories',
     icon: Camera,
     tone: 'rust',
   },

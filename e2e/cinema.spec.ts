@@ -8,7 +8,7 @@ async function seed(page: Page, size: number) {
   await expect(page.getByRole('heading', { name: 'Cinema Club' })).toBeVisible()
   await page.evaluate(
     async ({ size, stamp }) => {
-      const request = indexedDB.open('WinterArc', 50)
+      const request = indexedDB.open('WinterArc')
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         request.onsuccess = () => resolve(request.result)
         request.onerror = () => reject(request.error)
