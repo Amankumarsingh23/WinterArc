@@ -99,7 +99,7 @@ export function Form({
   label = 'Save',
 }: {
   children: ReactNode
-  action: (data: FormData) => Promise<unknown>
+  action: (data: FormData, submitter?: HTMLElement | null) => Promise<unknown>
   label?: string
 }) {
   const [status, set] = useState('')
@@ -114,7 +114,7 @@ export function Form({
         pending(true)
         set('')
         try {
-          await action(data)
+          await action(data, (event.nativeEvent as SubmitEvent).submitter)
           set('Saved')
         } catch (error) {
           set(error instanceof Error ? error.message : 'Could not save.')

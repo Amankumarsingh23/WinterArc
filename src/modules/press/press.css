@@ -1,0 +1,543 @@
+﻿.press {
+  --sheet: #f1e9d9;
+  --ink: #302b25;
+  --sepia: #786c59;
+  --wine: #773f3b;
+  --brass: #a88b5c;
+  background: var(--sheet);
+  color: var(--ink);
+  min-height: 100dvh;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  color-scheme: light;
+}
+.press,
+.press * {
+  box-sizing: border-box;
+}
+.press h1,
+.press h2,
+.press h3,
+.press-name,
+.press-shelf a {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 400;
+  line-height: 1.06;
+  overflow-wrap: anywhere;
+}
+.press h1 {
+  font-size: clamp(2.55rem, 7vw, 5.35rem);
+  letter-spacing: -0.05em;
+  margin: 0.18em 0 0.34em;
+}
+.press h2 {
+  font-size: clamp(1.45rem, 3vw, 2.25rem);
+  margin: 0.2rem 0 0.65rem;
+}
+.press h3 {
+  margin: 0.45rem 0;
+  font-size: 1.25rem;
+}
+.press a {
+  color: var(--wine);
+  text-underline-offset: 0.2em;
+}
+.press :focus-visible {
+  outline: 3px solid var(--wine);
+  outline-offset: 3px;
+}
+.press button,
+.press-primary {
+  font: inherit;
+  min-height: 42px;
+  border: 1px solid #907a60;
+  padding: 0.45rem 0.68rem;
+  color: var(--ink);
+  background: #fcf5e7;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.press button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.press .press-primary {
+  background: var(--wine);
+  color: #fff7e9;
+  text-decoration: none;
+  font-weight: 700;
+}
+.press-nav {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0.75rem clamp(0.7rem, 4vw, 2.2rem);
+  display: flex;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--brass);
+}
+.press-nav nav {
+  display: flex;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+}
+.press-nav nav a[aria-current] {
+  font-weight: 750;
+  text-decoration-thickness: 2px;
+}
+.press-nav button {
+  margin-left: auto;
+}
+.press main {
+  max-width: 1250px;
+  margin: auto;
+  padding: clamp(0.9rem, 4vw, 3rem);
+}
+.press-label {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.77rem;
+  font-weight: 750;
+  color: var(--wine);
+}
+.press-tagline {
+  font-family: Fraunces, Georgia, serif;
+  font-style: italic;
+}
+.press-actions,
+.press-edition-controls {
+  display: flex;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0.6rem 0;
+}
+.press-entrance {
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 3rem) 0;
+}
+.press-entrance svg,
+.press-cover-art {
+  width: 100%;
+  max-height: 270px;
+}
+.press-home-grid,
+.press-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 1.2rem;
+  margin: 1.1rem 0;
+}
+.press-home-grid section {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--brass);
+}
+.press-list,
+.press-shelf,
+.press-records,
+.press-front-picks {
+  list-style: none;
+  padding: 0;
+}
+.press-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #c7b69a;
+  overflow-wrap: anywhere;
+}
+.press li small {
+  display: block;
+  color: #615442;
+  margin-top: 0.15rem;
+}
+.press-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 1rem;
+}
+.press-shelf li {
+  min-height: 125px;
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-top: 4px double var(--ink);
+  border-bottom: 1px solid var(--brass);
+  background: #f8f0e1;
+}
+.press-shelf a {
+  font-size: 1.3rem;
+}
+.press .pw-form {
+  background: #f9f1e0;
+  border: 1px solid var(--brass);
+  padding: 1rem;
+  max-width: 880px;
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.press label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.press input:not([type='checkbox']),
+.press textarea,
+.press select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  background: #fffbf0;
+  color: var(--ink);
+  border: 1px solid #a18c6e;
+  font: inherit;
+  padding: 0.45rem 0.55rem;
+}
+.press textarea {
+  resize: vertical;
+}
+.press .pw-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0;
+}
+.press fieldset {
+  border: 1px solid var(--brass);
+  min-width: 0;
+}
+.press summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin: 0.45rem 0;
+}
+.press .pw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.press-thumb {
+  width: 84px;
+  height: 58px;
+  object-fit: contain;
+  background: #e2d4bb;
+  vertical-align: middle;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+.press-newspaper {
+  background: #fffaf0;
+  padding: clamp(0.85rem, 3vw, 2rem);
+  border: 1px solid #b6a588;
+  margin-top: 1rem;
+}
+.press-masthead {
+  border-bottom: 4px double var(--ink);
+  text-align: center;
+}
+.press-issue-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border-top: 1px solid var(--ink);
+  padding: 0.38rem 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  flex-wrap: wrap;
+}
+.press-name {
+  font-size: clamp(2.25rem, 9vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.065em;
+  margin: 0.15em 0 0;
+}
+.press-masthead p {
+  margin-block: 0.48rem;
+}
+.press-period {
+  font-size: 0.82rem;
+}
+.press-front {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--ink);
+  padding: clamp(0.75rem, 3vw, 1.65rem) 0;
+}
+.press-deck {
+  font:
+    1.25rem/1.4 Fraunces,
+    Georgia,
+    serif;
+  color: var(--wine);
+}
+.press-front figure {
+  margin: 0;
+}
+.press-front img,
+.press-department img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  max-height: 420px;
+}
+.press figcaption {
+  font-size: 0.82rem;
+  color: #574a3a;
+}
+.press-contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--brass);
+}
+.press-departments {
+  column-count: 2;
+  column-gap: 1.5rem;
+  column-rule: 1px solid #c5b599;
+}
+.press-department {
+  margin: 0.9rem 0 1.1rem;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--ink);
+  padding-top: 0.6rem;
+}
+.press-prose {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.press-drop::first-letter {
+  font:
+    3.2em/0.86 Fraunces,
+    Georgia,
+    serif;
+  float: left;
+  margin-right: 0.08em;
+}
+.press-note {
+  font-size: 0.86rem;
+  color: #574a3a;
+}
+.press-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 122px), 1fr));
+  gap: 0.35rem 0.65rem;
+  margin: 0.65rem 0;
+}
+.press-figures div {
+  border-top: 1px solid #baaa8c;
+  padding: 0.26rem 0;
+}
+.press-figures dt {
+  font-size: 0.77rem;
+  color: #574a3a;
+}
+.press-figures dd {
+  margin: 0;
+  font:
+    1.28rem Fraunces,
+    Georgia,
+    serif;
+}
+.press-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 0.6rem;
+}
+.press-comparison > div {
+  break-inside: avoid;
+}
+.press-comparison h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.press-comparison label {
+  display: block;
+  font-size: 0.76rem;
+}
+.press-comparison strong {
+  float: right;
+}
+.press-comparison meter {
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  accent-color: #773f3b;
+}
+.press-catalogue-art {
+  display: block;
+  max-width: 7rem;
+  max-height: 10rem;
+  object-fit: contain;
+  margin: 0.4rem 0;
+}
+.press-catalogue-placeholder {
+  display: block;
+  color: #68402c;
+  border-left: 0.2rem solid #ae9061;
+  padding-left: 0.45rem;
+}
+.press-charts dd {
+  border-left: 3px solid var(--brass);
+  padding-left: 0.3rem;
+}
+.press-records li {
+  border-bottom: 1px solid #c9baa0;
+  padding: 0.42rem 0;
+  break-inside: avoid;
+}
+.press-records li time {
+  font-size: 0.77rem;
+  display: block;
+}
+.press-records li p {
+  white-space: pre-wrap;
+  margin: 0.25rem 0;
+}
+.press-records figure {
+  margin: 0.4rem 0;
+}
+.press-photo-department .press-records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.press-missing {
+  padding: 1rem;
+  border: 1px dashed var(--brass);
+  display: block;
+  font-size: 0.9rem;
+}
+.press-footer {
+  margin: 0.8rem 0 0;
+  padding: 0.65rem 0 0;
+  text-align: center;
+  border-top: 3px double var(--ink);
+  font-size: 0.8rem;
+}
+.press-illustrated .press-masthead {
+  text-align: left;
+  border-bottom: 2px solid var(--wine);
+}
+.press-illustrated .press-name {
+  font-size: clamp(2.3rem, 8vw, 6.3rem);
+  color: var(--wine);
+}
+.press-illustrated .press-front {
+  grid-template-columns: 0.8fr 1.2fr;
+}
+.press-illustrated .press-departments {
+  column-count: 1;
+  max-width: 850px;
+  margin: auto;
+}
+.press-illustrated .press-photo-department .press-records {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 620px) {
+  .press-nav button {
+    margin-left: 0;
+  }
+  .press-entrance,
+  .press-front,
+  .press-illustrated .press-front {
+    grid-template-columns: 1fr;
+  }
+  .press-entrance svg,
+  .press-cover-art {
+    max-height: 165px;
+  }
+  .press-departments {
+    columns: 1;
+  }
+  .press-issue-line {
+    font-size: 0.65rem;
+  }
+  .press-illustrated .press-photo-department .press-records {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press * {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+@media print {
+  .press {
+    background: #fff;
+    color: #211e19;
+    min-height: 0;
+    font-size: 10pt;
+  }
+  .press main {
+    padding: 0;
+    max-width: none;
+  }
+  .press-nav,
+  .press-no-print {
+    display: none !important;
+  }
+  .press-newspaper {
+    border: 0;
+    padding: 0;
+    background: white;
+    margin: 0;
+  }
+  .press a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .press-name {
+    font-size: 45pt;
+  }
+  .press h1 {
+    font-size: 33pt;
+  }
+  .press h2 {
+    font-size: 17pt;
+    break-after: avoid;
+  }
+  .press h3 {
+    break-after: avoid;
+  }
+  .press-front {
+    grid-template-columns: 1.15fr 0.85fr;
+    break-inside: avoid;
+  }
+  .press-front img,
+  .press-cover-art {
+    max-height: 50mm;
+  }
+  .press-departments {
+    column-count: 2;
+    column-gap: 8mm;
+  }
+  .press-illustrated .press-departments {
+    column-count: 1;
+    max-width: none;
+  }
+  .press .press-department {
+    break-inside: auto;
+  }
+  .press .press-prose {
+    orphans: 2;
+    widows: 2;
+  }
+  .press-records img {
+    max-height: 34mm;
+  }
+  .press-footer {
+    display: none;
+  }
+}

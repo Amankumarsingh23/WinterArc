@@ -79,3 +79,8 @@ The existing `letters` table owns every letter body, original creation time, opt
 Arcs extend the original records with optional lifecycle state, goals, themes, milestones and closing snapshots. A single primary active arc keeps the legacy experience compatible. Selecting an archived arc for viewing does not activate it. Copying an arc copies its structure with fresh goal identifiers, while activities remain on their original records. Saving a ceremony again refreshes its linked totals.
 
 Journal uniqueness is per calendar date and optional arc. Attempts keep a stable problem ID, optional arc, and optional roadmap or contest. Historical aggregate and named DSA logs retain their original IDs and values. Reliable platform IDs allow deduplication, and titles alone never establish identity. Public submission IDs are unique. Imported submission timestamps preserve their observed instants.
+
+
+## Publication storage
+
+Dexie v11 adds press editions and a derived issue-card index. Issues retain reporting periods, versioned facts, editorial copies and optional canonical source references. Restore rebuilds cards from editions. See [The Atlas Press](ATLAS_PRESS.md).

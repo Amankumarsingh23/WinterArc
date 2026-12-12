@@ -1,0 +1,277 @@
+import 'fake-indexeddb/auto'
+import { expect, it } from 'vitest'
+import { makeBackup, readBackup, restore } from '../../core/backup'
+import { envelope } from '../../core/envelope'
+import { WinterDB } from '../../core/database'
+import { collect, explicitExcerpt, privateChoices, ref } from './reporting'
+import {
+  archive,
+  createDraft,
+  monthPeriod,
+  previousPeriod,
+  publishableSources,
+  reportFor,
+  saveEdition,
+} from './repository'
+
+const clock = '2024-02-29T18:30:00.000Z'
+const stamp = (id: string) => ({ id, created: clock, updated: clock })
+
+it('reports local calendar dates, explicit arc ownership and known zero separately from unknown minutes', async () => {
+  const db = new WinterDB()
+  try {
+    expect(monthPeriod('2024-02')).toEqual({
+      from: '2024-02-01',
+      to: '2024-02-29',
+    })
+    expect(previousPeriod(monthPeriod('2024-01')).from).toBe('2023-12-01')
+    expect(previousPeriod(monthPeriod('2024-02'), 1).to).toBe('2023-02-28')
+    await db.rows('reading').bulkPut([
+      {
+        ...stamp('own'),
+        arcId: 'arc',
+        date: '2024-02-29',
+        bookId: 'book',
+        from: 0,
+        to: 15,
+        pages: 15,
+        chapters: [],
+      },
+      {
+        ...stamp('foreign'),
+        arcId: 'other',
+        date: '2024-02-29',
+        bookId: 'book',
+        from: 0,
+        to: 12,
+        pages: 12,
+        chapters: [],
+      },
+    ])
+    await db.envelopes.put(
+      envelope({
+        ...stamp('sealed'),
+        title: 'Fictional letter',
+        arcId: 'arc',
+        opening: '2040-01-01',
+        sealed: clock,
+        color: 'Mint',
+      }),
+    )
+    const feb = await collect(
+      db,
+      { ...monthPeriod('2024-02'), arcId: 'arc' },
+      'Asia/Kolkata',
+    )
+    const march = await collect(
+      db,
+      { ...monthPeriod('2024-03'), arcId: 'arc' },
+      'Asia/Kolkata',
+    )
+    const metrics = (rows: typeof feb, id: string) =>
+      Object.fromEntries(
+        rows
+          .find((row) => row.id === id)!
+          .metrics.map((row) => [row.key, row.value]),
+      )
+    expect(metrics(feb, 'literary')).toMatchObject({
+      pages: 15,
+      books: 0,
+      'reading-time': null,
+    })
+    expect(feb.find((row) => row.id === 'letters')?.status).toBe('empty')
+    expect(march.find((row) => row.id === 'letters')?.status).toBe('recorded')
+    const sealed = ref('openedLetter', 'sealed', 'Fictional correspondence', {
+      sensitive: true,
+    })
+    expect(
+      await privateChoices(
+        db,
+        monthPeriod('2024-03'),
+        'openedLetter',
+        'Asia/Kolkata',
+        0,
+      ),
+    ).toEqual([])
+    await expect(explicitExcerpt(db, sealed)).rejects.toThrow(
+      'Only opened correspondence',
+    )
+  } finally {
+    await db.delete()
+  }
+})
+
+it('deduplicates monthly slots and preserves published figures, privacy, corrections and issue cards through ZIP v10', async () => {
+  const db = new WinterDB()
+  const restored = new WinterDB(true)
+  try {
+    const period = monthPeriod('2024-02')
+    const [draft, duplicate] = await Promise.all([
+      createDraft(db, 'Monthly', period, 'UTC'),
+      createDraft(db, 'Monthly', period, 'UTC'),
+    ])
+    expect(duplicate.id).toBe(draft.id)
+    const selected = ref('journal', 'passage', 'Private excerpt', {
+      sensitive: true,
+      detail: 'Fictional confidential excerpt',
+    })
+    const withheld = ref('journal', 'withheld', 'Withheld excerpt', {
+      sensitive: true,
+    })
+    const reports = await collect(db, period, 'UTC')
+    const editorial = reports.find((report) => report.id === 'editorial')!
+    editorial.sources = [selected, withheld]
+    const saved = await saveEdition(db, {
+      ...draft,
+      reports,
+      selections: [selected.key],
+      excerpts: [selected],
+      coverStory: 'Fictional draft prose',
+    })
+    const issue = await saveEdition(db, saved, 'publish')
+    expect(issue.reports).toEqual([])
+    const snapshot = reportFor(issue)
+    expect(snapshot.find((row) => row.id === 'editorial')?.sources).toEqual([
+      selected,
+    ])
+    expect(
+      publishableSources(
+        issue,
+        snapshot.find((row) => row.id === 'editorial')!,
+        true,
+      ),
+    ).toEqual([])
+    await db.rows('reading').put({
+      ...stamp('later'),
+      date: '2024-02-01',
+      bookId: 'book',
+      from: 0,
+      to: 5,
+      pages: 5,
+      chapters: [],
+    })
+    expect(reportFor((await db.rows('pressEditions').get(issue.id))!)).toEqual(
+      snapshot,
+    )
+    await expect(
+      saveEdition(db, { ...saved, headline: 'Stale edit' }, 'correct'),
+    ).rejects.toThrow('changed in another tab')
+    const corrected = await saveEdition(
+      db,
+      { ...issue, reports: snapshot, headline: 'A corrected February' },
+      'correct',
+    )
+    expect(corrected).toMatchObject({
+      published: issue.published,
+      revision: 1,
+      coverStory: 'Fictional draft prose',
+    })
+    const clean = await saveEdition(db, corrected, 'redact')
+    expect(clean.excerpts).toEqual([])
+    expect(JSON.stringify(clean.snapshot)).not.toContain(selected.detail)
+    await db.rows('reading').delete('later')
+    const backup = await readBackup(await makeBackup(db, clock))
+    expect(backup.version).toBe(10)
+    await restore(restored, backup, 'replace')
+    expect(await restored.rows('pressEditions').get(clean.id)).toEqual(clean)
+    expect(await archive(restored, { state: 'Published' }, 0)).toMatchObject([
+      { headline: clean.headline },
+    ])
+  } finally {
+    await db.delete()
+    await restored.delete()
+  }
+})
+
+it('keeps count-only episodes and legacy practice separate from identified records', async () => {
+  const db = new WinterDB()
+  try {
+    const day = '2024-02-29'
+    const screening = {
+      date: day,
+      mediaId: 'series',
+      arcId: 'arc',
+      minutes: 15,
+      season: 1,
+    }
+    await db.rows('watch').bulkPut([
+      {
+        ...stamp('first'),
+        ...screening,
+        episodeIds: [1, 2],
+        outcome: 'watched',
+      },
+      {
+        ...stamp('overlap'),
+        ...screening,
+        episodeIds: [2, 3],
+        outcome: 'completed',
+      },
+      {
+        ...stamp('partial'),
+        ...screening,
+        episodeIds: [4],
+        outcome: 'partial',
+      },
+      {
+        ...stamp('returned'),
+        ...screening,
+        episodeIds: [1],
+        outcome: 'completed',
+        rewatch: true,
+      },
+      { ...stamp('counted'), ...screening, episodes: 5 },
+    ])
+    await db
+      .rows('dsa')
+      .put({
+        ...stamp('legacy'),
+        date: day,
+        mode: 'Quick',
+        arcId: 'arc',
+        count: 7,
+      })
+    await db.rows('learning').put({
+      ...stamp('multi'),
+      date: day,
+      arcId: 'arc',
+      skillId: 'one',
+      conceptIds: ['one', 'two'],
+      status: 'Learning',
+      kind: 'session',
+      minutes: 40,
+    })
+    const reports = await collect(
+      db,
+      monthPeriod('2024-02'),
+      'UTC',
+      monthPeriod('2024-01'),
+    )
+    const metrics = (id: string) =>
+      Object.fromEntries(
+        reports
+          .find((row) => row.id === id)!
+          .metrics.map((row) => [row.key, row.value]),
+      )
+    expect(metrics('cinema')).toMatchObject({
+      episodes: 3,
+      'episode-counts': 5,
+      partials: 1,
+      rewatches: 1,
+      cycles: 2,
+      'watch-time': 75,
+    })
+    expect(metrics('coding')).toMatchObject({ legacy: 7, solves: 0 })
+    expect(metrics('intellectual')).toMatchObject({
+      'concepts-studied': 2,
+      study: 1,
+      'study-time': 40,
+    })
+    expect(reports.find((row) => row.id === 'historical')).toMatchObject({
+      status: 'empty',
+      metrics: [],
+    })
+  } finally {
+    await db.delete()
+  }
+})

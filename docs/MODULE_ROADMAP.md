@@ -58,3 +58,8 @@ Release 3 remains live. Arcs and Algorithm Workshop build locally from its deplo
 The read-only editorial function is `editorialSummary(db, { from, to, arcId? }, selection?)` in `src/core/phase-two-reporting.ts`. Calendar ranges are inclusive. An optional arc filter means explicit ownership. The return value covers arc starts and completions, selected milestones and village achievements, journal counts, identified DSA attempts and solves, legacy aggregates, pattern totals, contest participation and ratings, and current roadmap progress. Journal excerpts require selected IDs and are capped at 500 characters.
 
 Library and Cinema can build dated summaries from existing reading and watch sessions. Memory Lane should apply its existing hidden-item filtering before explicitly selecting photographs. Vitality's safe event projection exposes category and date. Skill Universe has dated learning projections. Time Capsule can offer safe envelope metadata and opened dates. Keep sealed text, private reflections and sensitive measurements outside the default editorial contract. This checkpoint adds no publication or editorial workflow.
+
+
+## Phase 2.5 and planned Release 4
+
+Phase 2.5 adds The Atlas Press and The Aman Times. The intended Release 4 includes the completed Phase 2F and Phase 2.5 development checkpoints. The future newspaper departments and their data contracts are listed in [The Atlas Press](ATLAS_PRESS.md).

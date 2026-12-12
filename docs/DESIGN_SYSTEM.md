@@ -174,3 +174,8 @@ Arc Hall uses an original landscape and banner illustration whose accent follows
 | Roadmap | [Desktop](atlas/arcs-dsa/roadmap-desktop.png) | [Mobile](atlas/arcs-dsa/roadmap-mobile.png) |
 | Contest Arena | [Desktop](atlas/arcs-dsa/contest-desktop.png) | [Mobile](atlas/arcs-dsa/contest-mobile.png) |
 | Analytics | [Desktop](atlas/arcs-dsa/analytics-desktop.png) | [Mobile](atlas/arcs-dsa/analytics-mobile.png) |
+
+
+## The Aman Times
+
+Broadsheet uses a centred masthead and column rules. Illustrated uses a wider masthead and image plates. Fraunces, DM Sans, ivory paper, ink and burgundy tie the print and reading views to The Atlas Press. See [The Atlas Press](ATLAS_PRESS.md).

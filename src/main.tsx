@@ -16,6 +16,7 @@ const Library = lazy(() => import('./modules/library/Library'))
 const Cinema = lazy(() => import('./modules/cinema/Cinema'))
 const MemoryLane = lazy(() => import('./modules/memories/MemoryLane'))
 const Arcs = lazy(() => import('./modules/arcs/Arcs'))
+const Press = lazy(() => import('./modules/press/Press'))
 const Workshop = lazy(() => import('./modules/dsa/Workshop'))
 const TimeCapsule = lazy(() => import('./modules/time-capsule/TimeCapsule'))
 const SkillUniverse = lazy(() => import('./modules/skills/SkillUniverse'))
@@ -59,6 +60,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/atlas/cinema/*" element={<Cinema />} />
           <Route path="/atlas/memories/*" element={<MemoryLane />} />
           <Route path="/atlas/arcs/*" element={<Arcs />} />
+          <Route path="/atlas/press/*" element={<Press />} />
           <Route path="/atlas/dsa/*" element={<Workshop />} />
           <Route path="/atlas/time-capsule/*" element={<TimeCapsule />} />
           <Route path="/atlas/skills/*" element={<SkillUniverse />} />

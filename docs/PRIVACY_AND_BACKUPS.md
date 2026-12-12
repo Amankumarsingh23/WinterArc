@@ -57,3 +57,8 @@ Print views contain selected opened correspondence. Photographs, private reflect
 ZIP v9 includes complete journal entries, notes, snippets, arc reflections and contest reflections. Timeline links show generic activity labels. Printable reflections and photographs require explicit inclusion. Code snippets are stored as text.
 
 The optional Codeforces previews use the official anonymous API. The caller supplies a public handle for submissions and ratings. Each preview requests one page of up to 100 submissions and waits at least two seconds between requests. Saving is explicit and idempotent by platform and submission IDs. The rating endpoint supplies the observed rating-update time, and the contest list supplies upcoming start times. LeetCode uses manual entry or local JSON import. [Codeforces API introduction](https://codeforces.com/apiHelp) · [Codeforces methods](https://codeforces.com/apiHelp/methods) · [LeetCode terms](https://leetcode.com/terms/)
+
+
+## Issues and exports
+
+Workspace ZIP v10 includes private issues and excerpts. Newspaper print preview supports a shareable mode with stricter disclosure. Review any exported PDF before sharing it. See [The Atlas Press](ATLAS_PRESS.md).

@@ -10,7 +10,7 @@ async function fixture(page: Page, problems: number, attempts: number) {
   ).toBeVisible()
   await page.waitForFunction(async () =>
     (await indexedDB.databases()).some(
-      (row) => row.name === 'WinterArc' && row.version === 100,
+      (row) => row.name === 'WinterArc' && row.version === 110,
     ),
   )
   await page.evaluate(

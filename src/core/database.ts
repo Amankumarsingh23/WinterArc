@@ -2,6 +2,8 @@ import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
 import { date } from './dates'
 import { arcFields, arcJournalFields, practiceSchemas } from './practice-schema'
+import { pressSchemas } from './press-schema'
+import type { IssueCard } from './issue-card'
 import { personalSchemas } from './personal-schema'
 import type { Picture } from './attachment-record'
 import { workspaceName } from './workspace-identity'
@@ -25,6 +27,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...pressSchemas,
   ...practiceSchemas,
   ...capsuleSchemas,
   ...skillSchemas,
@@ -39,7 +42,11 @@ export const schemas = {
       end: date.optional(),
       archived: z.boolean(),
     })
-    .refine(a => (!a.end || a.end >= a.start) && (!a.targetEnd || a.targetEnd >= a.start)),
+    .refine(
+      (a) =>
+        (!a.end || a.end >= a.start) &&
+        (!a.targetEnd || a.targetEnd >= a.start),
+    ),
   books: z
     .object({
       ...bookOwnership,
@@ -169,7 +176,14 @@ export const schemas = {
       'Other',
     ]),
     year: positive.optional(),
-    status: z.enum(['Watchlist', 'Watching', 'Completed', 'Paused', 'Dropped', 'Archived']),
+    status: z.enum([
+      'Watchlist',
+      'Watching',
+      'Completed',
+      'Paused',
+      'Dropped',
+      'Archived',
+    ]),
     genre: text.optional(),
     language: text.optional(),
     country: text.optional(),
@@ -269,9 +283,19 @@ export const keys = Object.keys(schemas) as Key[]
 export class WinterDB extends Dexie {
   constructor(demo = false) {
     super(workspaceName(demo))
-    this.on('blocked', () => { setUpgradeBlocked(this, true) })
-    this.on('ready', () => { setUpgradeBlocked(this, false) }, true)
-    this.on('close', () => { setUpgradeBlocked(this, false) })
+    this.on('blocked', () => {
+      setUpgradeBlocked(this, true)
+    })
+    this.on(
+      'ready',
+      () => {
+        setUpgradeBlocked(this, false)
+      },
+      true,
+    )
+    this.on('close', () => {
+      setUpgradeBlocked(this, false)
+    })
     const tables = {
       arcs: 'id,start',
       books: 'id,arcId',
@@ -322,29 +346,52 @@ export class WinterDB extends Dexie {
     })
     this.version(8).stores({
       domains: 'id,arcId,name',
-      skills: 'id,arcId,domainId,name,status,updated,parent,*prerequisites,*related,*tags',
-      learning: 'id,arcId,skillId,date,[arcId+date],[kind+date],kind,*conceptIds',
+      skills:
+        'id,arcId,domainId,name,status,updated,parent,*prerequisites,*related,*tags',
+      learning:
+        'id,arcId,skillId,date,[arcId+date],[kind+date],kind,*conceptIds',
       expeditions: 'id,state,updated,[state+updated]',
       skillEvidence: 'id,date,*conceptIds',
       revisions: 'id,due,&conceptId',
       skillReviews: 'id,conceptId,date,[conceptId+date]',
     })
-    this.version(9).stores({
-      envelopes: 'id,arcId,created,updated,opening,opened,[state+updated],[state+eligibility],conversation,type,*tags',
-      capsuleBoxes: 'id,created,opening',
-      predictions: 'id,created,written,review',
-      interviews: 'id,date,kind',
-    }).upgrade(tx => tx.table('letters').each(row => { void tx.table('envelopes').put(envelope(row)) }))
+    this.version(9)
+      .stores({
+        envelopes:
+          'id,arcId,created,updated,opening,opened,[state+updated],[state+eligibility],conversation,type,*tags',
+        capsuleBoxes: 'id,created,opening',
+        predictions: 'id,created,written,review',
+        interviews: 'id,date,kind',
+      })
+      .upgrade((tx) =>
+        tx.table('letters').each((row) => {
+          void tx.table('envelopes').put(envelope(row))
+        }),
+      )
     this.version(10).stores({
       arcs: 'id,start,state',
       journal: 'id,arcId,date,[arcId+date]',
       activities: 'id,arcId,date,[arcId+date]',
       problems: 'id,&identity,title,platform,status,updated,*tags,*patternIds',
-      attempts: 'id,&submission,date,arcId,[arcId+date],[problemId+date],problemId,roadmapId,contestId',
+      attempts:
+        'id,&submission,date,arcId,[arcId+date],[problemId+date],problemId,roadmapId,contestId',
       patterns: 'id,title,parent',
       practiceRoadmaps: 'id,state,updated',
       practiceContests: 'id,start,&identity',
     })
+    this.version(11).stores({
+      pressEditions: 'id,&slot,state,published,updated',
+      issueCards: 'id,slot,year,kind,state,updated,[state+updated]',
+      books: 'id,arcId,start,completed',
+      skills:
+        'id,arcId,domainId,name,status,updated,parent,*prerequisites,*related,*tags,created',
+      skillEvidence: 'id,date,*conceptIds',
+      envelopes:
+        'id,arcId,created,updated,opening,opened,[state+updated],[state+eligibility],conversation,type,*tags',
+    })
+  }
+  get issueCards(): Table<IssueCard, string> {
+    return this.table('issueCards')
   }
   get envelopes(): Table<Envelope, string> {
     return this.table('envelopes')

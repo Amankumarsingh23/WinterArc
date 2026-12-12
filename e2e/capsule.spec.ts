@@ -13,7 +13,7 @@ async function seed(page: Page, count = 50, attachments = 0) {
   ).toBeVisible()
   await page.waitForFunction(async () =>
     (await indexedDB.databases()).some(
-      (item) => item.name === 'WinterArc' && item.version === 100,
+      (item) => item.name === 'WinterArc' && item.version === 110,
     ),
   )
   await page.evaluate(

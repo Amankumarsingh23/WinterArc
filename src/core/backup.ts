@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Zippable, Unzipped } from 'fflate'
 import { pictureKey, type Picture } from './attachment-record'
+import { issueCard } from './issue-card'
 import { envelope } from './envelope'
 import { problemKey } from './relationships'
 import { keys, schemas, type Data, type Key, type WinterDB } from './database'
@@ -17,6 +18,7 @@ export const backupSchema = z.object({
     media: z.array(schemas.media),
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
+    pressEditions: z.array(schemas.pressEditions).default([]),
     problems: z.array(schemas.problems).default([]),
     attempts: z.array(schemas.attempts).default([]),
     patterns: z.array(schemas.patterns).default([]),
@@ -48,11 +50,21 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9)]),
+  version: z.union([
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+    z.literal(6),
+    z.literal(7),
+    z.literal(8),
+    z.literal(9),
+    z.literal(10),
+  ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
   exported: string
   data: Data
   pictures?: Picture[]
@@ -102,7 +114,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 9, exported, data, checksums }),
+    JSON.stringify({ version: 10, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -145,7 +157,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -201,9 +213,17 @@ export async function readBackup(file: Blob): Promise<Backup> {
   return { ...backup, pictures }
 }
 export function identity(key: Key, row: Data[Key][number]) {
-  if (key === 'journal' && 'mood' in row) return JSON.stringify([row.arcId ?? null, row.date])
-  if ((key === 'problems' || key === 'practiceContests') && 'identity' in row && row.identity) return row.identity
-  if (key === 'attempts' && 'submission' in row && row.submission) return row.submission
+  if (key === 'pressEditions' && 'slot' in row) return row.slot
+  if (key === 'journal' && 'mood' in row)
+    return JSON.stringify([row.arcId ?? null, row.date])
+  if (
+    (key === 'problems' || key === 'practiceContests') &&
+    'identity' in row &&
+    row.identity
+  )
+    return row.identity
+  if (key === 'attempts' && 'submission' in row && row.submission)
+    return row.submission
   if (key === 'revisions' && 'conceptId' in row) return row.conceptId
   if (key === 'weight' && 'kg' in row)
     return JSON.stringify([row.arcId ?? null, row.date])
@@ -217,7 +237,7 @@ export function identity(key: Key, row: Data[Key][number]) {
     'arcId' in row
   )
     return [row.arcId, row.date].join('|')
-  if (key === 'dsa' && 'mode' in row)
+  if (key === 'dsa' && 'date' in row && 'arcId' in row && 'mode' in row)
     return [
       row.arcId,
       row.date,
@@ -233,11 +253,22 @@ export function identity(key: Key, row: Data[Key][number]) {
 export function validateData(data: Data) {
   const arcs = new Set(data.arcs.map((r) => r.id))
   const photos = new Set(data.memories.map((row) => row.id))
-  if (data.memories.some((row) => row.galleryArcId && !arcs.has(row.galleryArcId)))
+  if (
+    data.memories.some((row) => row.galleryArcId && !arcs.has(row.galleryArcId))
+  )
     throw Error('A gallery photograph references a missing arc.')
-  const albums = new Set(data.photoCollections.filter((row) => row.kind === 'album').map((row) => row.id))
-  if (data.photoCollections.some((row) =>
-    row.photos.some((id) => !photos.has(id)) || (row.albumId && (!albums.has(row.albumId) || row.albumId === row.id))))
+  const albums = new Set(
+    data.photoCollections
+      .filter((row) => row.kind === 'album')
+      .map((row) => row.id),
+  )
+  if (
+    data.photoCollections.some(
+      (row) =>
+        row.photos.some((id) => !photos.has(id)) ||
+        (row.albumId && (!albums.has(row.albumId) || row.albumId === row.id)),
+    )
+  )
     throw Error('A collection references a missing photograph or album.')
   const books = new Map(data.books.map((r) => [r.id, r]))
   const chapters = new Map(data.chapters.map((r) => [r.id, r]))
@@ -300,42 +331,101 @@ export function validateData(data: Data) {
   if (
     data.skills.some(
       (r) =>
-        !domains.has(r.domainId) || domains.get(r.domainId) !== r.arcId ||
+        !domains.has(r.domainId) ||
+        domains.get(r.domainId) !== r.arcId ||
         [r.parent, ...r.prerequisites, ...(r.related ?? [])].some(
           (id) => id && (id === r.id || !skills.has(id)),
         ),
     )
   )
     throw Error('A skill references a missing domain or concept.')
-  if (data.learning.some((r) =>
-    !skills.has(r.skillId) ||
-    (!r.kind && skills.get(r.skillId) !== r.arcId) ||
-    (r.conceptIds ?? []).some(id => !skills.has(id)),
-  ))
+  if (
+    data.learning.some(
+      (r) =>
+        !skills.has(r.skillId) ||
+        (!r.kind && skills.get(r.skillId) !== r.arcId) ||
+        (r.conceptIds ?? []).some((id) => !skills.has(id)),
+    )
+  )
     throw Error('Learning history references a missing skill.')
-  const expeditionIds = new Set(data.expeditions.map(row => row.id))
+  const expeditionIds = new Set(data.expeditions.map((row) => row.id))
   if (
-    data.expeditions.some(row => [...row.prerequisites, ...row.checkpoints.flatMap(task => task.conceptId ? [task.conceptId] : [])].some(id => !skills.has(id))) ||
-    data.learning.some(row => row.expeditionId && !expeditionIds.has(row.expeditionId)) ||
-    data.skillEvidence.some(row => row.conceptIds.some(id => !skills.has(id))) ||
-    [...data.revisions, ...data.skillReviews].some(row => !skills.has(row.conceptId)) ||
-    new Set(data.revisions.map(row => row.conceptId)).size !== data.revisions.length
-  ) throw Error('Skill Universe records contain a missing or duplicate reference.')
-  const problems = new Set(data.problems.map(row => row.id))
-  const patterns = new Set(data.patterns.map(row => row.id))
-  const roadmaps = new Set(data.practiceRoadmaps.map(row => row.id))
-  const contests = new Set(data.practiceContests.map(row => row.id))
+    data.expeditions.some((row) =>
+      [
+        ...row.prerequisites,
+        ...row.checkpoints.flatMap((task) =>
+          task.conceptId ? [task.conceptId] : [],
+        ),
+      ].some((id) => !skills.has(id)),
+    ) ||
+    data.learning.some(
+      (row) => row.expeditionId && !expeditionIds.has(row.expeditionId),
+    ) ||
+    data.skillEvidence.some((row) =>
+      row.conceptIds.some((id) => !skills.has(id)),
+    ) ||
+    [...data.revisions, ...data.skillReviews].some(
+      (row) => !skills.has(row.conceptId),
+    ) ||
+    new Set(data.revisions.map((row) => row.conceptId)).size !==
+      data.revisions.length
+  )
+    throw Error(
+      'Skill Universe records contain a missing or duplicate reference.',
+    )
+  const problems = new Set(data.problems.map((row) => row.id))
+  const patterns = new Set(data.patterns.map((row) => row.id))
+  const roadmaps = new Set(data.practiceRoadmaps.map((row) => row.id))
+  const contests = new Set(data.practiceContests.map((row) => row.id))
   if (
-    data.problems.some(row => row.patternIds.some(id => !patterns.has(id)) || row.conceptIds.some(id => !skills.has(id))) ||
-    data.patterns.some(row => (row.parent && !patterns.has(row.parent)) || row.conceptIds.some(id => !skills.has(id))) ||
-    data.attempts.some(row => !problems.has(row.problemId) || (row.roadmapId && !roadmaps.has(row.roadmapId)) || (row.contestId && !contests.has(row.contestId))) ||
-    data.practiceRoadmaps.some(row => (row.expeditionId && !expeditionIds.has(row.expeditionId)) || row.items.some(item => (item.problemId && !problems.has(item.problemId)) || (item.patternId && !patterns.has(item.patternId)))) ||
-    data.practiceContests.some(row => [...row.attempted, ...row.solved, ...row.upsolve].some(id => !problems.has(id)))
-  ) throw Error('Algorithm Workshop records include an unavailable reference.')
-  for (const values of [data.problems.map(row => row.identity), data.practiceContests.map(row => row.identity), data.attempts.map(row => row.submission)]) {
+    data.problems.some(
+      (row) =>
+        row.patternIds.some((id) => !patterns.has(id)) ||
+        row.conceptIds.some((id) => !skills.has(id)),
+    ) ||
+    data.patterns.some(
+      (row) =>
+        (row.parent && !patterns.has(row.parent)) ||
+        row.conceptIds.some((id) => !skills.has(id)),
+    ) ||
+    data.attempts.some(
+      (row) =>
+        !problems.has(row.problemId) ||
+        (row.roadmapId && !roadmaps.has(row.roadmapId)) ||
+        (row.contestId && !contests.has(row.contestId)),
+    ) ||
+    data.practiceRoadmaps.some(
+      (row) =>
+        (row.expeditionId && !expeditionIds.has(row.expeditionId)) ||
+        row.items.some(
+          (item) =>
+            (item.problemId && !problems.has(item.problemId)) ||
+            (item.patternId && !patterns.has(item.patternId)),
+        ),
+    ) ||
+    data.practiceContests.some((row) =>
+      [...row.attempted, ...row.solved, ...row.upsolve].some(
+        (id) => !problems.has(id),
+      ),
+    )
+  )
+    throw Error('Algorithm Workshop records include an unavailable reference.')
+  for (const values of [
+    data.problems.map((row) => row.identity),
+    data.practiceContests.map((row) => row.identity),
+    data.attempts.map((row) => row.submission),
+  ]) {
     const known = values.filter(Boolean)
-    if (known.length !== new Set(known).size) throw Error('Algorithm Workshop contains a duplicate external identifier.')
+    if (known.length !== new Set(known).size)
+      throw Error(
+        'Algorithm Workshop contains a duplicate external identifier.',
+      )
   }
+  if (
+    new Set(data.pressEditions.map((row) => row.slot)).size !==
+    data.pressEditions.length
+  )
+    throw Error('The backup contains duplicate newspaper issue slots.')
   return data
 }
 export function parseBackup(raw: string): Backup {
@@ -383,6 +473,8 @@ export async function restore(
         return picture
       })
     if (mode === 'replace') await db.pictures.clear()
+    await db.issueCards.clear()
+    await db.issueCards.bulkPut(result.pressEditions.map(issueCard))
     await db.envelopes.clear()
     await db.envelopes.bulkPut(result.letters.map(envelope))
     await db.pictures.bulkPut(additions)

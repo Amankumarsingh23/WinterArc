@@ -7,6 +7,7 @@ import {
   Flag,
   Mail,
   MountainSnow,
+  Newspaper,
   Scale,
   Snowflake,
   Waypoints,
@@ -98,6 +99,14 @@ export const destinations = [
     href: '/atlas/vitality',
     icon: Scale,
     tone: 'gold',
+  },
+  {
+    id: 'press',
+    title: 'The Atlas Press',
+    description: 'Edit, publish and print The Aman Times',
+    href: '/atlas/press',
+    icon: Newspaper,
+    tone: 'rust',
   },
   {
     id: 'timeline',

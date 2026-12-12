@@ -139,6 +139,10 @@ export function commandResults(
     { id: 'arc-journal', title: 'Write journal entry', keywords: 'quick capture arc journal lifetime', href: '/atlas/arcs/journal/journal/new', icon: Plus },
   ]
   const workshopActions: AtlasCommand[] = settings.hidden.includes('dsa') ? [] : [
+    { id: 'press-create', title: 'Create a monthly newspaper', keywords: 'atlas press aman times edition', href: '/atlas/press/new', icon: Plus },
+    { id: 'press-continue', title: 'Continue newspaper draft', keywords: 'atlas press editorial studio', href: '/atlas/press/continue', icon: Search },
+    { id: 'press-archive', title: 'Browse the publication archive', keywords: 'atlas press aman times editions', href: '/atlas/press/archive', icon: Search },
+    { id: 'press-print', title: 'Print latest newspaper', keywords: 'atlas press aman times PDF', href: '/atlas/press/latest', icon: Search },
     { id: 'dsa-add', title: 'Add a problem', keywords: 'algorithm workshop practice', href: '/atlas/dsa/problem/new', icon: Plus },
     { id: 'dsa-attempt', title: 'Log an attempt', keywords: 'quick capture dsa coding practice', href: '/atlas/dsa/attempt/new', icon: Plus },
     { id: 'dsa-revision', title: 'Review DSA problems', keywords: 'algorithm workshop revision', href: '/atlas/dsa/revision', icon: Search },

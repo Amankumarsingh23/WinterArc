@@ -212,3 +212,8 @@ In the clean two-worker regression run, the largest fixture saved an attempt in 
 ### Verification
 
 Lint, type checking, 42 unit and integration tests, the production build, and all 54 Chromium cases passed. The clean browser run included the pinned Release 3 v9-to-v10 rehearsal and the large attachment restoration cases. The upgrade verified older-tab guidance, service worker replacement, exact legacy rows and attachment hashes across restart, isolated recovery from ZIP v8, and restoration of the candidate ZIP v9. No new dependencies were added.
+
+
+## The Atlas Press
+
+The Press route lazily loads the studio and reader. Read-only reporting providers reuse canonical module semantics, while a canonical issue store and derived archive cards support local publication. See [The Atlas Press](ATLAS_PRESS.md).
