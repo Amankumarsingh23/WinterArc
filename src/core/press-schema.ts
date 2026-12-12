@@ -88,6 +88,8 @@ export const editionSchema = z
     mode: z.enum(modes),
     period: periodSchema,
     comparison: periodSchema.optional(),
+    reportedThrough: day.optional(),
+    omitZero: z.boolean().optional(),
     zone: z.string().refine((zone) => {
       try {
         new Intl.DateTimeFormat('en', { timeZone: zone })

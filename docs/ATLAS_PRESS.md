@@ -46,3 +46,8 @@ The Financial Express derives facts from MoneyOS. Keep income, expenses, transfe
 ## YouTube coverage
 
 The Cinema Gazette now reports videos with recorded screenings in the issue period. Video highlights and private takeaway excerpts require explicit selection. Published issues retain their original snapshot. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).
+
+
+## Release 4 edition layout
+
+The Brief uses a single print column. The Classic protects compact department introductions and metric labels. The Collector retains detailed figures and uses a denser contact sheet for large photo selections. An issue stores the local activity cutoff used for its facts. The comparison heading reflects the actual comparison dates. See [Atlas Release 4](RELEASE_4.md).

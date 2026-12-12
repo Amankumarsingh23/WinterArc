@@ -306,12 +306,13 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     }
     await page.setViewportSize({ width: 1440, height: 1000 })
   }
-  async function pdf(url: string, name: string, photos = 0) {
+  async function pdf(url: string, name: string, photos = 0, paper = 'A4') {
     const start = performance.now()
     await page.goto(url + '/print')
     await expect(
       page.getByRole('button', { name: 'Print or Save as PDF' }),
     ).toBeVisible()
+    await page.getByLabel('Paper size').selectOption(paper)
     await expect(page.locator('.press-newspaper img')).toHaveCount(photos)
     await page.evaluate(async () => {
       await document.fonts.ready
@@ -321,7 +322,9 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     if (name === 'classic') await capture('print-preview')
     const print = performance.now()
     const bytes = await page.pdf({
-      path: resolve(pdfs, 'aman-times-' + name + '.pdf'),
+      path: ['brief', 'classic', 'collector'].includes(name)
+        ? resolve(pdfs, 'aman-times-' + name + '.pdf')
+        : info.outputPath('aman-times-' + name + '.pdf'),
       preferCSSPageSize: true,
       printBackground: true,
       tagged: true,
@@ -329,6 +332,7 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     measures[name + ' PDF'] = Math.round(performance.now() - print)
     expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
   }
+  await page.clock.setFixedTime(new Date('2026-12-18T12:00:00Z'))
   await seed(page)
   const openTime = performance.now()
   await page.goto('#/atlas')
@@ -385,6 +389,7 @@ test('edits, publishes and prints fictional editions with privacy and offline na
   start = performance.now()
   const classic = await publish(page, 'The month of small discoveries')
   await expect(page.getByText(/Leave room for another walk/)).toBeVisible()
+  await expect(page.getByText(/Activity through 2026-12-18/)).toBeVisible()
   measures['publication save and navigation'] = Math.round(
     performance.now() - start,
   )
@@ -402,6 +407,7 @@ test('edits, publishes and prints fictional editions with privacy and offline na
   ])
     await capture(id, '#press-section-' + id)
   await pdf(classic, 'classic')
+  await pdf(classic, 'classic-letter', 0, 'Letter')
   await page.goto(root + '/new?type=Special')
   await page.getByLabel('From', { exact: true }).fill('2026-12-01')
   await page.getByLabel('Through', { exact: true }).fill('2026-12-31')
@@ -440,7 +446,11 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     page.getByText('The same shore drew', { exact: false }),
   ).toHaveCount(0)
   await page.getByLabel('Show shareable view').uncheck()
+  await expect(
+    page.getByRole('heading', { name: 'Previous Month' }),
+  ).toBeVisible()
   await pdf(collector, 'collector', 17)
+  await pdf(collector, 'collector-a3', 17, 'A3')
   start = performance.now()
   await page.goto(root + '/archive')
   await expect(
@@ -465,6 +475,16 @@ test('edits, publishes and prints fictional editions with privacy and offline na
   ).toBeVisible()
   if (artifacts) {
     await page.context().setOffline(false)
+    await prepare(page, 'Long text layout study', 'Brief', '2026-10')
+    const long = Array.from(
+      { length: 36 },
+      (_, i) =>
+        `Passage ${i + 1}. The fictional editor walked along the shore, put the notebook away, and returned with the next paragraph in mind.`,
+    ).join('\n\n')
+    await page.getByLabel('Cover story').fill(long)
+    const longIssue = await publish(page, 'Long text layout study')
+    await pdf(longIssue, 'long-text')
+
     await page.evaluate(async () => {
       const open = indexedDB.open('WinterArc')
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -519,7 +539,7 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     await expect(
       page.getByRole('link', { name: /Fictional archive issue/ }).first(),
     ).toBeVisible()
-    measures['503 cards open and next page'] = Math.round(
+    measures['504 cards open and next page'] = Math.round(
       performance.now() - start,
     )
     measures['12,000 sessions historical month'] = await prepare(

@@ -31,7 +31,7 @@ export function CatalogueArtwork({
     />
   ) : (
     <span className="press-catalogue-placeholder" aria-hidden="true">
-      {table === 'books' ? 'Book' : 'Screening'}
+      {table === 'books' ? 'Book' : 'Film'}
     </span>
   )
 }

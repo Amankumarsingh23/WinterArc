@@ -7,6 +7,8 @@ import { collect, explicitExcerpt, privateChoices, ref } from './reporting'
 import {
   archive,
   createDraft,
+  comparisonHeading,
+  reportCutoff,
   monthPeriod,
   previousPeriod,
   publishableSources,
@@ -222,15 +224,13 @@ it('keeps count-only episodes and legacy practice separate from identified recor
       },
       { ...stamp('counted'), ...screening, episodes: 5 },
     ])
-    await db
-      .rows('dsa')
-      .put({
-        ...stamp('legacy'),
-        date: day,
-        mode: 'Quick',
-        arcId: 'arc',
-        count: 7,
-      })
+    await db.rows('dsa').put({
+      ...stamp('legacy'),
+      date: day,
+      mode: 'Quick',
+      arcId: 'arc',
+      count: 7,
+    })
     await db.rows('learning').put({
       ...stamp('multi'),
       date: day,
@@ -271,6 +271,82 @@ it('keeps count-only episodes and legacy practice separate from identified recor
       status: 'empty',
       metrics: [],
     })
+  } finally {
+    await db.delete()
+  }
+})
+
+it('caps reporting at the recorded day and identifies explicitly selected future photographs', async () => {
+  const db = new WinterDB()
+  try {
+    const period = monthPeriod('2024-02')
+    await db.rows('reading').bulkPut([
+      {
+        ...stamp('last-included'),
+        date: '2024-02-15',
+        bookId: 'book',
+        from: 0,
+        to: 15,
+        pages: 15,
+        chapters: [],
+      },
+      {
+        ...stamp('future'),
+        date: '2024-02-16',
+        bookId: 'book',
+        from: 15,
+        to: 99,
+        pages: 84,
+        chapters: [],
+      },
+    ])
+    await db.rows('memories').put({
+      ...stamp('future-photo'),
+      date: '2024-02-22',
+      caption: 'Upcoming event photograph',
+      location: '',
+      tags: [],
+      bytes: 0,
+    })
+    const cutoff = reportCutoff(period, '2024-02-15')
+    const reports = await collect(
+      db,
+      period,
+      'UTC',
+      previousPeriod(period),
+      cutoff,
+    )
+    expect(reports.find((r) => r.id === 'literary')?.metrics).toContainEqual({
+      key: 'pages',
+      label: 'Pages read',
+      value: 15,
+    })
+    expect(reports.find((r) => r.id === 'photographs')?.sources).toEqual([])
+    expect(reports.find((r) => r.id === 'historical')?.title).toBe(
+      'Previous Month',
+    )
+    expect(
+      await privateChoices(db, period, 'photo', 'UTC', 0, cutoff),
+    ).toMatchObject([
+      { id: 'future-photo', date: '2024-02-22', sensitive: true },
+    ])
+    expect(comparisonHeading(period, previousPeriod(period, 1))).toBe(
+      'A Year Ago',
+    )
+    expect(
+      comparisonHeading(period, { from: '2023-01-01', to: '2023-03-01' }),
+    ).toBe('Historical comparison')
+    expect(
+      comparisonHeading(
+        { from: '2024-01-01', to: '2024-12-31' },
+        { from: '2023-01-01', to: '2023-12-31' },
+      ),
+    ).toBe('A Year Ago')
+    expect(
+      (
+        await collect(db, monthPeriod('2024-03'), 'UTC', undefined, cutoff)
+      ).every((r) => r.status === 'empty'),
+    ).toBe(true)
   } finally {
     await db.delete()
   }

@@ -35,6 +35,7 @@ import {
   removeEdition,
   reportFor,
   saveEdition,
+  reportCutoff,
   sectionsFor,
 } from './repository'
 import { PhotoThumb } from './images'
@@ -53,14 +54,23 @@ const departments: Record<string, Report['id']> = {
 function PrivatePicker({
   db,
   row,
+  today,
   add,
 }: World & { row: Edition; add: (row: Source) => void }) {
   const [kind, set] = useState('journal')
   const [page, turn] = useState(0)
   const [error, fail] = useState('')
   const choices = useLiveQuery(
-    () => privateChoices(db, row.period, kind, row.zone, page),
-    [db, row.period, row.zone, kind, page],
+    () =>
+      privateChoices(
+        db,
+        row.period,
+        kind,
+        row.zone,
+        page,
+        row.reportedThrough ?? today,
+      ),
+    [db, row.period, row.zone, kind, page, row.reportedThrough, today],
     [],
   )
   return (
@@ -225,7 +235,7 @@ function SourcePicker({
   )
 }
 export default function Studio(props: World & { row: Edition }) {
-  const { db, arcs, row } = props
+  const { db, arcs, row, today } = props
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const correcting = params.has('correct')
@@ -330,6 +340,9 @@ export default function Studio(props: World & { row: Edition }) {
                 : [],
             ),
           )
+          const photosById = await db
+            .rows('memories')
+            .bulkGet(photos.map((source) => source.id))
           let next: Edition = {
             ...config,
             updated: row.updated,
@@ -344,11 +357,14 @@ export default function Studio(props: World & { row: Edition }) {
             cover: opt(f, 'cover'),
             back: val(f, 'back'),
             charts: f.has('charts'),
+            omitZero: f.has('omitZero'),
             edits: edited,
             captions: Object.fromEntries(
-              photos.map((source) => [
+              photos.map((source, index) => [
                 source.key,
-                val(f, 'caption-' + source.id),
+                val(f, 'caption-' + source.id) ||
+                  photosById[index]?.caption ||
+                  '',
               ]),
             ),
             excerpts: config.excerpts.map((source) =>
@@ -370,10 +386,16 @@ export default function Studio(props: World & { row: Edition }) {
           const changesPeriod =
             JSON.stringify(next.period) !== JSON.stringify(config.period) ||
             JSON.stringify(compare) !== JSON.stringify(config.comparison)
-          if (action === 'refresh' || !next.reports.length || changesPeriod)
+          if (
+            action === 'refresh' ||
+            !next.reports.length ||
+            changesPeriod ||
+            (!next.reportedThrough && !correcting)
+          )
             next = {
               ...next,
-              reports: await collect(db, period, row.zone, compare),
+              reportedThrough: reportCutoff(period, today),
+              reports: await collect(db, period, row.zone, compare, today),
             }
           if (correcting && action !== 'correct') {
             configure(next)
@@ -584,6 +606,11 @@ export default function Studio(props: World & { row: Edition }) {
             name="charts"
             label="Show print-safe charts"
             value={config.charts}
+          />
+          <Check
+            name="omitZero"
+            label="Hide zero-activity figures in the main layout"
+            value={config.omitZero ?? true}
           />
         </fieldset>
         {config.reports.length === 0 && (

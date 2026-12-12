@@ -28,10 +28,34 @@ export function monthPeriod(month: string): ReportRange {
 }
 export function previousPeriod(range: ReportRange, years = 0) {
   const month = new Date(range.from.slice(0, 7) + '-01T12:00Z')
-  if (years) month.setUTCFullYear(month.getUTCFullYear() - years)
-  else month.setUTCMonth(month.getUTCMonth() - 1)
+  if (years) {
+    const shift = (day: string) => {
+      const year = String(Number(day.slice(0, 4)) - years).padStart(4, '0')
+      const month = year + day.slice(4, 7)
+      return [year + day.slice(4), monthPeriod(month).to].sort()[0]
+    }
+    return { from: shift(range.from), to: shift(range.to), arcId: range.arcId }
+  }
+  month.setUTCMonth(month.getUTCMonth() - 1)
   return { ...monthPeriod(month.toISOString().slice(0, 7)), arcId: range.arcId }
 }
+export function comparisonHeading(
+  period: ReportRange,
+  comparison?: ReportRange,
+) {
+  if (!comparison) return 'Historical comparison'
+  const matches = (range: ReportRange) =>
+    comparison.from === range.from && comparison.to === range.to
+  if (period.from < '0002-01-01') return 'Historical comparison'
+  if (matches(previousPeriod(period))) return 'Previous Month'
+  if (matches(previousPeriod(period, 1))) return 'A Year Ago'
+  return 'Historical comparison'
+}
+
+export function reportCutoff(period: ReportRange, today: string) {
+  return period.to < today ? period.to : today
+}
+
 export function sectionsFor(format: Edition['format']) {
   return format === 'Brief'
     ? departmentIds.filter((id) =>

@@ -10,6 +10,7 @@ import {
   type Source,
 } from './reporting'
 import {
+  comparisonHeading,
   issuePath,
   pressRoot,
   publishableSources,
@@ -54,8 +55,13 @@ function Sources({
       <ul className="press-records">
         {list.map((source) => {
           const href = sourceHref(source)
+          const illustrated =
+            !shareable && ['book', 'film', 'video'].includes(source.kind)
           return (
-            <li key={source.key}>
+            <li
+              key={source.key}
+              className={illustrated ? 'press-catalogue-entry' : undefined}
+            >
               {source.kind === 'photo' ? (
                 <Image
                   db={db}
@@ -65,30 +71,36 @@ function Sources({
                 />
               ) : (
                 <>
-                  <strong>
-                    {href ? (
-                      <Link to={href}>
-                        {sourceDisplay(row, source, shareable)}
-                      </Link>
-                    ) : (
-                      sourceDisplay(row, source, shareable)
-                    )}
-                  </strong>
-                  {!shareable &&
-                    row.selections.includes(source.key) &&
-                    ['book', 'film', 'video'].includes(source.kind) && (
-                      <CatalogueArtwork
-                        db={db}
-                        table={source.kind === 'book' ? 'books' : 'media'}
-                        id={source.id}
-                        title={source.title}
-                      />
-                    )}
-                  {source.date && <time>{source.date}</time>}
-                  {source.detail && <p>{source.detail}</p>}
+                  {illustrated && (
+                    <CatalogueArtwork
+                      db={db}
+                      table={source.kind === 'book' ? 'books' : 'media'}
+                      id={source.id}
+                      title={source.title}
+                    />
+                  )}
+                  <div>
+                    <strong>
+                      {href ? (
+                        <Link to={href}>
+                          {sourceDisplay(row, source, shareable)}
+                        </Link>
+                      ) : (
+                        sourceDisplay(row, source, shareable)
+                      )}
+                    </strong>
+                    {source.date && <time>{source.date}</time>}
+                    {source.detail && <p>{source.detail}</p>}
+                  </div>
                 </>
               )}
-              {source.historical && <small>Historical context</small>}
+              {source.date &&
+              row.reportedThrough &&
+              source.date > row.reportedThrough ? (
+                <small>Selected after the reporting cutoff</small>
+              ) : (
+                source.historical && <small>Historical context</small>
+              )}
             </li>
           )
         })}
@@ -152,6 +164,65 @@ function ComparisonChart({
   )
 }
 
+const overviewKeys = new Set([
+  'pages',
+  'books',
+  'films',
+  'series',
+  'videos-watched',
+  'solves',
+  'study',
+  'workouts',
+  'photos',
+])
+const deskKeys: Partial<Record<Report['id'], string[]>> = {
+  literary: ['reading-time', 'chapters'],
+  cinema: ['screenings', 'rewatches', 'watch-time'],
+  coding: ['attempts', 'legacy', 'contests'],
+  intellectual: ['domains', 'mastery', 'evidence'],
+  vitality: ['sports', 'activity-time'],
+  photographs: ['photo-days'],
+  arcs: ['arcs-start', 'arcs-close', 'milestones'],
+  letters: ['letter-written', 'letter-opened'],
+}
+
+function PracticeChart({ metrics }: { metrics: Report['metrics'] }) {
+  const values = metrics.filter(
+    (item) =>
+      ['new-solves', 'resolves'].includes(item.key) && item.value !== null,
+  )
+  const maximum = Math.max(0, ...values.map((item) => item.value ?? 0))
+  if (!maximum || values.length < 2) return null
+  return (
+    <div
+      className="press-practice-chart"
+      aria-label="Identified solve activity"
+    >
+      {values.map((item) => (
+        <label key={item.key}>
+          {item.label} <strong>{item.value}</strong>
+          <meter min={0} max={maximum} value={item.value ?? 0} />
+        </label>
+      ))}
+    </div>
+  )
+}
+
+function Prose({ text, dropCap = false }: { text: string; dropCap?: boolean }) {
+  return text.split(/\r?\n[ \t]*\r?\n+/).map((paragraph, index) => (
+    <p
+      key={index}
+      className={
+        'press-prose' +
+        (dropCap && index === 0 ? ' press-drop' : '') +
+        (paragraph.length < 600 ? ' press-short-paragraph' : '')
+      }
+    >
+      {paragraph}
+    </p>
+  ))
+}
+
 function Numbers({
   figures,
   charts,
@@ -192,6 +263,9 @@ export default function Reading({
       (source) => [source.key, source],
     ),
   )
+  const coverDate = row.cover
+    ? sourceBy.get('photo:' + row.cover)?.date
+    : undefined
   const photoRows = share
     ? []
     : row.photoOrder.flatMap((id) =>
@@ -212,16 +286,29 @@ export default function Reading({
     row,
     reports.filter((report) => row.sections.includes(report.id)),
   )
-  const current = localDay(row.zone)
-  const inProgress =
-    row.kind === 'Monthly' &&
-    row.period.from <= current &&
-    row.period.to > current
+  const showMain = (metric: Report['metrics'][number]) =>
+    !(row.omitZero ?? true) || metric.value !== 0
+  const lead = figures.filter(
+    (metric) => overviewKeys.has(metric.key) && showMain(metric),
+  )
+  const cutoff = row.reportedThrough
+  const oldPartial =
+    !cutoff &&
+    row.published &&
+    localDay(row.zone, new Date(row.published)) < row.period.to
   const names = row.sections
     .filter(
       (id) => row.format !== 'Brief' || reportBy.get(id)?.status !== 'empty',
     )
-    .map((id) => [id, departmentTitles[id]] as const)
+    .map(
+      (id) =>
+        [
+          id,
+          id === 'historical'
+            ? comparisonHeading(row.period, row.comparison)
+            : departmentTitles[id],
+        ] as const,
+    )
   return (
     <>
       <div className="press-edition-controls press-no-print">
@@ -287,7 +374,11 @@ export default function Reading({
         <style>
           {'@page { size:' +
             paper +
-            '; margin: 15mm 15mm 17mm; @bottom-center { content: counter(page); font-size: 9pt; color: #786C59; } }'}
+            '; margin: ' +
+            (paper === 'Letter' ? '11mm 13mm 13mm' : '15mm 15mm 17mm') +
+            '; @bottom-left { content: ' +
+            JSON.stringify('The Aman Times / ' + row.period.from.slice(0, 7)) +
+            '; font-size: 8pt; color: #786C59; } @bottom-right { content: counter(page); font-size: 9pt; color: #786C59; } }'}
         </style>
       )}
       <article
@@ -314,17 +405,31 @@ export default function Reading({
           <p className="press-tagline">A chronicle of a life in progress.</p>
           <p className="press-period">
             <time>{row.period.from}</time> to <time>{row.period.to}</time>
-            {inProgress ? ' · Month in progress' : ''}
+            {cutoff && cutoff < row.period.to && (
+              <>
+                {' '}
+                {cutoff < row.period.from
+                  ? 'Reporting period has not begun'
+                  : 'Activity through ' + cutoff}
+              </>
+            )}
+            {oldPartial && ' / Original activity cutoff not recorded'}
             {row.period.arcId ? ' · Explicit arc associations' : ''}
             {row.corrected ? ' · Correction ' + row.revision : ''}
           </p>
         </header>
-        <section className="press-front" aria-label="Front page">
+        <section
+          className={
+            'press-front' +
+            (!share && row.coverStory.length > 1000 ? ' press-front-long' : '')
+          }
+          aria-label="Front page"
+        >
           <div>
             <h1>{row.headline}</h1>
             {row.subtitle && <p className="press-deck">{row.subtitle}</p>}
             {!share && row.coverStory && (
-              <p className="press-prose press-drop">{row.coverStory}</p>
+              <Prose text={row.coverStory} dropCap />
             )}
             {!row.coverStory &&
               reports.some((report) => report.status === 'recorded') && (
@@ -364,8 +469,12 @@ export default function Reading({
               db={db}
               id={row.cover}
               caption={
-                row.captions['photo:' + row.cover] ||
-                'Selected cover photograph'
+                (row.captions['photo:' + row.cover] ||
+                  sourceBy.get('photo:' + row.cover)?.title ||
+                  'Cover photograph') +
+                (coverDate && cutoff && coverDate > cutoff
+                  ? ' (selected after the reporting cutoff)'
+                  : '')
               }
               eager={print}
             />
@@ -418,20 +527,58 @@ export default function Reading({
                     ),
                   ]
             if (id === 'back' && (!row.back || share)) return null
+            const metrics =
+              report?.metrics.filter(
+                (metric) => !row.hiddenFigures.includes(metric.key),
+              ) ?? []
+            const main = metrics.filter(
+              (metric) =>
+                (id === 'historical' || deskKeys[id]?.includes(metric.key)) &&
+                !lead.some((item) => item.key === metric.key) &&
+                showMain(metric),
+            )
+            const detail = metrics.filter((metric) => !main.includes(metric))
+            const appendix = detail.filter(
+              (metric) => !lead.some((item) => item.key === metric.key),
+            )
+            const videos =
+              id === 'cinema'
+                ? sectionSources.filter(
+                    (source) =>
+                      source.kind === 'video' ||
+                      source.kind === 'videoTakeaway',
+                  )
+                : []
+            const listings = sectionSources.filter(
+              (source) => !videos.includes(source),
+            )
+            const articleText =
+              report && (share ? report.prose : row.edits[id] || report.prose)
             return (
               <section
                 key={id}
                 className={
                   'press-department ' +
-                  (id === 'photographs' ? 'press-photo-department' : '')
+                  (' press-desk-' + id) +
+                  (id === 'photographs' ? ' press-photo-department' : '')
                 }
                 id={'press-section-' + id}
                 tabIndex={-1}
               >
-                <h2>{name}</h2>
+                <div className="press-desk-intro">
+                  <h2>{name}</h2>
+                  {articleText && <Prose text={articleText} />}
+                  {!!main.length && <Numbers figures={main} charts={false} />}
+                </div>
                 {id === 'numbers' ? (
                   <>
-                    <Numbers figures={figures} charts={row.charts} />
+                    <Numbers figures={lead} charts={row.charts} />
+                    {!print && figures.length > lead.length && (
+                      <details className="press-no-print">
+                        <summary>All overview figures</summary>
+                        <Numbers figures={figures} charts={false} />
+                      </details>
+                    )}
                     {reports.some((item) => item.status === 'unavailable') && (
                       <small>
                         Some departments could not be prepared. Their figures
@@ -442,16 +589,19 @@ export default function Reading({
                 ) : null}
                 {report && (
                   <>
-                    <p className="press-prose">
-                      {share ? report.prose : row.edits[id] || report.prose}
-                    </p>
-                    {id !== 'numbers' && id !== 'editorial' && (
-                      <Numbers
-                        figures={report.metrics.filter(
-                          (metric) => !row.hiddenFigures.includes(metric.key),
-                        )}
-                        charts={false}
-                      />
+                    {id === 'coding' && row.charts && (
+                      <PracticeChart metrics={metrics} />
+                    )}
+                    {print &&
+                      row.format === 'Collector' &&
+                      !!appendix.length && (
+                        <Numbers figures={appendix} charts={false} />
+                      )}
+                    {!print && !!detail.length && (
+                      <details className="press-no-print">
+                        <summary>Detailed figures</summary>
+                        <Numbers figures={detail} charts={false} />
+                      </details>
                     )}
                     {id === 'historical' && row.charts && (
                       <ComparisonChart
@@ -470,7 +620,9 @@ export default function Reading({
                         )}
                       />
                     )}
-                    {report.note && <p className="press-note">{report.note}</p>}
+                    {report.status === 'recorded' && report.note && (
+                      <p className="press-note">{report.note}</p>
+                    )}
                   </>
                 )}
                 {id === 'editorial' &&
@@ -480,18 +632,30 @@ export default function Reading({
                       <article className="press-authored" key={article.id}>
                         <small>Personal editorial</small>
                         <h3>{article.title}</h3>
-                        <p className="press-prose">{article.body}</p>
+                        <Prose text={article.body} />
                       </article>
                     ))}
-                {id === 'back' && <p className="press-prose">{row.back}</p>}
-                {!!sectionSources.length && (
+                {id === 'back' && <Prose text={row.back} />}
+                {!!listings.length && (
                   <Sources
                     db={db}
-                    sources={sectionSources}
+                    sources={listings}
                     row={row}
                     shareable={share}
                     print={print}
                   />
+                )}
+                {!!videos.length && (
+                  <>
+                    <h3 className="press-video-heading">YouTube highlights</h3>
+                    <Sources
+                      db={db}
+                      sources={videos}
+                      row={row}
+                      shareable={share}
+                      print={print}
+                    />
+                  </>
                 )}
               </section>
             )

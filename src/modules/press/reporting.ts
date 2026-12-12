@@ -1,4 +1,5 @@
-﻿import type { Key, Row, WinterDB } from '../../core/database'
+﻿import { comparisonHeading } from './repository'
+import type { Key, Row, WinterDB } from '../../core/database'
 import { localDay } from '../../core/date-label'
 import {
   editorialSummary,
@@ -94,7 +95,7 @@ const ready = (
   status: has ? 'recorded' : 'empty',
   metrics,
   sources,
-  prose: has ? prose : 'No records for this reporting period.',
+  prose: has ? prose : 'No activity was recorded.',
   note,
 })
 const timeBounds = (range: ReportRange) =>
@@ -366,6 +367,15 @@ async function intellectual({ db, range, zone }: Context) {
         ]),
       ),
   )
+  const domains = useful(
+    await db
+      .rows('domains')
+      .bulkGet(unique(concepts.map((row) => row.domainId))),
+  )
+  const domainNames = new Map(domains.map((row) => [row.id, row.name]))
+  const mastered = new Set(
+    learning.filter((row) => row.kind === 'mastery').map((row) => row.skillId),
+  )
   const tripIds = unique(
     sessions.flatMap((row) => (row.expeditionId ? [row.expeditionId] : [])),
   )
@@ -397,7 +407,16 @@ async function intellectual({ db, range, zone }: Context) {
     ],
     concepts.map((row) =>
       ref('concept', row.id, row.name, {
-        detail: studied.includes(row.id) ? 'Studied' : 'Created',
+        detail: [
+          mastered.has(row.id)
+            ? 'Mastery updated'
+            : studied.includes(row.id)
+              ? 'Studied'
+              : 'Created',
+          domainNames.get(row.domainId),
+        ]
+          .filter(Boolean)
+          .join(' ? '),
       }),
     ),
     label(sessions.length, 'learning session') +
@@ -535,13 +554,17 @@ export async function collect(
   range: ReportRange,
   zone: string,
   comparison?: ReportRange,
+  through?: string,
 ): Promise<Report[]> {
+  const requested = range
+  if (through && through < range.to) range = { ...range, to: through }
   const context = { db, range, zone }
-  const shared = editorialSummary(db, range)
+  const elapsed = range.from <= range.to
+  const shared = elapsed ? editorialSummary(db, range) : undefined
   const providers = {
     ...registry,
     coding: async () => {
-      const { practice } = await shared
+      const { practice } = (await shared)!
       const attempts = await dated(db, 'attempts', range)
       const problems = useful(
         await db
@@ -609,7 +632,7 @@ export async function collect(
       )
     },
     arcs: async () => {
-      const value = await shared
+      const value = (await shared)!
       const rows = await db
         .rows('arcs')
         .where('start')
@@ -653,7 +676,7 @@ export async function collect(
       )
     },
     editorial: async () => {
-      const value = await shared
+      const value = (await shared)!
       return ready(
         value.journalCount > 0,
         [m('journal', 'Journal entries', value.journalCount)],
@@ -670,7 +693,9 @@ export async function collect(
           id,
           title: departmentTitles[id],
           version: 1 as const,
-          ...(await providers[id]!(context)),
+          ...(elapsed
+            ? await providers[id]!(context)
+            : ready(false, [], [], '')),
         }
       } catch {
         return {
@@ -686,7 +711,7 @@ export async function collect(
     }),
   )
   if (comparison) {
-    const previous = await collect(db, comparison, zone)
+    const previous = await collect(db, comparison, zone, undefined, through)
     const figures = [
       'pages',
       'titles',
@@ -701,7 +726,7 @@ export async function collect(
       .filter((row) => figures.includes(row.key))
     reports.push({
       id: 'historical',
-      title: departmentTitles.historical,
+      title: comparisonHeading(requested, comparison),
       version: 1,
       ...ready(
         groups.length > 0,
@@ -728,7 +753,11 @@ export async function privateChoices(
   kind: string,
   zone: string,
   page: number,
+  through?: string,
 ) {
+  if (through && kind !== 'photo' && through < range.to)
+    range = { ...range, to: through }
+  if (kind !== 'photo' && range.from > range.to) return []
   const start = page * 20
   if (kind === 'journal')
     return (
