@@ -465,3 +465,18 @@
     padding: 0;
   }
 }
+
+.cin-smart {
+  background: #2d2720;
+  border: 1px solid #776343;
+  padding: 0.9rem;
+  margin-block: 1rem;
+}
+.cin-smart label { display: grid; gap: 0.35rem; }
+.cin-smart textarea { width: 100%; }
+.cin-smart ul { padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+.cin-smart li { margin-block: 0.5rem; }
+.cin-smart li a { display: block; }
+.cin-import-thumb { width: min(9rem, 100%); height: auto; object-fit: contain; }
+.cin-video-detail { margin-top: 0.8rem; }
+.cin-takeaways { white-space: pre-wrap; }

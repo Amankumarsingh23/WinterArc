@@ -1,5 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { processPhoto } from '../../core/attachments'
+import { Picker } from '../../core/practice-ui'
+import { videoCategories } from '../../core/youtube'
+import { localPoster } from './poster'
 import { stampRow } from '../../core/identity'
 import type { Row, WinterDB } from '../../core/database'
 import {
@@ -83,26 +85,20 @@ export function SubmitForm({
     </form>
   )
 }
-async function poster(file: File) {
-  const image = (await processPhoto(file, 'poster')).thumbnail
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(Error('Could not read the poster.'))
-    reader.readAsDataURL(image)
-  })
-}
 export function TitleForm({
   db,
-  row,
+  row: existing,
+  prefill,
   today,
   done,
 }: {
   db: WinterDB
   row?: Title
+  prefill?: Partial<Title>
   today: string
   done: (id: string) => void
 }) {
+  const row = existing ?? prefill
   const [type, setType] = useState<Title['type']>(row?.type ?? 'Movie')
   return (
     <SubmitForm
@@ -122,7 +118,7 @@ export function TitleForm({
           image: data.has('removePoster')
             ? undefined
             : upload instanceof File && upload.size
-              ? await poster(upload)
+              ? await localPoster(upload)
               : row?.image,
           completed:
             status === 'Completed'
@@ -147,6 +143,30 @@ export function TitleForm({
           language: string(data, 'language'),
           country: string(data, 'country'),
           creator: string(data, 'creator'),
+          ...(type === 'YouTube Video'
+            ? {
+                videoCategory: string(
+                  data,
+                  'videoCategory',
+                ) as Title['videoCategory'],
+                resumeSeconds: number(data, 'resumeSeconds'),
+                videoDurationSeconds: number(data, 'videoDurationSeconds'),
+                videoReleaseDate: string(data, 'videoReleaseDate'),
+                takeaways: string(data, 'takeaways'),
+                conceptIds: data.getAll('conceptIds').map(String),
+                expeditionIds: data.getAll('expeditionIds').map(String),
+              }
+            : existing?.type === 'YouTube Video'
+              ? {
+                  videoCategory: undefined,
+                  resumeSeconds: undefined,
+                  takeaways: undefined,
+                  videoDurationSeconds: undefined,
+                  videoReleaseDate: undefined,
+                  conceptIds: undefined,
+                  expeditionIds: undefined,
+                }
+              : {}),
           reference: string(data, 'reference'),
           tags: string(data, 'tags')
             ?.split(',')
@@ -204,6 +224,56 @@ export function TitleForm({
         {input('Completion date', 'completed', row?.completed, 'date')}
         {input('Reference URL', 'reference', row?.reference, 'url')}
       </div>
+      {type === 'YouTube Video' && (
+        <fieldset>
+          <legend>YouTube tracking</legend>
+          <label>
+            Video category
+            <select
+              name="videoCategory"
+              defaultValue={row?.videoCategory ?? ''}
+            >
+              <option value="">Uncategorized</option>
+              {videoCategories.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          </label>
+          {input(
+            'Resume position in seconds',
+            'resumeSeconds',
+            row?.resumeSeconds,
+            'number',
+          )}
+          {input(
+            'Video duration in seconds',
+            'videoDurationSeconds',
+            row?.videoDurationSeconds,
+            'number',
+          )}
+          {input(
+            'Video release date',
+            'videoReleaseDate',
+            row?.videoReleaseDate,
+            'date',
+          )}
+          {textArea('Key takeaways', 'takeaways', row?.takeaways)}
+          <Picker
+            db={db}
+            table="skills"
+            name="conceptIds"
+            label="Related concepts"
+            initial={row?.conceptIds}
+          />
+          <Picker
+            db={db}
+            table="expeditions"
+            name="expeditionIds"
+            label="Related expeditions"
+            initial={row?.expeditionIds}
+          />
+        </fieldset>
+      )}
       {isSeries({ type } as Title) && (
         <fieldset>
           <legend>Series progress</legend>
@@ -227,6 +297,13 @@ export function TitleForm({
         Poster
         <input name="poster" type="file" accept="image/*" />
       </label>
+      {row?.image && (
+        <img
+          className="cin-import-thumb"
+          src={row.image}
+          alt="Poster preview"
+        />
+      )}
       {row?.image && (
         <label className="cin-check">
           <input type="checkbox" name="removePoster" />

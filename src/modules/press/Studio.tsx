@@ -47,6 +47,7 @@ const departments: Record<string, Report['id']> = {
   prediction: 'letters',
   interview: 'letters',
   review: 'cinema',
+  videoTakeaway: 'cinema',
   health: 'vitality',
 }
 function PrivatePicker({
@@ -90,6 +91,7 @@ function PrivatePicker({
                   prediction: 'Reviewed predictions',
                   interview: 'Interview answers',
                   review: 'Cinema reviews',
+                  videoTakeaway: 'YouTube video takeaways',
                   health: 'Weight observations',
                 }[value]
               }

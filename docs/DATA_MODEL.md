@@ -84,3 +84,8 @@ Journal uniqueness is per calendar date and optional arc. Attempts keep a stable
 ## Publication storage
 
 Dexie v11 adds press editions and a derived issue-card index. Issues retain reporting periods, versioned facts, editorial copies and optional canonical source references. Restore rebuilds cards from editions. See [The Atlas Press](ATLAS_PRESS.md).
+
+
+## YouTube catalogue titles
+
+YouTube Video extends the canonical Cinema catalogue with optional video category, manual position and duration, release date, takeaways, concept IDs and expedition IDs. The existing screening records remain canonical for viewing history. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).

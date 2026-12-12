@@ -1,4 +1,5 @@
-﻿import { schemas, type Row, type WinterDB } from '../../core/database'
+import { youtubeId, youtubeUrl } from '../../core/youtube'
+import { schemas, type Row, type WinterDB } from '../../core/database'
 
 export const mediaTypes = schemas.media.shape.type.options
 export const statuses = schemas.media.shape.status.options
@@ -7,12 +8,64 @@ export type Screening = Row<'watch'>
 export const isSeries = (title: Title) =>
   ['TV series', 'Web series', 'Anime'].includes(title.type)
 
-export async function saveTitle(db: WinterDB, value: Title) {
+export async function findYoutubeTitles(db: WinterDB, ids: Set<string>) {
+  const matches = new Map<string, Pick<Title, 'id' | 'title'>>()
+  if (!ids.size) return matches
+  await db.rows('media').each((row) => {
+    const id = youtubeId(row.reference)
+    if (id && ids.has(id) && !matches.has(id))
+      matches.set(id, { id: row.id, title: row.title })
+  })
+  return matches
+}
+
+function validateTitle(value: Title) {
   const row = schemas.media.parse(value)
-  await db.transaction('rw', [db.rows('media'), db.rows('arcs')], async () => {
+  const video = youtubeId(row.reference)
+  if (row.type === 'YouTube Video' && row.reference && !video)
+    throw Error('Enter a valid YouTube video link.')
+  if (row.type === 'YouTube Video' && video) row.reference = youtubeUrl(video)
+  return row
+}
+
+export async function saveTitle(db: WinterDB, value: Title) {
+  const row = validateTitle(value)
+  const media = db.rows('media')
+  await db.transaction('rw', [media, db.rows('arcs')], async () => {
     if (row.arcId && !(await db.rows('arcs').get(row.arcId)))
       throw Error('The catalogue arc no longer exists.')
-    await db.rows('media').put(row)
+    const id = youtubeId(row.reference)
+    const previous = await media.get(row.id)
+    if (
+      id &&
+      youtubeId(previous?.reference) !== id &&
+      (await findYoutubeTitles(db, new Set([id]))).has(id)
+    )
+      throw Error('This YouTube video is already in your catalogue.')
+    await media.put(row)
+  })
+}
+
+export async function saveYoutubeBatch(db: WinterDB, values: Title[]) {
+  const rows = values.map(validateTitle)
+  const ids = new Set(
+    rows
+      .map((row) => youtubeId(row.reference))
+      .filter((id) => id !== undefined),
+  )
+  if (
+    !rows.length ||
+    rows.some((row) => row.type !== 'YouTube Video' || row.arcId) ||
+    rows.length !== ids.size
+  )
+    throw Error('Each selected entry needs its own valid YouTube link.')
+  const media = db.rows('media')
+  await db.transaction('rw', [media], async () => {
+    if ((await findYoutubeTitles(db, ids)).size)
+      throw Error(
+        'A selected video is already in your catalogue. Fetch again to check duplicates.',
+      )
+    await media.bulkAdd(rows)
   })
 }
 

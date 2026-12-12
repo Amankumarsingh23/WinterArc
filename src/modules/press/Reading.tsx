@@ -29,6 +29,7 @@ const sectionFor: Partial<Record<Source['kind'], Report['id']>> = {
   interview: 'letters',
   prediction: 'letters',
   review: 'cinema',
+  videoTakeaway: 'cinema',
   health: 'vitality',
   photo: 'photographs',
 }
@@ -75,7 +76,7 @@ function Sources({
                   </strong>
                   {!shareable &&
                     row.selections.includes(source.key) &&
-                    (source.kind === 'book' || source.kind === 'film') && (
+                    ['book', 'film', 'video'].includes(source.kind) && (
                       <CatalogueArtwork
                         db={db}
                         table={source.kind === 'book' ? 'books' : 'media'}
@@ -345,7 +346,9 @@ export default function Reading({
                   .filter(
                     (source) =>
                       row.selections.includes(source.key) &&
-                      ['milestone', 'book', 'film'].includes(source.kind),
+                      ['milestone', 'book', 'film', 'video'].includes(
+                        source.kind,
+                      ),
                   )
                   .slice(0, 4)
                   .map((source) => (

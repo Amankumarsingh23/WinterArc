@@ -63,3 +63,8 @@ Library and Cinema can build dated summaries from existing reading and watch ses
 ## Phase 2.5 and planned Release 4
 
 Phase 2.5 adds The Atlas Press and The Aman Times. The intended Release 4 includes the completed Phase 2F and Phase 2.5 development checkpoints. The future newspaper departments and their data contracts are listed in [The Atlas Press](ATLAS_PRESS.md).
+
+
+## Phase 2.6 and planned Release 4
+
+Cinema Smart Link Import joins Phase 2F and Phase 2.5 in the intended Release 4. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).

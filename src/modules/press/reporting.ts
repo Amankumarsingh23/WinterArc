@@ -240,6 +240,11 @@ async function cinema({ db, range }: Context) {
       ['TV series', 'Web series', 'Anime'].includes(row.type) &&
       uniqueDone.has(row.id),
   ).length
+  const videos = titles.filter((row) => row.type === 'YouTube Video')
+  const other = titles.filter(
+    (row) => row.type === 'Documentary' || row.type === 'Other',
+  )
+  const videoIds = new Set(videos.map((row) => row.id))
   return ready(
     sessions.length > 0,
     [
@@ -247,6 +252,37 @@ async function cinema({ db, range }: Context) {
       m('screenings', 'Screenings', sessions.length),
       m('films', 'Films completed', movies),
       m('series', 'Series completed', series),
+      m(
+        'films-watched',
+        'Films watched',
+        titles.filter(
+          (row) => row.type === 'Movie' || row.type === 'Short film',
+        ).length,
+      ),
+      m(
+        'series-watched',
+        'Series watched',
+        titles.filter((row) =>
+          ['TV series', 'Web series', 'Anime'].includes(row.type),
+        ).length,
+      ),
+      m('videos-watched', 'YouTube videos watched', videos.length),
+      m(
+        'videos-completed',
+        'YouTube videos completed',
+        videos.filter((row) => uniqueDone.has(row.id)).length,
+      ),
+      m(
+        'video-viewings',
+        'YouTube viewing sessions',
+        sessions.filter((row) => videoIds.has(row.mediaId)).length,
+      ),
+      m('other-watched', 'Other media watched', other.length),
+      m(
+        'other-completed',
+        'Other media completed',
+        other.filter((row) => uniqueDone.has(row.id)).length,
+      ),
       m('cycles', 'Completion cycles', done.length),
       m(
         'seasons',
@@ -269,15 +305,21 @@ async function cinema({ db, range }: Context) {
     ],
     [
       ...titles.map((row) =>
-        ref('film', row.id, row.title, {
-          detail: [
-            row.type,
-            row.rating !== undefined ? 'Rating ' + row.rating + '/10' : '',
-            uniqueDone.has(row.id) ? 'Completed in this period' : '',
-          ]
-            .filter(Boolean)
-            .join(' · '),
-        }),
+        ref(
+          row.type === 'YouTube Video' ? 'video' : 'film',
+          row.id,
+          row.title,
+          {
+            detail: [
+              row.type,
+              row.videoCategory,
+              row.rating !== undefined ? 'Rating ' + row.rating + '/10' : '',
+              uniqueDone.has(row.id) ? 'Completed in this period' : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          },
+        ),
       ),
       ...screenings.map((row) =>
         ref('ticket', row.id, 'Admission ticket | ' + row.title.title, {
@@ -799,7 +841,7 @@ export async function privateChoices(
         sensitive: true,
       }),
     )
-  if (kind === 'review')
+  if (kind === 'review' || kind === 'videoTakeaway')
     return useful(
       await db
         .rows('media')
@@ -807,11 +849,18 @@ export async function privateChoices(
           unique((await dated(db, 'watch', range)).map((row) => row.mediaId)),
         ),
     )
-      .filter((row) => row.review)
+      .filter((row) =>
+        kind === 'review'
+          ? row.review
+          : row.type === 'YouTube Video' && row.takeaways,
+      )
       .slice(start, start + 21)
       .map((row) =>
-        ref('review', row.id, row.title, {
-          detail: row.review?.slice(0, 500),
+        ref(kind, row.id, row.title, {
+          detail: (kind === 'review' ? row.review : row.takeaways)?.slice(
+            0,
+            500,
+          ),
           sensitive: true,
         }),
       )
@@ -871,6 +920,8 @@ export function sourceHref(source: Source) {
   const paths: Partial<Record<Source['kind'], string>> = {
     book: '/atlas/library/book/',
     film: '/atlas/cinema/title/',
+    video: '/atlas/cinema/title/',
+    videoTakeaway: '/atlas/cinema/title/',
     problem: '/atlas/dsa/problem/',
     contest: '/atlas/dsa/contests/',
     concept: '/atlas/skills/concepts/',

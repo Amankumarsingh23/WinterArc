@@ -20,6 +20,12 @@ import { Clapperboard, Film, Plus, Ticket as TicketIcon } from 'lucide-react'
 import { workspace } from '../../core/workspace'
 import { isDemoWorkspace } from '../../core/workspace-identity'
 import { localDay } from '../../core/dates'
+import {
+  resumeLabel,
+  videoCategories,
+  youtubeId,
+  youtubeUrl,
+} from '../../core/youtube'
 import { stampRow } from '../../core/identity'
 import { matchesSearch } from '../../core/search'
 import { openCommandPalette } from '../../atlas/command-trigger'
@@ -40,6 +46,7 @@ import { filterQueue, seriesProgress, tickets } from './screenings'
 import './cinema.css'
 
 export const root = '/atlas/cinema'
+const SmartImport = lazy(() => import('./SmartImport'))
 const Analytics = lazy(() => import('./Analytics'))
 export type CinemaProps = {
   db: WinterDB
@@ -245,6 +252,7 @@ function Archive({ db, queue = false }: { db: WinterDB; queue?: boolean }) {
   const [query, search] = useState('')
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
+  const [videoCategory, setVideoCategory] = useState('')
   const [genre, setGenre] = useState('')
   const [language, setLanguage] = useState('')
   const [mood, setMood] = useState('')
@@ -253,7 +261,7 @@ function Archive({ db, queue = false }: { db: WinterDB; queue?: boolean }) {
   const [visible, setVisible] = useState(defaultPageSize)
   const [chosen, choose] = useState('')
   const searching = Boolean(query.trim())
-  const bounded = !queue && !searching && !type && !status
+  const bounded = !queue && !searching && !type && !status && !videoCategory
   const rows = useLiveQuery(
     () =>
       queue
@@ -279,13 +287,15 @@ function Archive({ db, queue = false }: { db: WinterDB; queue?: boolean }) {
           (row) =>
             (!type || row.type === type) && (!status || row.status === status),
         )
-  ).filter((row) =>
-    matchesSearch(query, [
-      row.title,
-      row.creator ?? '',
-      row.genre ?? '',
-      row.tags?.join(' ') ?? '',
-    ]),
+  ).filter(
+    (row) =>
+      (!videoCategory || row.videoCategory === videoCategory) &&
+      matchesSearch(query, [
+        row.title,
+        row.creator ?? '',
+        row.genre ?? '',
+        row.tags?.join(' ') ?? '',
+      ]),
   )
   const pick =
     filtered.find((row) => row.id === chosen) ??
@@ -319,6 +329,18 @@ function Archive({ db, queue = false }: { db: WinterDB; queue?: boolean }) {
             <option value="">All media</option>
             {mediaTypes.map((item) => (
               <option key={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Video category
+          <select
+            value={videoCategory}
+            onChange={(event) => setVideoCategory(event.target.value)}
+          >
+            <option value="">All categories</option>
+            {videoCategories.map((category) => (
+              <option key={category}>{category}</option>
             ))}
           </select>
         </label>
@@ -755,10 +777,14 @@ function Detail(props: CinemaProps) {
             )}
           </div>
           {error && <p role="alert">{error}</p>}
-          {title.reference && (
-            <a href={title.reference} rel="noreferrer" target="_blank">
-              External reference
-            </a>
+          {title.type === 'YouTube Video' ? (
+            <YouTubeDetails db={db} title={title} rows={rows} />
+          ) : (
+            title.reference && (
+              <a href={title.reference} rel="noreferrer" target="_blank">
+                External reference
+              </a>
+            )
           )}
         </div>
       </header>
@@ -844,6 +870,140 @@ function Detail(props: CinemaProps) {
   )
 }
 
+function YouTubeDetails({
+  db,
+  title,
+  rows,
+}: {
+  db: WinterDB
+  title: Title
+  rows: Screening[]
+}) {
+  const linked = useLiveQuery(
+    async () => {
+      const [concepts, expeditions] = await Promise.all([
+        db.rows('skills').bulkGet(title.conceptIds ?? []),
+        db.rows('expeditions').bulkGet(title.expeditionIds ?? []),
+      ])
+      return [
+        ...concepts.flatMap((row) =>
+          row ? [{ id: row.id, title: row.name, path: 'concepts' }] : [],
+        ),
+        ...expeditions.flatMap((row) =>
+          row ? [{ id: row.id, title: row.title, path: 'expeditions' }] : [],
+        ),
+      ]
+    },
+    [db, title.conceptIds, title.expeditionIds],
+    [],
+  )
+  const id = youtubeId(title.reference)
+  const position = title.resumeSeconds
+  const duration =
+    title.videoDurationSeconds ??
+    (title.runtime ? title.runtime * 60 : undefined)
+  const recorded = rows.flatMap((row) =>
+    row.minutes === undefined ? [] : [row.minutes],
+  )
+  return (
+    <div className="cin-video-detail">
+      {title.videoCategory && <p>{title.videoCategory}</p>}
+      {title.videoReleaseDate && (
+        <p>
+          Released <time>{title.videoReleaseDate}</time>
+        </p>
+      )}
+      {id && (
+        <div className="cin-actions">
+          <a href={youtubeUrl(id)} rel="noreferrer" target="_blank">
+            Open on YouTube
+          </a>
+          {position !== undefined && (
+            <a href={youtubeUrl(id, position)} rel="noreferrer" target="_blank">
+              Resume at {resumeLabel(position)}
+            </a>
+          )}
+        </div>
+      )}
+      {position !== undefined && (
+        <p>
+          Recorded position {resumeLabel(position)}
+          {duration ? ' of ' + resumeLabel(duration) : ''}
+        </p>
+      )}
+      {position !== undefined && duration && (
+        <progress
+          aria-label="Recorded viewing progress"
+          value={Math.min(position, duration)}
+          max={duration}
+        />
+      )}
+      {recorded.length > 0 && (
+        <p>
+          Logged viewing time {recorded.reduce((sum, value) => sum + value, 0)}{' '}
+          minutes
+        </p>
+      )}
+      {title.takeaways && (
+        <>
+          <h2>Key takeaways</h2>
+          <p className="cin-takeaways">{title.takeaways}</p>
+        </>
+      )}
+      {!!linked.length && (
+        <ul aria-label="Learning references">
+          {linked.map((row) => (
+            <li key={row.path + row.id}>
+              <Link
+                to={
+                  '/atlas/skills/' + row.path + '/' + encodeURIComponent(row.id)
+                }
+              >
+                {row.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function AddTitle({
+  db,
+  today,
+  done,
+}: {
+  db: WinterDB
+  today: string
+  done: (id: string) => void
+}) {
+  const [prefill, setPrefill] = useState<Partial<Title>>()
+  const [version, revision] = useState(0)
+  return (
+    <>
+      <Suspense fallback={<p role="status">Opening the link importer?</p>}>
+        <SmartImport
+          db={db}
+          done={done}
+          edit={(draft) => {
+            setPrefill(draft)
+            revision((value) => value + 1)
+          }}
+        />
+      </Suspense>
+      <h3>{prefill ? 'Review title details' : 'Enter title manually'}</h3>
+      <TitleForm
+        key={version}
+        db={db}
+        today={today}
+        done={done}
+        prefill={prefill}
+      />
+    </>
+  )
+}
+
 function Editor(props: CinemaProps) {
   const { db } = props
   const [params, update] = useSearchParams()
@@ -915,6 +1075,12 @@ function Editor(props: CinemaProps) {
           )
         ) : editing && !data.title ? (
           <p>Title unavailable.</p>
+        ) : action === 'add' && !editing ? (
+          <AddTitle
+            db={db}
+            today={props.today}
+            done={(id) => navigate(titlePath(id), { replace: true })}
+          />
         ) : (
           <TitleForm
             key={editing ?? 'new'}

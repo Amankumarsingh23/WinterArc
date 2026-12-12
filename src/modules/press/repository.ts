@@ -152,7 +152,11 @@ export function publishableSources(
 ) {
   const selected = new Set(row.selections)
   const allowed = report.sources.filter((source) => {
-    if (source.kind === 'ticket' || source.kind === 'award')
+    if (
+      source.kind === 'ticket' ||
+      source.kind === 'award' ||
+      source.kind === 'video'
+    )
       return selected.has(source.key)
     return !source.sensitive || (!shareable && selected.has(source.key))
   })
@@ -319,6 +323,7 @@ export function visibleFigures(row: Edition, reports: Report[]) {
     'reads',
     'films',
     'series',
+    'videos-watched',
     'watch-time',
     'episodes',
     'solves',

@@ -24,6 +24,8 @@ export const modes = ['Private', 'Shareable'] as const
 export const sourceKinds = [
   'book',
   'film',
+  'video',
+  'videoTakeaway',
   'ticket',
   'award',
   'problem',

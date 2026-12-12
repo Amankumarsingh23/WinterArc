@@ -1,3 +1,4 @@
+import { videoCategories } from './youtube'
 import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
 import { date } from './dates'
@@ -173,6 +174,7 @@ export const schemas = {
       'Anime',
       'Documentary',
       'Short film',
+      'YouTube Video',
       'Other',
     ]),
     year: positive.optional(),
@@ -188,6 +190,13 @@ export const schemas = {
     language: text.optional(),
     country: text.optional(),
     creator: text.optional(),
+    videoCategory: z.enum(videoCategories).optional(),
+    resumeSeconds: int.max(31536000).optional(),
+    videoDurationSeconds: positive.max(31536000).optional(),
+    videoReleaseDate: date.optional(),
+    takeaways: text.optional(),
+    conceptIds: z.array(z.string().min(1)).max(100).optional(),
+    expeditionIds: z.array(z.string().min(1)).max(100).optional(),
     runtime: positive.optional(),
     seasons: positive.optional(),
     seasonTotals: z.record(z.string().regex(/^[1-9]\d*$/), positive).optional(),

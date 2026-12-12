@@ -234,6 +234,15 @@ function Report({
       'Series completed',
       used.filter((row) => names.has(row.id) && isSeries(row)).length,
     ],
+    [
+      'YouTube videos watched',
+      used.filter((row) => row.type === 'YouTube Video').length,
+    ],
+    [
+      'YouTube videos completed',
+      used.filter((row) => names.has(row.id) && row.type === 'YouTube Video')
+        .length,
+    ],
     ['Completed cycles', completed.length],
     ['Completed rewatches', completed.filter((row) => row.rewatch).length],
     ['Viewing days', measured.days],

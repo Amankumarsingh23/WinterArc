@@ -111,7 +111,7 @@ export const catalogFields = {
     select(
       'type',
       'Type',
-      ['Movie', 'TV series', 'Web series', 'Anime', 'Documentary', 'Short film', 'Other'],
+      ['Movie', 'TV series', 'Web series', 'Anime', 'Documentary', 'Short film', 'YouTube Video', 'Other'],
       true,
     ),
     number('year', 'Release year', false, 1),

@@ -62,3 +62,8 @@ The optional Codeforces previews use the official anonymous API. The caller supp
 ## Issues and exports
 
 Workspace ZIP v10 includes private issues and excerpts. Newspaper print preview supports a shareable mode with stricter disclosure. Review any exported PDF before sharing it. See [The Atlas Press](ATLAS_PRESS.md).
+
+
+## YouTube link retrieval
+
+Cinema contacts YouTube when the user requests details for a pasted link. Saved artwork is local, and private takeaways stay out of shareable newspaper previews. ZIP v10 backups containing YouTube titles require a compatible build when restored. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).

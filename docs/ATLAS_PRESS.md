@@ -41,3 +41,8 @@ See [Chromium measurements](atlas/press/measurements.json), the [desktop and mob
 ## Future departments
 
 The Financial Express derives facts from MoneyOS. Keep income, expenses, transfers, savings, investments, valuation changes, liabilities and net worth distinct. Transfers between owned accounts are not income or expenses. Career & Work uses Career Chronicle. Travel & Exploration uses Explorer. People & Relationships uses Inner Circle. Dreams & Adventures uses Before 30. Arts & Hobbies uses Playground. Life Chapters, Soundtrack of My Life and Family Heritage Archive use their future canonical modules. They should apply the same reporting contract, preserve stable references, and require deliberate selection of personal passages. Each future department should expose comparable periods and units only where supported by records.
+
+
+## YouTube coverage
+
+The Cinema Gazette now reports videos with recorded screenings in the issue period. Video highlights and private takeaway excerpts require explicit selection. Published issues retain their original snapshot. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).
