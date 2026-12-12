@@ -55,6 +55,7 @@ function database(page: Page, seed = false) {
       )
     if (db.version >= 110) stores.push('pressEditions')
     if (db.version >= 120) stores.push('brainEntries', 'brainCollections')
+    if (db.version >= 130) stores.push('lifeEntries')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -68,6 +69,10 @@ function database(page: Page, seed = false) {
       const stamp = {
         created: date + 'T12:00:00.000Z',
         updated: date + 'T12:00:00.000Z',
+      }
+      if (db.version >= 120) {
+        tx.objectStore('brainCollections').add({...stamp,id:'brain-c',title:'Fictional history',description:'',favorite:false,order:['brain-e']})
+        tx.objectStore('brainEntries').add({...stamp,id:'brain-e',kind:'Note',title:'A fictional notebook',body:'Held through the upgrade',tags:[],refs:[{table:'books',id:'book'}],collections:['brain-c'],inbox:false,archived:false,favorite:true,excluded:true})
       }
       const owned = { ...stamp, arcId: 'archive' }
       const daily = { ...owned, date }
@@ -502,9 +507,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 90 ? [1, 1, 1] : []),
       ...(baselineVersion >= 100 ? [0, 0, 0, 0, 0] : []),
       ...(baselineVersion >= 110 ? [0] : []),
+      ...(baselineVersion >= 120 ? [1, 1] : []),
     ])
     const upgraded = {
-      version: 120,
+      version: 130,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -515,7 +521,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 90 ? [[], [], []] : []),
         ...(baselineVersion < 100 ? [[], [], [], [], []] : []),
         ...(baselineVersion < 110 ? [[]] : []),
-        [],
+        ...(baselineVersion < 120 ? [[], []] : []),
         [],
       ],
     }
@@ -632,13 +638,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v11.zip')
+    const latestBackup = info.outputPath('fictional-v12.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(11)
+    ).toBe(12)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

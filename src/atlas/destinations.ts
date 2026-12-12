@@ -101,6 +101,14 @@ export const destinations = [
     tone: 'gold',
   },
   {
+    id: 'life',
+    title: 'Life in Chapters',
+    description: 'An autobiography, milestones and personal history',
+    href: '/atlas/chapters',
+    icon: BookOpen,
+    tone: 'gold',
+  },
+  {
     id: 'brain',
     title: 'Second Brain',
     description: 'Notes, ideas, decisions and a personal commonplace',

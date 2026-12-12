@@ -190,7 +190,7 @@ test('upgrades canonical records, validates cross-domain links and restores all 
     const backup = await readBackup(
       await makeBackup(db, stamp('backup').created),
     )
-    expect(backup.version).toBe(11)
+    expect(backup.version).toBe(12)
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(await db.snapshot())
     expect(await report(demo)).toMatchObject({

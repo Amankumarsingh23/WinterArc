@@ -47,6 +47,7 @@ export const personalSchemas = {
     cover: z.string().optional(),
     captions: z.record(z.string(), z.string().max(500)).optional(),
     albumId: z.string().optional(),
+    objectIds: z.array(z.string().min(1)).max(100).optional(),
     archived: z.boolean().optional(),
     hidden: z.boolean().optional(),
   }).refine((row) =>

@@ -222,3 +222,6 @@ The Press route lazily loads the studio and reader. Read-only reporting provider
 ## Phase 3A Second Brain
 
 The lazy-loaded Study owns local intellectual records and typed relationships. Existing world archives remain canonical. See [Second Brain](SECOND_BRAIN.md).
+## Life in Chapters
+
+Life in Chapters is a lazy world at `#/atlas/chapters`. Its separate print room uses live typed references. See [Life in Chapters](LIFE_IN_CHAPTERS.md).

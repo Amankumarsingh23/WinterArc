@@ -26,6 +26,7 @@ import { PressArt } from './Press'
 const sectionFor: Partial<Record<Source['kind'], Report['id']>> = {
   journal: 'editorial',
   brainExcerpt: 'ideas',
+  lifeExcerpt: 'life',
   commonplace: 'literary',
   openedLetter: 'letters',
   interview: 'letters',
@@ -177,6 +178,7 @@ const overviewKeys = new Set([
   'photos',
 ])
 const deskKeys: Partial<Record<Report['id'], string[]>> = {
+  life: ['life-milestones', 'life-chapters-start', 'life-chapters-end'],
   ideas: ['brain-notes', 'brain-ideas', 'brain-decisions'],
   literary: ['reading-time', 'chapters'],
   cinema: ['screenings', 'rewatches', 'watch-time'],

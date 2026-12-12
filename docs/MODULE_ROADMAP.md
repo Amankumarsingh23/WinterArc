@@ -60,4 +60,7 @@ Cinema Smart Link Import joins Phase 2F and Phase 2.5 in Release 4. See [Cinema 
 
 ## Phase 3A
 
-See [Second Brain](SECOND_BRAIN.md) for ownership and verification. Life in Chapters and Life Calendar remain subsequent checkpoints. Future newspaper improvements include balancing sparse final Collector pages, first-page Classic spacing and concept separators.
+See [Second Brain](SECOND_BRAIN.md) for ownership and verification. Life in Chapters follows in Phase 3B. Future newspaper improvements include balancing sparse final Collector pages, first-page Classic spacing and concept separators.
+## Life in Chapters
+
+Phase 3B adds [Life in Chapters](LIFE_IN_CHAPTERS.md), including Firsts, the Personal Almanac, and Autobiography Press. Life Calendar remains a subsequent checkpoint.

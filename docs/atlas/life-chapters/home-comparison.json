@@ -1,0 +1,21 @@
+{
+  "fixture": "Empty workspace, fresh browser contexts, six alternating runs per build, service workers blocked",
+  "baselineSecondBrainMs": [
+    430,
+    434,
+    462,
+    411,
+    418,
+    420
+  ],
+  "candidateMs": [
+    419,
+    419,
+    425,
+    418,
+    408,
+    426
+  ],
+  "baselineMedianMs": 425,
+  "candidateMedianMs": 419
+}

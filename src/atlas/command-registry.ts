@@ -139,6 +139,12 @@ export function commandResults(
     { id: 'arc-journal', title: 'Write journal entry', keywords: 'quick capture arc journal lifetime', href: '/atlas/arcs/journal/journal/new', icon: Plus },
   ]
   const workshopActions: AtlasCommand[] = settings.hidden.includes('dsa') ? [] : [
+    { id: 'life-chapter', title: 'Create a life chapter', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Chapter', icon: Plus },
+    { id: 'life-milestone', title: 'Record a life milestone', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Milestone', icon: Plus },
+    { id: 'life-first', title: 'Record a first experience', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Milestone&first=1', icon: Plus },
+    { id: 'life-story', title: 'Write a personal story', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Story', icon: Plus },
+    { id: 'life-almanac', title: 'Open Personal Almanac', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/almanac', icon: Search },
+    { id: 'life-object', title: 'Add a meaningful object', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Object', icon: Plus },
     { id: 'brain-capture', title: 'Capture a thought', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/capture', icon: Plus },
     { id: 'brain-find', title: 'Find a note', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/archive', icon: Search },
     { id: 'brain-quote', title: 'Add a quotation', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/capture?kind=quotation', icon: Plus },

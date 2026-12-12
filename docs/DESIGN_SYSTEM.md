@@ -184,3 +184,6 @@ Broadsheet uses a centred masthead and column rules. Illustrated uses a wider ma
 ## The Study
 
 The illustrated Study uses walnut, paper, olive, ink and ochre. The compact Index uses the same controls and type without the illustration. See [Second Brain](SECOND_BRAIN.md).
+## Life in Chapters
+
+Life in Chapters uses a clothbound-book visual identity, an illustrated cover and a compact Chronicle. The autobiography print room uses an A4 editorial layout. See [Life in Chapters](LIFE_IN_CHAPTERS.md).

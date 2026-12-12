@@ -6,6 +6,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react'
+import { Link } from 'react-router-dom'
 import { X, Check } from 'lucide-react'
 import {
   completion,
@@ -686,6 +687,7 @@ export function QuickLog({
           Add a daily photograph
         </button>
       )}
+      {!initial&&<Link className="text-button" to="/atlas/chapters/new?kind=Milestone">Record a life milestone</Link>}
       {review.length > 0 && (
         <div className="chapter-review">
           {review.map((id) => (

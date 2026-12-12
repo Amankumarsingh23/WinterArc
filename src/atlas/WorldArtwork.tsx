@@ -209,6 +209,15 @@ export function WorldArtwork({ id }: { id: DestinationId }) {
         <path d="m20 96 10-25 10 25Zm190-30 11-25 11 25Z" fill="#41675b" />
       </>
     ),
+    life: () => (
+      <>
+        <rect width="240" height="120" fill="#dbc6a3" />
+        <rect x="33" y="23" width="174" height="79" rx="4" fill="#514132" />
+        <path d="M41 31c26-5 52-4 79 6v54c-29-10-52-10-79-6zm158 0c-26-5-52-4-79 6v54c29-10 52-10 79-6z" fill="#f0e7d6" stroke="#a28b69" />
+        <path d="M56 48h49m-49 11h44m-44 11h47m29-22h50m-50 12h39m-39 11h45" stroke="#a28b69" strokeWidth="2" />
+        <path d="M120 37v36l7-5 6 5V34" fill="#854d43" />
+      </>
+    ),
     brain: () => (
       <>
         <rect width="240" height="120" fill="#d7c6a6" />

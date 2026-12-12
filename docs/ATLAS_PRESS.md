@@ -56,3 +56,6 @@ The Brief uses a single print column. The Classic protects compact department in
 ## Ideas & Reflections
 
 An optional Second Brain desk contributes factual counts. Selected excerpts require explicit inclusion and remain private in shareable previews. See [Second Brain](SECOND_BRAIN.md).
+## Life in Chapters
+
+The optional Life & Milestones department uses existing Life records, and requires explicit selection for private excerpts. Pre-existing publication snapshots retain their original content. See [Life in Chapters](LIFE_IN_CHAPTERS.md).

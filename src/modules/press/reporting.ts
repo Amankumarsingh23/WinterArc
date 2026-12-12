@@ -1,4 +1,5 @@
-﻿import { comparisonHeading } from './repository'
+﻿import { occurrenceWithin } from '../life/repository'
+import { comparisonHeading } from './repository'
 import type { Key, Row, WinterDB } from '../../core/database'
 import { localDay } from '../../core/date-label'
 import {
@@ -81,6 +82,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   editorial: 'The Monthly Editorial',
   letters: 'Letters to Tomorrow',
   ideas: 'Ideas & Reflections',
+  life: 'Life & Milestones',
   historical: 'A Year Ago',
   back: 'The Back Page',
 }
@@ -556,9 +558,26 @@ async function ideas({db,range,zone}:Context) {
   ], [], label(entries.length,'entry','entries') + ' recorded in Second Brain.')
 }
 
+async function life({db,range}:Context) {
+  const [opening,closing]=await Promise.all([
+    db.rows('lifeEntries').where('beginDay').between(range.from,range.to,true,true).toArray(),
+    db.rows('lifeEntries').where('endDay').between(range.from,range.to,true,true).toArray(),
+  ])
+  const selected = range.arcId ? opening.filter(row=>row.refs.some(ref=>ref.table==='arcs'&&ref.id===range.arcId)) : opening
+  const starts=selected.filter(row=>occurrenceWithin(row.start,range.from,range.to))
+  const milestones=starts.filter(row=>row.kind==='Milestone')
+  const chapters=starts.filter(row=>row.kind==='Chapter')
+  const endings=closing.filter(row=>row.kind==='Chapter'&&!row.ongoing&&occurrenceWithin(row.end,range.from,range.to)&&(!range.arcId||row.refs.some(ref=>ref.table==='arcs'&&ref.id===range.arcId)))
+  return ready(!!(milestones.length||chapters.length||endings.length),[
+    m('life-milestones','Life milestones recorded',milestones.length),
+    m('life-chapters-start','Life chapters begun',chapters.length),
+    m('life-chapters-end','Life chapters completed',endings.length),
+  ],[],label(milestones.length,'dated milestone')+' in the reporting period.')
+}
+
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life }
 
 export async function collect(
   db: WinterDB,
@@ -770,6 +789,12 @@ export async function privateChoices(
     range = { ...range, to: through }
   if (kind !== 'photo' && range.from > range.to) return []
   const start = page * 20
+  if (kind === 'lifeExcerpt') {
+    const rows = await db.rows('lifeEntries').where('beginDay').between(range.from,range.to,true,true)
+      .filter(row=>row.kind!=='Chapter'&&row.kind!=='Place'&&occurrenceWithin(row.start,range.from,range.to)&&(!range.arcId||row.refs.some(ref=>ref.table==='arcs'&&ref.id===range.arcId)))
+      .offset(start).limit(21).toArray()
+    return rows.map(row=>ref('lifeExcerpt',row.id,row.title,{sensitive:true,date:row.start?.length===10?row.start:undefined}))
+  }
   if (kind === 'brainExcerpt') {
     const rows = (await instantRows(db,'brainEntries','created',range,zone))
       .filter(row => belongs(row,range) && !row.archived).slice(start,start+21)
@@ -934,6 +959,11 @@ export async function explicitExcerpt(
   db: WinterDB,
   source: Source,
 ): Promise<Source> {
+  if (source.kind === 'lifeExcerpt') {
+    const row=await db.rows('lifeEntries').get(source.id)
+    if(!row||row.kind==='Place'||row.kind==='Chapter')throw Error('This entry is unavailable.')
+    return {...source,detail:row.body.slice(0,500),sensitive:true}
+  }
   if (source.kind === 'brainExcerpt') {
     const row=await db.rows('brainEntries').get(source.id)
     if (!row || row.archived) throw Error('The entry is unavailable.')
@@ -971,6 +1001,7 @@ export async function explicitExcerpt(
 export function sourceHref(source: Source) {
   const paths: Partial<Record<Source['kind'], string>> = {
     book: '/atlas/library/book/',
+    lifeExcerpt: '/atlas/chapters/entry/',
     brainExcerpt: '/atlas/second-brain/note/',
     film: '/atlas/cinema/title/',
     video: '/atlas/cinema/title/',

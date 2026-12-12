@@ -68,7 +68,7 @@ export function sectionsFor(format: Edition['format']) {
           'back',
         ].includes(id),
       )
-    : departmentIds.filter(id => id !== 'ideas')
+    : departmentIds.filter(id => id !== 'ideas' && id !== 'life')
 }
 export function currentMonth(zone: string) {
   return localDay(zone).slice(0, 7)

@@ -94,3 +94,6 @@ YouTube Video extends the canonical Cinema catalogue with optional video categor
 ## Second Brain ownership
 
 Brain entries contain notes, ideas, quotations, decisions and lessons. Collections store metadata and an ordered list of member references. See [Second Brain](SECOND_BRAIN.md).
+## Life in Chapters
+
+IndexedDB v13 adds `lifeEntries`, with indexes for kind and manual order, chapter membership, and derived date bounds. The record keeps the original date precision. Memory Lane exhibitions can optionally reference Cabinet objects by ID. See [Life in Chapters](LIFE_IN_CHAPTERS.md).

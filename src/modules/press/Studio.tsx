@@ -43,6 +43,7 @@ import { PhotoThumb } from './images'
 const departments: Record<string, Report['id']> = {
   journal: 'editorial',
   brainExcerpt: 'ideas',
+  lifeExcerpt: 'life',
   commonplace: 'literary',
   openedLetter: 'letters',
   photo: 'photographs',
@@ -97,6 +98,7 @@ function PrivatePicker({
                 {
                   journal: 'Journal excerpts',
                   brainExcerpt: 'Second Brain entries',
+                  lifeExcerpt: 'Life stories, milestones and objects',
                   commonplace: 'Commonplace notes',
                   openedLetter: 'Opened correspondence',
                   photo: 'All photographs',

@@ -47,6 +47,33 @@ function Editor({
   const [selected, setSelected] = useState(row?.photos ?? [])
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(24)
+  const [objectQuery, setObjectQuery] = useState('')
+  const [objectIds, setObjects] = useState(row?.objectIds ?? [])
+  const objects = useLiveQuery(
+    async () => {
+      if (kind !== 'exhibition') return []
+      const prior = (await db.rows('lifeEntries').bulkGet(objectIds)).filter(
+        (item) => item !== undefined,
+      )
+      const term = objectQuery.trim().toLowerCase()
+      const found = term
+        ? await db
+            .rows('lifeEntries')
+            .where('kind')
+            .equals('Object')
+            .filter(
+              (item) =>
+                item.title.toLowerCase().includes(term) &&
+                !objectIds.includes(item.id),
+            )
+            .limit(12)
+            .toArray()
+        : []
+      return [...prior, ...found]
+    },
+    [db, kind, objectIds, objectQuery],
+    [],
+  )
   const [cover, setCover] = useState(row?.cover ?? '')
   const photos = useLiveQuery(
     () => gallery(db, { query }, limit + 1),
@@ -93,6 +120,7 @@ function Editor({
             location: value(data, 'location') || undefined,
             arcId: value(data, 'arc') || undefined,
             albumId: value(data, 'album') || undefined,
+            objectIds: kind === 'exhibition' ? objectIds : undefined,
             start: value(data, 'start') || undefined,
             end: value(data, 'end') || undefined,
             tags: tags(value(data, 'tags')),
@@ -176,6 +204,34 @@ function Editor({
         <input type="checkbox" name="hidden" defaultChecked={row?.hidden} />
         Exclude from resurfacing
       </label>
+      {kind === 'exhibition' && (
+        <fieldset>
+          <legend>Cabinet objects</legend>
+          <label>
+            Find an object
+            <input
+              value={objectQuery}
+              onChange={(e) => setObjectQuery(e.target.value)}
+            />
+          </label>
+          {objects.map((item) => (
+            <label key={item.id}>
+              <input
+                type="checkbox"
+                checked={objectIds.includes(item.id)}
+                onChange={(e) =>
+                  setObjects(
+                    e.target.checked
+                      ? [...objectIds, item.id]
+                      : objectIds.filter((id) => id !== item.id),
+                  )
+                }
+              />
+              {item.title}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <h3>Select photographs</h3>
       <label>
         Find photographs
@@ -451,6 +507,11 @@ function Detail(props: MemoryContext) {
       ).filter((photo): photo is Photo => Boolean(photo)),
     }
   }, [db, id, limit])
+  const items = useLiveQuery(
+    () => db.rows('lifeEntries').bulkGet(data?.row?.objectIds ?? []),
+    [db, data?.row?.objectIds],
+    [],
+  )
   const album = data?.row?.kind === 'album'
   useEffect(() => {
     if (!album) return
@@ -503,6 +564,26 @@ function Detail(props: MemoryContext) {
       )}
       {row.location && <p className="ml-private">{row.location}</p>}
       {row.intro && <p className="ml-prose ml-private">{row.intro}</p>}
+      {!!items.length && !privateText && (
+        <section className="ml-private">
+          <h2>Cabinet objects</h2>
+          <ul>
+            {items.map((item, i) => (
+              <li key={item?.id ?? i}>
+                {item ? (
+                  <Link
+                    to={'/atlas/chapters/entry/' + encodeURIComponent(item.id)}
+                  >
+                    {item.title}
+                  </Link>
+                ) : (
+                  'Object unavailable'
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {row.narrative && <p className="ml-prose ml-private">{row.narrative}</p>}
       {row.kind === 'album' ? (
         <Grid db={db} rows={photos} />

@@ -98,3 +98,6 @@ Dexie v11 is additive. ZIP v10 is the full-workspace format, with the previous J
 ## Phase 3A additive migration
 
 IndexedDB v12 creates the two new stores and leaves existing rows in place. ZIP v11 includes the new data and the previous readers remain supported. See [Second Brain](SECOND_BRAIN.md).
+## Life in Chapters
+
+Phase 3B adds one store in IndexedDB v13. Complete workspace backups use ZIP v12, with earlier formats still importable. Recovery uses a schema-compatible build and an isolated restore. See [Life in Chapters](LIFE_IN_CHAPTERS.md).

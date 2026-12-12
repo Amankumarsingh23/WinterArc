@@ -72,3 +72,6 @@ Cinema contacts YouTube when the user requests details for a pasted link. Saved 
 ## Second Brain and ZIP v11
 
 Portable note files contain private writing. Workspace exports include the new canonical records. Published shareable issues omit Second Brain excerpts. See [Second Brain](SECOND_BRAIN.md).
+## Life in Chapters
+
+ZIP v12 includes Life in Chapters and existing attachments. The private autobiography print flow requires explicit inclusion of reflections and photographs. The Aman Times uses dated activity and explicitly selected excerpts. See [Life in Chapters](LIFE_IN_CHAPTERS.md).

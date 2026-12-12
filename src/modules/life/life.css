@@ -1,0 +1,301 @@
+.life {
+  --paper: #f0e7d6;
+  --walnut: #514132;
+  --gold: #a28b69;
+  --wine: #854d43;
+  background: #e5d6bc;
+  color: #3b3027;
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+}
+.life a {
+  color: #683b33;
+  text-underline-offset: 0.2em;
+}
+.life button,
+.life input,
+.life textarea,
+.life select {
+  font: inherit;
+}
+.life button {
+  background: var(--paper);
+  border: 1px solid #8d7557;
+  color: #3b3027;
+  padding: 0.46rem 0.7rem;
+  cursor: pointer;
+}
+.life button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.life :focus-visible {
+  outline: 3px solid #6b734f;
+  outline-offset: 3px;
+}
+.life-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1rem;
+  background: var(--walnut);
+  color: #fff4dd;
+  padding: 0.9rem max(1rem, calc((100% - 70rem) / 2));
+}
+.life-nav a {
+  color: #fff4dd;
+}
+.life-nav nav {
+  display: flex;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.life-nav [aria-current] {
+  text-decoration-thickness: 2px;
+  color: #fce08f;
+}
+.life-main {
+  width: min(100% - 2rem, 70rem);
+  margin: auto;
+  padding: 2rem 0 4rem;
+}
+.life h1,
+.life h2,
+.life h3 {
+  font:
+    400 2rem/1.08 Fraunces,
+    Georgia,
+    serif;
+  margin: 0.35rem 0 0.65rem;
+}
+.life h1 {
+  font-size: clamp(2.7rem, 7vw, 5.5rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.life h3 {
+  font-size: 1.35rem;
+}
+.life-cover {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--gold);
+  border-left: 7px double var(--wine);
+  padding: clamp(1rem, 4vw, 3.5rem);
+  margin-bottom: 1.5rem;
+}
+.life-cover h1 {
+  font-size: clamp(2rem, 4.2vw, 4rem);
+}
+.life-cover.chronicle {
+  display: block;
+}
+.life-cover svg {
+  width: 100%;
+  max-height: 17rem;
+}
+.life-kicker {
+  color: #764237;
+  font-size: 0.75rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.life-shelf,
+.life-list {
+  padding: 0;
+  list-style: none;
+}
+.life-list li {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #ad987a;
+  overflow-wrap: anywhere;
+}
+.life-list small,
+.life-shelf small {
+  display: block;
+  margin-top: 0.35rem;
+}
+.life-shelf,
+.life-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.life-shelf li,
+.life-grid > section,
+.life-paper,
+.life-detail {
+  border: 1px solid #b49d7d;
+  background: var(--paper);
+  padding: 1rem;
+}
+.life-shelf li {
+  border-left: 4px solid var(--wine);
+  min-height: 8rem;
+}
+.life-shelf li > a {
+  font:
+    1.55rem Fraunces,
+    Georgia,
+    serif;
+}
+.life-paper,
+.life-detail,
+.life-main > section {
+  margin: 1rem 0;
+}
+.life-actions {
+  display: flex;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.life-main label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.25rem 0;
+}
+.life-main label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.life-main input:not([type='checkbox']),
+.life-main select,
+.life-main textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: #3b3027;
+  background: #fff8e8;
+  border: 1px solid var(--gold);
+  padding: 0.5rem;
+}
+.life .pw-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 60rem;
+  margin: 1rem 0;
+}
+.life fieldset {
+  border: 1px solid var(--gold);
+  margin: 0.7rem 0;
+}
+.life-photo {
+  margin: 0 0 1rem;
+  break-inside: avoid;
+}
+.life-photo img {
+  width: 100%;
+  max-height: 28rem;
+  object-fit: contain;
+}
+.life-photo figcaption {
+  font-size: 0.85rem;
+}
+.life .brain-prose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.life .brain-prose pre {
+  white-space: pre-wrap;
+}
+.life dl div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-bottom: 1px solid var(--gold);
+  padding: 0.35rem 0;
+}
+.life dd {
+  margin: 0;
+}
+.life-book,
+.life-postcard {
+  background: var(--paper);
+  max-width: 49rem;
+  margin: auto;
+  padding: 1.5rem;
+}
+.life-title-page {
+  border-block: 3px double var(--gold);
+  padding: 2rem 0;
+}
+.life-book-chapter {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--gold);
+  margin: 1.5rem 0;
+}
+.life-postcard {
+  border: 4px double var(--wine);
+}
+@media (max-width: 620px) {
+  .life-cover {
+    grid-template-columns: 1fr;
+  }
+  .life-cover svg {
+    max-height: 10rem;
+  }
+  .life-main {
+    padding-top: 1rem;
+  }
+  .life-nav nav {
+    gap: 0.45rem 0.65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life * {
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
+  }
+}
+@media print {
+  .life-no-print {
+    display: none !important;
+  }
+  .life,
+  .life-book,
+  .life-postcard {
+    background: white;
+  }
+  .life-main,
+  .life-book {
+    padding: 0;
+    margin: 0;
+    width: auto;
+    max-width: none;
+  }
+  .life-book-chapter {
+    break-before: page;
+  }
+  .life h1 {
+    font-size: 38pt;
+  }
+  .life h2,
+  .life h3 {
+    break-after: avoid;
+  }
+  .life .life-paper {
+    border: 0;
+    padding: 0;
+  }
+  .life-photo img {
+    max-height: 75mm;
+    width: auto;
+    max-width: 100%;
+  }
+  .life-book .life-photo-unavailable {
+    display: none;
+  }
+  .life-photo {
+    break-inside: avoid;
+  }
+  .life p {
+    orphans: 3;
+    widows: 3;
+  }
+}
