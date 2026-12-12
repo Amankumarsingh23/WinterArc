@@ -89,3 +89,8 @@ Dexie v11 adds press editions and a derived issue-card index. Issues retain repo
 ## YouTube catalogue titles
 
 YouTube Video extends the canonical Cinema catalogue with optional video category, manual position and duration, release date, takeaways, concept IDs and expedition IDs. The existing screening records remain canonical for viewing history. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).
+
+
+## Second Brain ownership
+
+Brain entries contain notes, ideas, quotations, decisions and lessons. Collections store metadata and an ordered list of member references. See [Second Brain](SECOND_BRAIN.md).

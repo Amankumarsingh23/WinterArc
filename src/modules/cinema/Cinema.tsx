@@ -733,6 +733,7 @@ function Detail(props: CinemaProps) {
             {title.type} {title.year}
           </span>
           <h1>{title.title}</h1>
+          <Link to={'/atlas/second-brain/capture?source=media&id=' + encodeURIComponent(title.id)}>Capture a connected note</Link>
           <p>
             {[
               title.genre,

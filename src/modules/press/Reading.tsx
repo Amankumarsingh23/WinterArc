@@ -25,6 +25,7 @@ import { CatalogueArtwork, Image } from './images'
 import { PressArt } from './Press'
 const sectionFor: Partial<Record<Source['kind'], Report['id']>> = {
   journal: 'editorial',
+  brainExcerpt: 'ideas',
   commonplace: 'literary',
   openedLetter: 'letters',
   interview: 'letters',
@@ -176,6 +177,7 @@ const overviewKeys = new Set([
   'photos',
 ])
 const deskKeys: Partial<Record<Report['id'], string[]>> = {
+  ideas: ['brain-notes', 'brain-ideas', 'brain-decisions'],
   literary: ['reading-time', 'chapters'],
   cinema: ['screenings', 'rewatches', 'watch-time'],
   coding: ['attempts', 'legacy', 'contests'],

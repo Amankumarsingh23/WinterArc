@@ -13,6 +13,7 @@ export const departmentIds = [
   'photographs',
   'arcs',
   'editorial',
+  'ideas',
   'letters',
   'historical',
   'back',
@@ -36,6 +37,7 @@ export const sourceKinds = [
   'arc',
   'milestone',
   'journal',
+  'brainExcerpt',
   'commonplace',
   'openedLetter',
   'prediction',
@@ -109,7 +111,7 @@ export const editionSchema = z
       .max(50),
     sections: z
       .array(z.enum(departmentIds))
-      .max(12)
+      .max(departmentIds.length)
       .refine((rows) => new Set(rows).size === rows.length),
     hiddenFigures: z.array(id),
     edits: z.partialRecord(z.enum(departmentIds), text),
@@ -117,8 +119,8 @@ export const editionSchema = z
     excerpts: z.array(sourceSchema).max(100),
     photoOrder: z.array(id).max(60),
     charts: z.boolean(),
-    reports: z.array(reportSchema).max(12),
-    snapshot: z.array(reportSchema).max(12).optional(),
+    reports: z.array(reportSchema).max(departmentIds.length),
+    snapshot: z.array(reportSchema).max(departmentIds.length).optional(),
     state: z.enum(['Draft', 'Published', 'Archived']),
     published: z.iso.datetime().optional(),
     corrected: z.iso.datetime().optional(),

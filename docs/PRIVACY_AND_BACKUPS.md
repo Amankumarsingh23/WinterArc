@@ -67,3 +67,8 @@ Workspace ZIP v10 includes private issues and excerpts. Newspaper print preview 
 ## YouTube link retrieval
 
 Cinema contacts YouTube when the user requests details for a pasted link. Saved artwork is local, and private takeaways stay out of shareable newspaper previews. ZIP v10 backups containing YouTube titles require a compatible build when restored. See [Cinema Smart Link Import](CINEMA_SMART_IMPORT.md).
+
+
+## Second Brain and ZIP v11
+
+Portable note files contain private writing. Workspace exports include the new canonical records. Published shareable issues omit Second Brain excerpts. See [Second Brain](SECOND_BRAIN.md).

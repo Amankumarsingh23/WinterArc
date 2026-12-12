@@ -51,3 +51,8 @@ The Cinema Gazette now reports videos with recorded screenings in the issue peri
 ## Release 4 edition layout
 
 The Brief uses a single print column. The Classic protects compact department introductions and metric labels. The Collector retains detailed figures and uses a denser contact sheet for large photo selections. An issue stores the local activity cutoff used for its facts. The comparison heading reflects the actual comparison dates. See [Atlas Release 4](RELEASE_4.md).
+
+
+## Ideas & Reflections
+
+An optional Second Brain desk contributes factual counts. Selected excerpts require explicit inclusion and remain private in shareable previews. See [Second Brain](SECOND_BRAIN.md).

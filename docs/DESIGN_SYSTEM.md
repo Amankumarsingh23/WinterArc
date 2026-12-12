@@ -179,3 +179,8 @@ Arc Hall uses an original landscape and banner illustration whose accent follows
 ## The Aman Times
 
 Broadsheet uses a centred masthead and column rules. Illustrated uses a wider masthead and image plates. Fraunces, DM Sans, ivory paper, ink and burgundy tie the print and reading views to The Atlas Press. See [The Atlas Press](ATLAS_PRESS.md).
+
+
+## The Study
+
+The illustrated Study uses walnut, paper, olive, ink and ochre. The compact Index uses the same controls and type without the illustration. See [Second Brain](SECOND_BRAIN.md).

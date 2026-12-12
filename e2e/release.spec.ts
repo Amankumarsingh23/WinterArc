@@ -54,6 +54,7 @@ function database(page: Page, seed = false) {
         'practiceContests',
       )
     if (db.version >= 110) stores.push('pressEditions')
+    if (db.version >= 120) stores.push('brainEntries', 'brainCollections')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -499,9 +500,11 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 70 ? [1, 1] : []),
       ...(baselineVersion >= 80 ? [1, 1, 1, 1] : []),
       ...(baselineVersion >= 90 ? [1, 1, 1] : []),
+      ...(baselineVersion >= 100 ? [0, 0, 0, 0, 0] : []),
+      ...(baselineVersion >= 110 ? [0] : []),
     ])
     const upgraded = {
-      version: 110,
+      version: 120,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -511,6 +514,8 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 80 ? [[], [], [], []] : []),
         ...(baselineVersion < 90 ? [[], [], []] : []),
         ...(baselineVersion < 100 ? [[], [], [], [], []] : []),
+        ...(baselineVersion < 110 ? [[]] : []),
+        [],
         [],
       ],
     }
@@ -627,13 +632,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v10.zip')
+    const latestBackup = info.outputPath('fictional-v11.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(10)
+    ).toBe(11)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

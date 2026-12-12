@@ -80,6 +80,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   arcs: 'The Arc Report',
   editorial: 'The Monthly Editorial',
   letters: 'Letters to Tomorrow',
+  ideas: 'Ideas & Reflections',
   historical: 'A Year Ago',
   back: 'The Back Page',
 }
@@ -545,9 +546,19 @@ async function letters({ db, range, zone }: Context) {
       ' opened.',
   )
 }
+async function ideas({db,range,zone}:Context) {
+  const rows = await instantRows(db, 'brainEntries', 'created', range, zone)
+  const entries = rows.filter(row => belongs(row,range))
+  return ready(entries.length > 0, [
+    m('brain-notes','Notes and fragments captured',entries.filter(row => !['Idea','Decision'].includes(row.kind)).length),
+    m('brain-ideas','Ideas captured',entries.filter(row => row.kind === 'Idea').length),
+    m('brain-decisions','Decisions recorded',entries.filter(row => row.kind === 'Decision').length),
+  ], [], label(entries.length,'entry','entries') + ' recorded in Second Brain.')
+}
+
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas }
 
 export async function collect(
   db: WinterDB,
@@ -759,6 +770,13 @@ export async function privateChoices(
     range = { ...range, to: through }
   if (kind !== 'photo' && range.from > range.to) return []
   const start = page * 20
+  if (kind === 'brainExcerpt') {
+    const rows = (await instantRows(db,'brainEntries','created',range,zone))
+      .filter(row => belongs(row,range) && !row.archived).slice(start,start+21)
+    return rows.map(row => ref('brainExcerpt',row.id,row.title || row.kind,{
+      sensitive:true, date:localDay(zone,new Date(row.created)),
+    }))
+  }
   if (kind === 'journal')
     return (
       await db
@@ -916,6 +934,11 @@ export async function explicitExcerpt(
   db: WinterDB,
   source: Source,
 ): Promise<Source> {
+  if (source.kind === 'brainExcerpt') {
+    const row=await db.rows('brainEntries').get(source.id)
+    if (!row || row.archived) throw Error('The entry is unavailable.')
+    return {...source, detail:row.body.slice(0,500), sensitive:true}
+  }
   if (source.kind === 'openedLetter') {
     const details = await db.transaction(
       'r',
@@ -948,6 +971,7 @@ export async function explicitExcerpt(
 export function sourceHref(source: Source) {
   const paths: Partial<Record<Source['kind'], string>> = {
     book: '/atlas/library/book/',
+    brainExcerpt: '/atlas/second-brain/note/',
     film: '/atlas/cinema/title/',
     video: '/atlas/cinema/title/',
     videoTakeaway: '/atlas/cinema/title/',

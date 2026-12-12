@@ -300,6 +300,7 @@ export function ConceptView({ db, today }: Context) {
     return (
       <>
         <h1>{row.name}</h1>
+          <Link to={'/atlas/second-brain/capture?source=skills&id=' + encodeURIComponent(row.id)}>Capture a connected note</Link>
         <p>
           {stage(row)} · Self-assessed
           {row.confidence ? ' · ' + row.confidence : ''}

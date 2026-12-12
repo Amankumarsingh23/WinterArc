@@ -863,6 +863,7 @@ function Details({
         <div>
           <Link to={root + '/shelf'}>Bookshelf</Link>
           <h1>{book.title}</h1>
+          <Link to={'/atlas/second-brain/capture?source=books&id=' + encodeURIComponent(book.id)}>Capture a connected note</Link>
           <p>
             {[book.author, book.edition, book.category, book.genre]
               .filter(Boolean)

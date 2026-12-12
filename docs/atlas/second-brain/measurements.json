@@ -1,0 +1,32 @@
+[
+  {
+    "count": 100,
+    "atlas": 442,
+    "startup": 90,
+    "search": 125,
+    "editing": 81,
+    "autosave": 957,
+    "relationship": 87,
+    "bytes": 3581
+  },
+  {
+    "count": 1000,
+    "atlas": 420,
+    "startup": 266,
+    "search": 146,
+    "editing": 77,
+    "autosave": 936,
+    "relationship": 91,
+    "bytes": 25021
+  },
+  {
+    "count": 5000,
+    "atlas": 410,
+    "startup": 892,
+    "search": 140,
+    "editing": 76,
+    "autosave": 943,
+    "relationship": 87,
+    "bytes": 118613
+  }
+]

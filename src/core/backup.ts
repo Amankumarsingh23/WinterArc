@@ -18,6 +18,8 @@ export const backupSchema = z.object({
     media: z.array(schemas.media),
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
+    brainEntries: z.array(schemas.brainEntries).default([]),
+    brainCollections: z.array(schemas.brainCollections).default([]),
     pressEditions: z.array(schemas.pressEditions).default([]),
     problems: z.array(schemas.problems).default([]),
     attempts: z.array(schemas.attempts).default([]),
@@ -60,16 +62,18 @@ const zipSchema = backupSchema.extend({
     z.literal(8),
     z.literal(9),
     z.literal(10),
+    z.literal(11),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
   exported: string
   data: Data
   pictures?: Picture[]
 }
 const maxArchive = 1_000_000_000
+const maxManifest = 50_000_000
 const attachmentIds = (data: Data) => [
   ...data.memories.map((r) => pictureKey('memory', r.id)),
   ...data.letters
@@ -113,9 +117,9 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 10, exported, data, checksums }),
-  )
+  const manifest = strToU8(JSON.stringify({ version: 11, exported, data, checksums }))
+  if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
+  files['manifest.json'] = manifest
   return zipFiles(files)
 }
 
@@ -141,7 +145,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
             names.has(entry.name) ||
             total > maxArchive ||
             entry.originalSize >
-              (entry.name === 'manifest.json' ? 50_000_000 : 5_000_000)
+              (entry.name === 'manifest.json' ? maxManifest : 5_000_000)
           )
             invalid = true
           names.add(entry.name)
@@ -157,7 +161,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)

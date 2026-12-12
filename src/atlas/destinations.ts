@@ -101,6 +101,14 @@ export const destinations = [
     tone: 'gold',
   },
   {
+    id: 'brain',
+    title: 'Second Brain',
+    description: 'Notes, ideas, decisions and a personal commonplace',
+    href: '/atlas/second-brain',
+    icon: BookOpen,
+    tone: 'leaf',
+  },
+  {
     id: 'press',
     title: 'The Atlas Press',
     description: 'Edit, publish and print The Aman Times',

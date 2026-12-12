@@ -93,3 +93,8 @@ Release 3 remains the production baseline with IndexedDB v9 and ZIP v8. Schema v
 ## Phase 2.5 migration
 
 Dexie v11 is additive. ZIP v10 is the full-workspace format, with the previous JSON and ZIP readers retained. The rehearsal starts from deployed Release 3 v9 and restores into a fresh upgraded profile. See [The Atlas Press](ATLAS_PRESS.md).
+
+
+## Phase 3A additive migration
+
+IndexedDB v12 creates the two new stores and leaves existing rows in place. ZIP v11 includes the new data and the previous readers remain supported. See [Second Brain](SECOND_BRAIN.md).

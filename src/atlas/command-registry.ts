@@ -139,6 +139,12 @@ export function commandResults(
     { id: 'arc-journal', title: 'Write journal entry', keywords: 'quick capture arc journal lifetime', href: '/atlas/arcs/journal/journal/new', icon: Plus },
   ]
   const workshopActions: AtlasCommand[] = settings.hidden.includes('dsa') ? [] : [
+    { id: 'brain-capture', title: 'Capture a thought', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/capture', icon: Plus },
+    { id: 'brain-find', title: 'Find a note', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/archive', icon: Search },
+    { id: 'brain-quote', title: 'Add a quotation', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/capture?kind=quotation', icon: Plus },
+    { id: 'brain-idea', title: 'Capture an idea', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/capture?kind=idea', icon: Plus },
+    { id: 'brain-decision', title: 'Record a decision', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/capture?kind=decision', icon: Plus },
+    { id: 'brain-wisdom', title: 'Open Book of Wisdom', keywords: 'second brain quick capture knowledge', href: '/atlas/second-brain/wisdom', icon: Search },
     { id: 'press-create', title: 'Create a monthly newspaper', keywords: 'atlas press aman times edition', href: '/atlas/press/new', icon: Plus },
     { id: 'press-continue', title: 'Continue newspaper draft', keywords: 'atlas press editorial studio', href: '/atlas/press/continue', icon: Search },
     { id: 'press-archive', title: 'Browse the publication archive', keywords: 'atlas press aman times editions', href: '/atlas/press/archive', icon: Search },

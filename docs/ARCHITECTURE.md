@@ -217,3 +217,8 @@ Lint, type checking, 42 unit and integration tests, the production build, and al
 ## The Atlas Press
 
 The Press route lazily loads the studio and reader. Read-only reporting providers reuse canonical module semantics, while a canonical issue store and derived archive cards support local publication. See [The Atlas Press](ATLAS_PRESS.md).
+
+
+## Phase 3A Second Brain
+
+The lazy-loaded Study owns local intellectual records and typed relationships. Existing world archives remain canonical. See [Second Brain](SECOND_BRAIN.md).
