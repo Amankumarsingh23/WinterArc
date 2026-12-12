@@ -1,3 +1,4 @@
+import { saveArc, viewArc } from '../arcs/repository'
 import { useEffect, useState } from 'react'
 import { Archive, Download, Plus, ShieldCheck, Upload } from 'lucide-react'
 import {
@@ -100,7 +101,7 @@ export function Settings({
     await saved('Settings saved')
   }
   async function chooseArc(next: Row<'arcs'>) {
-    await db.rows('settings').put({ ...prefs, active: next.id })
+    await viewArc(db, next.id)
     await saved('Viewing ' + next.name)
   }
   return (
@@ -173,9 +174,10 @@ export function Settings({
             disabled={busy}
             onClick={() =>
               void run(async () => {
-                await db.rows('arcs').put({
+                await saveArc(db, {
                   ...arc,
                   archived: true,
+                  state: 'Archived',
                   end: arc.end ?? (today >= arc.start ? today : arc.start),
                 })
                 await saved('Arc archived')

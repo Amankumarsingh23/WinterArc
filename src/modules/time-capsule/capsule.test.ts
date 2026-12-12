@@ -1,4 +1,4 @@
-﻿import 'fake-indexeddb/auto'
+import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { expect, test } from 'vitest'
 import { makeBackup, readBackup, restore } from '../../core/backup'
@@ -154,7 +154,7 @@ test('upgrades legacy letters without changing originals and restores metadata, 
     )
     expect(await demo.envelopes.count()).toBe(0)
     const backup = await readBackup(await makeBackup(db, written))
-    expect(backup.version).toBe(8)
+    expect(backup.version).toBe(9)
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(await db.snapshot())
     expect(await demo.envelopes.toArray()).toEqual(await db.envelopes.toArray())

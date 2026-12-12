@@ -1,3 +1,4 @@
+import { saveArc } from '../arcs/repository'
 import { saveBook, saveChapter } from '../library/repository'
 import { removeScreening, removeTitle, restoreTitle, saveTitle } from '../cinema/repository'
 import { lazy, Suspense, useEffect, useState } from 'react'
@@ -284,23 +285,10 @@ export default function WinterArc() {
     const common = { ...stampRow(row?.id, row?.created), arcId: arc.id }
     if (key === 'arcs') {
       const next = schemas.arcs.parse({
-        ...input,
-        ...common,
+        ...row, ...input, ...common,
         archived: row && 'archived' in row ? row.archived : false,
       })
-      await db.transaction('rw', db.tables, async () => {
-        if (editor.newArc && !arc.archived) {
-          const old = await db.rows('arcs').get(arc.id)
-          if (old && !old.archived)
-            await db.rows('arcs').put({
-              ...old,
-              archived: true,
-              end: old.end ?? (today >= old.start ? today : old.start),
-            })
-        }
-        await db.rows('arcs').put(next)
-        await db.rows('settings').put({ ...prefs, active: next.id })
-      })
+      await saveArc(db, next, true, editor.newArc ? { id: arc.id, today } : undefined)
     }
     if (key === 'books') {
       const previous = row as Row<'books'> | undefined

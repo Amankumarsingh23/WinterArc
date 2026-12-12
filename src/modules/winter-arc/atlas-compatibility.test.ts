@@ -17,6 +17,11 @@ const jpeg = new Blob([Uint8Array.of(255, 216, 255, 217)], {
   type: 'image/jpeg',
 })
 const rows: Data = {
+  problems: [],
+  attempts: [],
+  patterns: [],
+  practiceRoadmaps: [],
+  practiceContests: [],
   capsuleBoxes: [],
   predictions: [],
   interviews: [],
@@ -205,9 +210,9 @@ test('opens every deployed v3 store in place and round-trips the whole workspace
 
     expect(await db.snapshot()).toEqual(expected)
     expect(db.name).toBe('WinterArc')
-    expect(db.verno).toBe(9)
+    expect(db.verno).toBe(10)
     expect(db.tables.map((table) => table.name).sort()).toEqual(
-      [...Object.keys(deployedV3), 'readingGoals', 'commonplace', 'cinemaAwards', 'photoCollections', 'vitalityEntries', 'vitalityLibrary', 'expeditions', 'skillEvidence', 'revisions', 'skillReviews', 'envelopes', 'capsuleBoxes', 'predictions', 'interviews'].sort(),
+      [...Object.keys(deployedV3), 'readingGoals', 'commonplace', 'cinemaAwards', 'photoCollections', 'vitalityEntries', 'vitalityLibrary', 'expeditions', 'skillEvidence', 'revisions', 'skillReviews', 'envelopes', 'capsuleBoxes', 'predictions', 'interviews', 'problems', 'attempts', 'patterns', 'practiceRoadmaps', 'practiceContests'].sort(),
     )
     expect(metrics(await db.snapshot())).toEqual(metrics(expected))
     expect(metrics(expected).activity[0]).toMatchObject({

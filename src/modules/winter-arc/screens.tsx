@@ -657,6 +657,7 @@ export function Dsa(props: ScreenProps) {
           Log practice
         </Add>
       </PageHead>
+      <p><Link to="/atlas/dsa">Open lifetime Algorithm Workshop</Link></p>
       <Facts
         items={[
           ['Solved today', dash(points.at(-1)?.solved)],
@@ -1212,6 +1213,9 @@ export function Timeline(props: ScreenProps) {
           </button>
         )}
       </section>
+      {category === 'All' && data.attempts.length > 0 && (
+        <section className="panel dashboard-panel"><h2>Workshop attempts</h2><ul>{data.attempts.filter(row => (!day || row.date >= day) && (!(end || day) || row.date <= (end || day))).sort(newestFirst).slice(0, 12).map(row => <li key={row.id}><Link to={'/atlas/dsa/attempt/' + encodeURIComponent(row.id)}>{formatDay(row.date)} ? Practice attempt</Link></li>)}</ul></section>
+      )}
       {category === 'All' && openedLetters.length > 0 && (
         <section className="panel dashboard-panel">
           <h2>Opened correspondence</h2>

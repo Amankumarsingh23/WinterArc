@@ -188,3 +188,27 @@ The populated interaction benchmarks used the same mobile viewport and 4x CPU th
 ### Phase 2E verification
 
 Lint, type checking, the production build and 40 unit and integration tests passed. Fictional Chromium rehearsals upgraded the deployed Release 2 schema v5 and Skill Universe schema v8 to v9. They verified blocked-upgrade guidance, service worker changes, exact rows and attachment hashes across restarts, and recovery from the pre-upgrade archives and ZIP v8 in isolated profiles. The standalone module tests covered local draft persistence, explicit opening, Open When, private print options, references, interview comparison, and offline access. The collection and large backup tests were rerun with explicit waits for the save and onboarding confirmations.
+
+## Phase 2F development checkpoint
+
+Arc Hall and Algorithm Workshop use independently lazy lifetime routes. Arc Hall reads bounded recent records. The default lens uses explicit arc associations within the arc dates. The date-range lens can include records from other arcs and outside all arcs. Lifetime statistics count underlying records once.
+
+The Workshop home and history use indexed, bounded pages. Search checks catalogue names, platform identifiers and tags. Analytics loads separately, finds each problem's first accepted attempt before filtering by range, and preserves aggregate legacy counts in a separate measure.
+
+### Local startup measurements
+
+Five fresh 390 px Chromium contexts per route ran at 4x CPU slowdown with service workers blocked so the HTTP asset requests were comparable. The medians were 810 ms for Arc Hall and 865 ms for Algorithm Workshop. Initial gzip-compressed JavaScript totals were 158,710 bytes and 155,436 bytes respectively. Atlas Home requested 496 additional gzip-compressed bytes. Its medians were 914 ms on Release 3 and 676 ms on the candidate, with run ranges of 737-1,603 ms and 635-1,557 ms. Timing varied and these observations do not establish a speedup. Physical-device performance remains unmeasured.
+
+The populated Workshop benchmark used a single Chromium worker, the same mobile viewport and 4x CPU throttling. Each row is one observation with fictional practice, overlapping historical arcs, and journal records. Timings include browser input and visibility checks.
+
+| Problems | Attempts | Home reload | Search | Platform filter | Save attempt | Analytics |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 300 | 967 ms | 593 ms | 150 ms | 417 ms | 673 ms |
+| 1,000 | 5,000 | 503 ms | 1,281 ms | 207 ms | 348 ms | 2,148 ms |
+| 5,000 | 20,000 | 700 ms | 1,033 ms | 1,948 ms | 286 ms | 4,816 ms |
+
+In the clean two-worker regression run, the largest fixture saved an attempt in 97 ms and opened analytics in 2,201 ms. The spread across runs reflects local scheduling and load.
+
+### Verification
+
+Lint, type checking, 42 unit and integration tests, the production build, and all 54 Chromium cases passed. The clean browser run included the pinned Release 3 v9-to-v10 rehearsal and the large attachment restoration cases. The upgrade verified older-tab guidance, service worker replacement, exact legacy rows and attachment hashes across restart, isolated recovery from ZIP v8, and restoration of the candidate ZIP v9. No new dependencies were added.

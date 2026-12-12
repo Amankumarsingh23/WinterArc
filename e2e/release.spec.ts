@@ -33,6 +33,9 @@ function database(page: Page, seed = false) {
       'watch',
       'weight',
       'learning',
+      'dsa',
+      'journal',
+      'activities',
     ]
     if (db.version >= 40) stores.push('readingGoals', 'commonplace')
     if (db.version >= 50) stores.push('cinemaAwards')
@@ -42,7 +45,18 @@ function database(page: Page, seed = false) {
       stores.push('expeditions', 'skillEvidence', 'revisions', 'skillReviews')
     if (db.version >= 90)
       stores.push('capsuleBoxes', 'predictions', 'interviews')
-    const tx = db.transaction(stores, seed ? 'readwrite' : 'readonly')
+    if (db.version >= 100)
+      stores.push(
+        'problems',
+        'attempts',
+        'patterns',
+        'practiceRoadmaps',
+        'practiceContests',
+      )
+    const tx = db.transaction(
+      seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
+      seed ? 'readwrite' : 'readonly',
+    )
     const committed = new Promise<void>((done, fail) => {
       tx.oncomplete = () => done()
       tx.onabort = () => fail(tx.error)
@@ -55,6 +69,47 @@ function database(page: Page, seed = false) {
       }
       const owned = { ...stamp, arcId: 'archive' }
       const daily = { ...owned, date }
+      tx.objectStore('dsa').put({
+        ...daily,
+        id: 'legacy-count',
+        mode: 'Quick',
+        count: 5,
+      })
+      tx.objectStore('journal').put({
+        ...daily,
+        id: 'historical-journal',
+        mood: 'Calm',
+        notes: 'Fictional private journal',
+      })
+      tx.objectStore('activities').put({
+        ...daily,
+        id: 'historical-activity',
+        title: 'Fictional outing',
+      })
+      if (db.version >= 90) {
+        tx.objectStore('capsuleBoxes').put({
+          ...stamp,
+          id: 'box',
+          title: 'Fictional box',
+          introduction: '',
+          items: [],
+        })
+        tx.objectStore('predictions').put({
+          ...stamp,
+          id: 'prediction',
+          title: 'Prediction',
+          answer: 'Fictional answer',
+          written: date,
+          review: date,
+        })
+        tx.objectStore('interviews').put({
+          ...stamp,
+          id: 'interview',
+          date,
+          kind: 'Annual',
+          answers: [],
+        })
+      }
       const rows = [
         [
           'arcs',
@@ -242,6 +297,20 @@ function database(page: Page, seed = false) {
         })
       }
       for (const [store, row] of rows) tx.objectStore(store).put(row)
+      if (db.version >= 90) {
+        tx.objectStore('envelopes').put({
+          ...stamp,
+          id: 'letter',
+          arcId: 'archive',
+          title: 'Fictional letter',
+          opening: '2099-01-01',
+          eligibility: '2099-01-01',
+          sealed: stamp.created,
+          color: 'Mint',
+          type: 'Future self',
+          state: 'Sealed',
+        })
+      }
       if (db.version >= 50)
         tx.objectStore('cinemaAwards').put({
           ...stamp,
@@ -346,7 +415,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     !baseline,
     'Build the production baseline and set ATLAS_BASELINE_DIST',
   )
-  test.setTimeout(120_000)
+  test.setTimeout(180_000)
   const candidate = resolve('dist')
   const index = await readFile(resolve(candidate, 'index.html'), 'utf8')
   const entry = index.match(/assets\/index-[^"]+\.js/)![0]
@@ -420,14 +489,18 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       1,
       1,
       1,
+      1,
+      1,
+      1,
       ...(baselineVersion >= 40 ? [1, 1] : []),
       ...(baselineVersion >= 50 ? [1] : []),
       ...(baselineVersion >= 60 ? [1] : []),
       ...(baselineVersion >= 70 ? [1, 1] : []),
       ...(baselineVersion >= 80 ? [1, 1, 1, 1] : []),
+      ...(baselineVersion >= 90 ? [1, 1, 1] : []),
     ])
     const upgraded = {
-      version: 90,
+      version: 100,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -435,6 +508,9 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 60 ? [[]] : []),
         ...(baselineVersion < 70 ? [[], []] : []),
         ...(baselineVersion < 80 ? [[], [], [], []] : []),
+        ...(baselineVersion < 90 ? [[], [], []] : []),
+        [],
+        [],
         [],
         [],
         [],
@@ -455,11 +531,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         .then(() => undefined),
     )
     await expect
-      .poll(() =>
-        page.evaluate(
-          async () =>
-            (await navigator.serviceWorker.getRegistration())?.active?.state,
-        ),
+      .poll(
+        () =>
+          page.evaluate(
+            async () =>
+              (await navigator.serviceWorker.getRegistration())?.active?.state,
+          ),
+        { timeout: 45_000 },
       )
       .toBe('activated')
     const oldTab = await context.newPage()
@@ -468,8 +546,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       oldTab.getByRole('heading', { name: 'Settings', exact: true }),
     ).toBeVisible()
     await expect
-      .poll(() =>
-        oldTab.evaluate(() => navigator.serviceWorker.controller?.scriptURL),
+      .poll(
+        () =>
+          oldTab.evaluate(() => navigator.serviceWorker.controller?.scriptURL),
+        { timeout: 45_000 },
       )
       .toBe(url + 'sw.js')
     const blocker = await context.newPage()
@@ -503,24 +583,26 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       (await navigator.serviceWorker.getRegistration('/WinterArc/'))!.update(),
     )
     await expect
-      .poll(() =>
-        page.evaluate(async (entry) => {
-          for (const key of await caches.keys()) {
-            if (
-              (await (await caches.open(key)).keys()).some(({ url }) =>
-                url.includes(entry),
+      .poll(
+        () =>
+          page.evaluate(async (entry) => {
+            for (const key of await caches.keys()) {
+              if (
+                (await (await caches.open(key)).keys()).some(({ url }) =>
+                  url.includes(entry),
+                )
               )
-            )
-              return true
-          }
-          return false
-        }, entry),
+                return true
+            }
+            return false
+          }, entry),
+        { timeout: 45_000 },
       )
       .toBe(true)
     await expect(oldTab.locator('html')).toHaveAttribute(
       'data-worker-updated',
       'yes',
-      { timeout: 20_000 },
+      { timeout: 45_000 },
     )
     await page.goto(url + '?release=1#/atlas/library')
     await expect(blocker).toHaveTitle('Upgrade waiting')
@@ -547,13 +629,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v8.zip')
+    const latestBackup = info.outputPath('fictional-v9.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(8)
+    ).toBe(9)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

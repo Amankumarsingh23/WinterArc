@@ -84,3 +84,7 @@ Keep production and the release recovery references in place during this phase. 
 Schema v9 adds the envelope projection and the Memory Box, prediction and interview stores. A versioned transaction indexes existing letter metadata without writing to the original letter or picture stores. ZIP v8 carries the canonical additions and preserves the established picture path and checksum format. JSON v1 and ZIP v2?v7 imports remain supported. Both replacement and merge restoration reconstruct the envelope projection from the resulting canonical letters.
 
 The upgrade keeps the original personal and demo database names. Close obsolete tabs or installed app windows if the upgrade notice appears. Keep the upgraded database intact during recovery. Prefer a v9-compatible forward fix. To recover from a pre-upgrade ZIP, open the matching saved build in a fresh isolated profile, restore there, and compare counts, original messages and attachments. Keep the existing release backup gate for the later consolidated production promotion.
+
+## Phase 2F development migration
+
+Release 3 remains the production baseline with IndexedDB v9 and ZIP v8. Schema v10 adds the problem, attempt, pattern, roadmap and contest stores and journal indexes without rewriting original rows. ZIP v9 exports the new canonical records. JSON v1 and ZIP v2 through ZIP v8 remain readable. Keep upgraded browser storage intact during recovery. Restore a pre-upgrade archive in a fresh isolated profile using the matching baseline and compare its counts and attachments.

@@ -580,6 +580,15 @@ export function QuickLog({
     try {
       const body = clean(form)
       const record = {
+        ...(previous && 'links' in previous
+          ? { links: previous.links }
+          : {}),
+        ...(previous && 'tags' in previous
+          ? { tags: previous.tags }
+          : {}),
+        ...(previous && 'reflection' in previous
+          ? { reflection: previous.reflection }
+          : {}),
         ...body,
         ...stampRow(previous?.id, previous?.created),
         arcId,

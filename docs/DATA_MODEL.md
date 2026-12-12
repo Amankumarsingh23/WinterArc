@@ -73,3 +73,9 @@ New stores are `expeditions`, `skillEvidence`, `revisions` and `skillReviews`. E
 The existing `letters` table owns every letter body, original creation time, optional date, sealing and opening times, and its original photograph under `letter/<id>`. Arc ownership is optional for new lifetime letters. Opening conditions, recipients, tags, stationery, conversation references and archival state are additive. The derived `envelopes` table holds titles, type and delivery metadata for indexed retrieval. Bodies, conditions, recipients, occasion text, reflections and attachment bytes are absent from the projection. Archived and opened are separate properties on the canonical letter.
 
 `capsuleBoxes` keeps optional delivery conditions and typed enclosures, with existing photographs and letters referenced by ID. A missing source can remain in the box. `predictions` stores the original answer separately from the later outcome and reflection. `interviews` stores each question?s stable ID and wording beside the original answer. Follow-up interviews can reuse question IDs for comparisons even where the wording changes.
+
+## Phase 2F ownership
+
+Arcs extend the original records with optional lifecycle state, goals, themes, milestones and closing snapshots. A single primary active arc keeps the legacy experience compatible. Selecting an archived arc for viewing does not activate it. Copying an arc copies its structure with fresh goal identifiers, while activities remain on their original records. Saving a ceremony again refreshes its linked totals.
+
+Journal uniqueness is per calendar date and optional arc. Attempts keep a stable problem ID, optional arc, and optional roadmap or contest. Historical aggregate and named DSA logs retain their original IDs and values. Reliable platform IDs allow deduplication, and titles alone never establish identity. Public submission IDs are unique. Imported submission timestamps preserve their observed instants.

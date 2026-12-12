@@ -157,3 +157,20 @@ Fictional Chromium captures show both layouts and the principal rooms.
 | Prediction | [Desktop](atlas/time-capsule/prediction-desktop.png) | [Mobile](atlas/time-capsule/prediction-mobile.png) |
 | Annual Life Interview | [Desktop](atlas/time-capsule/interview-desktop.png) | [Mobile](atlas/time-capsule/interview-mobile.png) |
 | Print preview | [Desktop](atlas/time-capsule/print-desktop.png) | [Mobile](atlas/time-capsule/print-mobile.png) |
+
+## Phase 2F visual review
+
+Arc Hall uses an original landscape and banner illustration whose accent follows the arc theme. Its compact alternative prioritizes the historical and planned lists. The Workshop uses slate, blueprint lines and amber, with an original algorithm graph. Fraunces and DM Sans continue the Atlas typographic system. Both worlds use keyboard-operable controls and avoid decorative motion.
+
+| View | Desktop | Mobile |
+| --- | --- | --- |
+| Arc Hall | [Desktop](atlas/arcs-dsa/arc-hall-desktop.png) | [Mobile](atlas/arcs-dsa/arc-hall-mobile.png) |
+| Arc detail | [Desktop](atlas/arcs-dsa/arc-detail-desktop.png) | [Mobile](atlas/arcs-dsa/arc-detail-mobile.png) |
+| Closing Ceremony | [Desktop](atlas/arcs-dsa/arc-wrapped-desktop.png) | [Mobile](atlas/arcs-dsa/arc-wrapped-mobile.png) |
+| Lifetime Journal | [Desktop](atlas/arcs-dsa/journal-desktop.png) | [Mobile](atlas/arcs-dsa/journal-mobile.png) |
+| Algorithm Workshop | [Desktop](atlas/arcs-dsa/workshop-desktop.png) | [Mobile](atlas/arcs-dsa/workshop-mobile.png) |
+| Problem Bank | [Desktop](atlas/arcs-dsa/bank-desktop.png) | [Mobile](atlas/arcs-dsa/bank-mobile.png) |
+| Pattern Atlas | [Desktop](atlas/arcs-dsa/pattern-desktop.png) | [Mobile](atlas/arcs-dsa/pattern-mobile.png) |
+| Roadmap | [Desktop](atlas/arcs-dsa/roadmap-desktop.png) | [Mobile](atlas/arcs-dsa/roadmap-mobile.png) |
+| Contest Arena | [Desktop](atlas/arcs-dsa/contest-desktop.png) | [Mobile](atlas/arcs-dsa/contest-mobile.png) |
+| Analytics | [Desktop](atlas/arcs-dsa/analytics-desktop.png) | [Mobile](atlas/arcs-dsa/analytics-mobile.png) |

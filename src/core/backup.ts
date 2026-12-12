@@ -17,6 +17,11 @@ export const backupSchema = z.object({
     media: z.array(schemas.media),
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
+    problems: z.array(schemas.problems).default([]),
+    attempts: z.array(schemas.attempts).default([]),
+    patterns: z.array(schemas.patterns).default([]),
+    practiceRoadmaps: z.array(schemas.practiceRoadmaps).default([]),
+    practiceContests: z.array(schemas.practiceContests).default([]),
     capsuleBoxes: z.array(schemas.capsuleBoxes).default([]),
     predictions: z.array(schemas.predictions).default([]),
     interviews: z.array(schemas.interviews).default([]),
@@ -43,11 +48,11 @@ export const backupSchema = z.object({
   }),
 })
 const zipSchema = backupSchema.extend({
-  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8)]),
+  version: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9)]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
   exported: string
   data: Data
   pictures?: Picture[]
@@ -97,7 +102,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   files['manifest.json'] = strToU8(
-    JSON.stringify({ version: 8, exported, data, checksums }),
+    JSON.stringify({ version: 9, exported, data, checksums }),
   )
   return zipFiles(files)
 }
@@ -140,7 +145,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -196,6 +201,9 @@ export async function readBackup(file: Blob): Promise<Backup> {
   return { ...backup, pictures }
 }
 export function identity(key: Key, row: Data[Key][number]) {
+  if (key === 'journal' && 'mood' in row) return JSON.stringify([row.arcId ?? null, row.date])
+  if ((key === 'problems' || key === 'practiceContests') && 'identity' in row && row.identity) return row.identity
+  if (key === 'attempts' && 'submission' in row && row.submission) return row.submission
   if (key === 'revisions' && 'conceptId' in row) return row.conceptId
   if (key === 'weight' && 'kg' in row)
     return JSON.stringify([row.arcId ?? null, row.date])
@@ -313,6 +321,21 @@ export function validateData(data: Data) {
     [...data.revisions, ...data.skillReviews].some(row => !skills.has(row.conceptId)) ||
     new Set(data.revisions.map(row => row.conceptId)).size !== data.revisions.length
   ) throw Error('Skill Universe records contain a missing or duplicate reference.')
+  const problems = new Set(data.problems.map(row => row.id))
+  const patterns = new Set(data.patterns.map(row => row.id))
+  const roadmaps = new Set(data.practiceRoadmaps.map(row => row.id))
+  const contests = new Set(data.practiceContests.map(row => row.id))
+  if (
+    data.problems.some(row => row.patternIds.some(id => !patterns.has(id)) || row.conceptIds.some(id => !skills.has(id))) ||
+    data.patterns.some(row => (row.parent && !patterns.has(row.parent)) || row.conceptIds.some(id => !skills.has(id))) ||
+    data.attempts.some(row => !problems.has(row.problemId) || (row.roadmapId && !roadmaps.has(row.roadmapId)) || (row.contestId && !contests.has(row.contestId))) ||
+    data.practiceRoadmaps.some(row => (row.expeditionId && !expeditionIds.has(row.expeditionId)) || row.items.some(item => (item.problemId && !problems.has(item.problemId)) || (item.patternId && !patterns.has(item.patternId)))) ||
+    data.practiceContests.some(row => [...row.attempted, ...row.solved, ...row.upsolve].some(id => !problems.has(id)))
+  ) throw Error('Algorithm Workshop records include an unavailable reference.')
+  for (const values of [data.problems.map(row => row.identity), data.practiceContests.map(row => row.identity), data.attempts.map(row => row.submission)]) {
+    const known = values.filter(Boolean)
+    if (known.length !== new Set(known).size) throw Error('Algorithm Workshop contains a duplicate external identifier.')
+  }
   return data
 }
 export function parseBackup(raw: string): Backup {

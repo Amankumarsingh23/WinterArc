@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
 import { date } from './dates'
+import { arcFields, arcJournalFields, practiceSchemas } from './practice-schema'
 import { personalSchemas } from './personal-schema'
 import type { Picture } from './attachment-record'
 import { workspaceName } from './workspace-identity'
@@ -24,6 +25,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...practiceSchemas,
   ...capsuleSchemas,
   ...skillSchemas,
   ...vitalitySchemas,
@@ -32,11 +34,12 @@ export const schemas = {
     .object({
       ...stamp,
       name: text.min(1),
+      ...arcFields,
       start: date,
       end: date.optional(),
       archived: z.boolean(),
     })
-    .refine((a) => !a.end || a.end >= a.start),
+    .refine(a => (!a.end || a.end >= a.start) && (!a.targetEnd || a.targetEnd >= a.start)),
   books: z
     .object({
       ...bookOwnership,
@@ -223,10 +226,11 @@ export const schemas = {
   }),
   journal: z.object({
     ...entry,
+    ...arcJournalFields,
     mood: z.enum(['', 'Bright', 'Calm', 'Neutral', 'Low', 'Heavy']),
     moment: text.optional(),
   }),
-  activities: z.object({ ...entry, title: text.min(1) }),
+  activities: z.object({ ...entry, ...arcJournalFields, title: text.min(1) }),
   settings: z.object({
     ...stamp,
     id: z.literal('preferences'),
@@ -331,6 +335,16 @@ export class WinterDB extends Dexie {
       predictions: 'id,created,written,review',
       interviews: 'id,date,kind',
     }).upgrade(tx => tx.table('letters').each(row => { void tx.table('envelopes').put(envelope(row)) }))
+    this.version(10).stores({
+      arcs: 'id,start,state',
+      journal: 'id,arcId,date,[arcId+date]',
+      activities: 'id,arcId,date,[arcId+date]',
+      problems: 'id,&identity,title,platform,status,updated,*tags,*patternIds',
+      attempts: 'id,&submission,date,arcId,[arcId+date],[problemId+date],problemId,roadmapId,contestId',
+      patterns: 'id,title,parent',
+      practiceRoadmaps: 'id,state,updated',
+      practiceContests: 'id,start,&identity',
+    })
   }
   get envelopes(): Table<Envelope, string> {
     return this.table('envelopes')

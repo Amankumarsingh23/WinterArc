@@ -50,3 +50,11 @@ The following candidates are proposals for later planning.
 | Second Brain | Personal Book of Wisdom, Idea Incubator |
 | Time Capsule | Annual Life Interview extensions |
 | Publishing and durability | Atlas Printing Press, Atlas Forever Export |
+
+## Phase 2F checkpoint
+
+Release 3 remains live. Arcs and Algorithm Workshop build locally from its deployed commit. The next milestone is the first edition of The Aman Times in Phase 2.5. [Release 3 documentation](RELEASE_3.md)
+
+The read-only editorial function is `editorialSummary(db, { from, to, arcId? }, selection?)` in `src/core/phase-two-reporting.ts`. Calendar ranges are inclusive. An optional arc filter means explicit ownership. The return value covers arc starts and completions, selected milestones and village achievements, journal counts, identified DSA attempts and solves, legacy aggregates, pattern totals, contest participation and ratings, and current roadmap progress. Journal excerpts require selected IDs and are capped at 500 characters.
+
+Library and Cinema can build dated summaries from existing reading and watch sessions. Memory Lane should apply its existing hidden-item filtering before explicitly selecting photographs. Vitality's safe event projection exposes category and date. Skill Universe has dated learning projections. Time Capsule can offer safe envelope metadata and opened dates. Keep sealed text, private reflections and sensitive measurements outside the default editorial contract. This checkpoint adds no publication or editorial workflow.

@@ -134,7 +134,16 @@ export function commandResults(
     { id: 'capsule-box', title: 'Create a Memory Box', keywords: 'time capsule keepsake', href: '/atlas/time-capsule/boxes/new', icon: Plus },
     { id: 'capsule-interview', title: 'Start annual interview', keywords: 'time capsule annual life', href: '/atlas/time-capsule/interviews/new', icon: Plus },
   ]
-  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...contributions]
+  const arcActions: AtlasCommand[] = settings.hidden.includes('arcs') ? [] : [
+    { id: 'arcs-create', title: 'Create an arc', keywords: 'intentional season arc hall', href: '/atlas/arcs/new', icon: Plus },
+    { id: 'arc-journal', title: 'Write journal entry', keywords: 'quick capture arc journal lifetime', href: '/atlas/arcs/journal/journal/new', icon: Plus },
+  ]
+  const workshopActions: AtlasCommand[] = settings.hidden.includes('dsa') ? [] : [
+    { id: 'dsa-add', title: 'Add a problem', keywords: 'algorithm workshop practice', href: '/atlas/dsa/problem/new', icon: Plus },
+    { id: 'dsa-attempt', title: 'Log an attempt', keywords: 'quick capture dsa coding practice', href: '/atlas/dsa/attempt/new', icon: Plus },
+    { id: 'dsa-revision', title: 'Review DSA problems', keywords: 'algorithm workshop revision', href: '/atlas/dsa/revision', icon: Search },
+  ]
+  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

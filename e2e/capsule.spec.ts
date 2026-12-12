@@ -13,12 +13,12 @@ async function seed(page: Page, count = 50, attachments = 0) {
   ).toBeVisible()
   await page.waitForFunction(async () =>
     (await indexedDB.databases()).some(
-      (item) => item.name === 'WinterArc' && item.version === 90,
+      (item) => item.name === 'WinterArc' && item.version === 100,
     ),
   )
   await page.evaluate(
     async ({ count, attachments, date, legacy }) => {
-      const open = indexedDB.open('WinterArc', 90)
+      const open = indexedDB.open('WinterArc')
       open.onupgradeneeded = () => open.transaction?.abort()
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         open.onsuccess = () => resolve(open.result)

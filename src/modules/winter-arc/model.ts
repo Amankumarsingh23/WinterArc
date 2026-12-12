@@ -3,7 +3,6 @@ import { saveScreening } from '../cinema/repository'
 import { saveWeight } from '../vitality/repository'
 import { position } from '../library/reading-model'
 import {
-  schemas,
   type Data,
   type Row,
   type WinterDB,
@@ -11,6 +10,8 @@ import {
 import { distance, shift } from '../../core/dates'
 import { stampRow } from '../../core/identity'
 import { sum } from '../../core/analytics'
+import { saveJournal } from '../arcs/repository'
+import { saveLegacyDsa } from '../dsa/repository'
 import { problemKey, scope } from '../../core/relationships'
 import { villageProgress } from './village-data'
 
@@ -256,54 +257,8 @@ export async function saveLog<K extends Log>(
   if (key === 'reading') return saveSession(db, value as Row<'reading'>)
   if (key === 'watch') return saveScreening(db, value as Row<'watch'>)
   if (key === 'weight') return saveWeight(db, value as Row<'weight'>)
-  const row = schemas[key].parse(value) as Row<K>
-  return db.transaction('rw', db.tables, async () => {
-    const previous = await db.rows(key).get(row.id)
-    if (!row.arcId || !(await db.rows('arcs').get(row.arcId)))
-      throw Error('The arc no longer exists.')
-    if (key === 'dsa') {
-      const record = row as Row<'dsa'>
-      if (
-        record.mode === 'Detailed' &&
-        !record.revision &&
-        (await db
-          .rows('dsa')
-          .where('arcId')
-          .equals(record.arcId)
-          .filter(
-            (other) =>
-              other.id !== record.id &&
-              other.mode === 'Detailed' &&
-              !other.revision &&
-              problemKey(other) === problemKey(record),
-          )
-          .count())
-      )
-        throw Error(
-          'This problem was already logged. Mark it as a revision to record another practice session.',
-        )
-    }
-    if (key === 'journal' || key === 'dsa') {
-      const same = (
-        await db.rows(key).where('date').equals(row.date).toArray()
-      ).filter((r) => r.arcId === row.arcId && r.id !== row.id)
-      const conflict = same.find((r) => {
-        if (key !== 'dsa') return true
-        const a = r as Row<'dsa'>,
-          b = row as Row<'dsa'>
-        return (
-          a.mode === b.mode &&
-          (a.mode === 'Quick' ||
-            (a.revision === b.revision && problemKey(a) === problemKey(b)))
-        )
-      })
-      if (conflict)
-        throw Error(
-          previous
-            ? 'That date already has a matching entry. Edit it from the timeline.'
-            : 'An entry already exists. Reopen Quick log or edit it from the timeline.',
-        )
-    }
-    await db.rows(key).put(row)
-  })
+  if (key === 'dsa') return saveLegacyDsa(db, value as Row<'dsa'>)
+  if (key === 'journal') return saveJournal(db, key, value as Row<'journal'>)
+  if (key === 'activities') return saveJournal(db, key, value as Row<'activities'>)
+  throw Error('Unsupported log type.')
 }

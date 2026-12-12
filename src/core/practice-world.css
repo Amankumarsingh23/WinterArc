@@ -1,0 +1,241 @@
+﻿.pw {
+  --paper: #f1e7d3;
+  --panel: #f9f1e0;
+  --ink: #2e3f34;
+  --muted: #526353;
+  --line: #a19172;
+  --nav: #324438;
+  --gold: #b68452;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: 'DM Sans Variable', sans-serif;
+  color-scheme: light;
+}
+.pw-dsa {
+  --paper: #202b36;
+  --panel: #283847;
+  --ink: #eee8da;
+  --muted: #b7cbd8;
+  --line: #64829b;
+  --nav: #17222d;
+  --gold: #c8a66b;
+  color-scheme: dark;
+}
+.pw,
+.pw * {
+  box-sizing: border-box;
+}
+.pw :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.pw a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.pw button,
+.pw .pw-primary {
+  border: 1px solid var(--line);
+  min-height: 40px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.5rem 0.82rem;
+  cursor: pointer;
+  font: inherit;
+}
+.pw button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pw .pw-primary {
+  background: var(--gold);
+  color: #1b2530;
+  font-weight: 750;
+  text-decoration: none;
+}
+.pw-nav {
+  background: var(--nav);
+  color: #f7efe3;
+}
+.pw-nav > div,
+.pw-nav nav {
+  max-width: 1220px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1rem;
+  padding: 0.55rem clamp(0.8rem, 4vw, 2rem);
+}
+.pw-nav > div {
+  border-bottom: 1px solid var(--line);
+}
+.pw-nav button {
+  margin-left: auto;
+}
+.pw-nav nav a {
+  padding: 0.35rem 0.55rem;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.pw-nav [aria-current] {
+  color: #202b36;
+  background: #e7d8bc;
+}
+.pw main {
+  max-width: 1220px;
+  padding: clamp(1rem, 4vw, 3rem);
+  margin: auto;
+}
+.pw h1,
+.pw h2,
+.pw h3 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 400;
+  line-height: 1.13;
+  margin: 0.2em 0 0.58em;
+  overflow-wrap: anywhere;
+}
+.pw h1 {
+  font-size: clamp(2.25rem, 6vw, 4.35rem);
+  letter-spacing: -0.035em;
+}
+.pw h2 {
+  font-size: clamp(1.25rem, 3vw, 1.85rem);
+}
+.pw p {
+  margin: 0.4rem 0 0.8rem;
+}
+.pw small {
+  color: var(--muted);
+}
+.pw-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: clamp(1rem, 4vw, 2.7rem);
+}
+.pw-art {
+  width: 100%;
+  max-height: 245px;
+}
+.pw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+}
+.pw-card {
+  padding: 1rem;
+  margin: 0.7rem 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.pw-list {
+  list-style: none;
+  padding: 0;
+}
+.pw-list li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.pw-list small {
+  display: block;
+  margin-top: 0.2rem;
+}
+.pw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.85rem;
+  align-items: center;
+  margin: 0.65rem 0;
+}
+.pw-form {
+  max-width: 740px;
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 5px;
+  margin: 1rem 0;
+}
+.pw label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.2rem 0;
+  min-width: 0;
+}
+.pw input:not([type='checkbox']),
+.pw textarea,
+.pw select {
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 0.6rem;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+}
+.pw .pw-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.pw fieldset {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  min-width: 0;
+}
+.pw .pw-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pw img {
+  max-width: 100%;
+  height: auto;
+}
+.pw summary {
+  cursor: pointer;
+  margin: 0.6rem 0;
+}
+@media (max-width: 620px) {
+  .pw-hero {
+    grid-template-columns: 1fr;
+  }
+  .pw-art {
+    max-height: 150px;
+  }
+  .pw-nav button {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw,
+  .pw * {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+@media print {
+  .pw {
+    --paper: white;
+    --panel: white;
+    --ink: #222;
+    color: #222;
+  }
+  .pw-nav,
+  .pw-no-print {
+    display: none !important;
+  }
+}
