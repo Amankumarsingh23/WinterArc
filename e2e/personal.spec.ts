@@ -13,6 +13,7 @@ async function start(page: Page) {
   await expect(
     page.getByRole('heading', { name: 'Your winter, day by day.' }),
   ).toBeVisible()
+  await expect(page.locator('.toast')).toContainText('Your arc has started')
 }
 
 async function image(page: Page, variant = 0, width = 1980) {

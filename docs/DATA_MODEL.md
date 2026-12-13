@@ -97,3 +97,6 @@ Brain entries contain notes, ideas, quotations, decisions and lessons. Collectio
 ## Life in Chapters
 
 IndexedDB v13 adds `lifeEntries`, with indexes for kind and manual order, chapter membership, and derived date bounds. The record keeps the original date precision. Memory Lane exhibitions can optionally reference Cabinet objects by ID. See [Life in Chapters](LIFE_IN_CHAPTERS.md).
+## Life Calendar
+
+IndexedDB v14 adds `calendarEvents` for manual entries and recurrence. Existing worlds keep ownership of all projected activities. See [Life Calendar](LIFE_CALENDAR.md).

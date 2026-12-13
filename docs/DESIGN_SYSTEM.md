@@ -187,3 +187,6 @@ The illustrated Study uses walnut, paper, olive, ink and ochre. The compact Inde
 ## Life in Chapters
 
 Life in Chapters uses a clothbound-book visual identity, an illustrated cover and a compact Chronicle. The autobiography print room uses an A4 editorial layout. See [Life in Chapters](LIFE_IN_CHAPTERS.md).
+## Life Calendar
+
+Life Calendar pairs a parchment Almanac with a midnight slate Time Observatory and lightweight astronomical artwork. See [Life Calendar](LIFE_CALENDAR.md).

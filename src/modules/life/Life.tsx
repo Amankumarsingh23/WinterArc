@@ -576,6 +576,7 @@ function New({ db }: World) {
     lifeKinds.find((kind) => kind === params.get('kind')) ?? 'Chapter'
   const [initial] = useState(() => ({
     ...newLife(kind),
+    start: params.get('date') || undefined,
     first: kind === 'Milestone' && params.has('first'),
   }))
   return (
@@ -957,7 +958,7 @@ function DetailPage({ db, row }: { db: World['db']; row: Life }) {
 
 function Almanac({ db, zone, today }: World) {
   const [params] = useSearchParams()
-  const [year, setYear] = useState(today.slice(0, 4))
+  const [year, setYear] = useState(() => params.get('year') || today.slice(0, 4))
   const chapters = useLiveQuery(
     () => db.rows('lifeEntries').where('kind').equals('Chapter').toArray(),
     [db],

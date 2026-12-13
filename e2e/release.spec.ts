@@ -56,6 +56,7 @@ function database(page: Page, seed = false) {
     if (db.version >= 110) stores.push('pressEditions')
     if (db.version >= 120) stores.push('brainEntries', 'brainCollections')
     if (db.version >= 130) stores.push('lifeEntries')
+    if (db.version >= 140) stores.push('calendarEvents')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -73,6 +74,14 @@ function database(page: Page, seed = false) {
       if (db.version >= 120) {
         tx.objectStore('brainCollections').add({...stamp,id:'brain-c',title:'Fictional history',description:'',favorite:false,order:['brain-e']})
         tx.objectStore('brainEntries').add({...stamp,id:'brain-e',kind:'Note',title:'A fictional notebook',body:'Held through the upgrade',tags:[],refs:[{table:'books',id:'book'}],collections:['brain-c'],inbox:false,archived:false,favorite:true,excluded:true})
+      }
+      if (db.version >= 130) {
+        tx.objectStore('lifeEntries').add({
+          ...stamp, id: 'historic-milestone', kind: 'Milestone', title: 'Fictional gathering',
+          body: 'A retained recollection', start: '2018-05', beginDay: '2018-05-01',
+          ongoing: false, favorite: true, first: false, featured: false, order: 0,
+          tags: [], refs: [{ table: 'books', id: 'book' }], chapters: [],
+        })
       }
       const owned = { ...stamp, arcId: 'archive' }
       const daily = { ...owned, date }
@@ -508,9 +517,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 100 ? [0, 0, 0, 0, 0] : []),
       ...(baselineVersion >= 110 ? [0] : []),
       ...(baselineVersion >= 120 ? [1, 1] : []),
+      ...(baselineVersion >= 130 ? [1] : []),
     ])
     const upgraded = {
-      version: 130,
+      version: 140,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -522,6 +532,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 100 ? [[], [], [], [], []] : []),
         ...(baselineVersion < 110 ? [[]] : []),
         ...(baselineVersion < 120 ? [[], []] : []),
+        ...(baselineVersion < 130 ? [[]] : []),
         [],
       ],
     }
@@ -638,13 +649,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v12.zip')
+    const latestBackup = info.outputPath('fictional-v13.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(12)
+    ).toBe(13)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

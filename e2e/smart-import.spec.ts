@@ -49,7 +49,7 @@ test('reviews a YouTube link, saves local artwork and learning references, and i
             ?.version,
       ),
     )
-    .toBe(130)
+    .toBe(140)
   await page.evaluate(async () => {
     const open = indexedDB.open('WinterArc')
     const db = await new Promise<IDBDatabase>((resolve, reject) => {

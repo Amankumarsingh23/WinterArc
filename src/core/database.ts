@@ -1,6 +1,7 @@
 import { videoCategories } from './youtube'
 import { brainSchemas } from './brain-schema'
 import { lifeSchemas } from './life-schema'
+import { calendarSchemas, calendarWorlds } from './calendar-schema'
 import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
 import { date } from './dates'
@@ -30,6 +31,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...calendarSchemas,
   ...lifeSchemas,
   ...brainSchemas,
   ...pressSchemas,
@@ -282,6 +284,7 @@ export const schemas = {
     capsuleReadiness: z.boolean().optional(),
     skillHome: z.enum(['Galaxy', 'Journal']).optional(),
     vitalityNutrition: z.boolean().optional(),
+    calendarHidden: z.array(z.enum(calendarWorlds)).max(calendarWorlds.length).optional(),
   }),
   achievements: z.object({
     ...owned,
@@ -404,6 +407,7 @@ export class WinterDB extends Dexie {
     })
     this.version(12).stores({ brainEntries: 'id,kind,updated,created,date,review,ideaState,*tags,*collections', brainCollections: 'id,title,updated' })
     this.version(13).stores({ lifeEntries: 'id,kind,updated,beginDay,endDay,[kind+order],*chapters' })
+    this.version(14).stores({ calendarEvents: 'id,date,completed,recurrence,commemorate', arcs: 'id,start,end,state' })
   }
   get issueCards(): Table<IssueCard, string> {
     return this.table('issueCards')

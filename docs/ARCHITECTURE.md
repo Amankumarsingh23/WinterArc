@@ -225,3 +225,6 @@ The lazy-loaded Study owns local intellectual records and typed relationships. E
 ## Life in Chapters
 
 Life in Chapters is a lazy world at `#/atlas/chapters`. Its separate print room uses live typed references. See [Life in Chapters](LIFE_IN_CHAPTERS.md).
+## Life Calendar
+
+Phase 3C adds a lazy temporal world and bounded historical projections over canonical module data. See [Life Calendar](LIFE_CALENDAR.md).

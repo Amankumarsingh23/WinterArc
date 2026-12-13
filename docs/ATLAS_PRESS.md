@@ -59,3 +59,6 @@ An optional Second Brain desk contributes factual counts. Selected excerpts requ
 ## Life in Chapters
 
 The optional Life & Milestones department uses existing Life records, and requires explicit selection for private excerpts. Pre-existing publication snapshots retain their original content. See [Life in Chapters](LIFE_IN_CHAPTERS.md).
+## Life Calendar
+
+Parallel Lives consumes existing Press reporting metrics. Private comparison selections require explicit inclusion and existing newspaper snapshots are retained. See [Life Calendar](LIFE_CALENDAR.md).

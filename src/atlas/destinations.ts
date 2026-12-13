@@ -1,6 +1,7 @@
 import {
   Activity,
   BookOpen,
+  CalendarDays,
   Camera,
   CodeXml,
   Film,
@@ -98,6 +99,14 @@ export const destinations = [
     description: 'Weight measurements and trends',
     href: '/atlas/vitality',
     icon: Scale,
+    tone: 'gold',
+  },
+  {
+    id: 'life-calendar',
+    title: 'Life Calendar',
+    description: 'Day Machine, historical calendar and Parallel Lives',
+    href: '/atlas/calendar',
+    icon: CalendarDays,
     tone: 'gold',
   },
   {

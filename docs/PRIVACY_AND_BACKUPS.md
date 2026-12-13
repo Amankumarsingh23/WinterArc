@@ -75,3 +75,6 @@ Portable note files contain private writing. Workspace exports include the new c
 ## Life in Chapters
 
 ZIP v12 includes Life in Chapters and existing attachments. The private autobiography print flow requires explicit inclusion of reflections and photographs. The Aman Times uses dated activity and explicitly selected excerpts. See [Life in Chapters](LIFE_IN_CHAPTERS.md).
+## Life Calendar
+
+ZIP v13 includes private calendar events and the optional resurfacing preferences. Historical previews apply source privacy restrictions. See [Life Calendar](LIFE_CALENDAR.md).

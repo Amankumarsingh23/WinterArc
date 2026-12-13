@@ -6,6 +6,7 @@ export function resumeDestination(path: string) {
     (item) =>
       item.href === path ||
       (item.id === 'life' && path.startsWith('/atlas/chapters/')) ||
+      (item.id === 'life-calendar' && path.startsWith('/atlas/calendar/')) ||
       (item.id === 'brain' && path.startsWith('/atlas/second-brain/')) ||
       (item.id === 'press' && path.startsWith('/atlas/press/')) ||
       (item.id === 'arcs' && path.startsWith('/atlas/arcs/')) ||

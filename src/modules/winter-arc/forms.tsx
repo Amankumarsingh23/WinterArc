@@ -688,6 +688,7 @@ export function QuickLog({
         </button>
       )}
       {!initial&&<Link className="text-button" to="/atlas/chapters/new?kind=Milestone">Record a life milestone</Link>}
+      {!initial&&<Link className="text-button" to="/atlas/calendar/new">Add calendar event</Link>}
       {review.length > 0 && (
         <div className="chapter-review">
           {review.map((id) => (

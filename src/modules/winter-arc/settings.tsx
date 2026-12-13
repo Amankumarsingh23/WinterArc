@@ -1,5 +1,6 @@
 import { saveArc, viewArc } from '../arcs/repository'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Archive, Download, Plus, ShieldCheck, Upload } from 'lucide-react'
 import {
   download,
@@ -192,6 +193,7 @@ export function Settings({
         <h2>
           <ShieldCheck size={20} /> Data and privacy
         </h2>
+        <p><Link to="/atlas/calendar/on-this-day">Choose Life Calendar resurfacing categories</Link></p>
         <p>
           Records are saved in this browser on this device and site address.
           Backups can be used to move them to another device. Winter Arc has no

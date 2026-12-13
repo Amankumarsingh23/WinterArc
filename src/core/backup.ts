@@ -19,6 +19,7 @@ export const backupSchema = z.object({
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
+    calendarEvents: z.array(schemas.calendarEvents).default([]),
     brainEntries: z.array(schemas.brainEntries).default([]),
     brainCollections: z.array(schemas.brainCollections).default([]),
     pressEditions: z.array(schemas.pressEditions).default([]),
@@ -65,11 +66,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
+    z.literal(13),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
   exported: string
   data: Data
   pictures?: Picture[]
@@ -119,7 +121,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 12, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: 13, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -163,7 +165,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -251,7 +253,7 @@ export function identity(key: Key, row: Data[Key][number]) {
       row.mode === 'Detailed' ? problemKey(row) : '',
       row.revision ?? false,
     ].join('|')
-  if (key === 'village' && 'milestone' in row)
+  if (key === 'village' && 'milestone' in row && 'arcId' in row)
     return JSON.stringify([row.arcId, row.milestone])
   if (key === 'achievements' && 'arcId' in row) return row.arcId
   return row.id

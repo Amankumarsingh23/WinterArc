@@ -101,3 +101,6 @@ IndexedDB v12 creates the two new stores and leaves existing rows in place. ZIP 
 ## Life in Chapters
 
 Phase 3B adds one store in IndexedDB v13. Complete workspace backups use ZIP v12, with earlier formats still importable. Recovery uses a schema-compatible build and an isolated restore. See [Life in Chapters](LIFE_IN_CHAPTERS.md).
+## Life Calendar
+
+Phase 3C adds the v14 calendar store and arcs end-date index. The full archive is ZIP v13. Keep the schema-compatible recovery approach and isolate restored workspaces. See [Life Calendar](LIFE_CALENDAR.md).
