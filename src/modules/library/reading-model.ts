@@ -129,6 +129,22 @@ export function readingReport(
 }
 
 export function goalValue(goal: Goal, books: Book[], sessions: Session[]) {
+  if (goal.kind === 'days')
+    return new Set(
+      sessions
+        .filter(
+          (row) =>
+            inPeriod(row.date, goal) &&
+            (row.position !== 'set' || row.pages > 0 || row.minutes),
+        )
+        .map((row) => row.date),
+    ).size
+  if (goal.kind === 'minutes')
+    return sessions.reduce(
+      (total, row) =>
+        total + (inPeriod(row.date, goal) ? (row.minutes ?? 0) : 0),
+      0,
+    )
   if (goal.kind === 'pages')
     return sessions.reduce(
       (pages, row) =>

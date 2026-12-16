@@ -5,6 +5,7 @@ export type Session = Row<'reading'>
 export type Chapter = Row<'chapters'>
 export type Goal = Row<'readingGoals'>
 export type Commonplace = Row<'commonplace'>
+export const bookCategories = schemas.books.shape.category.options
 export const bookStatuses = schemas.books.shape.status.options
 
 export function readingContext(db: WinterDB) {

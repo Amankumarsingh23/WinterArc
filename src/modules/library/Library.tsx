@@ -1,3 +1,4 @@
+import { importPlan } from './reading-plan'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -33,6 +34,7 @@ import {
 } from './library-forms'
 import {
   bookDetails,
+  bookCategories,
   bookStatuses,
   readingContext,
   removeSession,
@@ -538,8 +540,9 @@ function Bookshelf({
             }}
           >
             <option value="">All categories</option>
-            <option>Technical</option>
-            <option>Literature</option>
+            {bookCategories.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
           </select>
         </label>
         <label>
@@ -863,7 +866,14 @@ function Details({
         <div>
           <Link to={root + '/shelf'}>Bookshelf</Link>
           <h1>{book.title}</h1>
-          <Link to={'/atlas/second-brain/capture?source=books&id=' + encodeURIComponent(book.id)}>Capture a connected note</Link>
+          <Link
+            to={
+              '/atlas/second-brain/capture?source=books&id=' +
+              encodeURIComponent(book.id)
+            }
+          >
+            Capture a connected note
+          </Link>
           <p>
             {[book.author, book.edition, book.category, book.genre]
               .filter(Boolean)
@@ -1034,7 +1044,7 @@ function GoalProgress({ goal, data }: { goal: Goal; data: Context }) {
     <div className="lib-goal">
       <strong>{goal.title}</strong>
       <span>
-        {value} / {goal.target} {goal.kind === 'pages' ? 'pages' : 'books'} ·{' '}
+        {value} / {goal.target} {goal.kind === 'book' ? 'books' : goal.kind} ·{' '}
         {formatDay(goal.start, { dateStyle: 'medium' })} –{' '}
         {formatDay(goal.end, { dateStyle: 'medium' })}
       </span>
@@ -1063,6 +1073,7 @@ export default function Library() {
   const [params, setParams] = useSearchParams()
   const [local, setLocal] = useState<Edit>()
   const [captureBook, loadChapters] = useState('')
+  const [importing, setImporting] = useState(false)
   const [writeError, setWriteError] = useState('')
   const routeAction = params.get('action')
   const quick =
@@ -1146,7 +1157,9 @@ export default function Library() {
       </aside>
       <main className="lib-main">
         <div className="lib-top">
-          <Link to="/library" className="lib-mobile-atlas">Winter Arc reading</Link>
+          <Link to="/library" className="lib-mobile-atlas">
+            Winter Arc reading
+          </Link>
           <Link to="/atlas" className="lib-mobile-atlas">
             <Compass size={18} /> Atlas
           </Link>
@@ -1233,6 +1246,41 @@ export default function Library() {
                     <Plus size={16} /> Add goal
                   </button>
                 </header>
+                <section className="lib-goal">
+                  <strong>2027 — The Year of Intellectual Expansion</strong>
+                  <p>
+                    30 books · 9,000 pages · 300 reading days · 15,000 minutes
+                  </p>
+                  {data.goals.some(
+                    (goal) => goal.id === 'expansion-2027-year-books',
+                  ) ? (
+                    <p>
+                      Plan added. Search the shelf by month to find your books.
+                    </p>
+                  ) : (
+                    <button
+                      className="lib-button lib-primary"
+                      disabled={importing}
+                      onClick={async () => {
+                        setImporting(true)
+                        setWriteError('')
+                        try {
+                          await importPlan(db)
+                        } catch (error) {
+                          setWriteError(
+                            error instanceof Error
+                              ? error.message
+                              : String(error),
+                          )
+                        } finally {
+                          setImporting(false)
+                        }
+                      }}
+                    >
+                      {importing ? 'Adding plan…' : 'Add 30 books and 32 goals'}
+                    </button>
+                  )}
+                </section>
                 {data.goals.length ? (
                   <ul className="lib-goal-list">
                     {data.goals.map((goal) => (

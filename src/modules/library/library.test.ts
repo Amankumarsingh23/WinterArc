@@ -216,3 +216,19 @@ it('exports and restores new reading fields, goals and passages into the isolate
   expect(goalValue(goal, restored.books, restored.reading)).toBe(1)
   expect(restored.books[0].image).toEqual('data:image/jpeg;base64,/9j/2Q==')
 })
+
+it('imports the 2027 syllabus once and tracks distinct days and minutes', async () => {
+  const { importPlan } = await import('./reading-plan')
+  const db = await workspace()
+  const cover = async () => 'data:image/jpeg;base64,AAAA'
+  await importPlan(db, cover)
+  await importPlan(db, cover)
+  expect(await db.rows('books').count()).toBe(30)
+  const goals = await db.rows('readingGoals').toArray()
+  expect(goals).toHaveLength(32)
+  const sessions = ['2027-01-01', '2027-01-01', '2027-12-31', '2028-01-01'].map(
+    (day, i) => ({ ...session(String(i), day), minutes: 20 }),
+  )
+  expect(goalValue(goals.find(g => g.kind === 'days')!, [], sessions)).toBe(2)
+  expect(goalValue(goals.find(g => g.kind === 'minutes')!, [], sessions)).toBe(60)
+})

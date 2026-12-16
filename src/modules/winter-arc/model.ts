@@ -146,7 +146,7 @@ export function series(data: Data, start: string, end: string) {
         { length: 7 },
         (_, i) => weights.get(shift(day, -i))?.[0]?.kg,
       ).filter((value): value is number => value !== undefined)
-      pages += (tech ?? 0) + (lit ?? 0)
+      pages += sum((sessions ?? []).map(row => row.pages))
       questions += solved ?? 0
       return {
         day,

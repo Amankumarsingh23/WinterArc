@@ -4,6 +4,7 @@ import { processPhoto } from '../../core/attachments'
 import { stampRow } from '../../core/identity'
 import type { Row, WinterDB } from '../../core/database'
 import {
+  bookCategories,
   bookStatuses,
   saveBook,
   saveChapter,
@@ -212,8 +213,9 @@ export function BookEditor({
         <label>
           Category
           <select name="category" defaultValue={book?.category ?? 'Literature'}>
-            <option>Literature</option>
-            <option>Technical</option>
+            {bookCategories.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
           </select>
         </label>
       </div>
@@ -700,6 +702,8 @@ export function GoalEditor({
         >
           <option value="books">Books completed</option>
           <option value="pages">Pages read</option>
+          <option value="days">Reading days</option>
+          <option value="minutes">Minutes read</option>
           <option value="book">Finish a particular book</option>
         </select>
       </label>

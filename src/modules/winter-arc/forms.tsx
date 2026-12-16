@@ -83,7 +83,7 @@ export const catalogFields = {
   books: [
     f('title', 'Title', 'text', true),
     f('author', 'Author'),
-    select('category', 'Category', ['Technical', 'Literature'], true),
+    select('category', 'Category', [...schemas.books.shape.category.options], true),
     f('edition', 'Edition'),
     number('total', 'Total pages', true, 0),
     number('starting', 'Starting page', true),

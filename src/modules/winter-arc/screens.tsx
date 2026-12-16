@@ -574,7 +574,7 @@ export function Library(props: ScreenProps) {
         ]}
       />
       <div className="tabs">
-        {['All', 'Technical', 'Literature'].map((category) => (
+        {['All', ...new Set(data.books.map(book => book.category))].map((category) => (
           <button
             key={category}
             aria-pressed={filter === category}
