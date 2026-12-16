@@ -19,6 +19,7 @@ export const backupSchema = z.object({
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
+    dreams: z.array(schemas.dreams).refine(rows => rows.filter(row => row.selected).length <= 30).default([]),
     calendarEvents: z.array(schemas.calendarEvents).default([]),
     brainEntries: z.array(schemas.brainEntries).default([]),
     brainCollections: z.array(schemas.brainCollections).default([]),
@@ -66,12 +67,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13),
+    z.literal(13), z.literal(14),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
   exported: string
   data: Data
   pictures?: Picture[]
@@ -121,7 +122,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 13, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: 14, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -165,7 +166,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -259,6 +260,7 @@ export function identity(key: Key, row: Data[Key][number]) {
   return row.id
 }
 export function validateData(data: Data) {
+  if (data.dreams.filter(row => row.selected).length > 30) throw Error('This merge would exceed 30 selected dreams. Deselect some before merging.')
   const arcs = new Set(data.arcs.map((r) => r.id))
   const photos = new Set(data.memories.map((row) => row.id))
   if (

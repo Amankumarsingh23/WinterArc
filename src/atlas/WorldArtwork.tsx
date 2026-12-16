@@ -23,6 +23,7 @@ function Cabin({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
 
 export function WorldArtwork({ id }: { id: DestinationId }) {
   const scenes = {
+    'before-30': () => <><circle cx='120' cy='47' r='30' fill='#de935e'/><path d='M0 100L85 32l42 49 47-33 66 53v39H0Z' fill='#286360'/><path d='M55 56l30-24 20 24-19-8-8 10-5-7Z' fill='#fff3cb'/></>,
     'life-calendar': () => (
       <>
         <rect width="480" height="120" fill="#28343d" />

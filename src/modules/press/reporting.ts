@@ -82,6 +82,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   editorial: 'The Monthly Editorial',
   letters: 'Letters to Tomorrow',
   ideas: 'Ideas & Reflections',
+  dreams: 'Before 30',
   life: 'Life & Milestones',
   historical: 'A Year Ago',
   back: 'The Back Page',
@@ -575,9 +576,15 @@ async function life({db,range}:Context) {
   ],[],label(milestones.length,'dated milestone')+' in the reporting period.')
 }
 
+async function dreams({db,range}:Context) {
+  const count = await db.rows('dreams').where('completed').between(range.from,range.to,true,true)
+    .filter(d => !d.loved && d.status === 'Fulfilled' && (!range.arcId || d.refs.some(r=>r.table==='arcs' && r.id===range.arcId))).count()
+  return ready(count > 0,[m('dreams-fulfilled','Dreams fulfilled',count)],[],label(count,'dream')+' became reality this period.')
+}
+
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams }
 
 export async function collect(
   db: WinterDB,

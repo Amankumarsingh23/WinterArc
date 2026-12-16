@@ -17,6 +17,7 @@ const Cinema = lazy(() => import('./modules/cinema/Cinema'))
 const MemoryLane = lazy(() => import('./modules/memories/MemoryLane'))
 const Arcs = lazy(() => import('./modules/arcs/Arcs'))
 const Life = lazy(() => import('./modules/life/Life'))
+const Dreams = lazy(() => import('./modules/dreams/Dreams'))
 const LifeCalendar = lazy(() => import('./modules/calendar/Calendar'))
 const Brain = lazy(() => import('./modules/brain/Brain'))
 const Press = lazy(() => import('./modules/press/Press'))
@@ -64,6 +65,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/atlas/memories/*" element={<MemoryLane />} />
           <Route path="/atlas/arcs/*" element={<Arcs />} />
           <Route path="/atlas/chapters/*" element={<Life />} />
+          <Route path="/atlas/before-30/*" element={<Dreams />} />
           <Route path="/atlas/calendar/*" element={<LifeCalendar />} />
           <Route path="/atlas/second-brain/*" element={<Brain />} />
           <Route path="/atlas/press/*" element={<Press />} />

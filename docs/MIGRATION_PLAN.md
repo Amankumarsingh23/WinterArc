@@ -104,3 +104,9 @@ Phase 3B adds one store in IndexedDB v13. Complete workspace backups use ZIP v12
 ## Life Calendar
 
 Phase 3C adds the v14 calendar store and arcs end-date index. The full archive is ZIP v13. Keep the schema-compatible recovery approach and isolate restored workspaces. See [Life Calendar](LIFE_CALENDAR.md).
+
+## Phase 4A · Before 30
+
+Developed from Release 5 d92938b7bf6cfdfd400e1856a1f7679da3110e44. Dexie adds an empty dreams store without rewriting older tables. ZIP v14 includes dreams. JSON v1 and ZIP v2–13 default the new array to empty. A merge exceeding 30 curated entries aborts atomically. Deselect entries before retrying. Replace restores the entire supplied archive.
+
+For a rehearsal build Release 5 at /WinterArc/ separately, point ATLAS_BASELINE_DIST at that output, set ATLAS_BASELINE_VERSION=14 and MEMORY_BACKUP_STRESS=1 and run Chromium. Use isolated profiles. Retain the verified Release 5 ZIP v13 before any future promotion. Never open the upgraded personal database with an older build. Recover using a v15-compatible build or restore the older archive into an isolated Release 5 profile. Phase 4A has no production promotion.

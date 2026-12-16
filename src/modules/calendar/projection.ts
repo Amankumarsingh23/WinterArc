@@ -23,6 +23,7 @@ type Source =
   | 'lifeEntries'
   | 'letters'
   | 'pressEditions'
+  | 'dreams'
   | 'calendarEvents'
 export type Event = {
   key: string
@@ -127,6 +128,15 @@ export async function project({
     )
   }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
+    'Before 30': async () => {
+      if (incidental) return []
+      const route: Route = ['dreams','Before 30','/atlas/before-30/edit/{id}']
+      const [targets, done] = await Promise.all([read('dreams','target'),read('dreams','completed')])
+      return [
+        ...targets.filter(d => !d.loved && !['Fulfilled','Outgrown'].includes(d.status)).map(d => event(route,d,d.target!,'Dream target')),
+        ...done.filter(d => !d.loved && d.status === 'Fulfilled').map(d => event(route,d,d.completed!,'Dream fulfilled')),
+      ]
+    },
     Library: async () => {
       const [sessions, books] = await Promise.all([
         read('reading'),
