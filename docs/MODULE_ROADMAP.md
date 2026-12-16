@@ -9,7 +9,9 @@
 | Phases 2B?2E | Memory Lane, Vitality, Skill Universe, Time Capsule | Shipped together in Release 3. |
 | Phases 2F, 2.5 and 2.6 | Arc Hall, Algorithm Workshop, The Aman Times, Smart Link Import | Shipped in Release 4. |
 | Phase 3A | Second Brain | Local knowledge archive, ideas and decision journals. |
-| Future | Life in Chapters, Life Calendar, Before 30, Explorer, Playground, MoneyOS, Career Chronicle, Inner Circle, Life Admin | Subsequent checkpoints. |
+| Phase 3B–3C | Life in Chapters, Life Calendar | Shipped in Release 5. |
+| Phase 4A | [Before 30](atlas/before-30/README.md) | Development checkpoint. Hold for combined Release 6. |
+| Future | Explorer, Playground, MoneyOS, Career Chronicle, Inner Circle, Life Admin | Subsequent checkpoints. |
 | Future experiences         | Signature views and exports                                                                                                         | Group storytelling and reflection inside the parent experiences below.                                                                                                                                      |
 
 ### Creative experiences by parent

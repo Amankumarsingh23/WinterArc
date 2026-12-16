@@ -190,3 +190,7 @@ Life in Chapters uses a clothbound-book visual identity, an illustrated cover an
 ## Life Calendar
 
 Life Calendar pairs a parchment Almanac with a midnight slate Time Observatory and lightweight astronomical artwork. See [Life Calendar](LIFE_CALENDAR.md).
+
+## Phase 4A · Before 30
+
+The Dream Atlas uses an illustrated panorama and a small selection of personal stories. The Cabinet of Possibilities uses object plates and search controls. The compact list removes plates. Original SVG paths, Fraunces and DM Sans pair deep teal with parchment, brass and terracotta. There is no motion. Navigation becomes a horizontally scrolling strip on narrow screens. [Desktop, mobile and print review](atlas/before-30/README.md).

@@ -78,3 +78,9 @@ ZIP v12 includes Life in Chapters and existing attachments. The private autobiog
 ## Life Calendar
 
 ZIP v13 includes private calendar events and the optional resurfacing preferences. Historical previews apply source privacy restrictions. See [Life Calendar](LIFE_CALENDAR.md).
+
+## Phase 4A · Before 30
+
+All dreams, history and linked IDs are local and included in complete backups. Keep archives private. The loved-ones flag suppresses home, calendar and newspaper projections. It is a collection filter, not encryption or a separate login. Titles remain visible when browsing the catalogue and relevant collections. Calendar labels omit the title and are excluded from incidental resurfacing. The optional Before 30 newspaper department counts dated fulfilments only, with no titles, prose from the dream or images. Publication freezes the selected report.
+
+Postcards and the book print selected titles, dates and artwork. Writing and eligible photographs require separate opt-ins, reset on book selection changes. Hidden photographs and hidden albums are excluded. Review the preview and wait for images to load before printing. Source URLs open only on request.

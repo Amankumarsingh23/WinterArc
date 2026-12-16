@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Form, type World } from '../../core/practice-ui'
 import { localDay } from '../../core/date-label'
@@ -178,6 +178,7 @@ const overviewKeys = new Set([
   'photos',
 ])
 const deskKeys: Partial<Record<Report['id'], string[]>> = {
+  dreams: ['dreams-fulfilled'],
   life: ['life-milestones', 'life-chapters-start', 'life-chapters-end'],
   ideas: ['brain-notes', 'brain-ideas', 'brain-decisions'],
   literary: ['reading-time', 'chapters'],
@@ -260,7 +261,7 @@ export default function Reading({
   const [paper, setPaper] = useState('A4')
   const [opening, setOpening] = useState(false)
   const navigate = useNavigate()
-  const reports = reportFor(row)
+  const reports = reportFor(row).filter(report => report.id !== 'dreams' || row.sections.includes('dreams'))
   const reportBy = new Map(reports.map((report) => [report.id, report]))
   const sourceBy = new Map(
     [...reports.flatMap((report) => report.sources), ...row.excerpts].map(

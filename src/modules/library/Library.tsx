@@ -307,6 +307,7 @@ function ReadingRoom({
       <header className="lib-room">
         <div className="lib-room-copy">
           <h1>Reading Room</h1>
+          <Link to="/settings/studio?dataset=books">Import / Export</Link>
           <p>
             {featured
               ? 'Pick up ' + featured.title + ' where you left off.'

@@ -228,3 +228,9 @@ Life in Chapters is a lazy world at `#/atlas/chapters`. Its separate print room 
 ## Life Calendar
 
 Phase 3C adds a lazy temporal world and bounded historical projections over canonical module data. See [Life Calendar](LIFE_CALENDAR.md).
+
+## Phase 4A · Before 30
+
+The lazy route #/atlas/before-30 uses the shared workspace, command palette and destination registry. A second lazy boundary loads the postcard and book controls. The catalogue currently sorts and searches the workspace's dream rows in memory, renders 24 at a time and displays up to three per home section. Source pickers load metadata for one world at a time and show 50 matches. Attachment blobs are read only on explicit inclusion.
+
+The repository serializes selection checks and intention history in a Dexie write transaction. The source table enum, label and route map, and picker form the extension points for Explorer, MoneyOS, Career Chronicle and Inner Circle. Add typed references when a canonical store exists. Calendar and Press consume indexed dates independently of the React route. See [review and measurements](atlas/before-30/README.md).

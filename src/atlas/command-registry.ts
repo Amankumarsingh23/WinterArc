@@ -38,6 +38,9 @@ const actions: readonly AtlasCommand[] = [
     icon: Compass,
   },
   {
+    id: 'data-studio', title: 'Data Studio · Import / Export', keywords: 'csv json tsv library cinema workshop', href: '/settings/studio', icon: Settings,
+  },
+  {
     id: 'workspace-settings',
     title: 'Workspace settings',
     keywords: 'preferences arcs backups data',
@@ -145,6 +148,8 @@ export function commandResults(
     { id: 'life-story', title: 'Write a personal story', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Story', icon: Plus },
     { id: 'life-almanac', title: 'Open Personal Almanac', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/almanac', icon: Search },
     { id: 'life-object', title: 'Add a meaningful object', keywords: 'life autobiography chapters capture', href: '/atlas/chapters/new?kind=Object', icon: Plus },
+    { id: 'dream-new', title: 'Capture a dream', keywords: 'before 30 wishlist', href: '/atlas/before-30/new', icon: Plus },
+    { id: 'dream-find', title: 'Search Dream Catalogue', keywords: 'before 30', href: '/atlas/before-30/catalogue', icon: Search },
     { id: 'calendar-day', title: 'Open Day Machine', keywords: 'life calendar history date time', href: '/atlas/calendar/day', icon: Search },
     { id: 'calendar-random', title: 'Take me back', keywords: 'life calendar random documented day', href: '/atlas/calendar/day?jump=random', icon: Search },
     { id: 'calendar-last-year', title: 'Show this day last year', keywords: 'life calendar day machine', href: '/atlas/calendar/day?jump=year', icon: Search },

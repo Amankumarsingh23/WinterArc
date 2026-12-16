@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Page } from '@playwright/test'
+﻿import { chromium, expect, test, type Page } from '@playwright/test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -57,6 +57,8 @@ function database(page: Page, seed = false) {
     if (db.version >= 120) stores.push('brainEntries', 'brainCollections')
     if (db.version >= 130) stores.push('lifeEntries')
     if (db.version >= 140) stores.push('calendarEvents')
+    if (db.version >= 150) stores.push('dreams')
+    if (db.version >= 160) stores.push('importJournal')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -518,9 +520,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 110 ? [0] : []),
       ...(baselineVersion >= 120 ? [1, 1] : []),
       ...(baselineVersion >= 130 ? [1] : []),
+      ...(baselineVersion >= 140 ? [0] : []),
     ])
     const upgraded = {
-      version: 140,
+      version: 160,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -533,7 +536,8 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 110 ? [[]] : []),
         ...(baselineVersion < 120 ? [[], []] : []),
         ...(baselineVersion < 130 ? [[]] : []),
-        [],
+        ...(baselineVersion < 140 ? [[]] : []),
+        [], [],
       ],
     }
     await page.goto(url + '#/settings')
@@ -649,13 +653,13 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     await page.goto(url + '#/settings')
     const exportingV4 = page.waitForEvent('download', { timeout: 12_000 })
     await page.getByRole('button', { name: 'Export backup' }).click()
-    const latestBackup = info.outputPath('fictional-v13.zip')
+    const latestBackup = info.outputPath('fictional-v14.zip')
     await (await exportingV4).saveAs(latestBackup)
     expect(
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(13)
+    ).toBe(14)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

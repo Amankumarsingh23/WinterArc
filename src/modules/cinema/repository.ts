@@ -19,7 +19,7 @@ export async function findYoutubeTitles(db: WinterDB, ids: Set<string>) {
   return matches
 }
 
-function validateTitle(value: Title) {
+export function validateTitle(value: Title) {
   const row = schemas.media.parse(value)
   const video = youtubeId(row.reference)
   if (row.type === 'YouTube Video' && row.reference && !video)

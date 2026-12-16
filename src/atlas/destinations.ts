@@ -102,6 +102,9 @@ export const destinations = [
     tone: 'gold',
   },
   {
+    id: 'before-30', title: 'Before 30', description: 'Dreams, small adventures and an experience passport', href: '/atlas/before-30', icon: CalendarDays, tone: 'gold',
+  },
+  {
     id: 'life-calendar',
     title: 'Life Calendar',
     description: 'Day Machine, historical calendar and Parallel Lives',

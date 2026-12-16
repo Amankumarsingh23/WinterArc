@@ -10,7 +10,7 @@ async function fixture(page: Page, problems: number, attempts: number) {
   ).toBeVisible()
   await page.waitForFunction(async () =>
     (await indexedDB.databases()).some(
-      (row) => row.name === 'WinterArc' && row.version === 130,
+      (row) => row.name === 'WinterArc' && row.version === 160,
     ),
   )
   await page.evaluate(
@@ -332,6 +332,8 @@ for (const [problems, attempts] of [
     'Workshop benchmark ' + problems + ' problems ' + attempts + ' attempts',
     async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 })
+      // The 25k-row fixture and throttled analytics share this test budget.
+      test.setTimeout(90000)
       await fixture(page, problems, attempts)
       const cdp = await page.context().newCDPSession(page)
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
@@ -364,7 +366,7 @@ for (const [problems, attempts] of [
       const saveMs = Date.now() - start
       start = Date.now()
       await page.goto(dsa + '/analytics')
-      await expect(page.getByText('Unique identified solves')).toBeVisible()
+      await expect(page.getByText('Unique identified solves')).toBeVisible({ timeout: 20000 })
       const analyticsMs = Date.now() - start
       console.log(
         'WORKSHOP_BENCHMARK ' +

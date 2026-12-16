@@ -1,0 +1,290 @@
+.dream {
+  min-height: 100vh;
+  background: #f5efdf;
+  color: #203f3c;
+  font:
+    16px/1.5 'DM Sans Variable',
+    sans-serif;
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.dream * {
+  box-sizing: border-box;
+}
+.dream header,
+.dream .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dream header {
+  background: #163e3b;
+  color: #fff5dc;
+  padding: 14px max(4vw, 16px);
+}
+.dream header strong {
+  margin-right: auto;
+  font: 24px Fraunces;
+}
+.dream header a {
+  color: inherit;
+}
+.dream .layout {
+  max-width: 1440px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 4vw;
+  padding: 40px 4vw;
+}
+.dream main {
+  min-width: 0;
+}
+.dream nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dream a {
+  color: #823d28;
+  text-underline-offset: 4px;
+}
+.dream nav a {
+  padding: 11px 14px;
+  text-decoration: none;
+  color: inherit;
+  border-left: 3px solid transparent;
+}
+.dream nav a.active,
+.dream nav a:hover {
+  background: #e9dfc8;
+  border-color: #ad5835;
+}
+.dream h1,
+.dream h2,
+.dream h3 {
+  font:
+    400 clamp(36px, 4vw, 64px)/1.08 Fraunces,
+    serif;
+  margin: 10px 0 22px;
+  color: #193f3a;
+}
+.dream h2 {
+  font-size: 32px;
+  margin: 34px 0 16px;
+}
+.dream h3 {
+  font-size: 23px;
+  margin: 6px 0;
+}
+.dream small {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #854629;
+  font-weight: 700;
+}
+.dream .hero {
+  background: #ebdbb9;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  border: 1px solid #c1a672;
+  overflow: hidden;
+}
+.dream .hero div {
+  padding: 32px;
+}
+.dream .land {
+  display: block;
+  width: 100%;
+}
+.dream .hero svg {
+  height: 100%;
+  object-fit: cover;
+}
+.dream .plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr));
+  gap: 20px;
+}
+.dream article {
+  border: 1px solid #cbb998;
+  background: #fffaf0;
+  padding: 10px;
+  box-shadow: 0 3px 6px #603f2410;
+}
+.dream article a:first-child {
+  display: block;
+  text-decoration: none;
+}
+.dream article a:first-child > div {
+  padding: 14px 8px;
+}
+.dream article:hover {
+  border-color: #91462c;
+}
+.dream .shelf article {
+  padding: 0;
+  border-width: 0 0 1px;
+}
+.dream .shelf h3 {
+  font-size: 20px;
+}
+.dream .row {
+  margin: 18px 0;
+}
+.dream :is(input:not([type='checkbox']), textarea, select, button, .primary) {
+  border: 1px solid #b69b6e;
+  border-radius: 5px;
+  padding: 11px 14px;
+  font: inherit;
+  background: #fffcf4;
+  color: #183e39;
+  min-width: 0;
+  max-width: 100%;
+}
+.dream :is(button, summary, .primary) {
+  cursor: pointer;
+}
+.dream .primary,
+.dream button:hover {
+  background: #904429;
+  color: white;
+  border-color: #904429;
+  text-decoration: none;
+  display: inline-block;
+}
+.dream label {
+  display: block;
+  margin: 10px 0;
+}
+.dream label :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.dream input[type='checkbox'] {
+  accent-color: #235850;
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.dream form,
+.dream .leaf {
+  max-width: 800px;
+  margin: auto;
+}
+.dream form :is(section, details),
+.dream .tools {
+  background: #eee3cb;
+  padding: 18px;
+  margin: 14px 0;
+}
+.dream summary {
+  font: 22px Fraunces;
+}
+.dream footer {
+  position: sticky;
+  bottom: 0;
+  background: #f5efdf;
+  padding: 14px 0;
+}
+.dream .stamp {
+  border: 4px double currentColor;
+  border-radius: 50%;
+  text-align: center;
+  margin: 18px;
+  color: #924127;
+  letter-spacing: 0.08em;
+}
+.dream .leaf {
+  padding: 6%;
+  margin-top: 30px;
+}
+.dream .leaf img {
+  max-width: 100%;
+  max-height: 400px;
+  display: block;
+  margin: 18px auto;
+}
+.dream p {
+  white-space: pre-wrap;
+}
+@media (max-width: 950px) {
+  .dream .layout {
+    display: block;
+    padding: 16px;
+  }
+  .dream nav {
+    flex-direction: row;
+    overflow: auto;
+    white-space: nowrap;
+    margin-bottom: 22px;
+  }
+  .dream nav a {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  .dream .hero {
+    display: block;
+  }
+  .dream .hero div {
+    padding: 24px;
+  }
+  .dream header {
+    font-size: 14px;
+    gap: 9px;
+  }
+  .dream header strong {
+    font-size: 18px;
+  }
+  .dream header button {
+    padding: 7px;
+  }
+}
+@media print {
+  .dream :is(header, nav, .tools, main > :not(.leaf)) {
+    display: none;
+  }
+  .dream,
+  .dream .layout,
+  .dream .leaf {
+    display: block;
+    background: white;
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .dream .leaf + .leaf {
+    break-before: page;
+  }
+  .dream h3 {
+    break-after: avoid;
+  }
+  .dream .land {
+    max-height: 60mm;
+  }
+}
+
+.dream a.primary,
+.dream button.primary {
+  background: #914128;
+  color: white;
+}
+.dream .leaf .land {
+  margin: 24px auto;
+}
+@media print {
+  .dream .leaf {
+    max-width: 100%;
+    padding: 6mm;
+    border-top: 3px double #986031;
+  }
+  .dream .leaf .land {
+    width: auto;
+    max-width: 100%;
+  }
+}

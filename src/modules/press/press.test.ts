@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import { blank as blankDream, save as saveDream } from '../dreams/repository'
 import { expect, it } from 'vitest'
 import { makeBackup, readBackup, restore } from '../../core/backup'
 import { envelope } from '../../core/envelope'
@@ -133,6 +134,9 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     const issue = await saveEdition(db, saved, 'publish')
     expect(issue.reports).toEqual([])
     const snapshot = reportFor(issue)
+    await saveDream(db, {...blankDream(), title:'Fictional voyage',status:'Fulfilled',completed:'2024-02-05'})
+    expect((await collect(db,period,'UTC')).find(r=>r.id==='dreams')?.metrics[0].value).toBe(1)
+    expect(snapshot.some(r=>r.id==='dreams')).toBe(false)
     expect(snapshot.find((row) => row.id === 'editorial')?.sources).toEqual([
       selected,
     ])
@@ -173,7 +177,7 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     expect(JSON.stringify(clean.snapshot)).not.toContain(selected.detail)
     await db.rows('reading').delete('later')
     const backup = await readBackup(await makeBackup(db, clock))
-    expect(backup.version).toBe(13)
+    expect(backup.version).toBe(14)
     await restore(restored, backup, 'replace')
     expect(await restored.rows('pressEditions').get(clean.id)).toEqual(clean)
     expect(await archive(restored, { state: 'Published' }, 0)).toMatchObject([

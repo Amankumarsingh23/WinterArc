@@ -1,0 +1,290 @@
+﻿import { ZodError } from 'zod'
+import { schemas, type Row, type WinterDB } from '../../core/database'
+import { stampRow } from '../../core/identity'
+import { youtubeId } from '../../core/youtube'
+import { validateTitle } from '../cinema/repository'
+import { externalKey } from '../dsa/repository'
+import { contracts, fields, limit, type Input, type Kind } from './contracts'
+
+export type Action = 'Skip' | 'Add' | 'Update'
+export type Item = Input & { id: string; created: string; updated: string }
+export type Decision = {
+  input: Input
+  action: Action
+  message: string
+  before?: Item
+  add?: Item
+  update?: Item
+  stamp: ReturnType<typeof stampRow>
+}
+export function message(e: unknown) {
+  return e instanceof ZodError
+    ? e.issues.map((i) => i.path.join('.') + ' ' + i.message).join('; ')
+    : e instanceof Error
+      ? e.message
+      : String(e)
+}
+function normalize(input: Input, defs: ReturnType<typeof fields>) {
+  const result: Input = {}
+  for (const { key, type, options } of defs) {
+    let v = input[key]
+    if (v == null || (typeof v === 'string' && !v.trim())) continue
+    if (typeof v === 'string') {
+      const s = v.trim()
+      if (type === 'integer' || type === 'number')
+        v = /^[+-]?\d+(\.\d+)?$/.test(s) ? Number(s) : s
+      else if (type === 'boolean')
+        v = /^(true|false)$/i.test(s) ? s.toLowerCase() === 'true' : s
+      else if (type === 'array')
+        v = s.startsWith('[')
+          ? JSON.parse(s)
+          : s
+              .split('|')
+              .map((x) => (key === 'episodeIds' ? Number(x) : x.trim()))
+      else if (
+        ![
+          'notes',
+          'description',
+          'review',
+          'code',
+          'solution',
+          'approach',
+          'mistakes',
+          'revisionNotes',
+          'concepts',
+        ].includes(key) ||
+        options
+      )
+        v =
+          options?.find((o) => String(o).toLowerCase() === s.toLowerCase()) ?? s
+    }
+    if (Array.isArray(v) && !v.length) continue
+    result[key] = v
+  }
+  return result
+}
+const refs = {
+  arcId: 'arcs',
+  mediaId: 'media',
+  bookId: 'books',
+  problemId: 'problems',
+  patternIds: 'patterns',
+  conceptIds: 'skills',
+  chapters: 'chapters',
+  roadmapId: 'practiceRoadmaps',
+  contestId: 'practiceContests',
+} as const
+async function dependencies(db: WinterDB, k: Kind) {
+  const indexes = new Map<string, Map<string, Input>>()
+  await Promise.all(
+    Object.entries(refs).map(async ([field, key]) => {
+      if (!contracts[k].columns.includes(field)) return
+      const rows = await db.rows(key).toArray()
+      indexes.set(field, new Map(rows.map((row) => [row.id, row])))
+    }),
+  )
+  const bounds = new Map<string, number>()
+  if (k === 'books') {
+    for (const r of await db.rows('reading').toArray())
+      bounds.set(r.bookId, Math.max(bounds.get(r.bookId) ?? 0, r.from, r.to))
+    for (const r of await db.rows('chapters').toArray())
+      bounds.set(r.bookId, Math.max(bounds.get(r.bookId) ?? 0, r.last))
+  }
+  return (row: Item) => {
+    for (const [key, lookup] of indexes) {
+      for (const id of [row[key]].flat()) {
+        if (id === undefined) continue
+        const parent = lookup.get(String(id))
+        if (!parent || (key === 'chapters' && parent.bookId !== row.bookId))
+          throw Error('Unresolved ' + key + ': ' + String(id))
+        if (
+          k === 'reading' &&
+          key === 'bookId' &&
+          parent.total &&
+          Math.max(Number(row.from), Number(row.to)) > Number(parent.total)
+        )
+          throw Error('Bookmark exceeds book total.')
+      }
+    }
+    if (
+      k === 'books' &&
+      row.total &&
+      Number(row.total) < (bounds.get(row.id) ?? 0)
+    )
+      throw Error('Total below existing chapter or bookmark.')
+    if (k === 'reading') {
+      if (
+        (row.position ?? 'advance') === 'advance' &&
+        Number(row.from) > Number(row.to)
+      )
+        throw Error('Use set or reread for backwards positions.')
+      if (row.pagesRecorded === false && row.pages)
+        throw Error('Unknown pages must use 0.')
+      if (
+        !row.pages &&
+        !(row.chapters as string[]).length &&
+        !row.minutes &&
+        !row.notes &&
+        row.position !== 'set'
+      )
+        throw Error('Supply pages, chapters, time or notes.')
+    }
+  }
+}
+function source(k: Kind, r: Input) {
+  if (k === 'media') return youtubeId(String(r.reference))
+  if (k === 'problems')
+    return externalKey(String(r.platform), String(r.externalId ?? ''))
+  if (k === 'attempts' && r.submission) return String(r.submission)
+}
+function natural(k: Kind, r: Input) {
+  return JSON.stringify(
+    contracts[k].match.map((key) =>
+      String(r[key] ?? '')
+        .normalize('NFKC')
+        .trim()
+        .toLowerCase(),
+    ),
+  )
+}
+function canonical(k: Kind, input: Input): Item {
+  if (k === 'readingGoals') {
+    if (input.kind === 'book' && (!input.bookId || input.target !== 1))
+      throw Error('A single-book goal needs bookId and target 1.')
+    if (input.kind !== 'book' && input.bookId)
+      throw Error('bookId applies only to a single-book goal.')
+    if (String(input.start) > String(input.end) && input.start && input.end)
+      throw Error('End date must be on or after start.')
+  }
+  if (
+    k === 'books' &&
+    (Number(input.current) < Number(input.starting) ||
+      (Number(input.total) > 0 && Number(input.current) > Number(input.total)))
+  )
+    throw Error('Bookmark must be between starting page and total.')
+  const row = schemas[k].parse(input)
+  if (k === 'media') {
+    const title = validateTitle(row as Row<'media'>)
+    if (title.type === 'YouTube Video' && !title.reference)
+      throw Error('Supply the YouTube reference URL.')
+    return title
+  }
+  if (k === 'problems') return { ...row, identity: source(k, row) }
+  return row
+}
+export async function preview(
+  db: WinterDB,
+  k: Kind,
+  inputs: Input[],
+  prior?: Decision[],
+): Promise<Decision[]> {
+  if (!inputs.length || inputs.length > limit)
+    throw Error('Select 1–5,000 rows.')
+  const defs = fields(k)
+  const check = await dependencies(db, k)
+  const ids = new Map<string, Item>(),
+    sources = new Map<string, Item>(),
+    matches = new Map<string, Item[]>()
+  const seen = new Set<string>(),
+    seenIds = new Set<string>(),
+    seenSources = new Set<string>()
+  for (const row of await db.rows(k).toArray()) {
+    ids.set(row.id, row)
+    const key = source(k, row)
+    if (key) sources.set(key, row)
+    const n = natural(k, row)
+    if (!matches.has(n)) matches.set(n, [])
+    matches.get(n)!.push(row)
+  }
+  return inputs.map((input, i) => {
+    const stamp = prior?.[i].stamp ?? stampRow()
+    const decision: Decision = { input, stamp, action: 'Skip', message: '' }
+    try {
+      const patch = normalize(input, defs)
+      if (k === 'attempts' && typeof patch.submission === 'string')
+        patch.submission = patch.submission.replace(
+          /^codeforces:/i,
+          'Codeforces:',
+        )
+      if (patch.id !== undefined && typeof patch.id !== 'string')
+        throw Error('id must be text.')
+      if (!Object.keys(patch).length) throw Error('Empty record.')
+      const candidate = { ...contracts[k].defaults, ...patch }
+      const key = source(k, candidate),
+        n = natural(k, candidate)
+      const direct = ids.get(String(patch.id ?? '')),
+        unique = key ? sources.get(key) : undefined
+      const similar = matches.get(n) ?? []
+      if (direct && unique && direct.id !== unique.id)
+        throw Error('ID conflicts with another source.')
+      const before =
+        direct ?? unique ?? (similar.length === 1 ? similar[0] : undefined)
+      const repeated =
+        seen.has(n) ||
+        !!(key && seenSources.has(key)) ||
+        seenIds.has(String(patch.id))
+      const duplicate = !!before || !!similar.length || repeated
+      let failure = ''
+      if (before) {
+        decision.before = before
+        try {
+          const updated = canonical(k, {
+            ...before,
+            ...patch,
+            id: before.id,
+            created: before.created,
+            updated: stamp.updated,
+          })
+          if (
+            (before.arcId && before.arcId !== updated.arcId) ||
+            (k === 'books' && before.arcId !== updated.arcId)
+          )
+            throw Error('Keep the original arc.')
+          if (source(k, before) && source(k, before) !== source(k, updated))
+            throw Error('Keep the original source identity.')
+          const updatedSource = source(k, updated)
+          if (
+            updatedSource &&
+            sources.has(updatedSource) &&
+            sources.get(updatedSource)?.id !== before.id
+          )
+            throw Error('This source already exists.')
+          check(updated)
+          decision.update = updated
+        } catch (e) {
+          failure = message(e)
+        }
+      }
+      if (
+        !direct &&
+        !unique &&
+        !(key && seenSources.has(key)) &&
+        !seenIds.has(String(patch.id))
+      ) {
+        try {
+          const added = canonical(k, { ...stamp, ...candidate })
+          check(added)
+          decision.add = added
+        } catch (e) {
+          failure = message(e)
+        }
+      }
+      if (!decision.add && !decision.update)
+        throw Error(failure || 'Duplicate ID or unique source in file.')
+      if (key) seenSources.add(key)
+      if (patch.id) seenIds.add(String(patch.id))
+      seen.add(n)
+      decision.message = duplicate
+        ? (repeated
+            ? 'Duplicate in file'
+            : similar.length > 1 && !direct && !unique
+              ? 'Multiple possible matches'
+              : 'Possible duplicate') + (failure ? ' · ' + failure : '')
+        : 'New'
+      if (!duplicate) decision.action = 'Add'
+    } catch (e) {
+      decision.message = 'Blocked · ' + message(e)
+    }
+    return decision
+  })
+}

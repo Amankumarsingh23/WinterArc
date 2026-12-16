@@ -100,3 +100,9 @@ IndexedDB v13 adds `lifeEntries`, with indexes for kind and manual order, chapte
 ## Life Calendar
 
 IndexedDB v14 adds `calendarEvents` for manual entries and recurrence. Existing worlds keep ownership of all projected activities. See [Life Calendar](LIFE_CALENDAR.md).
+
+## Phase 4A · Before 30
+
+IndexedDB v15 adds dreams keyed by id with target and completed date indexes. Only the title needs user input. The row holds status, description, why, optional target and cost, currency, a free-form category, tags, steps, source lines, completion, actual experience and reflection. The history array keeps prior versions of intention and experience fields. The selected flag denotes membership of the 30, including any retained outgrown selections. Other flags mark small adventures, loved ones, firsts and wishlist items. Someday shows unfinished, unarchived dreams without a target.
+
+Each reference is a table name and stable ID. A letter uses its envelope for selection. A memory uses the existing memory attachment. Missing targets do not invalidate the dream. Stamps derive from its ID, so editing a title preserves the mark.

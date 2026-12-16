@@ -104,3 +104,24 @@ Phase 3B adds one store in IndexedDB v13. Complete workspace backups use ZIP v12
 ## Life Calendar
 
 Phase 3C adds the v14 calendar store and arcs end-date index. The full archive is ZIP v13. Keep the schema-compatible recovery approach and isolate restored workspaces. See [Life Calendar](LIFE_CALENDAR.md).
+
+## Phase 4A · Before 30
+
+Developed from Release 5 d92938b7bf6cfdfd400e1856a1f7679da3110e44. Dexie adds an empty dreams store without rewriting older tables. ZIP v14 includes dreams. JSON v1 and ZIP v2–13 default the new array to empty. A merge exceeding 30 curated entries aborts atomically. Deselect entries before retrying. Replace restores the entire supplied archive.
+
+For a rehearsal build Release 5 at /WinterArc/ separately, point ATLAS_BASELINE_DIST at that output, set ATLAS_BASELINE_VERSION=14 and MEMORY_BACKUP_STRESS=1 and run Chromium. Use isolated profiles. Retain the verified Release 5 ZIP v13 before any future promotion. Never open the upgraded personal database with an older build. Recover using a v15-compatible build or restore the older archive into an isolated Release 5 profile. Phase 4A has no production promotion.
+
+## Release 5.1 · Before 30 and Data Studio
+
+Release tag `atlas-release-5.1` combines production `c16f972` and Studio `61bdd4d`. The public address remains https://amankumarsingh23.github.io/WinterArc/ and the manifest, service worker scope and WinterArc / WinterArcDemo names stay unchanged. Revisit online to receive the service worker, save open edits and close older tabs if the upgrade is blocked. Reopen online before relying on offline access.
+
+Dexie upgrades schema 14 to 16 by adding dreams and importJournal. Existing rows and indexes remain in place. The Library retains 33 categories, five goal measures and the optional 30-book / 32-goal plan. Its covers are now precached. Studio uses the canonical enums. Before 30 opens at #/atlas/before-30 and Studio at #/settings/studio. See [Studio contracts](DATA_STUDIO_V1.md) for privacy and the ten-batch undo policy.
+
+Local verification used an independent build of c16f972, ATLAS_BASELINE_VERSION=14, ATLAS_BASELINE_DIST pointing at its dist directory, MEMORY_BACKUP_STRESS=1 and one Chromium worker. Lint, type checking, 67 unit/integration cases, all 65 browser cases and the Pages build passed. The rehearsal checked IDs, records, links, blocked connections, attachment bytes, earlier ZIP restoration and a separate 365-photo round trip. The new ZIP v14 includes dreams, accepts JSON v1 and ZIP v2–13, omits the journal and clears undo history on restore.
+
+### Recovery
+
+1. Stop edits if a migration or restore looks wrong. Keep site data and existing archives intact. Never uninstall the PWA or clear storage to resolve a blocked connection. Close other tabs and retry with a compatible build.
+2. If the app opens, export a new full ZIP in Settings. Keep that file separate from the pre-upgrade ZIP. Verify checksums, record references and photos in an isolated profile before considering replacement.
+3. Fix forward from the release tag with schema 16 and the same database names and scope. Publish the reviewed fix through the normal Pages workflow. A direct redeploy of c16f972 cannot open an upgraded database.
+4. If recovery from backup is necessary, open a clean isolated profile with a compatible build and restore there first. Compare records, links, snapshots and attachments. Replace on the original profile only with explicit owner approval after preserving any later data. For a legacy v14 workspace rehearsal, use the pre-upgrade ZIP v13 with c16f972 in isolation. Older builds cannot read ZIP v14. A restore cannot recover unexported changes or the private undo journal.

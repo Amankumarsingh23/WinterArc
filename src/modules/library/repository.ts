@@ -48,6 +48,13 @@ export function bookDetails(db: WinterDB, id: string) {
   )
 }
 
+// New, unlinked catalogue rows have no prior sessions or chapter bounds.
+export async function addNewBooks(db: WinterDB, rows: Book[]) {
+  const books = rows.map(row => schemas.books.parse(row))
+  if (books.some(book => book.arcId)) throw Error('Use saveBook for arc-linked records.')
+  await db.rows('books').bulkAdd(books)
+}
+
 export async function saveBook(db: WinterDB, input: Book) {
   const book = schemas.books.parse(input)
   await db.transaction(
