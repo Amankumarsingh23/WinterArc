@@ -66,4 +66,4 @@ See [Second Brain](SECOND_BRAIN.md) for ownership and verification. Life in Chap
 Phase 3B adds [Life in Chapters](LIFE_IN_CHAPTERS.md), including Firsts, the Personal Almanac, and Autobiography Press. Life Calendar remains a subsequent checkpoint.
 ## Life Calendar
 
-Phase 3C adds [Life Calendar](LIFE_CALENDAR.md), Day Machine and Parallel Lives. It completes the Phase 3 development branch. Release 5 promotion is a separate checkpoint.
+Phase 3C adds [Life Calendar](LIFE_CALENDAR.md), Day Machine and Parallel Lives. [Release 5](RELEASE_5.md) includes all three Phase 3 worlds. The release tag records the verified production checkpoint.
