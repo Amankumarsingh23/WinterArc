@@ -63,7 +63,7 @@ test('adds v3 stores to a populated v2 database without modifying records', asyn
   old.close()
   expect(await db.rows('weight').get('weigh')).toEqual(existing)
   expect(await db.rows('arcs').get('a')).toMatchObject({ name: 'a' })
-  expect(db.verno).toBe(15)
+  expect(db.verno).toBe(16)
   expect(await db.pictures.count()).toBe(0)
   expect(await db.rows('skills').count()).toBe(0)
 })

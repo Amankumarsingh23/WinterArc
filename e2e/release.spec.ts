@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Page } from '@playwright/test'
+﻿import { chromium, expect, test, type Page } from '@playwright/test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -58,6 +58,7 @@ function database(page: Page, seed = false) {
     if (db.version >= 130) stores.push('lifeEntries')
     if (db.version >= 140) stores.push('calendarEvents')
     if (db.version >= 150) stores.push('dreams')
+    if (db.version >= 160) stores.push('importJournal')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -522,7 +523,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 140 ? [0] : []),
     ])
     const upgraded = {
-      version: 150,
+      version: 160,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -536,7 +537,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 120 ? [[], []] : []),
         ...(baselineVersion < 130 ? [[]] : []),
         ...(baselineVersion < 140 ? [[]] : []),
-        [],
+        [], [],
       ],
     }
     await page.goto(url + '#/settings')

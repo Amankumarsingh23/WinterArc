@@ -171,6 +171,7 @@ function Lobby({ db }: CinemaProps) {
       <div>
         <span className="cin-kicker">Atlas picture house</span>
         <h1>Cinema Club</h1>
+          <Link to="/settings/studio?dataset=media">Import / Export</Link>
         {following && (
           <p>
             Now showing <strong>{following.title}</strong>

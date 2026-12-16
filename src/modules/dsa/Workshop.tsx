@@ -62,6 +62,7 @@ function Home({ db }: World) {
             that taught you something.
           </p>
           <div className="pw-actions">
+          <Link to="/settings/studio?dataset=problems">Import / Export</Link>
             <Link className="pw-primary" to={dsaRoot + '/attempt/new'}>
               Log an attempt
             </Link>

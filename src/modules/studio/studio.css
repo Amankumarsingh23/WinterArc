@@ -1,0 +1,121 @@
+﻿.studio {
+  background: #f5f1e7;
+  color: #22342d;
+  min-height: 100vh;
+  padding: clamp(14px, 4vw, 56px);
+  font:
+    16px/1.5 'DM Sans Variable',
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.studio * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.studio > div {
+  max-width: 920px;
+  margin: auto;
+}
+.studio a,
+.studio summary {
+  color: #24594a;
+  font-weight: 650;
+  cursor: pointer;
+}
+.studio h1,
+.studio h2 {
+  font:
+    500 clamp(34px, 6vw, 58px)/1.1 Fraunces,
+    serif;
+  margin: 14px 0;
+}
+.studio h2 {
+  font-size: 26px;
+  margin-top: 0;
+}
+.studio fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.studio section {
+  background: #fffdf7;
+  border: 1px solid #d7d4c7;
+  border-radius: 16px;
+  margin: 16px 0;
+  padding: clamp(14px, 3vw, 26px);
+}
+.studio :is(button, select, textarea) {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #b8c1b8;
+  border-radius: 9px;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+.studio :is(select, textarea) {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+}
+.studio textarea {
+  font: 14px/1.6 monospace;
+  resize: vertical;
+}
+.studio button {
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.studio .st-go,
+.studio aside {
+  background: #204f40;
+  color: white;
+}
+.studio button:hover {
+  box-shadow: 0 0 0 2px #a59365;
+}
+.studio details {
+  margin: 12px 0;
+}
+.studio article {
+  border-top: 1px solid #ddd8cb;
+  padding: 14px 0;
+}
+.studio input {
+  max-width: 100%;
+  font: inherit;
+}
+.st-tools,
+.st-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.st-row {
+  justify-content: space-between;
+}
+.st-row select {
+  width: auto;
+}
+.st-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  margin: 12px 0;
+}
+.studio aside {
+  position: sticky;
+  bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+}
+.studio aside[role='alert'] {
+  background: #84372a;
+}

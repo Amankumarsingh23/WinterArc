@@ -105,7 +105,7 @@ test('keeps canonical v6 weight and photo records and round-trips optional local
     legacy.close()
     expect(db.name).toBe('WinterArc')
     expect(await db.rows('weight').get(measurements.id)).toEqual(measurements)
-    expect(db.verno).toBe(15)
+    expect(db.verno).toBe(16)
     await saveWeight(db, {
       ...measurements,
       ...stamp('other'),

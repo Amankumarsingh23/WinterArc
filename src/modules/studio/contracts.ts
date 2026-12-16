@@ -1,0 +1,154 @@
+﻿import { z } from 'zod'
+import { schemas } from '../../core/database'
+export type Input = Record<string, unknown>
+export const limit = 5000,
+  bytes = 10 * 1024 * 1024
+const cinema = 'Cinema Club',
+  library = 'Lifetime Library',
+  dsa = 'Algorithm Workshop'
+function define(
+  world: string,
+  name: string,
+  columns: string,
+  defaults: Input,
+  match: string,
+  rules: string,
+) {
+  return {
+    world,
+    name,
+    columns: ['id', 'created', ...columns.split(' ')],
+    defaults,
+    match: match.split(' '),
+    rules,
+    version: 1,
+    operations: ['insert', 'update', 'export'],
+  }
+}
+export const contracts = {
+  media: define(
+    cinema,
+    'Catalogue & watchlist',
+    'title type year status genre language country creator videoCategory runtime seasons tags favorite priority reference rating completed review arcId',
+    { status: 'Watchlist' },
+    'title type year',
+    'reference is a source URL. YouTube Video requires a video link. runtime is minutes. Catalogue status creates no screenings.',
+  ),
+  watch: define(
+    cinema,
+    'Historical screenings',
+    'mediaId date minutes episodes season episode episodeIds outcome rewatch spoilers notes arcId',
+    {},
+    'mediaId date season episode',
+    'Use existing mediaId. Only supply known viewing activity.',
+  ),
+  books: define(
+    library,
+    'Books & wishlist',
+    'title author edition category start status genre total starting current completed tags description rating notes arcId',
+    { author: '', status: 'Planned', total: 0, starting: 0, current: 0 },
+    'title author edition',
+    'start is the required catalogue or planned start date. Planned is wishlist. total 0 means unknown. starting and current are bookmarks, not pages read.',
+  ),
+  readingGoals: define(
+    library,
+    'Reading goals',
+    'title kind start end target bookId',
+    {},
+    'title kind start end bookId',
+    'For kind book supply an existing bookId and target 1. Other goals count books or pages.',
+  ),
+  reading: define(
+    library,
+    'Historical reading',
+    'bookId date from to pages pagesRecorded position chapters minutes concepts notes arcId',
+    { chapters: [] },
+    'bookId date from to pages position',
+    'from and to are bookmark positions. pages is independent. reread keeps the bookmark, set moves it, advance moves forward. For unknown pages explicitly use pagesRecorded false with pages 0.',
+  ),
+  problems: define(
+    dsa,
+    'Problem bank',
+    'title platform externalId url rating difficulty tags patternIds conceptIds status favourite source review revision recall notes solution code',
+    {
+      tags: [],
+      patternIds: [],
+      conceptIds: [],
+      status: 'To try',
+      favourite: false,
+    },
+    'title platform',
+    'externalId identifies a platform problem. rating is platform difficulty. review is a date. patternIds and conceptIds point to existing patterns and skills.',
+  ),
+  attempts: define(
+    dsa,
+    'Historical attempts',
+    'problemId date occurred arcId roadmapId contestId minutes outcome guidance language approach mistakes revisionNotes revision upsolved submission',
+    {},
+    'problemId date outcome occurred',
+    'Use existing problemId and unique submission key when available (Codeforces:123 for submission 123). Never convert aggregate counts to solves.',
+  ),
+}
+export type Kind = keyof typeof contracts
+export const kinds = Object.keys(contracts) as Kind[]
+export const privateFields = new Set(
+  'notes review solution code approach mistakes revisionNotes concepts'.split(
+    ' ',
+  ),
+)
+export function fields(k: Kind) {
+  const schema = z.toJSONSchema(schemas[k], { io: 'input' })
+  return contracts[k].columns.map((key) => {
+    const prop = schema.properties?.[key] as z.core.JSONSchema.JSONSchema
+    const fallback = contracts[k].defaults[key]
+    const type = String(prop.type)
+    const desc =
+      prop.enum?.join(' | ') ??
+      (prop.format === 'date'
+        ? 'YYYY-MM-DD'
+        : prop.format === 'date-time'
+          ? 'UTC ISO timestamp'
+          : type === 'array'
+            ? 'JSON array or | separated values'
+            : (prop.format ?? type))
+    const limits = [
+      prop.minimum !== undefined ? 'min ' + prop.minimum : '',
+      prop.exclusiveMinimum !== undefined ? '> ' + prop.exclusiveMinimum : '',
+      prop.maximum !== undefined ? 'max ' + prop.maximum : '',
+      prop.maxItems ? 'up to ' + prop.maxItems : '',
+      prop.maxLength ? 'max length ' + prop.maxLength : '',
+    ].filter(Boolean)
+    return {
+      key,
+      type,
+      options: prop.enum,
+      description: [
+        key.replace(/([A-Z])/g, ' $1').toLowerCase(),
+        desc,
+        ...limits,
+        key === 'id' || key === 'created'
+          ? 'automatic unless restoring identity'
+          : fallback !== undefined
+            ? 'default ' + JSON.stringify(fallback)
+            : schema.required?.includes(key)
+              ? 'required'
+              : 'optional',
+      ].join(' · '),
+    }
+  })
+}
+export function prompt(k: Kind) {
+  const c = contracts[k]
+  return [
+    'Return only JSON for ' +
+      c.world +
+      ' / ' +
+      c.name +
+      ' in this shape: ' +
+      JSON.stringify({ version: 1, dataset: k, records: [{}] }),
+    'Use these exact headers and meanings:',
+    ...fields(k).map((f) => f.key + ': ' + f.description),
+    c.rules,
+    'Dates YYYY-MM-DD. IDs must match existing references exactly. Omit missing optional fields. Skip incomplete rows missing required facts. Never invent dates, ratings, sessions, achievements, IDs, minutes, reviews or completions.',
+  ].join('\n')
+}

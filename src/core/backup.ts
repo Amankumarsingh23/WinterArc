@@ -483,6 +483,7 @@ export async function restore(
         return picture
       })
     if (mode === 'replace') await db.pictures.clear()
+    await db.table('importJournal').clear()
     await db.issueCards.clear()
     await db.issueCards.bulkPut(result.pressEditions.map(issueCard))
     await db.envelopes.clear()

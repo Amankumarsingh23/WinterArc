@@ -411,6 +411,7 @@ export class WinterDB extends Dexie {
     this.version(13).stores({ lifeEntries: 'id,kind,updated,beginDay,endDay,[kind+order],*chapters' })
     this.version(14).stores({ calendarEvents: 'id,date,completed,recurrence,commemorate', arcs: 'id,start,end,state' })
     this.version(15).stores({ dreams: 'id,completed,target' })
+    this.version(16).stores({ importJournal: 'id,at' })
   }
   get issueCards(): Table<IssueCard, string> {
     return this.table('issueCards')

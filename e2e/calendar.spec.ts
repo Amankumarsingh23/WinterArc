@@ -384,7 +384,7 @@ test('measures date queries and printing in a multi-year fictional archive', asy
     page.pdf({ path: info.outputPath('archive-comparison.pdf'), format: 'A4' }),
   )
   await page.goto('#/settings')
-  const download = page.waitForEvent('download')
+  const download = page.waitForEvent('download', { timeout: 20000 })
   await page.getByRole('button', { name: 'Export backup' }).click()
   const archive = info.outputPath('fictional-calendar.zip')
   await (await download).saveAs(archive)

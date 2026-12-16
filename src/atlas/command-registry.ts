@@ -38,6 +38,9 @@ const actions: readonly AtlasCommand[] = [
     icon: Compass,
   },
   {
+    id: 'data-studio', title: 'Data Studio · Import / Export', keywords: 'csv json tsv library cinema workshop', href: '/settings/studio', icon: Settings,
+  },
+  {
     id: 'workspace-settings',
     title: 'Workspace settings',
     keywords: 'preferences arcs backups data',

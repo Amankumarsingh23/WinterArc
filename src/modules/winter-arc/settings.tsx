@@ -114,6 +114,7 @@ export function Settings({
       />
       <section className="panel dashboard-panel">
         <h2>Preferences</h2>
+          <Link to="/settings/studio">Data Studio · Import / Export</Link>
         <EditForm
           key={prefs.updated}
           fields={catalogFields.settings}
