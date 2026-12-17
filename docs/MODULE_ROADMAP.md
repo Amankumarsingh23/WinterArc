@@ -12,13 +12,16 @@
 | Phase 3B–3C | Life in Chapters, Life Calendar | Shipped in Release 5. |
 | Phase 4A | [Before 30](atlas/before-30/README.md) | Live in Release 5.1. |
 | Maintenance | Data Studio | Live in Release 5.1. |
-| Phase 4B | [Explorer](EXPLORER.md) | Development checkpoint on atlas-explorer. |
-| Phase 4C | Playground | Development checkpoint on `atlas-playground`; production remains Release 5.1. |
-| Release 6 | The Art of Living | Prepared for a separate review; not deployed. |
-| Phase 5 | MoneyOS, Career Chronicle, Inner Circle, Life Admin | Planned. |
-| Phase 6 | Comprehensive Day Machine | Planned. |
+| Phase 4B | [Explorer](EXPLORER.md) | Live in [Release 6](RELEASE_6.md). |
+| Phase 4C | Playground | Live in [Release 6](RELEASE_6.md). |
+| Release 6 | The Art of Living | Explorer and Playground in production with Before 30. Tag `atlas-release-6`. |
+| Phase 5A | MoneyOS | Next. Needs careful planning, since it will hold decades of financial history. |
+| Phase 5B | Career Chronicle | Planned. |
+| Phase 5C | Inner Circle | Planned. |
+| Phase 5D | Life Admin | Planned. |
+| Phase 6 | Connected Atlas and Universal Day Machine | Planned. Includes historical date exploration, daily newspapers and cross-world discovery. |
 | Phase 7 | Signature experiences | Planned. |
-| Phase 8 | Cloud persistence and durability | Planned. |
+| Phase 8 | Cloud persistence, synchronization and durability | Planned. Includes hybrid local-cloud persistence and indexed paging for full-archive worlds such as Playground and Explorer. |
 | Future experiences         | Signature views and exports                                                                                                         | Group storytelling and reflection inside the parent experiences below.                                                                                                                                      |
 
 ### Creative experiences by parent
@@ -50,7 +53,7 @@ The following candidates are proposals for later planning.
 
 ## Phase 4C checkpoint
 
-Playground is the local-first home for hobbies, creative projects and personal experiments. Its canonical stores are `hobbies`, `creativeProjects`, `experiments` and `hobbySessions`; retrospective views derive counts only from recorded rows and never add streaks, points, rankings or inferred effort. Dexie schema v18 and ZIP v16 are additive and preserve existing IDs, attachments, database names and earlier backup readers. Data Studio exposes safe catalogue imports for hobbies and creative project ideas; rich entries, photographs and relationships remain in-app-only. Playground is lazy-loaded and is not part of production Release 5.1.
+Playground is the local-first home for hobbies, creative projects and personal experiments. Its canonical stores are `hobbies`, `creativeProjects`, `experiments` and `hobbySessions`; retrospective views derive counts only from recorded rows and never add streaks, points, rankings or inferred effort. Dexie schema v18 and ZIP v16 are additive and preserve existing IDs, attachments, database names and earlier backup readers. Data Studio exposes safe catalogue imports for hobbies and creative project ideas; rich entries, photographs and relationships remain in-app-only. Playground is lazy-loaded. It shipped in [Release 6](RELEASE_6.md). The route currently reads the whole Playground archive into memory before bounding what it renders. Indexed paging is deferred to Phase 8.
 
 ## Phase 2F checkpoint
 

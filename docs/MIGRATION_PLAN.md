@@ -137,3 +137,14 @@ The `atlas-playground` checkpoint starts at Explorer `d8b02ef`. Schema v18 adds 
 Phase 4C rehearsal. Release 5.1 (`c8f0a1d`), Explorer (`d8b02ef`) and the candidate were each built with `PAGES_BASE=/WinterArc/`. `release.spec.ts` › "deployed baseline upgrades and recovers in separate Chromium profiles" passed with `ATLAS_BASELINE_VERSION=16` against the Release 5.1 build and with `ATLAS_BASELINE_VERSION=17` against the Explorer build. Each run populated the pinned build in its own persistent profile, upgraded it to v18, compared every store's rows, confirmed the four new stores were empty, exported and re-read ZIP backups (v14 or v15 from the baseline, v16 from the candidate), and recovered them in separate profiles. Building a baseline without `PAGES_BASE` serves assets from `/` and fails onboarding. That failure comes from the build, not a migration defect.
 
 Unit coverage in `src/modules/playground/playground.test.ts` round-trips a ZIP v16 with Playground rows and verifies attachment bytes after restore. It confirms that a v15 manifest without Playground stores restores with empty collections, and that broken Playground references are rejected before restore.
+
+## Release 6 · The Art of Living
+
+Release tag `atlas-release-6` promotes `atlas-playground`, which includes Explorer, onto Release 5.1 `c8f0a1d` as a fast-forward. Dexie upgrades schema 16 to 18 by adding six empty stores. Existing rows, indexes, attachment keys, database names, origin, service worker scope and manifest identity stay unchanged. ZIP v16 is the complete backup format. JSON v1 and ZIP v2–15 stay readable.
+
+Verification used Node 24.22.1, `PAGES_BASE=/WinterArc/`, `ATLAS_BASELINE_DIST` set to the Release 5.1 build and `ATLAS_BASELINE_VERSION=16`, with one Chromium worker. On Windows Git Bash, set `MSYS_NO_PATHCONV=1`. Otherwise `PAGES_BASE` is rewritten into a Windows path and the build serves broken asset URLs. Lint, type checking, 77 unit/integration cases and the Pages build passed. 71 browser cases passed, and the opt-in 365-photo stress case was skipped after passing in the Phase 4C audit. See [Release 6](RELEASE_6.md).
+
+### Recovery
+
+Follow the Release 5.1 recovery steps above with the following substitutions. The compatible schema is 18 and the current archive is ZIP v16. The pre-upgrade archive is the owner's ZIP v14, which restores in isolation into the `atlas-release-5.1` build. A direct redeploy of `c8f0a1d` cannot open an upgraded v18 database. Fix forward from `atlas-release-6`.
+
