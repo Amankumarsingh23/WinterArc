@@ -260,7 +260,7 @@ test('demo workspace isolation, Home privacy and backup restore', async ({ page,
   const path = info.outputPath('fictional-career.zip')
   await (await downloading).saveAs(path)
   const manifest = JSON.parse(strFromU8(unzipSync(await readFile(path))['manifest.json']))
-  expect(manifest.version).toBe(19)
+  expect(manifest.version).toBe(20)
   expect(manifest.data.careerAchievements.map((a: { title: string }) => a.title)).toEqual(['Fictional confidential-sounding win'])
   const fresh = await browser.newContext({ baseURL: page.url().split('#')[0] })
   try {

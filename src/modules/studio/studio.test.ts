@@ -1,4 +1,4 @@
-﻿import 'fake-indexeddb/auto'
+import 'fake-indexeddb/auto'
 import { it, expect, afterEach } from 'vitest'
 import { WinterDB } from '../../core/database'
 import { makeBackup, readBackup, restore } from '../../core/backup'
@@ -35,6 +35,12 @@ const samples: Record<Kind, Input> = {
   careerAchievements: { title: 'Fictional release', date: '2025-03-04', experienceId: 'exp-1', projectId: 'proj-1', category: 'Ownership', result: 'Shipped', tags: ['launch'] },
   careerCredentials: { name: 'Fictional cloud cert', issuer: 'Fictional Institute', issued: '2025-02', expires: '2028-02-01' },
   careerOpportunities: { organization: 'Fictional Lab', role: 'Researcher', applied: '2025-05-01', status: 'Not selected', historical: true, stages: [{ id: 's1', name: 'Screen', date: '2025-05-10', outcome: 'Done' }] },
+  adminDocuments: { name: 'Fictional passport', category: 'Identity', issuer: 'Fictional office', issued: '2019-04', expires: '2029-04-30', location: 'Blue folder', mask: '42' },
+  adminPossessions: { id: 'thing-1', name: 'Fictional rice cooker', category: 'Kitchen', acquired: '2023-11', acquisition: 'Gifted', brand: 'मिट्टी' },
+  adminMemberships: { organization: 'Fictional library', kind: 'Membership', renewal: '2026-03-31', cadence: 'Yearly' },
+  adminWarranties: { title: 'Fictional rice cooker warranty', possessionId: 'thing-1', start: '2023-11', end: '2025-11-30' },
+  adminCases: { title: 'Fictional address change', category: 'Address update', opened: '2025-02', status: 'Waiting', expected: '2025-04-01' },
+  adminTemplates: { title: 'Fictional move', kind: 'Transition kit', sections: [{ id: 's1', title: 'Before', items: [{ id: 'i1', text: 'Pack books' }, { id: 'i2', text: 'Label boxes', dependsOn: ['i1'] }] }] },
   books: { ...book, id: 'book-1', arcId: 'arc-1' },
   media: {
     id: 'movie-1',
@@ -104,6 +110,7 @@ it('round trips supported records, keeps history separate and clears the private
     'moneyAccounts','moneyTransactions','moneyGoals','moneyValuations',
     'careerExperiences','careerProjects','careerAchievements','careerCredentials','careerOpportunities',
     'circlePeople','circleOccasions','circleHeritage','circleGifts','circleGratitude',
+    'adminDocuments','adminPossessions','adminMemberships','adminWarranties','adminCases','adminTemplates',
     'readingGoals',
     'watch',
     'reading',

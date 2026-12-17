@@ -178,3 +178,27 @@ Schema v21 adds ten stores. Rows other than `circleShared` have `id`, `created`,
 | circleHeritage | id, kind, when, updated, *people, *terms | `body` ≤ 60,000 characters in any script; `storyteller` (person ID) or `storytellerName`; `recorded`, `source`, `reliability`; recipe `ingredients` and `method`; `private`. |
 
 `brainTargets` (and so Life in Chapters references) gain `circlePeople` and `circleHeritage`. The calendar world list gains *Inner Circle*. The shared word splitter now keeps combining marks (`\p{M}`), so Devanagari and other Indic words are indexed whole; this also corrects Career search for such text.
+
+## Phase 5D · Life Admin
+
+Schema v22 adds fifteen stores. Rows have `id`, `created`, `updated`, `refs` (`{table,id}` into an allow-listed set of worlds), and, except reminders, `archived` and `history` (≤30 prior versions). Approximate dates are `YYYY`, `YYYY-MM` or `YYYY-MM-DD`; empty means unknown. A *mask* is at most four letters or digits.
+
+| Store | Holds | Indexes |
+|---|---|---|
+| `adminInbox` | Captured items: title, details, category, due date, kind of date (none / soft target / hard deadline), priority, status (Open, Waiting, Done, Cancelled, Converted), follow-up, checklist, `convertedTo`. | `status`, `due`, `followUp`, `*terms` |
+| `adminDocuments` | Document metadata: name, category, issuer, status lifecycle, issued, expires (or `noExpiry`), derived `expiry` (first possible day), general location, mask, renewal procedure, people, cases, `versions` (earlier issues, never overwritten), notes, inbox `origin`. | `category`, `status`, `expiry`, `*terms`, `*people`, `*caseIds` |
+| `adminCases` | Administrative cases: organization, opened, status (Planned, Submitted, Waiting, Blocked, Resolved, Cancelled), mask, contact reference, expected response, follow-up, dated `updates`, actions, outcome, closed, lessons, warranty. | `status`, `opened`, `followUp`, `expected`, `closed`, `*terms`, `*documentIds`, `*people` |
+| `adminAppointments` | Purpose, kind (appointment / deadline), date, time, general location, case, document, optional Life Calendar `eventId`, preparation, materials, status, outcome, follow-up. | `date`, `status`, `followUp`, `eventId`, `caseId` |
+| `adminPossessions` | Name, category, brand, model, acquired, acquisition (incl. gifted, inherited, borrowed, second-hand), Memory Lane `photoId`, location, condition, ownership status, mask, residence, dated lifecycle `events`, maintenance `schedules` (by months and/or usage, derived `next`), derived `due`, MoneyOS `transactions`, optional `vehicle` (type, description, document links, MoneyOS policy, manual readings, Explorer journeys). No value field. | `category`, `status`, `acquired`, `due`, `residenceId`, `*terms`, `*transactions` |
+| `adminWarranties` | Kind, provider, start, end, coverage text, location, contact, status, claims, extensions, transactions. | `possessionId`, `end`, `status` |
+| `adminService` | Maintenance and repairs: possession or residence, schedule fulfilled, kind, status, date, provider, outcome, usage reading, transactions, warranty, case. | `date`, `status`, `possessionId`, `residenceId`, `[possessionId+date]` |
+| `adminResidences` | Housing: kind, general area, start, end, Life in Chapters entry, Explorer place, lease dates, agreement document, MoneyOS deposits, utilities and services, responsibilities, checklists, cases. | `start`, `end`, `leaseEnd` |
+| `adminMemberships` | Organization, kind, type, start, next renewal, cadence, status, ended, cancellation procedure, MoneyOS `recurringId`, mask, recorded renewals. No amounts. | `renewal`, `status`, `recurringId` |
+| `adminTemplates` | Checklist templates: kind (Transition kit / Checklist / Emergency), purpose, sections and items (explanation, materials, `dependsOn` within the template, acyclic), `revision`, `builtIn`. | `kind`, `title`, `builtIn` |
+| `adminRuns` | Independent instances: template and revision, Life in Chapters entry, start, target, status, item states (Open / Done / Not applicable), item notes, linked documents, cases, goals, completion, reflection. | `kind`, `status`, `templateId`, `target`, `completed` |
+| `adminHandbook` | Procedures and references: kind, body, steps, basis (personal / official / mixed; official needs a source), last verified, links, templates, language, private flag. | `kind`, `verified`, `*terms` |
+| `adminEmergency` | Emergency references: kind, details, Inner Circle people, document locations, `sensitive` (default true), order. | `kind`, `order` |
+| `adminAudits` | Annual Life Audit: year (one live audit per year), sections with items (outcome Unreviewed / Fine / Needs action / Not applicable / Unknown) and `confirmedNone`, goals, reflection. No score. | `year`, `status` |
+| `adminReminders` | Reminder preference for a dated record: `key` (`table|id`, unique), lead days, chosen date, muted. | `&key`, `remindOn` |
+
+`brainTargets` gain `adminHandbook` and `adminPossessions`; the calendar world list gains *Life Admin*.

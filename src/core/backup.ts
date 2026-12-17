@@ -7,8 +7,11 @@ import { problemKey } from './relationships'
 import { keys, schemas, type Data, type Key, type WinterDB } from './database'
 import { validateMoney } from './money-rules'
 import { validateCircle } from './circle-schema'
+import { adminKeys, validateAdmin } from './admin-schema'
 import { rollupsOf } from './money-rollups'
 
+/** Life Admin stores: absent from older backups, so each defaults to empty. */
+const adminData = Object.fromEntries(adminKeys.map((k) => [k, z.array(schemas[k]).default([])])) as { [K in (typeof adminKeys)[number]]: z.ZodDefault<z.ZodArray<(typeof schemas)[K]>> }
 export const backupSchema = z.object({
   version: z.literal(1),
   exported: z.iso.datetime(),
@@ -22,6 +25,7 @@ export const backupSchema = z.object({
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
+    ...adminData,
     circlePeople: z.array(schemas.circlePeople).default([]),
     circleGroups: z.array(schemas.circleGroups).default([]),
     circleBonds: z.array(schemas.circleBonds).default([]),
@@ -110,12 +114,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
   exported: string
   data: Data
   pictures?: Picture[]
@@ -165,7 +169,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 19, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: 20, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -209,7 +213,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -333,6 +337,7 @@ export function validateData(data: Data) {
   if(data.journeys.some(j=>j.stops.some(s=>!places.has(s.placeId)))) throw Error('A journey references a missing place.')
   validateMoney(data)
   validateCircle(data)
+  validateAdmin(data)
   const books = new Map(data.books.map((r) => [r.id, r]))
   const chapters = new Map(data.chapters.map((r) => [r.id, r]))
   const media = new Map(data.media.map((r) => [r.id, r]))

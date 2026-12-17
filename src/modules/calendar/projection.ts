@@ -25,6 +25,7 @@ type Source =
   | 'pressEditions'
   | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
   | 'circlePeople' | 'circleOccasions'
+  | 'adminAppointments' | 'adminInbox' | 'adminCases' | 'adminDocuments' | 'adminWarranties' | 'adminMemberships' | 'adminResidences' | 'adminPossessions' | 'adminRuns'
   | 'careerCredentials' | 'careerOpportunities' | 'careerReviews' | 'careerAchievements' | 'careerExperiences' | 'careerJournal'
   | 'moneyRecurring' | 'moneyJournal' | 'moneyPolicies'
   | 'journeys'
@@ -136,6 +137,13 @@ export async function project({
     // Privacy-safe financial dates: generic titles only, never amounts, payees or account names.
     // Inner Circle: birthdays and occasions as generic labels ("Birthday", "Anniversary"). A name
     // appears only where the owner chose it for a person who is not private. Never resurfaced.
+    // Life Admin: always generic ("Appointment", "Document expiry", "Follow-up"). Never a document
+    // name, organization, location or note. Never resurfaced.
+    'Life Admin': async () => {
+      if (incidental) return []
+      const { calendarEvents } = await import('../admin/repository')
+      return (await calendarEvents(db, range.from, range.to)).map((e) => event([e.table, 'Life Admin', '/atlas/admin/' + e.path + '/{id}'], { id: e.id }, e.date, e.label))
+    },
     'Inner Circle': async () => {
       if (incidental) return []
       const { calendarEvents } = await import('../circle/repository')

@@ -9,6 +9,7 @@ import { derive } from '../../core/money-schema'
 import { checkTransaction } from '../../core/money-rules'
 import { achievementTerms } from '../../core/career-schema'
 import { monthDay, personTerms, words } from '../../core/circle-schema'
+import { deriveAdmin, secretProblem, type AdminKey } from '../../core/admin-schema'
 
 export type Action = 'Skip' | 'Add' | 'Update'
 export type Item = Input & { id: string; created: string; updated: string }
@@ -91,6 +92,7 @@ const refs = {
   projectId: 'careerProjects',
   people: 'circlePeople',
   groups: 'circleGroups',
+  possessionId: 'adminPossessions',
 } as const
 async function dependencies(db: WinterDB, k: Kind, inputs: Input[]) {
   const indexes = new Map<string, Map<string, Input>>()
@@ -225,6 +227,11 @@ function canonical(k: Kind, input: Input): Item {
   if (k === 'careerAchievements') { const a = input as Row<'careerAchievements'>; input = { ...input, terms: achievementTerms(a) } }
   if (k === 'circlePeople') input = { ...input, birthMD: monthDay(input.birthMonth as number | undefined, input.birthDay as number | undefined), terms: personTerms(input as never) }
   if (k === 'circleOccasions') input = { ...input, md: monthDay(input.month as number, input.day as number | undefined) }
+  if (k.startsWith('admin')) {
+    input = deriveAdmin(k as AdminKey, { ...input })
+    const secret = secretProblem(input)
+    if (secret) throw Error(secret)
+  }
   if (k === 'circleHeritage') input = { ...input, terms: words(String(input.title ?? ''), String(input.kind ?? ''), String(input.language ?? ''), String(input.place ?? ''), String(input.era ?? '')) }
   const row = schemas[k].parse(input)
   if (k === 'media') {
@@ -270,7 +277,7 @@ export async function preview(
           /^codeforces:/i,
           'Codeforces:',
         )
-      if((['places','hobbies','creativeProjects','moneyAccounts','moneyGoals','moneyTransactions','moneyValuations'].includes(k)||k.startsWith('career')||k.startsWith('circle')) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
+      if((['places','hobbies','creativeProjects','moneyAccounts','moneyGoals','moneyTransactions','moneyValuations'].includes(k)||k.startsWith('career')||k.startsWith('circle')||k.startsWith('admin')) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
       if (patch.id !== undefined && typeof patch.id !== 'string')
         throw Error('id must be text.')
       if (!Object.keys(patch).length) throw Error('Empty record.')

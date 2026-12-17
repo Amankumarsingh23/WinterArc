@@ -2,7 +2,7 @@
   contracts,
   limit,
   bytes,
-  privateFields,
+  isPrivate,
   type Input,
   type Kind,
 } from './contracts'
@@ -120,7 +120,7 @@ export function encode(
     (key) =>
       template ||
       include ||
-      !privateFields.has(key) ||
+      !isPrivate(k, key) ||
       (key === 'review' && k === 'problems'),
   )
   if (csv)

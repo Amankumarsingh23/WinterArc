@@ -37,6 +37,8 @@ export const brainTargets = [
   'careerProjects',
   'circlePeople',
   'circleHeritage',
+  'adminHandbook',
+  'adminPossessions',
 ] as const
 const id = z.string().min(1).max(255)
 const short = z.string().max(240)

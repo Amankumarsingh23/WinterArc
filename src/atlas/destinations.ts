@@ -1,4 +1,4 @@
-import {Briefcase, HeartHandshake, Landmark, Palette} from 'lucide-react'
+import {Briefcase, ClipboardCheck, HeartHandshake, Landmark, Palette} from 'lucide-react'
 import {
   Activity,
   BookOpen,
@@ -101,6 +101,9 @@ export const destinations = [
     href: '/atlas/vitality',
     icon: Scale,
     tone: 'gold',
+  },
+  {
+    id: 'admin', title: 'Life Admin', description: 'Documents, renewals, household and practical life', href: '/atlas/admin', icon: ClipboardCheck, tone: 'leaf',
   },
   {
     id: 'circle', title: 'Inner Circle', description: 'People, shared memories and family heritage', href: '/atlas/circle', icon: HeartHandshake, tone: 'gold',

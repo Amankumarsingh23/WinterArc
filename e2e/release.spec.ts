@@ -65,6 +65,7 @@ function database(page: Page, seed = false) {
       stores.push('moneyAccounts', 'moneyCategories', 'moneyTransactions', 'moneyHoldings', 'moneyValuations', 'moneyRates', 'moneyBudgets', 'moneyRecurring', 'moneyGoals', 'moneyCompensation', 'moneyPolicies', 'moneyTaxYears', 'moneyJournal')
     if (db.version >= 200) stores.push('careerExperiences', 'careerProjects', 'careerAchievements', 'careerCredentials', 'careerGoals', 'careerOpportunities', 'careerDecisions', 'careerReviews', 'careerResumes', 'careerStories', 'careerJournal')
     if (db.version >= 210) stores.push('circlePeople', 'circleGroups', 'circleBonds', 'circleMoments', 'circleShared', 'circleOccasions', 'circleGifts', 'circleIntentions', 'circleGratitude', 'circleHeritage')
+    if (db.version >= 220) stores.push('adminInbox', 'adminDocuments', 'adminCases', 'adminAppointments', 'adminPossessions', 'adminWarranties', 'adminService', 'adminResidences', 'adminMemberships', 'adminTemplates', 'adminRuns', 'adminHandbook', 'adminEmergency', 'adminAudits', 'adminReminders')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -82,6 +83,15 @@ function database(page: Page, seed = false) {
       if (db.version >= 120) {
         tx.objectStore('brainCollections').add({...stamp,id:'brain-c',title:'Fictional history',description:'',favorite:false,order:['brain-e']})
         tx.objectStore('brainEntries').add({...stamp,id:'brain-e',kind:'Note',title:'A fictional notebook',body:'Held through the upgrade',tags:[],refs:[{table:'books',id:'book'}],collections:['brain-c'],inbox:false,archived:false,favorite:true,excluded:true})
+      }
+      if (db.version >= 210) {
+        // A fictional Inner Circle person, carried through the Life Admin upgrade unchanged.
+        tx.objectStore('circlePeople').add({
+          ...stamp, id: 'circle-person', history: [], archived: false, displayName: 'Fictional Mira Rao', preferredName: '', groups: [], self: false,
+          birthMonth: 4, birthDay: 2, birthMD: '04-02', location: '', metWhen: '2015', metHow: '', context: '', lessons: '', interests: [], preferences: '', notes: '',
+          visibility: 'Normal', featured: false, deceased: false, died: '', remember: false, birthdayCalendar: 'Generic', reminders: true, aliases: [], distinct: [],
+          terms: ['fictional', 'mira', 'rao'],
+        })
       }
       if (db.version >= 130) {
         tx.objectStore('lifeEntries').add({
@@ -533,9 +543,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 180 ? [0, 0, 0, 0] : []),
       ...(baselineVersion >= 190 ? Array(13).fill(0) : []),
       ...(baselineVersion >= 200 ? Array(11).fill(0) : []),
+      ...(baselineVersion >= 210 ? [1, ...Array(9).fill(0)] : []),
     ])
     const upgraded = {
-      version: 210,
+      version: 220,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -556,6 +567,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 190 ? Array.from({ length: 13 }, () => []) : []),
         ...(baselineVersion < 200 ? Array.from({ length: 11 }, () => []) : []),
         ...(baselineVersion < 210 ? Array.from({ length: 10 }, () => []) : []),
+        ...Array.from({ length: 15 }, () => []),
       ],
     }
     await page.goto(url + '#/settings')
@@ -677,7 +689,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(19)
+    ).toBe(20)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

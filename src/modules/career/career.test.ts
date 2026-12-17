@@ -217,7 +217,7 @@ describe('integrations, Data Studio and durability', () => {
     expect(w.achievements.map((x) => x.title)).toEqual(['Fictional award'])
     expect(w.reflections.map((x) => x.title)).toEqual(['Ask early'])
     const backup = await readBackup(await makeBackup(db, new Date().toISOString()))
-    expect(backup.version).toBe(19)
+    expect(backup.version).toBe(20)
     await restore(demo, backup, 'replace')
     for (const k of careerKeys) expect(await demo.rows(k).toArray()).toEqual(await db.rows(k).toArray())
     expect(await db.rows('careerAchievements').count()).toBe(1)
@@ -258,7 +258,7 @@ describe('schema v20 migration', () => {
 
     db = new WinterDB()
     await db.open()
-    expect(db.verno).toBe(21)
+    expect(db.verno).toBe(22)
     for (const [k, rows] of Object.entries(before)) expect(await db.table(k).toArray(), k).toEqual(rows)
     expect(await verifyRollups(db)).toBe(true)
     expect(await bookOf(db, 'bank', 'INR', '2026-12-31')).toBe(balance)

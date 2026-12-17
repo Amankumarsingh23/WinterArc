@@ -17,8 +17,8 @@
 | Release 6 | The Art of Living | Explorer and Playground in production with Before 30. Tag `atlas-release-6`. |
 | Phase 5A | [MoneyOS](MONEYOS.md) | Accepted by the owner at `5e4a275` on branch `atlas-moneyos` (schema v19, ZIP v17). Not deployed. |
 | Phase 5B | [Career Chronicle](CAREER.md) | Built and verified on branch `atlas-career-chronicle` from `5e4a275` (schema v20, ZIP v18). Accepted by the owner. Not deployed. |
-| Phase 5C | [Inner Circle](INNER_CIRCLE.md) | Built and verified on branch `atlas-inner-circle` from `7f040f5` (schema v21, ZIP v19). Not deployed. |
-| Phase 5D | Life Admin | Planned. |
+| Phase 5C | [Inner Circle](INNER_CIRCLE.md) | Accepted by the owner at `e578230` on branch `atlas-inner-circle` (schema v21, ZIP v19). Not deployed. |
+| Phase 5D | [Life Admin](LIFE_ADMIN.md) | Built and verified on branch `atlas-life-admin` from `e578230` (schema v22, ZIP v20). Not deployed. Next: Release 7, which needs the owner's explicit confirmation of a fresh verified backup before promotion. |
 | Phase 6 | Connected Atlas and Universal Day Machine | Planned. Includes historical date exploration, daily newspapers and cross-world discovery. |
 | Phase 7 | Signature experiences | Planned. |
 | Phase 8 | Cloud persistence, synchronization and durability | Planned. Includes hybrid local-cloud persistence and indexed paging for full-archive worlds such as Playground and Explorer. |

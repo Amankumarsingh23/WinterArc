@@ -10,6 +10,7 @@ import {
   subscribeToUpgradeStatus,
 } from './core/upgrade-status'
 
+const Admin = lazy(() => import('./modules/admin/Admin'))
 const Circle = lazy(() => import('./modules/circle/Circle'))
 const Career=lazy(()=>import('./modules/career/Career'))
 const Money = lazy(() => import('./modules/money/Money'))
@@ -66,6 +67,7 @@ createRoot(document.getElementById('root')!).render(
         }
       >
         <Routes>
+          <Route path="/atlas/admin/*" element={<Admin />} />
           <Route path="/atlas/circle/*" element={<Circle />} />
           <Route path="/atlas/career/*" element={<Career/>}/>
           <Route path="/atlas/money/*" element={<Money />} />

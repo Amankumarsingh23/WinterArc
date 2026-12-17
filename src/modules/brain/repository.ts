@@ -86,6 +86,8 @@ export const targets: Record<Ref['table'], { label: string; path: string }> = {
   careerProjects: { label: 'Career projects', path: '/atlas/career/projects/' },
   circlePeople: { label: 'Inner Circle people', path: '/atlas/circle/people/' },
   circleHeritage: { label: 'Family heritage', path: '/atlas/circle/heritage/' },
+  adminHandbook: { label: 'Life Admin handbook', path: '/atlas/admin/handbook/' },
+  adminPossessions: { label: 'Life Admin possessions', path: '/atlas/admin/household/' },
 }
 export const refKey = (row: Ref) => row.table + ':' + row.id
 export function sourceLabel(row: Row<Ref['table']>) {

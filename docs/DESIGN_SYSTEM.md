@@ -244,3 +244,15 @@ Rooms at 1280 and 390 px in [`atlas/career/`](atlas/career/) (`chronicle`, `proj
 | Compact | [Desktop](atlas/inner-circle/compact-home-1280.png) · [Mobile](atlas/inner-circle/compact-home-390.png) | [Desktop](atlas/inner-circle/compact-people-1280.png) · [Mobile](atlas/inner-circle/compact-people-390.png) | Capture and a person finder first, one column. |
 
 Rooms at 1280 and 390 px in [`atlas/inner-circle/`](atlas/inner-circle/) (profile `people-p0`, `tree-focus-p3`, `constellation`, `occasions`, `gratitude`, `heritage`, `moments`, `gifts-new`, `intentions-new`, `letters`, `reunion`, `wrapped`, `groups`, `duplicates`). Print outputs: [Our Story](atlas/inner-circle/print-story-p0-1280.png), [Family Heritage Book in Hindi](atlas/inner-circle/print-heritage-book.png), [family tree](atlas/inner-circle/print-tree-1280.png), [Friendship Album](atlas/inner-circle/print-album-1280.png), [Gratitude Book](atlas/inner-circle/print-gratitude-1280.png), [Wrapped](atlas/inner-circle/print-wrapped-1280.png). Palette: ivory `#f7efe2`, dusty rose `#c98b84`, terracotta `#a9532f`, sage `#6f8a6b`, walnut `#5b3a26`, indigo `#3d3f74`. Family tree tiers use generation names, not hierarchy; Devanagari, Gujarati and Tamil fall back to system Indic fonts.
+
+## Phase 5D · Life Admin directions
+
+Palette: warm ivory `#f5efe3`, slate blue `#3e5470`, muted olive `#6b7046`, walnut `#5a3d29`, brass `#a8832f`, charcoal `#2b2b29`. Serif headings, calm status badges (no alarm red: *care* tone is a muted rust), counts without scores, visible focus, reduced motion and forced colours respected.
+
+| Direction | Composition |
+|---|---|
+| **The Steward's Office** (default) | A desk header with a walnut edge, the Life Readiness Board (four counts), quick capture on a brass-edged card, attention / coming-up / waiting cards, then a cabinet of brass-handled walnut drawers leading to every room. |
+| **The Life Almanac** | Slate-blue header, small-caps title over a rule, a sticky A–Z index beside a month-by-month timeline, olive-topped cards with square corners: a printed reference feel. |
+| **Compact** | Capture, board, search and the three essential lists in one column. |
+
+Print documents use a white A4 or Letter sheet, serif text and a brass note rule. Screenshots (1280 and 390 px) are in [`atlas/life-admin/`](atlas/life-admin/).

@@ -325,7 +325,7 @@ test('demo isolation, Home and search privacy, and backup restore', async ({ pag
   const path = info.outputPath('fictional-circle.zip')
   await (await downloading).saveAs(path)
   const manifest = JSON.parse(strFromU8(unzipSync(await readFile(path))['manifest.json']))
-  expect(manifest.version).toBe(19)
+  expect(manifest.version).toBe(20)
   expect(manifest.data.circlePeople.map((p: { displayName: string }) => p.displayName)).toEqual(['Fictional Confidential Cousin'])
   const fresh = await browser.newContext({ baseURL: page.url().split('#')[0] })
   try {

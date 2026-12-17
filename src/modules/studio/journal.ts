@@ -56,7 +56,13 @@ async function save(db: WinterDB, k: Kind, r: Item) {
     case 'circleOccasions':
     case 'circleHeritage':
     case 'circleGifts':
-    case 'circleGratitude': return db.rows(k).put(r as never)
+    case 'circleGratitude':
+    case 'adminDocuments':
+    case 'adminPossessions':
+    case 'adminMemberships':
+    case 'adminWarranties':
+    case 'adminCases':
+    case 'adminTemplates': return db.rows(k).put(r as never)
     case 'places': return savePlace(db,r as Row<'places'>)
     case 'books':
       return saveBook(db, r as Row<'books'>)

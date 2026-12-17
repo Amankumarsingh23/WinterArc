@@ -194,6 +194,15 @@ export function commandResults(
     {id:'career-opportunity',title:'Track a career opportunity',keywords:'career job application interview',href:'/atlas/career/opportunities/new',icon:Plus},
     {id:'career-machine',title:'Professional Time Machine',keywords:'career history date',href:'/atlas/career/machine',icon:Search},
   ]
+  const admin:AtlasCommand[]=settings.hidden.includes('admin')?[]:[
+    {id:'admin-capture',title:'Capture a practical task in Life Admin',keywords:'life admin inbox todo paperwork',href:'/atlas/admin/inbox/new',icon:Plus},
+    {id:'admin-document',title:'Catalogue a document',keywords:'life admin document locator certificate passport licence',href:'/atlas/admin/documents/new',icon:Plus},
+    {id:'admin-case',title:'Open an administrative case',keywords:'life admin case application request complaint refund',href:'/atlas/admin/cases/new',icon:Plus},
+    {id:'admin-possession',title:'Add a possession to the Household Registry',keywords:'life admin household inventory appliance warranty',href:'/atlas/admin/household/new',icon:Plus},
+    {id:'admin-renewals',title:'Renewal Observatory',keywords:'life admin renewals expiry warranty membership insurance',href:'/atlas/admin/observatory',icon:Search},
+    {id:'admin-desk',title:'Transition Desk',keywords:'life admin transition moving job graduation checklist',href:'/atlas/admin/desk',icon:Search},
+    {id:'admin-handbook',title:'Personal Handbook',keywords:'life admin handbook procedure how to',href:'/atlas/admin/handbook',icon:Search},
+  ]
   const circle:AtlasCommand[]=settings.hidden.includes('circle')?[]:[
     {id:'circle-person',title:'Add a person to Inner Circle',keywords:'inner circle family friend people',href:'/atlas/circle/people/new',icon:Plus},
     {id:'circle-gratitude',title:'Record gratitude',keywords:'inner circle thank kindness gratitude',href:'/atlas/circle/gratitude/new',icon:Plus},
@@ -202,7 +211,7 @@ export function commandResults(
     {id:'circle-tree',title:'Open the Family Tree',keywords:'inner circle family tree relatives',href:'/atlas/circle/tree',icon:Search},
     {id:'circle-people',title:'Find a person in Inner Circle',keywords:'inner circle people search',href:'/atlas/circle/people',icon:Search},
   ]
-  return [...actions,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  return [...actions,...admin,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }
