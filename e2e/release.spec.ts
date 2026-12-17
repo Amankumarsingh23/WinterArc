@@ -61,6 +61,8 @@ function database(page: Page, seed = false) {
     if (db.version >= 160) stores.push('importJournal')
     if (db.version >= 170) stores.push('places', 'journeys')
     if(db.version>=180) stores.push('hobbies','creativeProjects','experiments','hobbySessions')
+    if (db.version >= 190)
+      stores.push('moneyAccounts', 'moneyCategories', 'moneyTransactions', 'moneyHoldings', 'moneyValuations', 'moneyRates', 'moneyBudgets', 'moneyRecurring', 'moneyGoals', 'moneyCompensation', 'moneyPolicies', 'moneyTaxYears', 'moneyJournal')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -526,9 +528,11 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 150 ? [0] : []),
       ...(baselineVersion >= 160 ? [0] : []),
       ...(baselineVersion>=170?[0,0]:[]),
+      ...(baselineVersion >= 180 ? [0, 0, 0, 0] : []),
+      ...(baselineVersion >= 190 ? Array(13).fill(0) : []),
     ])
     const upgraded = {
-      version: 180,
+      version: 190,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -544,7 +548,9 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 140 ? [[]] : []),
         ...(baselineVersion < 150 ? [[]] : []),
         ...(baselineVersion < 160 ? [[]] : []),
-        ...(baselineVersion<170?[[],[]]:[]), [], [], [], [],
+        ...(baselineVersion<170?[[],[]]:[]),
+        ...(baselineVersion < 180 ? [[], [], [], []] : []),
+        ...(baselineVersion < 190 ? Array.from({ length: 13 }, () => []) : []),
       ],
     }
     await page.goto(url + '#/settings')
@@ -666,7 +672,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(16)
+    ).toBe(17)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

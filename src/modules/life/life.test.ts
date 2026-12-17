@@ -84,7 +84,7 @@ it('preserves date precision, overlapping chapters and occurrence semantics', as
     const backup = await readBackup(
       await makeBackup(db, '2026-12-12T12:00:00.000Z'),
     )
-    expect(backup.version).toBe(16)
+    expect(backup.version).toBe(17)
     await restore(demo, backup, 'replace')
     expect(await demo.rows('lifeEntries').get(story.id)).toEqual(story)
     const period = monthPeriod('2020-05')

@@ -1,4 +1,5 @@
 import {savePlace} from '../explorer/repository'
+import { ensureCategories, removeTransactions, saveTransactions } from '../money/ledger'
 import { type WinterDB, type Row, keys } from '../../core/database'
 import { newId } from '../../core/identity'
 import { saveProblem, saveAttempt } from '../dsa/repository'
@@ -42,6 +43,10 @@ async function save(db: WinterDB, k: Kind, r: Item) {
   switch (k) {
     case 'hobbies':
     case 'creativeProjects': return db.rows(k).put(r as Row<'hobbies'|'creativeProjects'>)
+    case 'moneyAccounts': await ensureCategories(db); return db.rows(k).put(r as Row<'moneyAccounts'>)
+    case 'moneyGoals':
+    case 'moneyValuations': return db.rows(k).put(r as Row<'moneyGoals'|'moneyValuations'>)
+    case 'moneyTransactions': return saveTransactions(db, [r as Row<'moneyTransactions'>])
     case 'places': return savePlace(db,r as Row<'places'>)
     case 'books':
       return saveBook(db, r as Row<'books'>)
@@ -70,7 +75,8 @@ export function commit(db: WinterDB, k: Kind, plan: Decision[]) {
     )
     const changes: Change[] = [],
       books: Row<'books'>[] = [],
-      videos: Row<'media'>[] = []
+      videos: Row<'media'>[] = [],
+      ledger: Row<'moneyTransactions'>[] = []
     const targets = new Set<string>()
     for (const [i, d] of plan.entries()) {
       if (d.action === 'Skip') continue
@@ -99,11 +105,13 @@ export function commit(db: WinterDB, k: Kind, plan: Decision[]) {
         after.type === 'YouTube Video'
       )
         videos.push(after as Row<'media'>)
+      else if (k === 'moneyTransactions') ledger.push(after as Row<'moneyTransactions'>)
       else await save(db, k, after)
     }
     if (!changes.length) throw Error('Select at least one record.')
     if (books.length) await addNewBooks(db, books)
     if (videos.length) await saveYoutubeBatch(db, videos)
+    if (ledger.length) await saveTransactions(db, ledger)
     const added = changes.filter((c) => !c.before).length
     const result = {
       id: newId(),
@@ -155,8 +163,21 @@ export function undo(db: WinterDB, id: string) {
           )
       }
     }
-    await db.rows(k).bulkDelete([...removed])
-    for (const { before } of changes) if (before) await save(db, k, before)
+    if (k === 'moneyTransactions') {
+      // Undo cannot rewrite history an owner has since reconciled against a statement.
+      const touched = new Map<string, string>()
+      for (const { before, after } of changes) for (const row of [before, after]) for (const p of ((row?.postings ?? []) as { accountId?: string }[])) if (p.accountId) touched.set(p.accountId, [touched.get(p.accountId), String(row!.date)].filter(Boolean).sort()[0]!)
+      for (const [accountId, earliest] of touched) {
+        const account = await db.rows('moneyAccounts').get(accountId)
+        if (account?.reconciliations.some((r) => r.at > batch.at && r.date >= earliest)) throw Error(account.name + ' was reconciled after this import. Undo cancelled; correct individual transactions instead.')
+      }
+      await removeTransactions(db, [...removed])
+      const restored = changes.flatMap((c) => (c.before ? [c.before as Row<'moneyTransactions'>] : []))
+      if (restored.length) await saveTransactions(db, restored)
+    } else {
+      await db.rows(k).bulkDelete([...removed])
+      for (const { before } of changes) if (before) await save(db, k, before)
+    }
     await journal(db).delete(id)
   })
 }

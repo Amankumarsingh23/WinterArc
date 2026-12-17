@@ -289,6 +289,8 @@ function Capture({ db }: World) {
                 : [],
             url: opt(f, 'url'),
             ideaState: kind === 'Idea' ? ('Captured' as const) : undefined,
+            // A world can preset one tag, e.g. MoneyOS files financial decisions under "money".
+            ...(/^[a-z][a-z-]{0,30}$/.test(params.get('tag') ?? '') ? { tags: [params.get('tag')!] } : {}),
           }
           const next = await saveEntry(db, row)
           setSaved(next.id)

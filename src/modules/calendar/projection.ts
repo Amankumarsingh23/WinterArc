@@ -24,6 +24,7 @@ type Source =
   | 'letters'
   | 'pressEditions'
   | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
+  | 'moneyRecurring' | 'moneyJournal' | 'moneyPolicies'
   | 'journeys'
   | 'dreams'
   | 'calendarEvents'
@@ -130,6 +131,17 @@ export async function project({
     )
   }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
+    // Privacy-safe financial dates: generic titles only, never amounts, payees or account names.
+    MoneyOS: async () => {
+      if (incidental) return []
+      const { occurrences } = await import('../money/analysis')
+      const path = '/atlas/money/'
+      const events: Event[] = []
+      for (const r of await db.rows('moneyRecurring').toArray()) if (r.active) for (const d of occurrences(r, range.from, range.to)) events.push(event(['moneyRecurring', 'MoneyOS', path + 'plans'], r, d, r.direction === 'Incoming' ? 'Expected income' : 'Payment due'))
+      for (const r of await read('moneyJournal')) events.push(event(['moneyJournal', 'MoneyOS', path + 'journal/{id}'], r, r.date, r.kind === 'First salary' ? 'First salary' : 'Financial milestone'))
+      for (const r of await read('moneyPolicies', 'renewal')) if (r.active) events.push(event(['moneyPolicies', 'MoneyOS', path + 'tax'], r, r.renewal!, 'Policy renewal'))
+      return events
+    },
     Playground: async () => {
       if (incidental) return []
       const path='/atlas/playground/'

@@ -25,7 +25,12 @@ function define(
     operations: ['insert', 'update', 'export'],
   }
 }
+const money = 'MoneyOS'
 export const contracts = {
+  moneyAccounts:define(money,'Account catalogue','name kind currency institution mask opened archived interestRate maturity creditLimit notes',{currency:'INR',archived:false,reconciliations:[]},'name institution kind','Kinds describe the account; balances come only from transactions. Import opening balances as ledger entries. mask holds at most the last four characters. Never include passwords, PINs, OTPs or full card or account numbers. creditLimit is in minor units (paise).'),
+  moneyTransactions:define(money,'Transaction ledger','date type payee description tags postings rate reverses recurringId compensationId receipts refs arcId notes',{status:'Posted',tags:[],receipts:[],refs:[],revision:0,history:[]},'date postings','postings is a JSON array of balanced lines: {id, accountId or categoryId, amount in minor units (paise), currency, optional holdingId and units}. Each currency must sum to zero. Positive amounts increase assets and expenses; negative amounts increase liabilities and income. A matching date, account and amount is only a possible duplicate and starts on Skip. For bank statements use MoneyOS → Import statement, which maps debit and credit columns for you.'),
+  moneyGoals:define(money,'Financial goals','title template target currency targetDate priority status dreamId motivation reflection',{currency:'INR',priority:2,status:'Active',accountIds:[],allocations:[]},'title currency','target is in minor units (paise). Imports create or update goals only; allocate savings inside MoneyOS so one balance never funds two goals.'),
+  moneyValuations:define(money,'Manual asset valuations','date accountId holdingId value currency price source notes',{currency:'INR'},'date accountId holdingId','value is the documented total in minor units (paise) on that date, with its source. Never supply estimated historical prices you did not record. Liabilities are not valued.'),
   hobbies:define('Playground','Hobby catalogue','title category status discovered tags motivation reflection',{status:'Curious',entries:[],tags:[]},'title category','Category is free text. Use YYYY, YYYY-MM or YYYY-MM-DD for discovered. No sessions or interest entries.'),
   creativeProjects:define('Playground','Creative project ideas','title category tags motivation reflection',{status:'Idea',entries:[],days:[],tags:[],selected:false},'title category','Category is a free-text medium. Imports add ideas only. Existing progress and gallery choices stay intact.'),
   places:define('Explorer','Places & travel wishlist','title category country region city address latitude longitude status motivation description tags favorite local home source rating reflection arcId',{status:'Wishlist',tags:[],favorite:false,local:false,home:false,archived:false},'title country region city','Category is free text. Supply both decimal coordinates or neither. Local marks everyday destinations, home marks residences. A status alone creates no visits or passport stamps.'),
@@ -95,7 +100,7 @@ export const contracts = {
 export type Kind = keyof typeof contracts
 export const kinds = Object.keys(contracts) as Kind[]
 export const privateFields = new Set(
-  'address latitude longitude motivation reflection notes review solution code approach mistakes revisionNotes concepts'.split(
+  'address latitude longitude motivation reflection notes review solution code approach mistakes revisionNotes concepts description receipts mask institution'.split(
     ' ',
   ),
 )

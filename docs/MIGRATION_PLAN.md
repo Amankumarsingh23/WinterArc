@@ -148,3 +148,9 @@ Verification used Node 24.22.1, `PAGES_BASE=/WinterArc/`, `ATLAS_BASELINE_DIST` 
 
 Follow the Release 5.1 recovery steps above with the following substitutions. The compatible schema is 18 and the current archive is ZIP v16. The pre-upgrade archive is the owner's ZIP v14, which restores in isolation into the `atlas-release-5.1` build. A direct redeploy of `c8f0a1d` cannot open an upgraded v18 database. Fix forward from `atlas-release-6`.
 
+
+## Phase 5A · MoneyOS
+
+Starts from `atlas-release-6` (`a637b25`). Dexie upgrades schema 18 to 19 by adding 13 empty MoneyOS stores and the derived `moneyRollups` cache. Existing rows, indexes, attachment keys, database names, origin, service-worker scope and manifest identity stay unchanged. ZIP v17 adds the MoneyOS arrays; JSON v1 and ZIP v2–16 import them as empty. Restores validate the whole financial workspace (balance, references, derived fields, reversals) before writing, then rebuild the rollups from the restored transactions. Release 6 reports ZIP v17 as unsupported.
+
+This phase is not deployed. Before any future promotion: export and verify a fresh ZIP v16 from the real Release 6 workspace, keep it alongside the new ZIP v17, and never open a v19 profile with an older build. Recover by fixing forward with a v19-compatible build, or restore the pre-upgrade ZIP v16 into the `atlas-release-6` build in an isolated fresh profile.

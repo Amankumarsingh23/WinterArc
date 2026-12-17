@@ -116,3 +116,26 @@ Dexie v17 adds places (id, title, status) and journeys (id, start, end, multi-en
 Dexie v18 adds `hobbies`, `creativeProjects`, `experiments` and `hobbySessions`. Hobbies keep free-text categories, motivations, optional goals and references, historical discovery dates, statuses, tags, linked Memory Lane photographs and dated interest entries. Projects keep their associated hobby, status, milestones/drafts/progress, source links, creation and completion dates, lessons and explicit gallery selection. Experiments preserve the original hypothesis separately from observations, results and conclusion. Sessions are optional dated records with an optional duration, notes and project link. Changing a hobby's status in the editor appends a dated Interest entry, such as "Interest changed from Curious to Active.", so historical changes in interest are kept rather than overwritten. Saves use the record's `updated` stamp as an optimistic version, so an edit made elsewhere is refused rather than silently overwritten. Cabinet keepsakes are derived per year from documented sessions and are never stored.
 
 The `days` index on projects and experiments is derived from exact dates and entries, never entered independently. Approximate dates remain valid and inconsistent ranges are rejected. References are stable IDs validated transactionally; backup validation checks hobby, project and session relationships. Photograph fields contain existing Memory Lane IDs only. ZIP v16 carries these records and earlier ZIP versions import them as empty collections.
+
+## Phase 5A · MoneyOS
+
+Dexie v19 adds 13 canonical stores and one derived cache without touching earlier tables:
+
+| Store | Indexes | Notes |
+| --- | --- | --- |
+| moneyAccounts | id, kind | Currency, optional institution, mask of at most four characters, reconciliation history. |
+| moneyCategories | id, kind, parent | Expense, income or equity; system roles for opening, adjustment, conversion, realized gains, interest, dividends, fees and tax. Defaults have stable `cat-*` IDs. |
+| moneyTransactions | id, date, [date+id], *accountDays, *categories, *holdings, *terms, recurringId, compensationId, reverses, updated | Balanced postings in integer minor units, status, revision history, references. Index fields are derived and checked. |
+| moneyHoldings | id, accountId | Instruments inside an investment account. |
+| moneyValuations | id, date, accountId, holdingId | Dated value with a source; never a transaction. |
+| moneyRates | id, date | Recorded exchange rates with a source. |
+| moneyBudgets | id, period | One plan per period and currency. |
+| moneyRecurring | id, accountId | Expected schedules; never posted automatically. |
+| moneyGoals | id, dreamId | Targets and dated allocations from accounts. |
+| moneyCompensation | id, effective | CTC packages and components. |
+| moneyPolicies | id, renewal | Insurance policies without policy numbers. |
+| moneyTaxYears | id (`FY2027-28`) | Owner's checklist and deduction notes. |
+| moneyJournal | id, kind, date | First salary, annual letters, milestones, reflections. |
+| moneyRollups | id, month, [subject+month] | Derived monthly sums per account, category (`c:`) and holding (`h:`); rebuilt on restore, never exported as truth. |
+
+Amounts are safe integers in minor units. Units, prices and rates are decimal strings. See [MoneyOS](MONEYOS.md) for the accounting invariants.

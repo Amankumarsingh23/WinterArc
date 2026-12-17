@@ -20,6 +20,10 @@ const start = '2025-01-01'
 const book = { title: '山', category: 'Literature', start, notes: 'private' }
 const samples: Record<Kind, Input> = {
   hobbies:{title:'Kites',category:'Craft'}, creativeProjects:{title:'Cloud',category:'Writing'},
+  moneyAccounts: { id: 'acct-1', name: 'Fictional Savings', kind: 'Savings account', mask: '0042' },
+  moneyTransactions: { date: start, type: 'Opening balance', payee: 'Opening', postings: [{ id: 'p1', accountId: 'acct-1', amount: 100000, currency: 'INR' }, { id: 'p2', categoryId: 'cat-opening', amount: -100000, currency: 'INR' }] },
+  moneyGoals: { title: 'Fictional trip', template: 'Travel', target: 500000 },
+  moneyValuations: { date: start, accountId: 'acct-1', value: 100000, source: 'Fictional statement' },
   places:{title:'Fictional bay',category:'Park',country:'India'},
   books: { ...book, id: 'book-1', arcId: 'arc-1' },
   media: {
@@ -87,6 +91,7 @@ it('round trips supported records, keeps history separate and clears the private
     'media',
     'problems',
     'hobbies','creativeProjects','places',
+    'moneyAccounts','moneyTransactions','moneyGoals','moneyValuations',
     'readingGoals',
     'watch',
     'reading',
@@ -105,7 +110,7 @@ it('round trips supported records, keeps history separate and clears the private
       expect(duplicate.update).toBeDefined()
     }
   }
-  expect(await history(db)).toHaveLength(kinds.length)
+  expect(await history(db)).toHaveLength(Math.min(kinds.length, 10)) // the journal keeps the ten most recent batches
   expect(await history(demo)).toEqual([])
   expect(await demo.rows('books').count()).toBe(0)
   const archive = await readBackup(

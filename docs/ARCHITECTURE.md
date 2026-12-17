@@ -248,3 +248,7 @@ The repository serializes selection checks and intention history in a Dexie writ
 ## Phase 4B · Explorer
 
 Explorer loads at /atlas/explorer. Map and print code split again at the view boundary. Place and journey writes use a shared repository. Calendar events use an indexed set of exact days and generic titles. The optional Travel & Exploration desk receives a count of distinct days. Published issue snapshots stay immutable. Future money and relationship features can reference stable journey and stop IDs. Explorer owns neither a ledger nor a contact directory.
+
+## Phase 5A · MoneyOS
+
+MoneyOS loads at `#/atlas/money` behind its own lazy route, with a second lazy boundary per room, so Atlas Home loads none of it. The accounting core sits in `src/core` (`money.ts`, `money-schema.ts`, `money-rules.ts`, `money-rollups.ts`) so backups, Data Studio and the module share one set of rules. All ledger writes go through `src/modules/money/ledger.ts`, which updates the derived `moneyRollups` cache in the same Dexie transaction. Balances at any date combine monthly rollups with one indexed range query. Ledger browsing and search use keyset pagination on `[date+id]`, the multi-entry `accountDays` key and the `terms` prefix index; no room loads the whole ledger. Life Calendar, The Aman Times, commands and resume consume MoneyOS through generic projections without amounts. See [MoneyOS](MONEYOS.md).

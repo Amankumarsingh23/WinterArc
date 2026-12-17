@@ -6,7 +6,8 @@
   type Input,
   type Kind,
 } from './contracts'
-function parsedTable(text: string) {
+/** Parses delimited text with a header row (shared by MoneyOS statement import). */
+export function parsedTable(text: string) {
   let quoted = false,
     closed = false,
     cell = '',

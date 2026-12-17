@@ -1,0 +1,802 @@
+/* MoneyOS — two visual directions (Treasury, Wealth Garden) and a Compact working layout. */
+.mo,
+.mo-print {
+  --paper: #f6f1e4;
+  --card: #fffdf6;
+  --ink: #23302c;
+  --ink-blue: #1f3550;
+  --forest: #1e4a3a;
+  --gold: #a8893f;
+  --charcoal: #3a3632;
+  --muted: #6c6a62;
+  --rule: #d9d0bb;
+  --neg: #8a3b32;
+  --pos: #24603f;
+  --focus: #1f3550;
+  --display: Fraunces, Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100dvh;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  color-scheme: light;
+  font-variant-numeric: tabular-nums;
+}
+.mo-Garden {
+  --paper: #eef1e6;
+  --card: #fbfcf6;
+  --ink: #1d2b22;
+  --ink-blue: #24452f;
+  --forest: #2f6a45;
+  --gold: #9c7d2f;
+  --rule: #cdd6c0;
+}
+.mo-Compact {
+  --paper: #f4f3ef;
+  --card: #fff;
+}
+.mo *,
+.mo-print * {
+  box-sizing: border-box;
+}
+.mo h1,
+.mo h2,
+.mo h3,
+.mo-print h1,
+.mo-print h2,
+.mo-print h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0.3em 0 0.4em;
+  overflow-wrap: anywhere;
+}
+.mo h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.03em;
+}
+.mo h2 {
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+}
+.mo h3 {
+  font-size: 1.15rem;
+}
+.mo-Compact h1 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+.mo a {
+  color: var(--ink-blue);
+  text-underline-offset: 0.2em;
+}
+.mo :focus-visible,
+.mo-print :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.mo button,
+.mo-primary,
+.mo-print button {
+  font: inherit;
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.mo button:hover {
+  border-color: var(--gold);
+}
+.mo button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mo .mo-primary,
+.mo button.mo-primary {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fbf8ef;
+}
+.mo input:not([type='checkbox']):not([type='radio']),
+.mo select,
+.mo textarea {
+  font: inherit;
+  min-height: 40px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  max-width: 100%;
+}
+.mo textarea {
+  min-height: 6rem;
+  width: 100%;
+}
+.mo input[type='checkbox'],
+.mo input[type='radio'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--forest);
+}
+
+/* Shell */
+.mo-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem clamp(0.75rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+.mo-mark {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  color: var(--forest) !important;
+  text-decoration: none;
+}
+.mo-demo {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #f1e6c8;
+  color: var(--charcoal);
+}
+.mo-spacer {
+  flex: 1;
+}
+.mo-layout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+}
+.mo-nav {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.4rem clamp(0.75rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--rule);
+  scrollbar-width: thin;
+}
+.mo-nav a {
+  white-space: nowrap;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--charcoal);
+}
+.mo-nav a.active,
+.mo-nav a[aria-current='page'] {
+  background: var(--forest);
+  color: #fbf8ef;
+}
+.mo-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(0.9rem, 3vw, 2rem);
+}
+.mo-Compact .mo-main {
+  max-width: 1400px;
+  padding: 0.75rem 1rem;
+}
+
+/* Treasury home */
+.mo-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 260px);
+  gap: 1.5rem;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.25rem;
+}
+.mo-art {
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+}
+.mo-Compact .mo-hero {
+  grid-template-columns: 1fr;
+}
+.mo-Compact .mo-art {
+  display: none;
+}
+.mo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.mo-stat-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  grid-column: 1 / -1;
+}
+.mo-card .mo-stat-group {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.mo-stat > span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+.mo-stat {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  min-width: 0;
+}
+.mo-stat > small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.mo-stat > b,
+.mo-stat strong {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+.mo-Treasury .mo-stat {
+  border-top: 3px solid var(--gold);
+}
+.mo-Garden .mo-stat {
+  border-radius: 18px 18px 18px 4px;
+  border-left: 4px solid var(--forest);
+}
+.mo-Compact .mo-stat {
+  padding: 0.45rem 0.6rem;
+  border-radius: 4px;
+}
+.mo-Compact .mo-stat > b {
+  font-size: 1.05rem;
+}
+.mo-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.mo-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+.mo-Garden .mo-card {
+  border-radius: 20px;
+}
+.mo-Compact .mo-card {
+  border-radius: 4px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.mo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+.mo-wide {
+  grid-column: 1 / -1;
+}
+.mo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mo-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.mo-list > li > span:first-child {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.mo-list small,
+.mo-table td small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.mo-list progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--forest);
+}
+.mo-list > li:last-child {
+  border-bottom: 0;
+}
+.mo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.mo-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.mo-note,
+.mo-muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.mo-note {
+  border-left: 3px solid var(--gold);
+  padding: 0.25rem 0 0.25rem 0.7rem;
+  margin: 0.75rem 0;
+}
+.mo-alert {
+  border: 1px solid #d8b0a4;
+  background: #fbf0ec;
+  color: #5e2a22;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  margin: 0.6rem 0;
+}
+.mo-ok {
+  border: 1px solid #b4cfb9;
+  background: #eff7f0;
+  color: #1f4c2f;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  margin: 0.6rem 0;
+}
+.mo-empty {
+  border: 1px dashed var(--rule);
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Capture and forms */
+.mo-capture {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+}
+.mo-capture label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+.mo-capture-compact input {
+  width: 9rem;
+}
+.mo-toggle {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.mo-toggle legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.mo .mo-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  min-height: 40px;
+  cursor: pointer;
+}
+.mo .mo-toggle label:has(input:checked) {
+  background: var(--forest);
+  color: #fbf8ef;
+}
+.mo .mo-toggle button {
+  border: 0;
+  border-radius: 0;
+}
+.mo .mo-toggle button[aria-pressed='true'] {
+  background: var(--forest);
+  color: #fbf8ef;
+}
+.mo-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 880px;
+}
+.mo-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.mo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.6rem 0.9rem;
+}
+.mo-lines {
+  display: grid;
+  gap: 0.4rem;
+}
+.mo-lines > * {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: end;
+}
+.mo-inset {
+  background: rgba(0, 0, 0, 0.025);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0.7rem;
+}
+.mo-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+.mo-filters label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+}
+.mo label.mo-check,
+.mo-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Tables and amounts */
+.mo-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.mo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+.mo-table th,
+.mo-table td {
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.mo-table th {
+  font-weight: 600;
+  color: var(--charcoal);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mo-Compact .mo-table th,
+.mo-Compact .mo-table td {
+  padding: 0.25rem 0.4rem;
+}
+.mo-num,
+.mo-table .mo-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.mo-void {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.mo-total td,
+.mo-total {
+  font-weight: 700;
+  border-top: 2px solid var(--charcoal);
+}
+.mo-net {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--forest);
+}
+.mo-pager {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+.mo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mo-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+  margin: 0.5rem 0;
+}
+.mo-facts dt {
+  color: var(--muted);
+}
+.mo-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mo-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mo-neg {
+  color: var(--neg);
+}
+.mo-pos {
+  color: var(--pos);
+}
+.mo-missing {
+  color: var(--muted);
+  font-style: italic;
+}
+.mo-currencies {
+  display: grid;
+  gap: 0.15rem;
+}
+/* Discreet mode: a presentation veil. It is not security. */
+.mo-discreet .mo-amount {
+  letter-spacing: 0.05em;
+}
+
+/* Charts */
+.mo-bars {
+  display: grid;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mo-bars > li {
+  display: grid;
+  grid-template-columns: minmax(90px, 32%) minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.mo-bars > li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mo-bar {
+  display: block;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.mo-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--forest);
+}
+.mo-Treasury .mo-bar i {
+  background: var(--ink-blue);
+}
+.mo-goal {
+  display: grid;
+  gap: 0.35rem;
+}
+.mo-goal progress {
+  width: 100%;
+  height: 0.7rem;
+  accent-color: var(--forest);
+}
+.mo-garden {
+  margin: 0 0 1rem;
+  overflow: hidden;
+}
+.mo-garden svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  background: linear-gradient(#f3f6ea, #e6ecd8);
+  border-radius: 18px;
+}
+.mo-Treasury .mo-garden {
+  background: linear-gradient(#f8f3e5, #ede4cc);
+}
+.mo-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.mo-wrapped {
+  background: var(--forest);
+  color: #fbf8ef;
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+.mo-wrapped a {
+  color: #f1dca0;
+}
+.mo-wrapped .mo-neg,
+.mo-wrapped .mo-pos,
+.mo-wrapped .mo-muted {
+  color: inherit;
+}
+
+/* Chronicle and letters */
+.mo-letter,
+.mo-keepsake,
+.mo-chronicle {
+  background: #fffcf3;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  max-width: 760px;
+  margin: 1rem auto;
+  font-family: Georgia, serif;
+}
+.mo-prose p {
+  line-height: 1.65;
+  margin: 0 0 0.75em;
+}
+.mo-keepsake-callout {
+  border: 1px solid var(--gold);
+  background: #fbf3dc;
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+}
+.mo-keepsake small,
+.mo-chronicle small {
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+.mo-keepsake-date {
+  color: var(--muted);
+}
+.mo-keepsake-amount {
+  font-size: 2rem;
+  font-family: var(--display);
+  color: var(--forest);
+}
+.mo-withheld {
+  color: var(--muted);
+  font-style: italic;
+}
+.mo-print {
+  padding: 1rem;
+}
+.mo-print-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.mo-chronicle dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+}
+.mo-chronicle dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  /* Wide tables scroll within their own box instead of widening the page. */
+  .mo-table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  /* The ledger becomes stacked entries so the amount stays in view. */
+  .mo-table.mo-ledger,
+  .mo-ledger tbody {
+    display: block;
+    overflow: visible;
+  }
+  .mo-ledger thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .mo-ledger tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mo-table.mo-ledger td {
+    border: 0;
+    padding: 0;
+    grid-column: 1;
+  }
+  .mo-ledger td:nth-child(1),
+  .mo-ledger td:nth-child(3),
+  .mo-ledger td:nth-child(4) {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .mo-table.mo-ledger td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .mo-hero {
+    grid-template-columns: 1fr;
+  }
+  .mo-art {
+    max-height: 120px;
+  }
+  .mo-columns {
+    grid-template-columns: 1fr;
+  }
+  .mo-bars > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mo-bars > li > .mo-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .mo-layout {
+    font-size: 0.8rem;
+  }
+}
+
+@media print {
+  .mo-print-controls,
+  .mo-top,
+  .mo-nav {
+    display: none !important;
+  }
+  .mo-print,
+  .mo {
+    background: #fff;
+  }
+  .mo-keepsake,
+  .mo-chronicle,
+  .mo-letter {
+    border: 0;
+    margin: 0;
+    max-width: none;
+  }
+  .mo-chronicle section {
+    break-inside: avoid;
+  }
+}

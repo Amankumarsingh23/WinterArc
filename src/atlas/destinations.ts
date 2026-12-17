@@ -1,4 +1,4 @@
-import {Palette} from 'lucide-react'
+import {Landmark, Palette} from 'lucide-react'
 import {
   Activity,
   BookOpen,
@@ -101,6 +101,9 @@ export const destinations = [
     href: '/atlas/vitality',
     icon: Scale,
     tone: 'gold',
+  },
+  {
+    id: 'money', title: 'MoneyOS', description: 'Treasury, ledger, wealth and financial goals', href: '/atlas/money', icon: Landmark, tone: 'leaf',
   },
   {
     id: 'playground', title: 'Playground', description: 'Hobbies, creative work and experiments', href: '/atlas/playground', icon: Palette, tone: 'gold',

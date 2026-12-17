@@ -177,7 +177,16 @@ export function commandResults(
     {id:'world-map',title:'My World Map',keywords:'explorer india',href:'/atlas/explorer/map',icon:Compass},
   ]
   const play:AtlasCommand[]=settings.hidden.includes('playground')?[]:['hobbies','creativeProjects','experiments','hobbySessions'].map((key,i)=>({id:'play-'+key,title:['Add a hobby','New creative project','Start an experiment','Log hobby session'][i],keywords:'playground',href:'/atlas/playground/'+key+'/new',icon:Plus}))
-  return [...actions,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  const money:AtlasCommand[]=settings.hidden.includes('money')?[]:[
+    {id:'money-capture',title:'Record a transaction',keywords:'moneyos expense spend income salary ledger quick capture',href:'/atlas/money/ledger/new',icon:Plus},
+    {id:'money-ledger',title:'Search the financial ledger',keywords:'moneyos transactions find',href:'/atlas/money/ledger',icon:Search},
+    {id:'money-account',title:'Add a financial account',keywords:'moneyos bank card wallet loan',href:'/atlas/money/accounts/new',icon:Plus},
+    {id:'money-reconcile',title:'Reconcile an account',keywords:'moneyos statement balance',href:'/atlas/money/accounts',icon:Search},
+    {id:'money-goals',title:'Open the Dream Fund',keywords:'moneyos goals savings',href:'/atlas/money/goals',icon:Search},
+    {id:'money-machine',title:'Financial Time Machine',keywords:'moneyos net worth history balance sheet',href:'/atlas/money/machine',icon:Search},
+    {id:'money-import',title:'Import a bank statement',keywords:'moneyos csv statement data studio',href:'/atlas/money/import',icon:Plus},
+  ]
+  return [...actions,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

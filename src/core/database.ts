@@ -1,4 +1,5 @@
 import {playSchemas} from './play-schema'
+import { moneySchemas, type Rollup } from './money-schema'
 import {place,indexedJourney} from './travel-schema'
 import { dream } from './dream-schema'
 import { videoCategories } from './youtube'
@@ -34,6 +35,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...moneySchemas,
   ...playSchemas,
   places: place, journeys: indexedJourney,
   dreams: dream,
@@ -452,9 +454,29 @@ export class WinterDB extends Dexie {
     this.version(16).stores({ importJournal: 'id,at' })
     this.version(17).stores({ places: 'id,title,status', journeys: 'id,start,end,*days,arcId' })
     this.version(18).stores({ hobbies:'id,discovered', creativeProjects:'id,hobbyId,*days', experiments:'id,hobbyId,*days', hobbySessions:'id,hobbyId,date,projectId' })
+    // MoneyOS (Phase 5A). Additive stores only. moneyRollups is derived from posted transactions.
+    this.version(19).stores({
+      moneyAccounts: 'id,kind',
+      moneyCategories: 'id,kind,parent',
+      moneyTransactions: 'id,date,[date+id],*accountDays,*categories,*holdings,*terms,recurringId,compensationId,reverses,updated',
+      moneyHoldings: 'id,accountId',
+      moneyValuations: 'id,date,accountId,holdingId',
+      moneyRates: 'id,date',
+      moneyBudgets: 'id,period',
+      moneyRecurring: 'id,accountId',
+      moneyGoals: 'id,dreamId',
+      moneyCompensation: 'id,effective',
+      moneyPolicies: 'id,renewal',
+      moneyTaxYears: 'id',
+      moneyJournal: 'id,kind,date',
+      moneyRollups: 'id,month,[subject+month]',
+    })
   }
   get issueCards(): Table<IssueCard, string> {
     return this.table('issueCards')
+  }
+  get moneyRollups(): Table<Rollup, string> {
+    return this.table('moneyRollups')
   }
   get envelopes(): Table<Envelope, string> {
     return this.table('envelopes')

@@ -83,6 +83,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   letters: 'Letters to Tomorrow',
   ideas: 'Ideas & Reflections',
   creativity: 'Creativity & Hobbies',
+  money: 'The Treasury Desk',
   travel: 'Travel & Exploration',
   dreams: 'Before 30',
   life: 'Life & Milestones',
@@ -582,6 +583,12 @@ async function creativity({db,range}:Context) {
   const count=await db.rows('hobbySessions').where('date').between(range.from,range.to,true,true).filter(s=>!range.arcId||s.arcId===range.arcId).count()
   return ready(count>0,[m('creative-sessions','Hobby sessions',count)],[],label(count,'hobby session')+' recorded.')
 }
+// Opt-in and value-free: counts of documented records, never amounts, balances or payees.
+async function money({db,range}:Context) {
+  const records=await db.rows('moneyTransactions').where('[date+id]').between([range.from,''],[range.to,'\uffff'],true,true).filter(t=>t.status==='Posted'&&(!range.arcId||t.arcId===range.arcId)).count()
+  const budgets=await db.rows('moneyBudgets').where('period').between(range.from.slice(0,7),range.to.slice(0,7),true,true).count()
+  return ready(records>0,[m('money-records','Financial records kept',records),m('money-budgets','Monthly plans made',budgets)],[],label(records,'financial record')+' kept this period.')
+}
 async function travel({db,range}:Context) {
   const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().filter(j=>!range.arcId||j.arcId===range.arcId).toArray()
   const days=new Set(trips.flatMap(j=>j.days.filter(d=>d>=range.from&&d<=range.to)))
@@ -596,7 +603,7 @@ async function dreams({db,range}:Context) {
 
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity, money }
 
 export async function collect(
   db: WinterDB,

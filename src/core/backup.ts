@@ -5,6 +5,8 @@ import { issueCard } from './issue-card'
 import { envelope } from './envelope'
 import { problemKey } from './relationships'
 import { keys, schemas, type Data, type Key, type WinterDB } from './database'
+import { validateMoney } from './money-rules'
+import { rollupsOf } from './money-rollups'
 
 export const backupSchema = z.object({
   version: z.literal(1),
@@ -19,6 +21,19 @@ export const backupSchema = z.object({
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
+    moneyAccounts: z.array(schemas.moneyAccounts).default([]),
+    moneyCategories: z.array(schemas.moneyCategories).default([]),
+    moneyTransactions: z.array(schemas.moneyTransactions).default([]),
+    moneyHoldings: z.array(schemas.moneyHoldings).default([]),
+    moneyValuations: z.array(schemas.moneyValuations).default([]),
+    moneyRates: z.array(schemas.moneyRates).default([]),
+    moneyBudgets: z.array(schemas.moneyBudgets).default([]),
+    moneyRecurring: z.array(schemas.moneyRecurring).default([]),
+    moneyGoals: z.array(schemas.moneyGoals).default([]),
+    moneyCompensation: z.array(schemas.moneyCompensation).default([]),
+    moneyPolicies: z.array(schemas.moneyPolicies).default([]),
+    moneyTaxYears: z.array(schemas.moneyTaxYears).default([]),
+    moneyJournal: z.array(schemas.moneyJournal).default([]),
     places: z.array(schemas.places).default([]),
     hobbies: z.array(schemas.hobbies).default([]),
     creativeProjects: z.array(schemas.creativeProjects).default([]),
@@ -73,12 +88,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17
   exported: string
   data: Data
   pictures?: Picture[]
@@ -128,7 +143,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 16, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: 17, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -172,7 +187,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -240,6 +255,7 @@ export function identity(key: Key, row: Data[Key][number]) {
   if (key === 'attempts' && 'submission' in row && row.submission)
     return row.submission
   if (key === 'revisions' && 'conceptId' in row) return row.conceptId
+  if (key === 'moneyBudgets' && 'period' in row && 'lines' in row) return row.period + '|' + row.currency
   if (key === 'weight' && 'kg' in row)
     return JSON.stringify([row.arcId ?? null, row.date])
   if (key === 'memories' && 'caption' in row && 'date' in row)
@@ -293,6 +309,7 @@ export function validateData(data: Data) {
   if([...data.creativeProjects,...data.experiments,...data.hobbySessions].some(r=>r.hobbyId&&!hobbies.has(r.hobbyId))||
     data.hobbySessions.some(s=>s.projectId&&!creations.has(s.projectId))||data.experiments.some(e=>e.sessionId&&!sessions.has(e.sessionId))) throw Error('Missing Playground reference.')
   if(data.journeys.some(j=>j.stops.some(s=>!places.has(s.placeId)))) throw Error('A journey references a missing place.')
+  validateMoney(data)
   const books = new Map(data.books.map((r) => [r.id, r]))
   const chapters = new Map(data.chapters.map((r) => [r.id, r]))
   const media = new Map(data.media.map((r) => [r.id, r]))
@@ -506,6 +523,9 @@ export async function restore(
       await db.rows(key).clear()
       await db.rows(key).bulkPut(result[key])
     }
+    // Derived ledger rollups are rebuilt from the restored canonical transactions.
+    await db.moneyRollups.clear()
+    await db.moneyRollups.bulkPut(rollupsOf(result.moneyTransactions))
   })
 }
 export function download(blob: Blob, name: string) {

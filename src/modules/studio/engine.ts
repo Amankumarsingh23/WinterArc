@@ -5,6 +5,8 @@ import { youtubeId } from '../../core/youtube'
 import { validateTitle } from '../cinema/repository'
 import { externalKey } from '../dsa/repository'
 import { contracts, fields, limit, type Input, type Kind } from './contracts'
+import { derive } from '../../core/money-schema'
+import { checkTransaction } from '../../core/money-rules'
 
 export type Action = 'Skip' | 'Add' | 'Update'
 export type Item = Input & { id: string; created: string; updated: string }
@@ -73,8 +75,11 @@ const refs = {
   chapters: 'chapters',
   roadmapId: 'practiceRoadmaps',
   contestId: 'practiceContests',
+  accountId: 'moneyAccounts',
+  holdingId: 'moneyHoldings',
+  dreamId: 'dreams',
 } as const
-async function dependencies(db: WinterDB, k: Kind) {
+async function dependencies(db: WinterDB, k: Kind, inputs: Input[]) {
   const indexes = new Map<string, Map<string, Input>>()
   await Promise.all(
     Object.entries(refs).map(async ([field, key]) => {
@@ -84,6 +89,29 @@ async function dependencies(db: WinterDB, k: Kind) {
     }),
   )
   const bounds = new Map<string, number>()
+  let ledger: ((row: Item) => void) | undefined
+  if (k === 'moneyTransactions') {
+    // Only the originals this batch reverses are read, never the whole ledger.
+    const reversed = [...new Set(inputs.flatMap((r) => (typeof r.reverses === 'string' ? [r.reverses] : [])))]
+    const [a, c, h, originals, t] = await Promise.all([db.rows('moneyAccounts').toArray(), db.rows('moneyCategories').toArray(), db.rows('moneyHoldings').toArray(), db.rows('moneyTransactions').bulkGet(reversed), reversed.length ? db.rows('moneyTransactions').where('reverses').anyOf(reversed).toArray() : []])
+    const accounts = new Map(a.map((r) => [r.id, r])), categories = new Map(c.map((r) => [r.id, r])), holdings = new Map(h.map((r) => [r.id, r])), transactions = new Map(originals.flatMap((r) => (r ? [[r.id, r] as const] : [])))
+    const arcs = new Set((await db.rows('arcs').toCollection().primaryKeys()))
+    ledger = (row) => {
+      checkTransaction(row as unknown as Row<'moneyTransactions'>, { account: (id) => accounts.get(id), category: (id) => categories.get(id), holding: (id) => holdings.get(id), transaction: (id) => transactions.get(id) })
+      if (row.arcId && !arcs.has(String(row.arcId))) throw Error('Unresolved arcId: ' + String(row.arcId))
+      if (row.reverses && t.some((x) => x.reverses === row.reverses && x.id !== row.id && x.status === 'Posted')) throw Error('This transaction has already been reversed.')
+    }
+  }
+  if (k === 'moneyValuations') {
+    const accounts = new Map((await db.rows('moneyAccounts').toArray()).map((r) => [r.id, r]))
+    const holdings = new Map((await db.rows('moneyHoldings').toArray()).map((r) => [r.id, r]))
+    ledger = (row) => {
+      const account = accounts.get(String(row.accountId))
+      if (account?.currency !== row.currency) throw Error('A valuation uses its account’s currency.')
+      if (['Credit card', 'Loan', 'Other liability'].includes(account!.kind)) throw Error('Liabilities are not valued.')
+      if (row.holdingId && holdings.get(String(row.holdingId))?.accountId !== row.accountId) throw Error('The holding belongs to another account.')
+    }
+  }
   if (k === 'books') {
     for (const r of await db.rows('reading').toArray())
       bounds.set(r.bookId, Math.max(bounds.get(r.bookId) ?? 0, r.from, r.to))
@@ -91,6 +119,7 @@ async function dependencies(db: WinterDB, k: Kind) {
       bounds.set(r.bookId, Math.max(bounds.get(r.bookId) ?? 0, r.last))
   }
   return (row: Item) => {
+    ledger?.(row)
     for (const [key, lookup] of indexes) {
       for (const id of [row[key]].flat()) {
         if (id === undefined) continue
@@ -131,6 +160,18 @@ async function dependencies(db: WinterDB, k: Kind) {
     }
   }
 }
+/** Rows a batch could match. Ledger rows match only by exact ID or by date, so only those are read. */
+async function existingRows(db: WinterDB, k: Kind, inputs: Input[]): Promise<Item[]> {
+  if (k !== 'moneyTransactions') return db.rows(k).toArray()
+  const defs = fields(k)
+  const normal = inputs.flatMap((r) => { try { return [normalize(r, defs)] } catch { return [] } })
+  const dates = [...new Set(normal.flatMap((r) => (typeof r.date === 'string' ? [r.date] : [])))]
+  const ids = [...new Set(normal.flatMap((r) => (typeof r.id === 'string' ? [r.id] : [])))]
+  const [byDate, byId] = await Promise.all([dates.length ? db.rows(k).where('date').anyOf(dates).toArray() : [], db.rows(k).bulkGet(ids)])
+  const rows = new Map(byDate.map((r) => [r.id, r]))
+  for (const r of byId) if (r) rows.set(r.id, r)
+  return [...rows.values()]
+}
 function source(k: Kind, r: Input) {
   if (k === 'media') return youtubeId(String(r.reference))
   if (k === 'problems')
@@ -138,6 +179,11 @@ function source(k: Kind, r: Input) {
   if (k === 'attempts' && r.submission) return String(r.submission)
 }
 function natural(k: Kind, r: Input) {
+  // A possible duplicate transaction shares its date, first account and amount. Descriptions are ignored on purpose.
+  if (k === 'moneyTransactions') {
+    const first = (Array.isArray(r.postings) ? r.postings : []).find((p: { accountId?: string }) => p?.accountId) as { accountId?: string; amount?: number } | undefined
+    return JSON.stringify([r.date, first?.accountId, first?.amount])
+  }
   return JSON.stringify(
     contracts[k].match.map((key) =>
       String(r[key] ?? '')
@@ -162,6 +208,7 @@ function canonical(k: Kind, input: Input): Item {
       (Number(input.total) > 0 && Number(input.current) > Number(input.total)))
   )
     throw Error('Bookmark must be between starting page and total.')
+  if (k === 'moneyTransactions') return schemas.moneyTransactions.parse(derive({ ...(input as Row<'moneyTransactions'>), payee: (input.payee as string | undefined)?.trim() || undefined })) as Item
   const row = schemas[k].parse(input)
   if (k === 'media') {
     const title = validateTitle(row as Row<'media'>)
@@ -181,14 +228,14 @@ export async function preview(
   if (!inputs.length || inputs.length > limit)
     throw Error('Select 1–5,000 rows.')
   const defs = fields(k)
-  const check = await dependencies(db, k)
+  const check = await dependencies(db, k, inputs)
   const ids = new Map<string, Item>(),
     sources = new Map<string, Item>(),
     matches = new Map<string, Item[]>()
   const seen = new Set<string>(),
     seenIds = new Set<string>(),
     seenSources = new Set<string>()
-  for (const row of await db.rows(k).toArray()) {
+  for (const row of await existingRows(db, k, inputs)) {
     ids.set(row.id, row)
     const key = source(k, row)
     if (key) sources.set(key, row)
@@ -206,7 +253,7 @@ export async function preview(
           /^codeforces:/i,
           'Codeforces:',
         )
-      if(['places','hobbies','creativeProjects'].includes(k) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
+      if(['places','hobbies','creativeProjects','moneyAccounts','moneyGoals','moneyTransactions','moneyValuations'].includes(k) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
       if (patch.id !== undefined && typeof patch.id !== 'string')
         throw Error('id must be text.')
       if (!Object.keys(patch).length) throw Error('Empty record.')
@@ -219,8 +266,9 @@ export async function preview(
       const similar = matches.get(n) ?? []
       if (direct && unique && direct.id !== unique.id)
         throw Error('ID conflicts with another source.')
+      // Ledger rows update only by exact ID: a similar amount on the same day is never assumed to be the same transaction.
       const before =
-        direct ?? unique ?? (similar.length === 1 ? similar[0] : undefined)
+        direct ?? unique ?? (similar.length === 1 && k !== 'moneyTransactions' ? similar[0] : undefined)
       const repeated =
         seen.has(n) ||
         !!(key && seenSources.has(key)) ||
