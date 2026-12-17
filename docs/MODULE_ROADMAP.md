@@ -13,8 +13,8 @@
 | Phase 4A | [Before 30](atlas/before-30/README.md) | Live in Release 5.1. |
 | Maintenance | Data Studio | Live in Release 5.1. |
 | Phase 4B | [Explorer](EXPLORER.md) | Development checkpoint on atlas-explorer. |
-| Phase 4C | Playground | Pending. |
-| Release 6 | The Art of Living | Pending. |
+| Phase 4C | Playground | Development checkpoint on `atlas-playground`; production remains Release 5.1. |
+| Release 6 | The Art of Living | Prepared for a separate review; not deployed. |
 | Phase 5 | MoneyOS, Career Chronicle, Inner Circle, Life Admin | Planned. |
 | Phase 6 | Comprehensive Day Machine | Planned. |
 | Phase 7 | Signature experiences | Planned. |
@@ -47,6 +47,10 @@ The following candidates are proposals for later planning.
 | Second Brain | Personal Book of Wisdom, Idea Incubator |
 | Time Capsule | Annual Life Interview extensions |
 | Publishing and durability | Atlas Printing Press, Atlas Forever Export |
+
+## Phase 4C checkpoint
+
+Playground is the local-first home for hobbies, creative projects and personal experiments. Its canonical stores are `hobbies`, `creativeProjects`, `experiments` and `hobbySessions`; retrospective views derive counts only from recorded rows and never add streaks, points, rankings or inferred effort. Dexie schema v18 and ZIP v16 are additive and preserve existing IDs, attachments, database names and earlier backup readers. Data Studio exposes safe catalogue imports for hobbies and creative project ideas; rich entries, photographs and relationships remain in-app-only. Playground is lazy-loaded and is not part of production Release 5.1.
 
 ## Phase 2F checkpoint
 

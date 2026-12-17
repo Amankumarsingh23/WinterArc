@@ -1,5 +1,9 @@
 # Atlas architecture and baseline audit
 
+## Phase 4C checkpoint
+
+Playground is an additive, lazy-loaded React module over the existing Dexie/local-first services. It owns hobby, creative project, experiment and optional session records, while cross-world links retain canonical IDs. The Gallery, Unfinished Museum, Cabinet, Time Machine, Wrapped and Creative Book are bounded projections over those records. Local SVG artwork supplies the Workshop/Cabinet visual directions without a new asset service; the compact layout, keyboard-visible controls, reduced-motion CSS and explicit print privacy keep capture usable on small screens. No cloud synchronization, external API or new dependency was introduced.
+
 ## Baseline
 
 Commit `97da06cbbbe9567a6aaf565f77a9d7a1d21a1eb8` on `main`. Repository [WinterArc](https://github.com/Amankumarsingh23/WinterArc) deploys to [GitHub Pages](https://amankumarsingh23.github.io/WinterArc/) via `.github/workflows/pages.yml`. The workflow checks Node 24 builds and runs ESLint, TypeScript, Vitest and Playwright before publishing from `main`. Vite PWA precaches the application shell, routes and local fonts. Routes use a hash router under `/WinterArc/`. The installed PWA name, manifest identity and service worker scope are preserved during this phase.

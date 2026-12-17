@@ -178,6 +178,7 @@ const overviewKeys = new Set([
   'photos',
 ])
 const deskKeys: Partial<Record<Report['id'], string[]>> = {
+  creativity: ['creative-sessions'],
   travel: ['travel-days'],
   dreams: ['dreams-fulfilled'],
   life: ['life-milestones', 'life-chapters-start', 'life-chapters-end'],
@@ -262,7 +263,7 @@ export default function Reading({
   const [paper, setPaper] = useState('A4')
   const [opening, setOpening] = useState(false)
   const navigate = useNavigate()
-  const reports = reportFor(row).filter(report => !['dreams','travel'].includes(report.id) || row.sections.includes(report.id))
+  const reports = reportFor(row).filter(report => !['dreams','travel','creativity'].includes(report.id) || row.sections.includes(report.id))
   const reportBy = new Map(reports.map((report) => [report.id, report]))
   const sourceBy = new Map(
     [...reports.flatMap((report) => report.sources), ...row.excerpts].map(

@@ -91,7 +91,7 @@ it('keeps canonical notes, immutable decisions, advisory references, and portabl
     expect(
       await demo.rows('brainCollections').get('fictional-research'),
     ).toMatchObject({ order: [note.id] })
-    expect(demo.verno).toBe(17)
+    expect(demo.verno).toBe(18)
   } finally {
     await db.delete()
     await demo.delete()

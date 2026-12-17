@@ -176,7 +176,8 @@ export function commandResults(
     {id:'journey-new',title:'Record a journey',keywords:'travel visit explorer',href:'/atlas/explorer/journey/new',icon:Plus},
     {id:'world-map',title:'My World Map',keywords:'explorer india',href:'/atlas/explorer/map',icon:Compass},
   ]
-  return [...actions,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  const play:AtlasCommand[]=settings.hidden.includes('playground')?[]:['hobbies','creativeProjects','experiments','hobbySessions'].map((key,i)=>({id:'play-'+key,title:['Add a hobby','New creative project','Start an experiment','Log hobby session'][i],keywords:'playground',href:'/atlas/playground/'+key+'/new',icon:Plus}))
+  return [...actions,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

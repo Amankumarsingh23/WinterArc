@@ -110,3 +110,9 @@ Each reference is a table name and stable ID. A letter uses its envelope for sel
 ## Phase 4B · Explorer
 
 Dexie v17 adds places (id, title, status) and journeys (id, start, end, multi-entry days). An ordered stop has a stable ID within its journey and a required placeId. A single stop can represent a visit. Dates retain year, month or day precision. The repository derives unique exact dates for active completed trips. Optional arc, dream, life entry, brain entry and Memory Lane references preserve the source identifiers. Archive keeps all IDs. ZIP v15 validates stop destinations and derived days.
+
+## Phase 4C · Playground
+
+Dexie v18 adds `hobbies`, `creativeProjects`, `experiments` and `hobbySessions`. Hobbies keep free-text categories, motivations, optional goals and references, historical discovery dates, statuses, tags, linked Memory Lane photographs and dated interest entries. Projects keep their associated hobby, status, milestones/drafts/progress, source links, creation and completion dates, lessons and explicit gallery selection. Experiments preserve the original hypothesis separately from observations, results and conclusion. Sessions are optional dated records with an optional duration, notes and project link.
+
+The `days` index on projects and experiments is derived from exact dates and entries, never entered independently. Approximate dates remain valid and inconsistent ranges are rejected. References are stable IDs validated transactionally; backup validation checks hobby, project and session relationships. Photograph fields contain existing Memory Lane IDs only. ZIP v16 carries these records and earlier ZIP versions import them as empty collections.

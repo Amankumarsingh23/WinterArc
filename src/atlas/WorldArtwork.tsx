@@ -23,6 +23,7 @@ function Cabin({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
 
 export function WorldArtwork({ id }: { id: DestinationId }) {
   const scenes = {
+    playground: () => <><rect width="240" height="140" fill="#463954"/><circle cx="116" cy="75" r="57" fill="#f1bd59"/><path d="M0 113H240V140H0M66 44L125 54V123L66 113ZM125 54L183 41V110L125 123Z" fill="#fff0cd"/><path d="M125 54V123M83 83Q94 55 109 94T160 66" stroke="#ad4e34" fill="none" strokeWidth="4"/><path d="M150 85L192 15L201 21L159 91L146 100Z" fill="#e27648"/></>,
     explorer: () => <><rect width="240" height="140" fill="#185767"/><path d="M0 97 Q60 54 123 85T240 59V140H0" fill="#80ae92"/><circle cx="158" cy="62" r="44" fill="#ffdfad"/><path d="M175 24L146 57l-5 43 30-34Z" fill="#ad462d"/><path d="M10 90 Q55 10 104 80T220 54" fill="none" stroke="#faf2da" strokeWidth="3" strokeDasharray="5 6"/></>,
     'before-30': () => <><circle cx='120' cy='47' r='30' fill='#de935e'/><path d='M0 100L85 32l42 49 47-33 66 53v39H0Z' fill='#286360'/><path d='M55 56l30-24 20 24-19-8-8 10-5-7Z' fill='#fff3cb'/></>,
     'life-calendar': () => (

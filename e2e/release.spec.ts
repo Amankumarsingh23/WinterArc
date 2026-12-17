@@ -60,6 +60,7 @@ function database(page: Page, seed = false) {
     if (db.version >= 150) stores.push('dreams')
     if (db.version >= 160) stores.push('importJournal')
     if (db.version >= 170) stores.push('places', 'journeys')
+    if(db.version>=180) stores.push('hobbies','creativeProjects','experiments','hobbySessions')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -524,9 +525,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 140 ? [0] : []),
       ...(baselineVersion >= 150 ? [0] : []),
       ...(baselineVersion >= 160 ? [0] : []),
+      ...(baselineVersion>=170?[0,0]:[]),
     ])
     const upgraded = {
-      version: 170,
+      version: 180,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -542,7 +544,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 140 ? [[]] : []),
         ...(baselineVersion < 150 ? [[]] : []),
         ...(baselineVersion < 160 ? [[]] : []),
-        [], [],
+        ...(baselineVersion<170?[[],[]]:[]), [], [], [], [],
       ],
     }
     await page.goto(url + '#/settings')
@@ -553,7 +555,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     expect(
       JSON.parse(strFromU8(unzipSync(await readFile(backup))['manifest.json']))
         .version,
-    ).toBe(baselineVersion === 160 ? 14 : baselineVersion / 10 - 1)
+    ).toBe(baselineVersion >= 160 ? baselineVersion / 10 - 2 : baselineVersion / 10 - 1)
     await page.evaluate(() =>
       navigator.serviceWorker
         .register('/WinterArc/sw.js', { scope: '/WinterArc/' })
@@ -664,7 +666,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(15)
+    ).toBe(16)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

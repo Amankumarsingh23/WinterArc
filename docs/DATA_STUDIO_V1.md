@@ -2,6 +2,8 @@
 
 Open Settings → Data Studio or use Import / Export in Reading Room, Cinema Club or Algorithm Workshop. The command palette also opens the studio. The demo workspace has separate data and history.
 
+Playground adds safe catalogue contracts for Hobby catalogue and Creative project ideas. They support versioned JSON/CSV field previews, Copy AI Prompt, duplicate preview and transactional undo through the existing Studio journal. Rich history entries, photographs, relationships, experiments and session imports are intentionally unsupported until a maintainable relationship-aware contract exists; users can capture those records in Playground itself.
+
 ## Move records
 
 1. Choose a dataset. Open Fields & allowed values to see the canonical choices and defaults. Download either template, or copy the field-only prompt into a writing tool. Copying sends no workspace records. Supply only material you intend to share with that tool.

@@ -10,6 +10,7 @@ import {
   subscribeToUpgradeStatus,
 } from './core/upgrade-status'
 
+const Playground = lazy(() => import('./modules/playground/Playground'))
 const Explorer = lazy(() => import('./modules/explorer/Explorer'))
 const Studio = lazy(() => import('./modules/studio/Studio'))
 const Atlas = lazy(() => import('./atlas/Atlas'))
@@ -62,6 +63,7 @@ createRoot(document.getElementById('root')!).render(
         }
       >
         <Routes>
+          <Route path="/atlas/playground/*" element={<Playground />} />
           <Route path="/atlas/explorer/*" element={<Explorer />} />
           <Route path="/settings/studio" element={<Studio />} />
           <Route path="/atlas/library/*" element={<Library />} />

@@ -19,6 +19,7 @@ afterEach(async () => {
 const start = '2025-01-01'
 const book = { title: '山', category: 'Literature', start, notes: 'private' }
 const samples: Record<Kind, Input> = {
+  hobbies:{title:'Kites',category:'Craft'}, creativeProjects:{title:'Cloud',category:'Writing'},
   places:{title:'Fictional bay',category:'Park',country:'India'},
   books: { ...book, id: 'book-1', arcId: 'arc-1' },
   media: {
@@ -85,7 +86,7 @@ it('round trips supported records, keeps history separate and clears the private
     'books',
     'media',
     'problems',
-    'places',
+    'hobbies','creativeProjects','places',
     'readingGoals',
     'watch',
     'reading',

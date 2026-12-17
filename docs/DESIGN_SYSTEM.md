@@ -198,3 +198,6 @@ The Dream Atlas uses an illustrated panorama and a small selection of personal s
 ## Phase 4B · Explorer
 
 [Explorer](EXPLORER.md) uses ocean ink, forest accents, parchment, terracotta stamps and local SVG artwork. Desktop has a room rail. Mobile uses a horizontally scrolling room strip. The Expedition Room is the default after desktop and mobile review. A photo-led Journal and Compact browsing mode remain available. All changes of view are immediate. Print CSS hides the controls and suppresses ordinary route content.
+## Phase 4C · Playground visual direction
+
+Playground explores two related directions: the Workshop uses warm timber, sketchbook cream, ochre and terracotta; the Cabinet of Wonders uses editorial cards, muted violet, ink blue and cream. The shipped module keeps both as selectable layouts and adds Compact for frequent capture and browsing. Artwork is lightweight inline SVG, controls retain visible focus states, collections are bounded, and reduced-motion preferences disable transitions. Print output switches to a high-contrast paper treatment and requires explicit inclusion of private writing and photographs.

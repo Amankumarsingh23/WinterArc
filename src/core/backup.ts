@@ -20,6 +20,10 @@ export const backupSchema = z.object({
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
     places: z.array(schemas.places).default([]),
+    hobbies: z.array(schemas.hobbies).default([]),
+    creativeProjects: z.array(schemas.creativeProjects).default([]),
+    experiments: z.array(schemas.experiments).default([]),
+    hobbySessions: z.array(schemas.hobbySessions).default([]),
     journeys: z.array(schemas.journeys).default([]),
     dreams: z.array(schemas.dreams).refine(rows => rows.filter(row => row.selected).length <= 30).default([]),
     calendarEvents: z.array(schemas.calendarEvents).default([]),
@@ -69,12 +73,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16
   exported: string
   data: Data
   pictures?: Picture[]
@@ -124,7 +128,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 15, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: 16, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -168,7 +172,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)
@@ -283,6 +287,11 @@ export function validateData(data: Data) {
   )
     throw Error('A collection references a missing photograph or album.')
   const places = new Set(data.places.map(p=>p.id))
+  const hobbies=new Set(data.hobbies.map(h=>h.id))
+  const creations=new Set(data.creativeProjects.map(p=>p.id))
+  const sessions=new Set(data.hobbySessions.map(s=>s.id))
+  if([...data.creativeProjects,...data.experiments,...data.hobbySessions].some(r=>r.hobbyId&&!hobbies.has(r.hobbyId))||
+    data.hobbySessions.some(s=>s.projectId&&!creations.has(s.projectId))||data.experiments.some(e=>e.sessionId&&!sessions.has(e.sessionId))) throw Error('Missing Playground reference.')
   if(data.journeys.some(j=>j.stops.some(s=>!places.has(s.placeId)))) throw Error('A journey references a missing place.')
   const books = new Map(data.books.map((r) => [r.id, r]))
   const chapters = new Map(data.chapters.map((r) => [r.id, r]))

@@ -1,40 +1,6 @@
 ﻿import { Link } from 'react-router-dom'
-import { useLiveQuery } from 'dexie-react-hooks'
-import { pictureKey } from '../../core/attachment-record'
-import { usePicture } from '../../core/attachments'
-import { isDemoWorkspace } from '../../core/workspace-identity'
-import { workspace } from '../../core/workspace'
-import { resurfacing } from '../memories/repository'
 import type { Journey, Place } from './repository'
-export type Pictures = Map<string, string>
-export function Photo({ id }: { id: string }) {
-  const db = workspace(isDemoWorkspace())
-  const allowed = useLiveQuery(async () => {
-    const row = await db.rows('memories').get(id)
-    return row && (await resurfacing(db, [row])).length ? id : null
-  }, [db, id])
-  const url = usePicture(
-    db,
-    allowed === id ? pictureKey('memory', id) : undefined,
-    false,
-  )
-  return allowed === id && url ? (
-    <img src={url} alt="Linked travel memory" />
-  ) : null
-}
-export function Gallery({ ids, pics }: { ids?: string[]; pics: Pictures }) {
-  return (
-    <div className="xp-gallery">
-      {ids
-        ?.filter((id) => pics.has(id))
-        .map((id) => (
-          <Link key={id} to={'/atlas/memories/photo/' + encodeURIComponent(id)}>
-            <Photo id={id} />
-          </Link>
-        ))}
-    </div>
-  )
-}
+export {Photo,Gallery,type Pictures} from '../WorldPhotos'
 export const locale = (p: Place) =>
   [p.city, p.region, p.country].filter(Boolean).join(' · ')
 export function Connections({ row }: { row: Place | Journey }) {

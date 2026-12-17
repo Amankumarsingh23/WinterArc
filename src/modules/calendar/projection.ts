@@ -23,6 +23,7 @@ type Source =
   | 'lifeEntries'
   | 'letters'
   | 'pressEditions'
+  | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
   | 'journeys'
   | 'dreams'
   | 'calendarEvents'
@@ -129,6 +130,18 @@ export async function project({
     )
   }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
+    Playground: async () => {
+      if (incidental) return []
+      const path='/atlas/playground/'
+      const events=(await read('hobbySessions')).map(r=>event(['hobbySessions','Playground',path+'hobbySessions/{id}'],r,r.date,'Hobby session'))
+      for(const r of await read('hobbies','discovered')) if(r.discovered?.length===10) events.push(event(['hobbies','Playground',path+'hobbies/{id}'],r,r.discovered,'Hobby discovered'))
+      for(const key of ['creativeProjects','experiments'] as const){
+        for(const r of await db.rows(key).where('days').between(range.from,range.to,true,true).distinct().toArray()){
+          for(const d of r.days) if(d>=range.from&&d<=range.to) events.push(event([key,'Playground',path+key+'/{id}'],r,d,key==='experiments'?'Experiment':r.entries.some(e=>e.kind==='Milestone'&&e.date===d)?'Creative milestone':'Creative project'))
+        }
+      }
+      return events
+    },
     Explorer: async () => {
       if (incidental) return []
       const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().toArray()

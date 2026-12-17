@@ -136,7 +136,7 @@ it('restores canonical references, visit days and original image bytes', async (
   })
   await saveJourney(db, { ...trip, photoIds: ['pic'], arcId: 'arc' })
   const archive = await readBackup(await makeBackup(db, trip.created))
-  expect(archive.version).toBe(15)
+  expect(archive.version).toBe(16)
   await restore(demo, archive, 'replace')
   expect(await demo.snapshot()).toEqual(await db.snapshot())
   expect(await demo.pictures.count()).toBe(1)

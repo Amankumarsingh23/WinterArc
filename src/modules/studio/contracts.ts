@@ -26,6 +26,8 @@ function define(
   }
 }
 export const contracts = {
+  hobbies:define('Playground','Hobby catalogue','title category status discovered tags motivation reflection',{status:'Curious',entries:[],tags:[]},'title category','Category is free text. Use YYYY, YYYY-MM or YYYY-MM-DD for discovered. No sessions or interest entries.'),
+  creativeProjects:define('Playground','Creative project ideas','title category tags motivation reflection',{status:'Idea',entries:[],days:[],tags:[],selected:false},'title category','Category is a free-text medium. Imports add ideas only. Existing progress and gallery choices stay intact.'),
   places:define('Explorer','Places & travel wishlist','title category country region city address latitude longitude status motivation description tags favorite local home source rating reflection arcId',{status:'Wishlist',tags:[],favorite:false,local:false,home:false,archived:false},'title country region city','Category is free text. Supply both decimal coordinates or neither. Local marks everyday destinations, home marks residences. A status alone creates no visits or passport stamps.'),
   media: define(
     cinema,

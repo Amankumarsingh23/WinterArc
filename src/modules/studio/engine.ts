@@ -206,7 +206,7 @@ export async function preview(
           /^codeforces:/i,
           'Codeforces:',
         )
-      if(k==='places' && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved place ID.')
+      if(['places','hobbies','creativeProjects'].includes(k) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
       if (patch.id !== undefined && typeof patch.id !== 'string')
         throw Error('id must be text.')
       if (!Object.keys(patch).length) throw Error('Empty record.')

@@ -129,3 +129,7 @@ Local verification used an independent build of c16f972, ATLAS_BASELINE_VERSION=
 ## Phase 4B · Explorer
 
 Start from atlas-release-5.1 (c8f0a1d). IndexedDB v17 adds two empty stores. Existing tables, attachment keys, database names and PWA scope stay unchanged. JSON v1 and ZIP v2–14 default missing travel tables to empty. ZIP v15 includes both tables. Rehearse with ATLAS_BASELINE_DIST pointing to a Release 5.1 Pages build, ATLAS_BASELINE_VERSION=16 and MEMORY_BACKUP_STRESS=1. Keep production on 5.1. Before any future rollout retain a verified full backup. Never downgrade a v17 profile. Recover in an isolated compatible profile, verify IDs and attachments and fix forward.
+
+## Phase 4C · Playground checkpoint
+
+The `atlas-playground` checkpoint starts at Explorer `d8b02ef`. Schema v18 adds only the four Playground stores; upgrades from Release 5.1 v16 and Explorer v17 are additive and preserve prior rows, IDs, attachments and database names. ZIP v16 adds Playground records and earlier imports default them to empty. A Release 6 review must rehearse both upgrades in isolated fictional profiles, verify backup restoration and attachment integrity, and keep production on Release 5.1. Do not open a v18 profile with an older build or deploy this checkpoint.

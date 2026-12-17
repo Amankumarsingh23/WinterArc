@@ -1,3 +1,4 @@
+import {playSchemas} from './play-schema'
 import {place,indexedJourney} from './travel-schema'
 import { dream } from './dream-schema'
 import { videoCategories } from './youtube'
@@ -33,6 +34,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...playSchemas,
   places: place, journeys: indexedJourney,
   dreams: dream,
   ...calendarSchemas,
@@ -449,6 +451,7 @@ export class WinterDB extends Dexie {
     this.version(15).stores({ dreams: 'id,completed,target' })
     this.version(16).stores({ importJournal: 'id,at' })
     this.version(17).stores({ places: 'id,title,status', journeys: 'id,start,end,*days,arcId' })
+    this.version(18).stores({ hobbies:'id,discovered', creativeProjects:'id,hobbyId,*days', experiments:'id,hobbyId,*days', hobbySessions:'id,hobbyId,date,projectId' })
   }
   get issueCards(): Table<IssueCard, string> {
     return this.table('issueCards')

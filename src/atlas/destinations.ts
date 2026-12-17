@@ -1,3 +1,4 @@
+import {Palette} from 'lucide-react'
 import {
   Activity,
   BookOpen,
@@ -100,6 +101,9 @@ export const destinations = [
     href: '/atlas/vitality',
     icon: Scale,
     tone: 'gold',
+  },
+  {
+    id: 'playground', title: 'Playground', description: 'Hobbies, creative work and experiments', href: '/atlas/playground', icon: Palette, tone: 'gold',
   },
   {
     id: 'explorer', title: 'Explorer', description: 'A world map, journeys and a traveller’s passport', href: '/atlas/explorer', icon: Waypoints, tone: 'gold',

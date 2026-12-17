@@ -71,6 +71,10 @@ Cinema contacts YouTube when the user requests details for a pasted link. Saved 
 
 ## Second Brain and ZIP v11
 
+## Playground and ZIP v16
+
+Playground records and linked photographs are private workspace data. The Creative Book excludes writing, reflections and photographs until each is explicitly selected for printing. Gallery and retrospective views use stable Memory Lane references and do not duplicate attachment bytes. Playground Wrapped reports only recorded hobbies, sessions, projects, creations and discoveries; it does not invent time or effort. ZIP v16 includes the four Playground stores and existing attachment files, while older ZIP formats remain restorable with empty Playground collections.
+
 Portable note files contain private writing. Workspace exports include the new canonical records. Published shareable issues omit Second Brain excerpts. See [Second Brain](SECOND_BRAIN.md).
 ## Life in Chapters
 

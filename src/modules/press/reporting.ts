@@ -82,6 +82,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   editorial: 'The Monthly Editorial',
   letters: 'Letters to Tomorrow',
   ideas: 'Ideas & Reflections',
+  creativity: 'Creativity & Hobbies',
   travel: 'Travel & Exploration',
   dreams: 'Before 30',
   life: 'Life & Milestones',
@@ -577,6 +578,10 @@ async function life({db,range}:Context) {
   ],[],label(milestones.length,'dated milestone')+' in the reporting period.')
 }
 
+async function creativity({db,range}:Context) {
+  const count=await db.rows('hobbySessions').where('date').between(range.from,range.to,true,true).filter(s=>!range.arcId||s.arcId===range.arcId).count()
+  return ready(count>0,[m('creative-sessions','Hobby sessions',count)],[],label(count,'hobby session')+' recorded.')
+}
 async function travel({db,range}:Context) {
   const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().filter(j=>!range.arcId||j.arcId===range.arcId).toArray()
   const days=new Set(trips.flatMap(j=>j.days.filter(d=>d>=range.from&&d<=range.to)))
@@ -591,7 +596,7 @@ async function dreams({db,range}:Context) {
 
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity }
 
 export async function collect(
   db: WinterDB,

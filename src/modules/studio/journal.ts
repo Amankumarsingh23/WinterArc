@@ -40,6 +40,8 @@ export async function history(db: WinterDB) {
 }
 async function save(db: WinterDB, k: Kind, r: Item) {
   switch (k) {
+    case 'hobbies':
+    case 'creativeProjects': return db.rows(k).put(r as Row<'hobbies'|'creativeProjects'>)
     case 'places': return savePlace(db,r as Row<'places'>)
     case 'books':
       return saveBook(db, r as Row<'books'>)
