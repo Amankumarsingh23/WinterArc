@@ -21,6 +21,17 @@ export const backupSchema = z.object({
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
+    careerExperiences: z.array(schemas.careerExperiences).default([]),
+    careerProjects: z.array(schemas.careerProjects).default([]),
+    careerAchievements: z.array(schemas.careerAchievements).default([]),
+    careerCredentials: z.array(schemas.careerCredentials).default([]),
+    careerGoals: z.array(schemas.careerGoals).default([]),
+    careerOpportunities: z.array(schemas.careerOpportunities).default([]),
+    careerDecisions: z.array(schemas.careerDecisions).default([]),
+    careerReviews: z.array(schemas.careerReviews).default([]),
+    careerResumes: z.array(schemas.careerResumes).default([]),
+    careerStories: z.array(schemas.careerStories).default([]),
+    careerJournal: z.array(schemas.careerJournal).default([]),
     moneyAccounts: z.array(schemas.moneyAccounts).default([]),
     moneyCategories: z.array(schemas.moneyCategories).default([]),
     moneyTransactions: z.array(schemas.moneyTransactions).default([]),
@@ -88,12 +99,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18
   exported: string
   data: Data
   pictures?: Picture[]
@@ -143,7 +154,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 17, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: 18, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -187,7 +198,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   validateData(backup.data)

@@ -81,12 +81,16 @@ export const targets: Record<Ref['table'], { label: string; path: string }> = {
   },
   arcs: { label: 'Arcs', path: '/atlas/arcs/arc/' },
   pressEditions: { label: 'Published editions', path: '/atlas/press/issue/' },
+  careerExperiences: { label: 'Career experiences', path: '/atlas/career/experiences/' },
+  careerAchievements: { label: 'Career achievements', path: '/atlas/career/achievements/' },
+  careerProjects: { label: 'Career projects', path: '/atlas/career/projects/' },
 }
 export const refKey = (row: Ref) => row.table + ':' + row.id
 export function sourceLabel(row: Row<Ref['table']>) {
   if ('inbox' in row) return titleOf(row)
   if ('title' in row) return row.title
   if ('name' in row) return row.name
+  if ('organization' in row) return row.organization + (row.roles.length ? ' · ' + row.roles[row.roles.length - 1].title : '')
   if ('caption' in row) return row.caption || row.date
   return 'kind' in row && 'date' in row ? row.kind + ' ' + row.date : row.id
 }

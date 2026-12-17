@@ -7,6 +7,7 @@ import { externalKey } from '../dsa/repository'
 import { contracts, fields, limit, type Input, type Kind } from './contracts'
 import { derive } from '../../core/money-schema'
 import { checkTransaction } from '../../core/money-rules'
+import { achievementTerms } from '../../core/career-schema'
 
 export type Action = 'Skip' | 'Add' | 'Update'
 export type Item = Input & { id: string; created: string; updated: string }
@@ -54,6 +55,13 @@ function normalize(input: Input, defs: ReturnType<typeof fields>) {
           'mistakes',
           'revisionNotes',
           'concepts',
+          'reflection',
+          'situation',
+          'task',
+          'action',
+          'result',
+          'responsibilities',
+          'contribution',
         ].includes(key) ||
         options
       )
@@ -78,6 +86,8 @@ const refs = {
   accountId: 'moneyAccounts',
   holdingId: 'moneyHoldings',
   dreamId: 'dreams',
+  experienceId: 'careerExperiences',
+  projectId: 'careerProjects',
 } as const
 async function dependencies(db: WinterDB, k: Kind, inputs: Input[]) {
   const indexes = new Map<string, Map<string, Input>>()
@@ -209,6 +219,7 @@ function canonical(k: Kind, input: Input): Item {
   )
     throw Error('Bookmark must be between starting page and total.')
   if (k === 'moneyTransactions') return schemas.moneyTransactions.parse(derive({ ...(input as Row<'moneyTransactions'>), payee: (input.payee as string | undefined)?.trim() || undefined })) as Item
+  if (k === 'careerAchievements') { const a = input as Row<'careerAchievements'>; input = { ...input, terms: achievementTerms(a) } }
   const row = schemas[k].parse(input)
   if (k === 'media') {
     const title = validateTitle(row as Row<'media'>)
@@ -253,7 +264,7 @@ export async function preview(
           /^codeforces:/i,
           'Codeforces:',
         )
-      if(['places','hobbies','creativeProjects','moneyAccounts','moneyGoals','moneyTransactions','moneyValuations'].includes(k) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
+      if((['places','hobbies','creativeProjects','moneyAccounts','moneyGoals','moneyTransactions','moneyValuations'].includes(k)||k.startsWith('career')) && ['new','.','..'].includes(String(patch.id))) throw Error('Choose a non-reserved record ID.')
       if (patch.id !== undefined && typeof patch.id !== 'string')
         throw Error('id must be text.')
       if (!Object.keys(patch).length) throw Error('Empty record.')

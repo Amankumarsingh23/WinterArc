@@ -224,3 +224,13 @@ Palette: forest green, ink blue, ivory, muted gold and warm charcoal, with tabul
 Rooms at 1280 and 390 px: [Ledger](atlas/money/ledger-1280.png), [Accounts](atlas/money/accounts-1280.png), [Budgets](atlas/money/plans-1280.png), [Dream Fund](atlas/money/goals-1280.png), [Salary Journey](atlas/money/salary-1280.png), [Time Machine](atlas/money/machine-1280.png), [Reports](atlas/money/reports-1280.png), [Road to FI](atlas/money/planner-1280.png), [Tax & insurance](atlas/money/tax-1280.png), [Chronicle](atlas/money/journal-1280.png), [Import](atlas/money/import-1280.png), [Settings](atlas/money/settings-1280.png); mobile versions use the `-390` suffix.
 
 The review fixed stat groups that stacked full-width, list rows whose labels and amounts ran together, oversized radio buttons in quick capture, bar charts that drew without a track, a garden figure that kept its default margins and overflowed at 390 px, wide tables that widened the page on mobile (they now scroll inside their own box), and a mobile ledger that pushed amounts off-screen (rows now stack with the amount on the right).
+
+## Phase 5B · Career Chronicle directions
+
+| Direction | Study | Brag Book | Character |
+|---|---|---|---|
+| The Career Study | [Desktop](atlas/career/study-home-1280.png) · [Mobile](atlas/career/study-home-390.png) | [Desktop](atlas/career/study-brag-1280.png) · [Mobile](atlas/career/study-brag-390.png) | **Default.** Warm ivory desk, walnut title rule, wood-toned capture band, editorial cards with a bronze top edge. |
+| The Professional Archive | [Desktop](atlas/career/archive-home-1280.png) · [Mobile](atlas/career/archive-home-390.png) | [Desktop](atlas/career/archive-brag-1280.png) · [Mobile](atlas/career/archive-brag-390.png) | Gallery grey, navy museum plaque, a directory of collection wings, a horizontal chronicle strip and catalogue-style cards. |
+| Compact | [Desktop](atlas/career/compact-home-1280.png) · [Mobile](atlas/career/compact-home-390.png) | [Desktop](atlas/career/compact-brag-1280.png) · [Mobile](atlas/career/compact-brag-390.png) | Capture first, single dense column, one-line list rows. |
+
+Rooms at 1280 and 390 px in [`atlas/career/`](atlas/career/) (`chronicle`, `projects`, `hall`, `experiences`, `credentials`, `opportunities`, `journal`, `stories`, editors and `wrapped`, `machine`). Print outputs: [résumé](atlas/career/print-resume.png), [promotion portfolio](atlas/career/print-promotion.png), [autobiography](atlas/career/print-autobiography.png). Palette: navy `#172e40`, ivory `#f8f2e6`, bronze `#9a6a32`, walnut `#5a3b24`, forest `#2f5a45`, charcoal `#24272b`. Private fields use a dashed, tinted textarea and a *private* note. Field hints are `aria-describedby`.

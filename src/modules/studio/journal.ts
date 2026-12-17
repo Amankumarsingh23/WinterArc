@@ -47,6 +47,11 @@ async function save(db: WinterDB, k: Kind, r: Item) {
     case 'moneyGoals':
     case 'moneyValuations': return db.rows(k).put(r as Row<'moneyGoals'|'moneyValuations'>)
     case 'moneyTransactions': return saveTransactions(db, [r as Row<'moneyTransactions'>])
+    case 'careerExperiences':
+    case 'careerProjects':
+    case 'careerAchievements':
+    case 'careerCredentials':
+    case 'careerOpportunities': return db.rows(k).put(r as never)
     case 'places': return savePlace(db,r as Row<'places'>)
     case 'books':
       return saveBook(db, r as Row<'books'>)

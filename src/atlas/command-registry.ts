@@ -186,7 +186,15 @@ export function commandResults(
     {id:'money-machine',title:'Financial Time Machine',keywords:'moneyos net worth history balance sheet',href:'/atlas/money/machine',icon:Search},
     {id:'money-import',title:'Import a bank statement',keywords:'moneyos csv statement data studio',href:'/atlas/money/import',icon:Plus},
   ]
-  return [...actions,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  const career:AtlasCommand[]=settings.hidden.includes('career')?[]:[
+    {id:'career-capture',title:'Capture an achievement',keywords:'career chronicle brag book win quick capture',href:'/atlas/career/achievements/new',icon:Plus},
+    {id:'career-brag',title:'Open the Brag Book',keywords:'career achievements performance review',href:'/atlas/career/achievements',icon:Search},
+    {id:'career-resume',title:'Résumé Studio',keywords:'career resume cv',href:'/atlas/career/resumes',icon:Search},
+    {id:'career-chronicle',title:'Professional Chronicle',keywords:'career timeline history',href:'/atlas/career/chronicle',icon:Search},
+    {id:'career-opportunity',title:'Track a career opportunity',keywords:'career job application interview',href:'/atlas/career/opportunities/new',icon:Plus},
+    {id:'career-machine',title:'Professional Time Machine',keywords:'career history date',href:'/atlas/career/machine',icon:Search},
+  ]
+  return [...actions,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

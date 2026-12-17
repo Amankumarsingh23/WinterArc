@@ -1,4 +1,4 @@
-import {Landmark, Palette} from 'lucide-react'
+import {Briefcase, Landmark, Palette} from 'lucide-react'
 import {
   Activity,
   BookOpen,
@@ -103,6 +103,8 @@ export const destinations = [
     tone: 'gold',
   },
   {
+    id:'career',title:'Career Chronicle',description:'Professional history, projects and achievements',href:'/atlas/career',icon:Briefcase,tone:'gold',
+  },{
     id: 'money', title: 'MoneyOS', description: 'Treasury, ledger, wealth and financial goals', href: '/atlas/money', icon: Landmark, tone: 'leaf',
   },
   {

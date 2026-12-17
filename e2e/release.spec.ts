@@ -63,6 +63,7 @@ function database(page: Page, seed = false) {
     if(db.version>=180) stores.push('hobbies','creativeProjects','experiments','hobbySessions')
     if (db.version >= 190)
       stores.push('moneyAccounts', 'moneyCategories', 'moneyTransactions', 'moneyHoldings', 'moneyValuations', 'moneyRates', 'moneyBudgets', 'moneyRecurring', 'moneyGoals', 'moneyCompensation', 'moneyPolicies', 'moneyTaxYears', 'moneyJournal')
+    if (db.version >= 200) stores.push('careerExperiences', 'careerProjects', 'careerAchievements', 'careerCredentials', 'careerGoals', 'careerOpportunities', 'careerDecisions', 'careerReviews', 'careerResumes', 'careerStories', 'careerJournal')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -532,7 +533,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 190 ? Array(13).fill(0) : []),
     ])
     const upgraded = {
-      version: 190,
+      version: 200,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -551,6 +552,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion<170?[[],[]]:[]),
         ...(baselineVersion < 180 ? [[], [], [], []] : []),
         ...(baselineVersion < 190 ? Array.from({ length: 13 }, () => []) : []),
+        ...(baselineVersion < 200 ? Array.from({ length: 11 }, () => []) : []),
       ],
     }
     await page.goto(url + '#/settings')
@@ -672,7 +674,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(17)
+    ).toBe(18)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

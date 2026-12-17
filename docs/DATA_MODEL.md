@@ -139,3 +139,23 @@ Dexie v19 adds 13 canonical stores and one derived cache without touching earlie
 | moneyRollups | id, month, [subject+month] | Derived monthly sums per account, category (`c:`) and holding (`h:`); rebuilt on restore, never exported as truth. |
 
 Amounts are safe integers in minor units. Units, prices and rates are decimal strings. See [MoneyOS](MONEYOS.md) for the accounting invariants.
+
+## Phase 5B · Career Chronicle
+
+Schema v20 adds eleven stores. Every row has `id`, `created`, `updated`, `refs` (canonical `{table, id}` links to other worlds), `archived` and `history` (≤30 prior versions as JSON). Dates are `YYYY`, `YYYY-MM` or `YYYY-MM-DD` unless marked exact.
+
+| Store | Indexes | Notes |
+|---|---|---|
+| careerExperiences | id, type, start, end, updated, organization | Append-only `roles` periods (title, team, change, start, end, responsibilities); `approximate`, `current`, `shareable`, private `reflection`. |
+| careerAchievements | id, date, updated, category, hall, experienceId, projectId, *tags, *terms | STAR / CAR / free form, `draft`, `hall`, `metrics[]` (label, value, unit, context, measured, evidence). `terms` is derived and includes `__draft` for drafts. |
+| careerProjects | id, experienceId, status, start, updated | `contribution` vs `teamOutcome`, tools, metrics, public `links`. |
+| careerCredentials | id, status, issued, expires, updated | `expires` is exact; `calendar` opts the expiry into Life Calendar. |
+| careerGoals | id, status, target, updated | Milestones; `projectIds`, `evidenceIds`. |
+| careerOpportunities | id, status, applied, followUp, updated, compensationId | `stages[]`, `historical`, `compensationId` (MoneyOS) or `offerEstimate` text, never income. |
+| careerDecisions | id, decided, updated | `alternatives`, `criteria` (weight 0–10, `mustHave`), `scores` (0–10), frozen `original`, optional `brainId`. |
+| careerReviews | id, kind, date, updated | Performance review or promotion portfolio; `sections[]` referencing achievements and projects. |
+| careerResumes | id, updated | Section `order`, selected IDs, `wording` per source ID. |
+| careerStories | id, achievementId, updated, *categories | Presentation versions only; Situation–Result are read from the achievement. |
+| careerJournal | id, kind, date, updated, experienceId | Includes lightweight `Person` entries; `includeInExports`. |
+
+`brainTargets` (and so Life in Chapters references) gain `careerExperiences`, `careerAchievements` and `careerProjects`.

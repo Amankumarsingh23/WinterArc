@@ -24,6 +24,7 @@ type Source =
   | 'letters'
   | 'pressEditions'
   | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
+  | 'careerCredentials' | 'careerOpportunities' | 'careerReviews' | 'careerAchievements' | 'careerExperiences' | 'careerJournal'
   | 'moneyRecurring' | 'moneyJournal' | 'moneyPolicies'
   | 'journeys'
   | 'dreams'
@@ -132,6 +133,22 @@ export async function project({
   }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
     // Privacy-safe financial dates: generic titles only, never amounts, payees or account names.
+    // Career dates use generic categories only: never titles, organizations or outcomes.
+    Career: async () => {
+      if (incidental) return []
+      const { calendarDates } = await import('../career/repository')
+      const events: Event[] = []
+      const add = (key: 'careerCredentials' | 'careerOpportunities' | 'careerReviews' | 'careerAchievements' | 'careerExperiences' | 'careerJournal', rows: { id: string }[]) => {
+        for (const r of rows) for (const [d, label] of calendarDates(key, r as never)) if (d >= range.from && d <= range.to) events.push(event([key, 'Career', '/atlas/career/' + key.slice(6).toLowerCase() + '/{id}'], r, d, label))
+      }
+      add('careerCredentials', await read('careerCredentials', 'expires'))
+      add('careerReviews', await read('careerReviews'))
+      add('careerAchievements', await read('careerAchievements'))
+      add('careerJournal', await read('careerJournal'))
+      add('careerExperiences', await db.rows('careerExperiences').toArray())
+      add('careerOpportunities', await db.rows('careerOpportunities').where('status').noneOf(['Accepted', 'Declined', 'Not selected', 'Withdrawn', 'Closed']).toArray())
+      return events
+    },
     MoneyOS: async () => {
       if (incidental) return []
       const { occurrences } = await import('../money/analysis')

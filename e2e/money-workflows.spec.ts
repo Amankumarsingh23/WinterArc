@@ -59,6 +59,8 @@ test('budgets: create, edit, monthly and annual reporting, delete, with persiste
   await page.getByRole('button', { name: 'Edit budget' }).click()
   await editor.getByLabel('Planned').nth(1).fill('6,000')
   await page.getByRole('button', { name: 'Save budget' }).click()
+  // The save is asynchronous: wait for the stored row before reloading, or the reload can abandon the write.
+  await expect(row).toContainText('4,800')
   await page.reload()
   await page.getByLabel('Period').fill('2026-12')
   await expect(page.locator('.mo-table tr').filter({ hasText: 'Groceries' }).first()).toContainText('4,800')
@@ -365,6 +367,8 @@ test('Chronicle: write, edit and print with private writing withheld by default'
   await page.getByRole('button', { name: 'Edit' }).click()
   await page.getByLabel('Writing (private)').fill('A fictional private reflection, revised.')
   await page.getByRole('button', { name: 'Save' }).click()
+  // Wait for the saved view before reloading, or the reload can abandon the asynchronous write.
+  await expect(page.locator('.mo-prose')).toContainText('revised')
   await page.reload()
   await expect(page.locator('.mo-prose')).toContainText('revised')
 
