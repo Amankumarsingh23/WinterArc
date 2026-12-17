@@ -13,6 +13,7 @@ export const calendarWorlds = [
   'Life in Chapters',
   'Time Capsule',
   'Atlas Press',
+  'Explorer',
   'Before 30',
   'Personal calendar',
 ] as const

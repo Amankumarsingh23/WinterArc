@@ -194,3 +194,7 @@ Life Calendar pairs a parchment Almanac with a midnight slate Time Observatory a
 ## Phase 4A · Before 30
 
 The Dream Atlas uses an illustrated panorama and a small selection of personal stories. The Cabinet of Possibilities uses object plates and search controls. The compact list removes plates. Original SVG paths, Fraunces and DM Sans pair deep teal with parchment, brass and terracotta. There is no motion. Navigation becomes a horizontally scrolling strip on narrow screens. [Desktop, mobile and print review](atlas/before-30/README.md).
+
+## Phase 4B · Explorer
+
+[Explorer](EXPLORER.md) uses ocean ink, forest accents, parchment, terracotta stamps and local SVG artwork. Desktop has a room rail. Mobile uses a horizontally scrolling room strip. The Expedition Room is the default after desktop and mobile review. A photo-led Journal and Compact browsing mode remain available. All changes of view are immediate. Print CSS hides the controls and suppresses ordinary route content.

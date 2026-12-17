@@ -82,6 +82,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   editorial: 'The Monthly Editorial',
   letters: 'Letters to Tomorrow',
   ideas: 'Ideas & Reflections',
+  travel: 'Travel & Exploration',
   dreams: 'Before 30',
   life: 'Life & Milestones',
   historical: 'A Year Ago',
@@ -576,6 +577,12 @@ async function life({db,range}:Context) {
   ],[],label(milestones.length,'dated milestone')+' in the reporting period.')
 }
 
+async function travel({db,range}:Context) {
+  const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().filter(j=>!range.arcId||j.arcId===range.arcId).toArray()
+  const days=new Set(trips.flatMap(j=>j.days.filter(d=>d>=range.from&&d<=range.to)))
+  return ready(days.size>0,[m('travel-days','Documented travel days',days.size)],[],label(days.size,'day')+' of travel recorded.')
+}
+
 async function dreams({db,range}:Context) {
   const count = await db.rows('dreams').where('completed').between(range.from,range.to,true,true)
     .filter(d => !d.loved && d.status === 'Fulfilled' && (!range.arcId || d.refs.some(r=>r.table==='arcs' && r.id===range.arcId))).count()
@@ -584,7 +591,7 @@ async function dreams({db,range}:Context) {
 
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel }
 
 export async function collect(
   db: WinterDB,

@@ -23,6 +23,7 @@ type Source =
   | 'lifeEntries'
   | 'letters'
   | 'pressEditions'
+  | 'journeys'
   | 'dreams'
   | 'calendarEvents'
 export type Event = {
@@ -128,6 +129,11 @@ export async function project({
     )
   }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
+    Explorer: async () => {
+      if (incidental) return []
+      const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().toArray()
+      return trips.flatMap(j=>j.days.filter(d=>d>=range.from&&d<=range.to).map(d=>event(['journeys','Explorer','/atlas/explorer/journey/{id}'],j,d,j.stops.some(s=>s.date===d)?'Travel visit':'Journey')))
+    },
     'Before 30': async () => {
       if (incidental) return []
       const route: Route = ['dreams','Before 30','/atlas/before-30/edit/{id}']

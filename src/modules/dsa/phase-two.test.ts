@@ -257,7 +257,7 @@ test('preserves v9 history, independent practice, overlapping arcs, snapshot tot
     const backup = await readBackup(
       await makeBackup(db, stamp('backup').created),
     )
-    expect(backup.version).toBe(14)
+    expect(backup.version).toBe(15)
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(await db.snapshot())
     expect(

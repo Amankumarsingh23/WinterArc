@@ -15,6 +15,7 @@ export const departmentIds = [
   'editorial',
   'ideas',
   'life',
+  'travel',
   'dreams',
   'letters',
   'historical',

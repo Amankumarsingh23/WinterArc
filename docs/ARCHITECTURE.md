@@ -234,3 +234,7 @@ Phase 3C adds a lazy temporal world and bounded historical projections over cano
 The lazy route #/atlas/before-30 uses the shared workspace, command palette and destination registry. A second lazy boundary loads the postcard and book controls. The catalogue currently sorts and searches the workspace's dream rows in memory, renders 24 at a time and displays up to three per home section. Source pickers load metadata for one world at a time and show 50 matches. Attachment blobs are read only on explicit inclusion.
 
 The repository serializes selection checks and intention history in a Dexie write transaction. The source table enum, label and route map, and picker form the extension points for Explorer, MoneyOS, Career Chronicle and Inner Circle. Add typed references when a canonical store exists. Calendar and Press consume indexed dates independently of the React route. See [review and measurements](atlas/before-30/README.md).
+
+## Phase 4B · Explorer
+
+Explorer loads at /atlas/explorer. Map and print code split again at the view boundary. Place and journey writes use a shared repository. Calendar events use an indexed set of exact days and generic titles. The optional Travel & Exploration desk receives a count of distinct days. Published issue snapshots stay immutable. Future money and relationship features can reference stable journey and stop IDs. Explorer owns neither a ledger nor a contact directory.

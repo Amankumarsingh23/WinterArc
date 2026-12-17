@@ -26,6 +26,7 @@ function define(
   }
 }
 export const contracts = {
+  places:define('Explorer','Places & travel wishlist','title category country region city address latitude longitude status motivation description tags favorite local home source rating reflection arcId',{status:'Wishlist',tags:[],favorite:false,local:false,home:false,archived:false},'title country region city','Category is free text. Supply both decimal coordinates or neither. Local marks everyday destinations, home marks residences. A status alone creates no visits or passport stamps.'),
   media: define(
     cinema,
     'Catalogue & watchlist',
@@ -92,7 +93,7 @@ export const contracts = {
 export type Kind = keyof typeof contracts
 export const kinds = Object.keys(contracts) as Kind[]
 export const privateFields = new Set(
-  'notes review solution code approach mistakes revisionNotes concepts'.split(
+  'address latitude longitude motivation reflection notes review solution code approach mistakes revisionNotes concepts'.split(
     ' ',
   ),
 )

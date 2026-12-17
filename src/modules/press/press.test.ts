@@ -137,6 +137,13 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     await saveDream(db, {...blankDream(), title:'Fictional voyage',status:'Fulfilled',completed:'2024-02-05'})
     expect((await collect(db,period,'UTC')).find(r=>r.id==='dreams')?.metrics[0].value).toBe(1)
     expect(snapshot.some(r=>r.id==='dreams')).toBe(false)
+    expect(snapshot.some(r=>r.id==='travel')).toBe(false)
+    const {savePlace,saveJourney}=await import('../explorer/repository')
+    const {stampRow}=await import('../../core/identity')
+    await savePlace(db,{...stampRow('harbour'),title:'Private harbour',category:'Park',status:'Visited',tags:[],home:false,local:false,favorite:false,archived:false})
+    await saveJourney(db,{...stampRow(),title:'Private journey',start:'2024-02-01',end:'2024-02-01',status:'Completed',archived:false,stops:[{id:'stop',date:'2024-02-01',placeId:'harbour'}]})
+    expect((await collect(db,period,'UTC')).find(r=>r.id==='travel')?.metrics[0].value).toBe(1)
+    expect(reportFor((await db.rows('pressEditions').get(issue.id))!)).toEqual(snapshot)
     expect(snapshot.find((row) => row.id === 'editorial')?.sources).toEqual([
       selected,
     ])
@@ -177,7 +184,7 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     expect(JSON.stringify(clean.snapshot)).not.toContain(selected.detail)
     await db.rows('reading').delete('later')
     const backup = await readBackup(await makeBackup(db, clock))
-    expect(backup.version).toBe(14)
+    expect(backup.version).toBe(15)
     await restore(restored, backup, 'replace')
     expect(await restored.rows('pressEditions').get(clean.id)).toEqual(clean)
     expect(await archive(restored, { state: 'Published' }, 0)).toMatchObject([

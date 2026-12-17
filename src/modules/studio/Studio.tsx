@@ -168,7 +168,7 @@ function Desk({ k }: { k: Kind }) {
                 checked={include}
                 onChange={(e) => privacy(e.target.checked)}
               />{' '}
-              Include private notes, reviews and solutions
+              Include private notes, addresses, coordinates, reviews and solutions
             </label>
             <div className="st-tools">
               <button onClick={() => run(() => save(true))}>Export CSV</button>

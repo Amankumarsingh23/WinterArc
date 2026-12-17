@@ -68,7 +68,7 @@ export function sectionsFor(format: Edition['format']) {
           'back',
         ].includes(id),
       )
-    : departmentIds.filter(id => id !== 'ideas' && id !== 'life' && id !== 'dreams')
+    : departmentIds.filter(id => id !== 'ideas' && id !== 'life' && id !== 'dreams' && id !== 'travel')
 }
 export function currentMonth(zone: string) {
   return localDay(zone).slice(0, 7)
@@ -277,7 +277,7 @@ export async function saveEdition(
       throw Error('An issue already exists for that period and arc.')
     const next = {
       ...input,
-      reports: input.reports.filter(report => report.id !== 'dreams' || input.sections.includes('dreams')),
+      reports: input.reports.filter(report => !['dreams','travel'].includes(report.id) || input.sections.includes(report.id)),
       slot: nextSlot,
       number: existing.number,
       kind: existing.kind,

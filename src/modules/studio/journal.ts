@@ -1,4 +1,5 @@
-﻿import { type WinterDB, type Row, keys } from '../../core/database'
+import {savePlace} from '../explorer/repository'
+import { type WinterDB, type Row, keys } from '../../core/database'
 import { newId } from '../../core/identity'
 import { saveProblem, saveAttempt } from '../dsa/repository'
 import {
@@ -39,6 +40,7 @@ export async function history(db: WinterDB) {
 }
 async function save(db: WinterDB, k: Kind, r: Item) {
   switch (k) {
+    case 'places': return savePlace(db,r as Row<'places'>)
     case 'books':
       return saveBook(db, r as Row<'books'>)
     case 'readingGoals':

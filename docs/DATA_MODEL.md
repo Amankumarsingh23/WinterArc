@@ -106,3 +106,7 @@ IndexedDB v14 adds `calendarEvents` for manual entries and recurrence. Existing 
 IndexedDB v15 adds dreams keyed by id with target and completed date indexes. Only the title needs user input. The row holds status, description, why, optional target and cost, currency, a free-form category, tags, steps, source lines, completion, actual experience and reflection. The history array keeps prior versions of intention and experience fields. The selected flag denotes membership of the 30, including any retained outgrown selections. Other flags mark small adventures, loved ones, firsts and wishlist items. Someday shows unfinished, unarchived dreams without a target.
 
 Each reference is a table name and stable ID. A letter uses its envelope for selection. A memory uses the existing memory attachment. Missing targets do not invalidate the dream. Stamps derive from its ID, so editing a title preserves the mark.
+
+## Phase 4B · Explorer
+
+Dexie v17 adds places (id, title, status) and journeys (id, start, end, multi-entry days). An ordered stop has a stable ID within its journey and a required placeId. A single stop can represent a visit. Dates retain year, month or day precision. The repository derives unique exact dates for active completed trips. Optional arc, dream, life entry, brain entry and Memory Lane references preserve the source identifiers. Archive keeps all IDs. ZIP v15 validates stop destinations and derived days.

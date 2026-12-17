@@ -1,3 +1,4 @@
+import {place,indexedJourney} from './travel-schema'
 import { dream } from './dream-schema'
 import { videoCategories } from './youtube'
 import { brainSchemas } from './brain-schema'
@@ -32,6 +33,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  places: place, journeys: indexedJourney,
   dreams: dream,
   ...calendarSchemas,
   ...lifeSchemas,
@@ -446,6 +448,7 @@ export class WinterDB extends Dexie {
     this.version(14).stores({ calendarEvents: 'id,date,completed,recurrence,commemorate', arcs: 'id,start,end,state' })
     this.version(15).stores({ dreams: 'id,completed,target' })
     this.version(16).stores({ importJournal: 'id,at' })
+    this.version(17).stores({ places: 'id,title,status', journeys: 'id,start,end,*days,arcId' })
   }
   get issueCards(): Table<IssueCard, string> {
     return this.table('issueCards')

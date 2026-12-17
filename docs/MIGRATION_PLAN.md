@@ -125,3 +125,7 @@ Local verification used an independent build of c16f972, ATLAS_BASELINE_VERSION=
 2. If the app opens, export a new full ZIP in Settings. Keep that file separate from the pre-upgrade ZIP. Verify checksums, record references and photos in an isolated profile before considering replacement.
 3. Fix forward from the release tag with schema 16 and the same database names and scope. Publish the reviewed fix through the normal Pages workflow. A direct redeploy of c16f972 cannot open an upgraded database.
 4. If recovery from backup is necessary, open a clean isolated profile with a compatible build and restore there first. Compare records, links, snapshots and attachments. Replace on the original profile only with explicit owner approval after preserving any later data. For a legacy v14 workspace rehearsal, use the pre-upgrade ZIP v13 with c16f972 in isolation. Older builds cannot read ZIP v14. A restore cannot recover unexported changes or the private undo journal.
+
+## Phase 4B · Explorer
+
+Start from atlas-release-5.1 (c8f0a1d). IndexedDB v17 adds two empty stores. Existing tables, attachment keys, database names and PWA scope stay unchanged. JSON v1 and ZIP v2–14 default missing travel tables to empty. ZIP v15 includes both tables. Rehearse with ATLAS_BASELINE_DIST pointing to a Release 5.1 Pages build, ATLAS_BASELINE_VERSION=16 and MEMORY_BACKUP_STRESS=1. Keep production on 5.1. Before any future rollout retain a verified full backup. Never downgrade a v17 profile. Recover in an isolated compatible profile, verify IDs and attachments and fix forward.

@@ -171,7 +171,12 @@ export function commandResults(
     { id: 'dsa-attempt', title: 'Log an attempt', keywords: 'quick capture dsa coding practice', href: '/atlas/dsa/attempt/new', icon: Plus },
     { id: 'dsa-revision', title: 'Review DSA problems', keywords: 'algorithm workshop revision', href: '/atlas/dsa/revision', icon: Search },
   ]
-  return [...actions, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  const travel:AtlasCommand[]=settings.hidden.includes('explorer')?[]:[
+    {id:'place-new',title:'Add a place',keywords:'travel wishlist explorer',href:'/atlas/explorer/place/new',icon:Plus},
+    {id:'journey-new',title:'Record a journey',keywords:'travel visit explorer',href:'/atlas/explorer/journey/new',icon:Plus},
+    {id:'world-map',title:'My World Map',keywords:'explorer india',href:'/atlas/explorer/map',icon:Compass},
+  ]
+  return [...actions,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

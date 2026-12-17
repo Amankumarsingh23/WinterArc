@@ -1,0 +1,466 @@
+﻿.xp {
+  --ink: #153f41;
+  --muted: #805038;
+  --paper: #f7f2e4;
+  --rule: #cec8af;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100dvh;
+  font:
+    16px/1.55 'DM Sans Variable',
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.xp * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.xp a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.xp header,
+.xp-bar,
+.xp-feature,
+.xp-greeting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.xp header {
+  background: #103d41;
+  color: #fff4d6;
+  padding: 15px 5%;
+}
+.xp header a:nth-child(2) {
+  font:
+    26px Fraunces,
+    serif;
+  margin-right: auto;
+}
+.xp header button {
+  background: transparent;
+  color: inherit;
+}
+.xp header a,
+.xp nav a,
+.xp-toolbar a,
+.xp-grid a {
+  text-decoration: none;
+}
+.xp-layout {
+  display: grid;
+  grid-template-columns: 212px 1fr;
+  gap: 4%;
+  max-width: 1460px;
+  margin: auto;
+  padding: 32px 4% 90px;
+}
+.xp nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-right: 1px solid var(--rule);
+  padding-right: 18px;
+}
+.xp nav a {
+  font-size: 15px;
+  padding: 10px;
+  border-radius: 6px;
+}
+.xp nav a.active,
+.xp nav a:hover {
+  background: #e3ddc8;
+  font-weight: 700;
+}
+.xp main {
+  max-width: 1060px;
+  width: 100%;
+}
+.xp h1,
+.xp h2,
+.xp h3 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 480;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.xp h1 {
+  font-size: clamp(36px, 5vw, 66px);
+  letter-spacing: -0.04em;
+  margin: 22px 0;
+}
+.xp h2 {
+  font-size: clamp(24px, 3vw, 35px);
+  margin: 32px 0 17px;
+}
+.xp h3 {
+  font-size: 24px;
+  margin: 10px 0;
+}
+.xp p {
+  white-space: pre-line;
+  margin: 12px 0;
+}
+.xp small,
+.xp legend {
+  font-size: 13px;
+  letter-spacing: 0.065em;
+  font-weight: 650;
+  color: var(--muted);
+}
+.xp-bar {
+  margin: 12px 0 20px;
+}
+.xp-toolbar {
+  margin-top: 0;
+}
+.xp-toolbar select {
+  margin-left: auto;
+}
+.xp :is(select, textarea, input, button),
+.xp .primary {
+  border-radius: 7px;
+  max-width: 100%;
+  border: 1px solid #aba991;
+  padding: 10px 13px;
+  font: inherit;
+  background: #fffdf6;
+  color: inherit;
+}
+.xp button,
+.xp .primary,
+.xp summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.xp .primary,
+.xp button[aria-pressed='true'] {
+  background: #14524c;
+  border-color: #14524c;
+  color: white;
+  text-decoration: none;
+}
+.xp header button {
+  background: none;
+  color: inherit;
+}
+.xp button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.xp :is(a, button):hover {
+  text-decoration: underline;
+}
+.xp :focus-visible {
+  outline: 3px solid #ce6b33;
+  outline-offset: 3px;
+}
+.xp label {
+  display: block;
+  margin: 10px 0;
+}
+.xp label :is(select, textarea, input:not([type='checkbox'], [type='radio'])) {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+.xp input:is([type='checkbox'], [type='radio']) {
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+  margin-right: 8px;
+  accent-color: #166352;
+}
+.xp textarea {
+  resize: vertical;
+  min-height: 94px;
+}
+.xp fieldset,
+.xp details {
+  padding: 18px;
+  margin: 18px 0;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #fffcf4;
+}
+.xp [role='alert'] {
+  padding: 16px;
+  background: #ffe6d8;
+  color: #932e13;
+}
+.xp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(246px, 100%), 1fr));
+  gap: 14px;
+}
+.xp-grid article,
+.xp-empty {
+  background: #fffcf4;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.xp img {
+  width: 100%;
+  display: block;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 7px;
+  margin-bottom: 15px;
+}
+.xp-hero {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  background: #123f4a;
+  color: #fffbeb;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.xp-hero > div:first-child {
+  padding: clamp(24px, 3vw, 50px);
+  align-self: center;
+}
+.xp-hero small,
+.xp-hero a {
+  color: #ffdf9f;
+}
+.xp-hero a {
+  display: inline-block;
+  margin-top: 15px;
+}
+.xp-scene {
+  background: #6f9e93 url('./scene.svg') center/cover;
+  min-height: 270px;
+}
+.xp-feature {
+  border-block: 1px solid var(--rule);
+  padding: 20px 4%;
+  gap: 6%;
+}
+.xp-feature h2 {
+  margin: 10px 0;
+}
+.xp-stamps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 30px;
+  justify-items: center;
+  margin: 35px 0;
+}
+.xp-stamp {
+  width: 190px;
+  max-width: 100%;
+  padding: 20px 18px;
+  border-radius: 48%;
+  border: 5px double currentColor;
+  outline: 1px dashed currentColor;
+  outline-offset: -10px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 156px;
+  break-inside: avoid;
+}
+.xp-stamp strong {
+  font:
+    600 19px/1.2 Fraunces,
+    serif;
+  margin: 4px 0;
+}
+.xp-stamp small {
+  color: inherit;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.xp .ink0 {
+  color: #a64729;
+}
+.xp .ink1 {
+  color: #21547d;
+}
+.xp .ink2 {
+  color: #246154;
+}
+.xp-map {
+  margin-top: 12px;
+  background: #174953;
+  width: 100%;
+  max-height: 62vh;
+  border-radius: 14px;
+}
+.xp-gallery {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+}
+.xp-gallery a {
+  flex: none;
+  width: min(250px, 90%);
+}
+.xp ol {
+  border-left: 2px dashed #a35735;
+  margin-left: 12px;
+}
+.xp li {
+  padding: 12px 0;
+}
+.xp-paper {
+  background: #fffdf5;
+  padding: 6%;
+  border: 1px solid #b7ab8f;
+  margin: 30px auto;
+}
+.xp-paper article {
+  padding: 24px 0;
+  border-bottom: 3px double #a35735;
+}
+.xp-greeting {
+  justify-content: space-between;
+  padding: 20px 0;
+}
+.xp-greeting p {
+  flex: 1;
+  font:
+    italic 23px/1.5 Georgia,
+    serif;
+  min-width: 160px;
+}
+.xp.Journal {
+  --paper: #fffaf0;
+  --ink: #462e27;
+}
+.Journal .xp-hero {
+  display: flex;
+  flex-direction: column-reverse;
+  background: transparent;
+  color: inherit;
+  border-radius: 0;
+  border-block: 3px double #a35735;
+  text-align: center;
+  padding-top: 20px;
+}
+.Journal .xp-hero :is(a, small) {
+  color: #8d4122;
+}
+.Journal .xp-hero > div:first-child {
+  padding: 20px;
+}
+.Journal .xp-scene {
+  width: 100%;
+}
+.Journal .xp-hero img {
+  border-radius: 0;
+  height: 320px;
+}
+.Compact .xp-scene,
+.Compact .xp-grid article > img,
+.Compact .xp-hero img,
+.Compact .xp-feature .xp-stamp {
+  display: none;
+}
+.Compact .xp-hero {
+  display: block;
+}
+.Compact .xp-grid:has(article) {
+  display: block;
+}
+.Compact .xp-grid article {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 16px;
+}
+.Compact .xp-grid article > * {
+  margin: 0;
+}
+@media (max-width: 850px) {
+  .xp-layout {
+    display: block;
+    padding: 0 16px 60px;
+  }
+  .xp nav {
+    flex-direction: row;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 8px 0;
+    border-right: 0;
+    margin-bottom: 12px;
+  }
+  .xp nav a {
+    flex: none;
+  }
+  .xp header,
+  .xp-bar {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .xp header {
+    padding: 10px 16px;
+  }
+  .xp header a:nth-child(2) {
+    font-size: 21px;
+  }
+  .xp-hero {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .xp-hero > div:first-child {
+    align-self: stretch;
+  }
+  .xp-scene {
+    min-height: 175px;
+  }
+  .xp-feature {
+    justify-content: center;
+    text-align: center;
+  }
+  .xp-toolbar select {
+    margin: 0;
+  }
+  .xp fieldset {
+    padding: 12px;
+  }
+}
+@media print {
+  .xp {
+    background: white;
+    print-color-adjust: exact;
+  }
+  .xp :is(header, nav, .xp-controls, .xp-toolbar),
+  .xp main:not(:has(.xp-paper)) {
+    display: none;
+  }
+  .xp-layout {
+    display: block;
+    padding: 0;
+  }
+  .xp-paper {
+    margin: 0;
+    padding: 4%;
+    border: 0;
+  }
+  .xp-paper article {
+    break-before: page;
+  }
+  .xp-paper article:first-of-type {
+    break-before: auto;
+  }
+  .xp-paper img {
+    object-fit: contain;
+    break-inside: avoid;
+  }
+  .xp-paper.postcard {
+    border: 3px double #a35735;
+  }
+  .xp-paper .xp-scene {
+    display: block;
+  }
+  .xp-paper h3 {
+    break-after: avoid;
+  }
+}

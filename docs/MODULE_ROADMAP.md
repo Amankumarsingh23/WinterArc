@@ -10,8 +10,15 @@
 | Phases 2F, 2.5 and 2.6 | Arc Hall, Algorithm Workshop, The Aman Times, Smart Link Import | Shipped in Release 4. |
 | Phase 3A | Second Brain | Local knowledge archive, ideas and decision journals. |
 | Phase 3B–3C | Life in Chapters, Life Calendar | Shipped in Release 5. |
-| Phase 4A | [Before 30](atlas/before-30/README.md) | Development checkpoint. Hold for combined Release 6. |
-| Future | Explorer, Playground, MoneyOS, Career Chronicle, Inner Circle, Life Admin | Subsequent checkpoints. |
+| Phase 4A | [Before 30](atlas/before-30/README.md) | Live in Release 5.1. |
+| Maintenance | Data Studio | Live in Release 5.1. |
+| Phase 4B | [Explorer](EXPLORER.md) | Development checkpoint on atlas-explorer. |
+| Phase 4C | Playground | Pending. |
+| Release 6 | The Art of Living | Pending. |
+| Phase 5 | MoneyOS, Career Chronicle, Inner Circle, Life Admin | Planned. |
+| Phase 6 | Comprehensive Day Machine | Planned. |
+| Phase 7 | Signature experiences | Planned. |
+| Phase 8 | Cloud persistence and durability | Planned. |
 | Future experiences         | Signature views and exports                                                                                                         | Group storytelling and reflection inside the parent experiences below.                                                                                                                                      |
 
 ### Creative experiences by parent
