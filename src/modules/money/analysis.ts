@@ -206,8 +206,21 @@ export function amortize(principal: number, annualRate: string, count: number, s
 
 // ---- Hypothetical projections (floating point, clearly labelled, never authoritative) --------
 export type Projection = { year: number; contributed: number; value: number; real: number }
-/** End-of-month contributions with constant effective annual return; values are rounded rupees. */
+/** Rejects inputs that would make a hypothetical calculation meaningless (NaN, infinities, impossible rates). */
+function assumptions(values: Record<string, number | undefined>, rates: string[] = []) {
+  for (const [name, v] of Object.entries(values)) {
+    if (v === undefined) continue
+    if (!Number.isFinite(v)) throw Error('Enter a number for ' + name + '.')
+    if (rates.includes(name) ? v <= -100 : v < 0) throw Error(rates.includes(name) ? 'Use a ' + name + ' above −100%.' : 'Use zero or more for ' + name + '.')
+  }
+}
+/**
+ * Hypothetical growth. Contributions are made at the end of each month; the annual return is an
+ * effective rate converted to a monthly rate as (1 + r)^(1/12) − 1; an optional step-up raises the
+ * monthly contribution once a year. Values are rounded to whole units of the input only for display.
+ */
 export function project(input: { start: number; monthly: number; annualReturn: number; years: number; inflation?: number; stepUp?: number }) {
+  assumptions({ start: input.start, monthly: input.monthly, years: input.years, 'annual return': input.annualReturn, inflation: input.inflation, 'step-up': input.stepUp }, ['annual return', 'inflation', 'step-up'])
   const monthlyRate = Math.pow(1 + input.annualReturn / 100, 1 / 12) - 1
   const rows: Projection[] = []
   let value = input.start, contributed = input.start, monthly = input.monthly
@@ -218,9 +231,14 @@ export function project(input: { start: number; monthly: number; annualReturn: n
   }
   return rows
 }
-export const futureCost = (today: number, inflation: number, years: number) => Math.round(today * Math.pow(1 + inflation / 100, years))
+export function futureCost(today: number, inflation: number, years: number) {
+  assumptions({ cost: today, years, inflation }, ['inflation'])
+  return Math.round(today * Math.pow(1 + inflation / 100, years))
+}
 /** Years until a corpus reaches annual expenses ÷ withdrawal rate, under stated assumptions. */
 export function independence(input: { corpus: number; monthly: number; annualReturn: number; annualExpenses: number; inflation: number; withdrawal: number }) {
+  assumptions({ corpus: input.corpus, monthly: input.monthly, 'annual expenses': input.annualExpenses, 'annual return': input.annualReturn, inflation: input.inflation, withdrawal: input.withdrawal }, ['annual return', 'inflation'])
+  if (input.withdrawal <= 0 || input.withdrawal > 100) throw Error('Use a withdrawal rate between 0% and 100%.')
   for (let year = 0; year <= 80; year++) {
     const needed = (input.annualExpenses * Math.pow(1 + input.inflation / 100, year)) / (input.withdrawal / 100)
     const have = year ? project({ start: input.corpus, monthly: input.monthly, annualReturn: input.annualReturn, years: year }).at(-1)!.value : input.corpus

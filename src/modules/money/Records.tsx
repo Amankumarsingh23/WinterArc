@@ -29,7 +29,10 @@ function TaxYear({ catalogue }: { catalogue: Catalogue }) {
   const [error, setError] = useState('')
   const [deduction, setDeduction] = useState({ label: '', amount: '', note: '' })
   const record: Row<'moneyTaxYears'> = data?.record ?? { ...stampRow(fy), regime: undefined, checklist: checklist.map((label) => ({ id: newId(), label, done: false })), deductions: [], notes: undefined }
-  const save = async (patch: Partial<Row<'moneyTaxYears'>>) => { setError(''); try { await saveRecord(db, 'moneyTaxYears', { ...record, ...patch }, data?.record?.updated) } catch (e) { setError(message(e)) } }
+  const save = async (patch: Partial<Row<'moneyTaxYears'>>) => { setError(''); try { await saveRecord(db, 'moneyTaxYears', { ...record, ...patch }, data?.record?.updated); return true } catch (e) { setError(message(e)); return false } }
+  // Notes are edited locally and saved once, when the field loses focus, rather than on every keystroke.
+  const [regime, setRegime] = useState<{ fy: string; text: string } | undefined>()
+  const regimeText = regime?.fy === fy ? regime.text : record.regime ?? ''
   const s = data?.summary
   const role = (r: string) => catalogue.categories.filter((c) => c.role === r).map((c) => c.id)
   const pick = (ids: string[], sign = 1) => (s ? add(0, ...ids.map((id) => sign * (s.byCategory.get(id) ?? s.byIncome.get(id) ?? 0))) : 0)
@@ -45,14 +48,14 @@ function TaxYear({ catalogue }: { catalogue: Catalogue }) {
           <Stat label="Taxes recorded" note="Withheld or paid, in tax categories"><Amount value={pick(role('tax'))} /></Stat>
           <Stat label="Tax refunds"><Amount value={pick(['cat-tax-refund'])} /></Stat>
         </div>
-        <label>Regime or notes for this year (your own words)<input value={record.regime ?? ''} onChange={(e) => save({ regime: e.target.value || undefined })} /></label>
+        <label>Regime or notes for this year (your own words)<input value={regimeText} onChange={(e) => setRegime({ fy, text: e.target.value })} onBlur={() => { if (regime?.fy === fy && regime.text !== (record.regime ?? '')) void save({ regime: regime.text.trim() || undefined }).then((ok) => ok && setRegime(undefined)) }} /></label>
         <fieldset className="mo-lines"><legend>Document checklist</legend>
           {record.checklist.map((item, i) => <label key={item.id} className="mo-check"><input type="checkbox" checked={item.done} onChange={(e) => save({ checklist: record.checklist.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)) })} />{item.label}</label>)}
           <button type="button" onClick={() => { const label = window.prompt('Checklist item'); if (label?.trim()) void save({ checklist: [...record.checklist, { id: newId(), label: label.trim(), done: false }] }) }}>Add item</button>
         </fieldset>
         <fieldset className="mo-lines"><legend>Deductions and declarations you claimed</legend>
           {record.deductions.length ? <ul className="mo-list">{record.deductions.map((d) => <li key={d.id}><span><b>{d.label}</b>{d.note && <small>{d.note}</small>}</span><Amount value={d.amount} /><button type="button" onClick={() => save({ deductions: record.deductions.filter((x) => x.id !== d.id) })}>Remove</button></li>)}</ul> : <p>None recorded.</p>}
-          <form className="mo-grid" onSubmit={async (e) => { e.preventDefault(); try { await save({ deductions: [...record.deductions, { id: newId(), label: deduction.label, amount: toMinor(deduction.amount), note: deduction.note || undefined }] }); setDeduction({ label: '', amount: '', note: '' }) } catch (err) { setError(message(err)) } }}>
+          <form className="mo-grid" onSubmit={async (e) => { e.preventDefault(); try { if (await save({ deductions: [...record.deductions, { id: newId(), label: deduction.label, amount: toMinor(deduction.amount), note: deduction.note || undefined }] })) setDeduction({ label: '', amount: '', note: '' }) } catch (err) { setError(message(err)) } }}>
             <label>Section or description<input required value={deduction.label} onChange={(e) => setDeduction({ ...deduction, label: e.target.value })} /></label>
             <AmountInput label="Amount" required value={deduction.amount} onChange={(v) => setDeduction({ ...deduction, amount: v })} />
             <label>Note<input value={deduction.note} onChange={(e) => setDeduction({ ...deduction, note: e.target.value })} /></label>

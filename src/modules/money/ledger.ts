@@ -133,8 +133,10 @@ async function validate(db: WinterDB, ctx: Context, rows: Transaction[], befores
   const refIds = new Map<RefTable, string[]>()
   rows.forEach((t, i) => t.refs.forEach((ref) => { if (!befores[i]?.refs.some((r) => r.table === ref.table && r.id === ref.id)) refIds.set(ref.table, [...(refIds.get(ref.table) ?? []), ref.id]) }))
   await ctx.load(reversed)
-  const [siblings, recurring, compensation, arcs, ...refSets] = await Promise.all([
+  const schedules = unique(rows.map((t) => (t.recurringId && t.occurrence ? t.recurringId : undefined)))
+  const [siblings, confirmed, recurring, compensation, arcs, ...refSets] = await Promise.all([
     reversed.length ? db.rows('moneyTransactions').where('reverses').anyOf(reversed).toArray() : Promise.resolve([] as Transaction[]),
+    schedules.length ? db.rows('moneyTransactions').where('recurringId').anyOf(schedules).toArray() : Promise.resolve([] as Transaction[]),
     fetch('moneyRecurring', unique(rows.map((t, i) => (t.recurringId !== befores[i]?.recurringId ? t.recurringId : undefined)))),
     fetch('moneyCompensation', unique(rows.map((t, i) => (t.compensationId !== befores[i]?.compensationId ? t.compensationId : undefined)))),
     fetch('arcs', unique(rows.map((t, i) => (t.arcId !== befores[i]?.arcId ? t.arcId : undefined)))),
@@ -147,6 +149,11 @@ async function validate(db: WinterDB, ctx: Context, rows: Transaction[], befores
   const batch = new Set(rows.map((t) => t.id))
   siblings.filter((t) => !batch.has(t.id)).forEach(mark)
   rows.forEach(mark)
+  // Each expected occurrence of a schedule can be confirmed by one posted transaction only.
+  const occupied = new Map<string, Set<string>>()
+  const occupy = (t: Transaction) => { if (t.recurringId && t.occurrence && t.status === 'Posted') { const k = t.recurringId + '|' + t.occurrence; occupied.set(k, (occupied.get(k) ?? new Set()).add(t.id)) } }
+  confirmed.filter((t) => !batch.has(t.id)).forEach(occupy)
+  rows.forEach(occupy)
   rows.forEach((t, i) => {
     const before = befores[i]
     checkTransaction(t, ctx)
@@ -156,6 +163,7 @@ async function validate(db: WinterDB, ctx: Context, rows: Transaction[], befores
       if (t.status === 'Posted' && (posted.get(t.reverses)?.size ?? 0) > 1) throw Error('This transaction has already been reversed.')
     }
     if (t.recurringId && t.recurringId !== before?.recurringId && !recurring.has(t.recurringId)) throw Error('Missing recurring schedule.')
+    if (t.recurringId && t.occurrence && t.status === 'Posted' && (occupied.get(t.recurringId + '|' + t.occurrence)?.size ?? 0) > 1) throw Error('The ' + t.occurrence + ' occurrence of this schedule is already recorded. Open that transaction instead.')
     if (t.compensationId && t.compensationId !== before?.compensationId && !compensation.has(t.compensationId)) throw Error('Missing compensation record.')
     if (t.arcId && t.arcId !== before?.arcId && !arcs.has(t.arcId)) throw Error('Missing arc.')
     for (const ref of t.refs) if (!before?.refs.some((r) => r.table === ref.table && r.id === ref.id) && !refs.get(ref.table)?.has(ref.id)) throw Error('A linked Atlas record is unavailable.')
@@ -407,6 +415,23 @@ export async function reconcile(db: WinterDB, accountId: string, date: string, s
     await db.rows('moneyAccounts').put({ ...account, updated: bump(account.updated), reconciliations: [...account.reconciliations, entry].slice(-1000) })
     return { recorded, difference, adjustmentId }
   })
+}
+/**
+ * Accounts whose goal allocations exceed the recorded balance on a date, for example after spending.
+ * Allocations are earmarks, so the remedy is to release some; nothing is changed automatically.
+ */
+export async function overAllocated(db: WinterDB, date: string) {
+  const goals = await db.rows('moneyGoals').toArray()
+  const totals = new Map<string, number>()
+  for (const g of goals) for (const a of g.allocations) totals.set(a.accountId, add(totals.get(a.accountId) ?? 0, a.amount))
+  const out: { account: Account; allocated: number; balance: number }[] = []
+  for (const [accountId, allocated] of totals) {
+    const account = await db.rows('moneyAccounts').get(accountId)
+    if (!account || allocated <= 0) continue
+    const balance = await bookOf(db, accountId, account.currency, date)
+    if (allocated > balance) out.push({ account, allocated, balance })
+  }
+  return out
 }
 /** Allocations earmark account balances for goals; the same rupee cannot be earmarked twice. */
 async function checkAllocations(db: WinterDB, goal: Row<'moneyGoals'>, previous?: Row<'moneyGoals'>) {

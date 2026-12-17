@@ -5,7 +5,7 @@ import type { Row } from '../../core/database'
 import { newId, stampRow } from '../../core/identity'
 import { add, addMonths, format, monthOf, negate } from '../../core/money'
 import { cadences, goalTemplates, isLiability } from '../../core/money-schema'
-import { deleteRecord, saveRecord } from './ledger'
+import { deleteRecord, overAllocated, saveRecord } from './ledger'
 import { futureCost, independence, occurrences, project, summarize } from './analysis'
 import { AccountSelect, Amount, AmountInput, CategorySelect, Empty, Problem, Stat, href, message, toMinor, toText, useCatalogue, useMoney, type Catalogue } from './ui'
 
@@ -24,7 +24,10 @@ export default function Plans({ room, id }: { room: 'plans' | 'goals' | 'planner
 // ---- Budgets ------------------------------------------------------------------------------
 function Budgets({ catalogue }: { catalogue: Catalogue }) {
   const { db, today } = useMoney()
-  const [period, setPeriod] = useState(monthOf(today))
+  const [period, setPeriodValue] = useState(monthOf(today))
+  // The field keeps whatever is typed; the view changes only once it is a valid YYYY or YYYY-MM.
+  const [periodText, setPeriodText] = useState(period)
+  const setPeriod = (p: string) => { setPeriodValue(p); setPeriodText(p) }
   const annual = period.length === 4
   const data = useLiveQuery(async () => {
     const from = annual ? period + '-01' : period, to = annual ? period + '-12' : period
@@ -45,7 +48,7 @@ function Budgets({ catalogue }: { catalogue: Catalogue }) {
   return (
     <section className="mo-card">
       <div className="mo-head"><h1>Budgets</h1>
-        <div className="mo-row"><label>Period<input value={period} pattern="\d{4}(-\d{2})?" onChange={(e) => /^\d{4}(-\d{2})?$/.test(e.target.value) && setPeriod(e.target.value)} /></label>
+        <div className="mo-row"><label>Period<input value={periodText} placeholder="YYYY-MM or YYYY" onChange={(e) => { setPeriodText(e.target.value); if (/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(e.target.value)) setPeriodValue(e.target.value) }} /></label>
           <button type="button" onClick={() => setPeriod(annual ? String(Number(period) - 1) : addMonths(period, -1))}>Previous</button><button type="button" onClick={() => setPeriod(annual ? String(Number(period) + 1) : addMonths(period, 1))}>Next</button>
           <button type="button" onClick={() => setPeriod(annual ? monthOf(today) : period.slice(0, 4))}>{annual ? 'Monthly view' : 'Annual view'}</button></div></div>
       <p className="mo-note">A plan for your spending, compared with what you recorded. Over-plan lines are shown plainly, without judgement.</p>
@@ -84,7 +87,7 @@ function BudgetEditor({ period, budget, catalogue, done }: { period: string; bud
       </div>)}
       <button type="button" onClick={() => setLines([...lines, { categoryId: '', planned: 0, rollover: false, text: '' }])}>Add category</button>
       <Problem error={error} />
-      <div className="mo-row"><button className="mo-primary">Save budget</button><button type="button" onClick={done}>Cancel</button></div>
+      <div className="mo-row"><button className="mo-primary">Save budget</button><button type="button" onClick={done}>Cancel</button>{budget && <button type="button" onClick={async () => { if (!window.confirm('Delete the budget for ' + period + '? Recorded transactions are not affected.')) return; try { await deleteRecord(db, 'moneyBudgets', budget.id); done() } catch (err) { setError(message(err)) } }}>Delete budget</button>}</div>
     </form>
   )
 }
@@ -92,7 +95,12 @@ function BudgetEditor({ period, budget, catalogue, done }: { period: string; bud
 // ---- Recurring obligations --------------------------------------------------------------
 function Recurring({ catalogue }: { catalogue: Catalogue }) {
   const { db, today } = useMoney()
-  const rules = useLiveQuery(() => db.rows('moneyRecurring').toArray(), [db])
+  const data = useLiveQuery(async () => {
+    const rules = await db.rows('moneyRecurring').toArray()
+    const posted = await db.rows('moneyTransactions').where('recurringId').anyOf(rules.map((r) => r.id)).filter((t) => t.status === 'Posted').toArray()
+    return { rules, confirmed: new Set(posted.map((t) => t.recurringId + '|' + t.occurrence)) }
+  }, [db])
+  const rules = data?.rules
   const [editing, setEditing] = useState<Rule | 'new' | null>(null)
   const [error, setError] = useState('')
   if (!rules) return null
@@ -103,7 +111,8 @@ function Recurring({ catalogue }: { catalogue: Catalogue }) {
       <p className="mo-note">Schedules describe what you expect. MoneyOS never records a payment until you confirm it.</p>
       {editing && <RuleEditor rule={editing === 'new' ? undefined : editing} catalogue={catalogue} done={() => setEditing(null)} />}
       {rules.length ? <ul className="mo-list">{rules.map((r) => {
-        const next = occurrences(r, today, horizon)[0]
+        // The next expected date that has not already been confirmed by a recorded transaction.
+        const next = occurrences(r, today, horizon).find((d) => !data!.confirmed.has(r.id + '|' + d))
         return <li key={r.id} className={r.active ? '' : 'mo-muted'}><span><b>{r.title}</b><small>{r.kind} · {r.cadence} · {catalogue.account.get(r.accountId)?.name ?? 'Unavailable'}{r.active ? next ? ' · next ' + next : ' · ended' : ' · paused'}</small></span><Amount value={r.amount} currency={r.currency} />
           <span className="mo-row">{next && r.active && <Link to={href('ledger/new') + '?recurring=' + r.id + '&date=' + next}>Record</Link>}<button onClick={() => setEditing(r)}>Edit</button>{next && <button onClick={async () => { setError(''); try { await saveRecord(db, 'moneyRecurring', { ...r, skipped: [...r.skipped, next].slice(-500) }, r.updated) } catch (e) { setError(message(e)) } }}>Skip {next}</button>}</span></li>
       })}</ul> : <p>No recurring schedules.</p>}
@@ -148,6 +157,12 @@ function RuleEditor({ rule, catalogue, done }: { rule?: Rule; catalogue: Catalog
 
 // ---- Dream Fund -------------------------------------------------------------------------
 const saved = (g: Goal) => add(0, ...g.allocations.map((a) => a.amount))
+function OverAllocation() {
+  const { db, today } = useMoney()
+  const over = useLiveQuery(() => overAllocated(db, today), [db, today])
+  if (!over?.length) return null
+  return <div role="alert" className="mo-alert">{over.map((o) => <p key={o.account.id}>Goals hold <Amount value={o.allocated} currency={o.account.currency} /> from {o.account.name}, but its recorded balance is <Amount value={o.balance} currency={o.account.currency} />. Release some of it so no rupee is counted twice.</p>)}</div>
+}
 function Goals() {
   const { db } = useMoney()
   const goals = useLiveQuery(() => db.rows('moneyGoals').toArray(), [db])
@@ -157,6 +172,7 @@ function Goals() {
     <>
       <div className="mo-head"><h1>The Dream Fund</h1><div className="mo-row"><Link className="mo-primary" to={href('goals/new')}>＋ Plan a goal</Link><Link to={href('planner')}>Scenario calculators</Link></div></div>
       <p className="mo-note">Allocations earmark part of an account’s recorded balance. The same rupee can fund only one goal.</p>
+      <OverAllocation />
       {goals.length ? <div className="mo-cards">{[...goals].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.priority - b.priority).map((g) => <Link key={g.id} to={href('goals/' + g.id)} className="mo-goal"><small>{g.template} · {g.status}{g.targetDate ? ' · by ' + g.targetDate : ''}</small><b>{g.title}</b><progress max={g.target} value={Math.min(saved(g), g.target)} /><span><Amount value={saved(g)} currency={g.currency} /> of <Amount value={g.target} currency={g.currency} /></span></Link>)}</div>
         : <Empty>No goals yet. Templates cover an emergency fund, family support, education, travel, a home, major purchases and retirement.</Empty>}
     </>
@@ -217,6 +233,7 @@ function GoalDetail({ id, catalogue }: { id: string; catalogue: Catalogue }) {
       <progress className="mo-wide" max={goal.target} value={Math.min(have, goal.target)} aria-label="Goal progress" />
       {dream && <p>Part of the Before 30 ambition <Link to={'/atlas/before-30/edit/' + dream.id}>{dream.title} ↗</Link></p>}
       {goal.motivation && <blockquote>{goal.motivation}</blockquote>}
+      <OverAllocation />
       <section className="mo-card"><h2>Allocate savings</h2>
         <form className="mo-grid" onSubmit={async (e) => { e.preventDefault(); setError(''); try { const account = catalogue.account.get(move.accountId); if (!account) throw Error('Choose an account.'); const amount = toMinor(move.amount, account.currency); await saveRecord(db, 'moneyGoals', { ...goal, allocations: [...goal.allocations, { id: newId(), date: today, accountId: account.id, amount: move.release ? negate(amount) : amount, note: move.note || undefined }] }, goal.updated); setMove({ ...move, amount: '', note: '' }) } catch (err) { setError(message(err)) } }}>
           <AccountSelect label="From account" value={move.accountId} onChange={(v) => setMove({ ...move, accountId: v })} accounts={catalogue.accounts} filter={(a) => !isLiability(a.kind) && a.currency === goal.currency} />
@@ -239,25 +256,40 @@ function GoalDetail({ id, catalogue }: { id: string; catalogue: Catalogue }) {
 function Planner() {
   const [f, setF] = useState({ start: '0', monthly: '50000', rate: '10', years: '10', inflation: '6', stepUp: '0', expenses: '1200000', withdrawal: '4', today: '100000' })
   const put = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }))
-  const n = (k: keyof typeof f) => Number(f[k]) || 0
-  const rows = project({ start: n('start'), monthly: n('monthly'), annualReturn: n('rate'), years: Math.min(60, Math.max(1, n('years'))), inflation: n('inflation'), stepUp: n('stepUp') })
-  const last = rows.at(-1)!
-  const fi = independence({ corpus: n('start'), monthly: n('monthly'), annualReturn: n('rate'), annualExpenses: n('expenses'), inflation: n('inflation'), withdrawal: Math.max(0.1, n('withdrawal')) })
+  const labels: Record<keyof typeof f, string> = { start: 'Starting investment (₹)', monthly: 'Monthly investment (₹)', rate: 'Assumed annual return %', years: 'Time horizon (years)', stepUp: 'Yearly increase in contribution %', inflation: 'Assumed inflation %', today: 'Something that costs today (₹)', expenses: 'Annual expenses today (₹)', withdrawal: 'Withdrawal rate %' }
+  // Strict parsing: an empty or mistyped field is reported, never silently treated as zero.
+  const n = (k: keyof typeof f) => {
+    const v = Number(f[k].replace(/,/g, '').trim())
+    if (!f[k].trim() || !Number.isFinite(v)) throw Error('Enter a number for “' + labels[k] + '”.')
+    return v
+  }
+  const scenario = (() => {
+    try {
+      const years = n('years')
+      if (!Number.isInteger(years) || years < 1 || years > 60) throw Error('Use a whole number of years from 1 to 60.')
+      const rows = project({ start: n('start'), monthly: n('monthly'), annualReturn: n('rate'), years, inflation: n('inflation'), stepUp: n('stepUp') })
+      const fi = independence({ corpus: n('start'), monthly: n('monthly'), annualReturn: n('rate'), annualExpenses: n('expenses'), inflation: n('inflation'), withdrawal: n('withdrawal') })
+      return { rows, last: rows.at(-1)!, fi, in10: futureCost(n('today'), n('inflation'), 10), in20: futureCost(n('today'), n('inflation'), 20), ok: true as const }
+    } catch (e) { return { ok: false as const, error: message(e) } }
+  })()
   const rupees = (v: number) => format(Math.round(v) * 100, 'INR', { whole: true }).replace(/\.00$/, '')
-  const field = (k: keyof typeof f, label: string) => <label key={k}>{label}<input inputMode="decimal" value={f[k]} onChange={(e) => put(k, e.target.value)} /></label>
+  const field = (k: keyof typeof f) => <label key={k}>{labels[k]}<input inputMode="decimal" value={f[k]} onChange={(e) => put(k, e.target.value)} /></label>
   return (
     <>
       <h1>The Road to Financial Independence</h1>
-      <p className="mo-note">An interactive scenario using only your assumptions. Projections are hypothetical, not predictions or advice. They ignore taxes, fees and the order of returns, and assume end-of-month contributions with a constant effective annual return.</p>
-      <section className="mo-card"><h2>Wealth projection</h2>
-        <div className="mo-grid">{field('start', 'Starting investment (₹)')}{field('monthly', 'Monthly investment (₹)')}{field('rate', 'Assumed annual return %')}{field('years', 'Time horizon (years)')}{field('stepUp', 'Yearly increase in contribution %')}{field('inflation', 'Assumed inflation %')}</div>
-        <div className="mo-stat-group"><Stat label="Projected nominal value">{rupees(last.value)}</Stat><Stat label="Contributions">{rupees(last.contributed)}</Stat><Stat label="Projected growth">{rupees(last.value - last.contributed)}</Stat><Stat label="In today’s money" note={'At ' + f.inflation + '% assumed inflation'}>{rupees(last.real)}</Stat></div>
-        <div className="mo-scroll"><table className="mo-table"><thead><tr><th scope="col">Year</th><th scope="col" className="mo-num">Contributed</th><th scope="col" className="mo-num">Nominal value</th><th scope="col" className="mo-num">Today’s money</th></tr></thead><tbody>{rows.map((r) => <tr key={r.year}><td>{r.year}</td><td className="mo-num">{rupees(r.contributed)}</td><td className="mo-num">{rupees(r.value)}</td><td className="mo-num">{rupees(r.real)}</td></tr>)}</tbody></table></div>
+      <p className="mo-note">An interactive scenario using only your assumptions. Projections are hypothetical, not predictions, guarantees or advice. They ignore taxes, fees and the order of returns, and assume end-of-month contributions with a constant effective annual return (converted to a monthly rate as (1 + r)^(1/12) − 1). Results are rounded to whole rupees.</p>
+      {!scenario.ok && <p role="alert" className="mo-alert">{scenario.error}</p>}
+      <section className="mo-card"><h2>Wealth projection (hypothetical)</h2>
+        <div className="mo-grid">{field('start')}{field('monthly')}{field('rate')}{field('years')}{field('stepUp')}{field('inflation')}</div>
+        {scenario.ok && <>
+          <div className="mo-stat-group"><Stat label="Projected nominal value">{rupees(scenario.last.value)}</Stat><Stat label="Contributions">{rupees(scenario.last.contributed)}</Stat><Stat label="Projected growth">{rupees(scenario.last.value - scenario.last.contributed)}</Stat><Stat label="In today’s money" note={'At ' + f.inflation + '% assumed inflation'}>{rupees(scenario.last.real)}</Stat></div>
+          <div className="mo-scroll"><table className="mo-table"><thead><tr><th scope="col">Year</th><th scope="col" className="mo-num">Contributed</th><th scope="col" className="mo-num">Nominal value</th><th scope="col" className="mo-num">Today’s money</th></tr></thead><tbody>{scenario.rows.map((r) => <tr key={r.year}><td>{r.year}</td><td className="mo-num">{rupees(r.contributed)}</td><td className="mo-num">{rupees(r.value)}</td><td className="mo-num">{rupees(r.real)}</td></tr>)}</tbody></table></div>
+        </>}
       </section>
-      <section className="mo-card"><h2>Purchasing power</h2><div className="mo-grid">{field('today', 'Something that costs today (₹)')}</div>
-        <p>At {f.inflation}% a year it could cost {rupees(futureCost(n('today'), n('inflation'), 10))} in 10 years and {rupees(futureCost(n('today'), n('inflation'), 20))} in 20 years.</p></section>
-      <section className="mo-card"><h2>Financial independence</h2><div className="mo-grid">{field('expenses', 'Annual expenses today (₹)')}{field('withdrawal', 'Withdrawal rate %')}</div>
-        <p>{fi ? <>Under these assumptions the corpus would reach about {rupees(fi.needed)} (expenses ÷ withdrawal rate, inflated) in roughly {fi.year} years.</> : 'These assumptions do not reach independence within 80 years.'}</p></section>
+      <section className="mo-card"><h2>Purchasing power (hypothetical)</h2><div className="mo-grid">{field('today')}</div>
+        {scenario.ok && <p>At {f.inflation}% a year it could cost {rupees(scenario.in10)} in 10 years and {rupees(scenario.in20)} in 20 years.</p>}</section>
+      <section className="mo-card"><h2>Financial independence (hypothetical)</h2><div className="mo-grid">{field('expenses')}{field('withdrawal')}</div>
+        {scenario.ok && <p>{scenario.fi ? <>Under these assumptions the corpus would reach about {rupees(scenario.fi.needed)} (expenses ÷ withdrawal rate, inflated) in roughly {scenario.fi.year} years.</> : 'These assumptions do not reach independence within 80 years.'}</p>}</section>
     </>
   )
 }
