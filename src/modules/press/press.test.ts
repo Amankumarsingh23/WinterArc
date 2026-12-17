@@ -144,6 +144,10 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     await savePlace(db,{...stampRow('harbour'),title:'Private harbour',category:'Park',status:'Visited',tags:[],home:false,local:false,favorite:false,archived:false})
     await saveJourney(db,{...stampRow(),title:'Private journey',start:'2024-02-01',end:'2024-02-01',status:'Completed',archived:false,stops:[{id:'stop',date:'2024-02-01',placeId:'harbour'}]})
     expect((await collect(db,period,'UTC')).find(r=>r.id==='travel')?.metrics[0].value).toBe(1)
+    const play=await import('../playground/repository')
+    await play.save(db,'hobbies',{...stampRow('kite'),title:'Kites',category:'Craft',status:'Active',tags:[],entries:[]})
+    await play.save(db,'hobbySessions',{...stampRow(),title:'Fictional flight',hobbyId:'kite',date:'2024-02-10'})
+    expect((await collect(db,period,'UTC')).find(r=>r.id==='creativity')?.metrics[0].value).toBe(1)
     expect(reportFor((await db.rows('pressEditions').get(issue.id))!)).toEqual(snapshot)
     expect(snapshot.find((row) => row.id === 'editorial')?.sources).toEqual([
       selected,

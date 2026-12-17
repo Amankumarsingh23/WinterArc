@@ -58,11 +58,13 @@ const card=(r:Item)=>{
 const pic=r.photoIds?.find(id=>pics.has(id))
 return <article key={r.table+r.id}><Link to={url(r.table,r.id)}>{pic?<Photo id={pic}/>:<Art seed={r.title}/>}<small>{'category' in r?r.category:rooms[r.table]} · {when(r)||'Undated'}</small><h3>{r.title}</h3></Link>
 {'status' in r&&<span>{r.status}</span>}
-{room==='cabinet'&&<p>{counts.get(r.id)||0} sessions documented · {'entries' in r&&r.entries.length} journal entries</p>}
+{room==='cabinet'&&<><p>{[...(stamps.get(r.id)?.values()??[])].reduce((a,b)=>a+b,0)} sessions documented · {'entries' in r&&r.entries.length} journal entries</p>
+<ul className="pg-stamps" aria-label="Keepsakes from documented sessions">{[...(stamps.get(r.id)??[])].sort().slice(-8).map(([year,n])=><li key={year}><b>{year}</b>{n} {n===1?'session':'sessions'}</li>)}</ul></>}
 {room==='museum'&&'motivation' in r&&<p>{r.motivation?.slice(0,180)}</p>}
 </article>}
-const counts=new Map<string,number>()
-if(room==='cabinet')for(const r of rows)if(r.table==='hobbySessions')counts.set(r.hobbyId,(counts.get(r.hobbyId)??0)+1)
+// Keepsakes derive only from documented sessions: one stamp per year with its count.
+const stamps=new Map<string,Map<string,number>>()
+if(room==='cabinet')for(const r of rows)if(r.table==='hobbySessions'){const years=stamps.get(r.hobbyId)??new Map<string,number>(),y=r.date.slice(0,4);years.set(y,(years.get(y)??0)+1);stamps.set(r.hobbyId,years)}
 if(room==='book')return <Suspense fallback="Opening book…"><Book rows={rows} pics={pics}/></Suspense>
 if(id==='new'&&Object.hasOwn(rooms,room))return <Editor {...{world,rows,pics,kind}}/>
 if(id&&!item)return <Link to={root}>Record unavailable · Return to Playground</Link>
@@ -84,33 +86,32 @@ list.sort((a,b)=>sort==='Project'?a.title.localeCompare(b.title):(when(b)||'').l
 return <>
 <div className="pg-bar">{Object.keys(rooms).map((k,i)=>(room==='home'||room===k)&&<Link className="pg-primary" key={k} to={url(k,'new')}>＋ {['New hobby','New project','New experiment','Log session'][i]}</Link>)}
 {(room==='hobbies'||room==='creativeProjects')&&<Link to={'/settings/studio?dataset='+room}>Import / Export</Link>}</div>
-{room==='home'&&<h2>On the worktable</h2>}
+{room==='home'&&<><div className="pg-drawers">{(Object.keys(rooms) as Kind[]).map((k,i)=><Link key={k} to={url(k)}><small>No. {String(i+1).padStart(2,'0')}</small><b>{rows.filter(r=>r.table===k).length}</b>{rooms[k]}</Link>)}</div><h2>On the worktable</h2></>}
 {room==='museum'&&<p>Paused, unfinished and abandoned pieces. Keep them as they are or pick up the thread.</p>}
 {room==='gallery'&&<p>Choose “Show in gallery” on a project to exhibit it here.</p>}
 {room!=='home'&&<div className="pg-bar"><input type="search" placeholder="Name, category, status or tag" aria-label="Search collection" value={query} onChange={e=>search(e.target.value)}/>{room==='gallery'&&<select aria-label="Browse by" value={sort} onChange={e=>order(e.target.value)}><option>Chronological</option><option>Project</option></select>}</div>}
 <Pages key={query+sort} items={list} render={card}/></>
 }
 function Detail({r,world,rows,pics,card,error,fail}:{r:Item;world:World;rows:Item[];pics:Pictures;card:(r:Item)=>ReactNode;error:string;fail:(s:string)=>void}){
-const [editing,edit]=useState(false)
-const [initial]=useState(r)
-if(editing)return <Editor {...{world,rows,pics}} item={initial} kind={r.table}/>
+const [editing,edit]=useState<Item|null>(null)
+if(editing)return <Editor {...{world,rows,pics}} item={editing} kind={r.table} done={()=>edit(null)}/>
 async function patch(changes:Record<string,unknown>){
 try{await save(world.db,r.table,{...r,...changes,updated:new Date().toISOString()},r.updated)}catch(e){fail(String(e))}
 }
 const related=rows.filter(x=>(r.table==='hobbies'&&'hobbyId' in x&&x.hobbyId===r.id)||(r.table==='creativeProjects'&&x.table==='hobbySessions'&&x.projectId===r.id)||(x.table==='hobbies'&&'hobbyId' in r&&r.hobbyId===x.id)||(x.table==='creativeProjects'&&r.table==='hobbySessions'&&x.id===r.projectId)||(r.table==='experiments'&&x.table==='hobbySessions'&&r.sessionId===x.id)||(r.table==='hobbySessions'&&x.table==='experiments'&&x.sessionId===r.id))
-return <><section className="pg-panel"><small>{'category' in r?r.category:''} {'status' in r?r.status:''}</small><h2>{r.title}</h2>
-<div className="pg-bar"><button className="pg-primary" onClick={()=>edit(true)}>Edit</button>
+return <><section className="pg-panel"><small>{['category' in r?r.category:rooms[r.table],'status' in r?r.status:''].filter(Boolean).join(' · ')}</small><h2>{r.title}</h2>
+<div className="pg-bar"><button className="pg-primary" onClick={()=>{fail('');edit(r)}}>Edit</button>
 {r.table==='hobbies'&&<Link to={url('hobbySessions','new')+'?hobby='+encodeURIComponent(r.id)}>Log session</Link>}
 {r.table==='creativeProjects'&&<><button onClick={()=>patch({selected:!r.selected})}>{r.selected?'Remove from gallery':'Show in gallery'}</button>{['Paused','Unfinished','Abandoned'].includes(r.status)?<button onClick={()=>patch({status:'In progress'})}>Resume</button>:r.status!=='Completed'&&<button onClick={()=>patch({status:'Paused'})}>Pause in museum</button>}</>}
 </div>{error&&<p role="alert">{error}</p>}
 <Gallery ids={r.photoIds} pics={pics}/>
-{Object.entries({discovered:'Discovered',date:'Session',minutes:'Minutes',start:'Started',end:'Ended',description:'Description',motivation:'Motivation',goals:'Personal goals',hypothesis:'Original hypothesis',approach:'Approach',habit:'Habit',results:'Results',conclusion:'Conclusion',reflection:'Reflection',lessons:'Lessons',tags:'Tags',resources:'References'}).map(([key,label])=>{
+{Object.entries({discovered:'Discovered',date:'Session',minutes:'Minutes',start:'Started',end:r.table==='creativeProjects'&&r.status==='Completed'?'Completed':'Ended',description:'Description',motivation:'Motivation',goals:'Personal goals',hypothesis:'Original hypothesis',approach:'Approach',habit:'Habit',results:'Results',conclusion:'Conclusion',reflection:'Reflection',lessons:'Lessons',tags:'Tags',resources:'References'}).map(([key,label])=>{
 const v=(r as Record<string,unknown>)[key]
 if(!v||String(v)==='')return null
 return <div key={key}><h3>{label}</h3><p>{['discovered','date','start','end'].includes(key)?day(String(v)):key==='resources'?String(v).split('\n').slice(0,100).map((s,i)=><span key={i}>{/^https?:\/\//i.test(s)?<a href={s} rel="noreferrer" target="_blank">{s}</a>:s}<br/></span>):String(v)}</p></div>
 })}
 <Connections world={world} r={r}/></section>
 {'entries' in r&&!!r.entries.length&&<Pages items={[...r.entries].reverse()} render={e=><article key={e.id}><small>{e.kind} · {day(e.date)}</small><p>{e.text}</p></article>}/>}
-{!!related.length&&<><h2>Connected work</h2><Pages items={related} render={card}/></>}</>
+{!!related.length&&<><h2>Connected work</h2><Pages items={related.sort((a,b)=>(when(b)||'').localeCompare(when(a)||''))} render={card}/></>}</>
 }
 

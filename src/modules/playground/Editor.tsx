@@ -17,7 +17,7 @@ const templates={
  DIY:'Materials, measurements and a first assembly',
  Other:'What would you like to try?'
 }
-export function Editor({world,rows,kind,item,pics}:{world:World;rows:Item[];kind:Kind;item?:Item;pics:Pictures}){
+export function Editor({world,rows,kind,item,pics,done}:{world:World;rows:Item[];kind:Kind;item?:Item;pics:Pictures;done?:()=>void}){
 const {db,today}=world
 const navigate=useNavigate(),[params]=useSearchParams()
 const original=item
@@ -40,18 +40,23 @@ const name=hobby?'hobby':project?'project':lab?'experiment':'session'
 async function submit(e:FormEvent<HTMLFormElement>){
 e.preventDefault()
 try{
-const input={...draft,...stampRow((item as Item | undefined)?.id,(item as Item | undefined)?.created),minutes:value('minutes')?Number(draft.minutes):undefined,tags:Array.isArray(draft.tags)?draft.tags:value('tags').split(',').map(t=>t.trim()).filter(Boolean)}
+const input:Record<string,unknown>={...draft,...stampRow((item as Item | undefined)?.id,(item as Item | undefined)?.created),minutes:value('minutes')?Number(draft.minutes):undefined,tags:Array.isArray(draft.tags)?draft.tags:value('tags').split(',').map(t=>t.trim()).filter(Boolean)}
+if(hobby&&original?.table==='hobbies'&&original.status!==input.status)input.entries=[...entries,{id:newId(),date:today,kind:'Interest',text:'Interest changed from '+original.status+' to '+String(input.status)+'.'}]
 const id=await save(db,kind,input,(item as Item | undefined)?.updated)
-navigate(url(kind,id),{replace:true})
+// Editing happens on the record's own URL: close the editor instead of re-navigating,
+// which could land after the user has already moved elsewhere.
+if(done)done()
+else navigate(url(kind,id),{replace:true})
 }catch(err){fail(err instanceof ZodError?err.issues.map(i=>i.path.join('.')+' '+i.message).join(' · '):String(err))}
 }
 function field(key:string,label:string,multi=false,hint=''){
 const props={value:value(key),placeholder:hint,onChange:(e:{target:{value:string}})=>put(key,e.target.value||undefined)}
-return <label key={key}>{label}{multi?<textarea {...props} rows={3} readOnly={key==='hypothesis'&&!!(original?.table==='experiments'&&original.hypothesis)}/>:<input {...props} required={['title','category','date'].includes(key)} type={key==='date'?'date':key==='minutes'?'number':'text'} />}</label>
+return <label key={key}>{label}{multi?<textarea {...props} rows={3} readOnly={key==='hypothesis'&&!!(original?.table==='experiments'&&original.hypothesis)}/>:<input {...props} list={key==='category'?'pg-categories':undefined} required={['title','category','date'].includes(key)} type={key==='date'?'date':key==='minutes'?'number':'text'} />}</label>
 }
 function ref(k:string,label:string,table:Kind){return <Choice label={label} value={value(k)} items={rows.filter(r=>r.table===table)} onChange={v=>put(k,v||undefined)}/>}
 return <form onSubmit={submit} className="pg-panel">
 <h2>{original?'Edit':'New'} {name}</h2>
+<datalist id="pg-categories">{[...new Set(rows.filter(r=>r.table===kind&&'category' in r).map(r=>'category' in r?r.category:''))].slice(0,60).map(c=><option key={c} value={c}/>)}</datalist>
 {project&&<label>Starting template<select value={template} onChange={e=>{choose(e.target.value as keyof typeof templates);put('category',e.target.value)}}>{Object.keys(templates).map(t=><option key={t}>{t}</option>)}</select></label>}
 {field('title',lab?'Question':session?'Session title':hobby?'Hobby name':'Project name')}
 <div className="pg-grid">
@@ -75,7 +80,7 @@ return <form onSubmit={submit} className="pg-panel">
 <details><summary>Connect Atlas records</summary><div className="pg-grid">{fields.map((k,i)=><Choice key={k} label={links[k][1]} items={options?.[i]??[]} value={value(k)} onChange={v=>put(k,v||undefined)}/>)}</div></details>
 <Photos pics={pics} value={draft.photoIds as string[]|undefined} set={ids=>put('photoIds',ids)}/>
 {error&&<p role="alert">{error}</p>}
-<button className="pg-primary">Save {name}</button> <Link to={url(kind,item?.id)}>Cancel</Link>
+<button className="pg-primary">Save {name}</button> {done?<button type="button" onClick={done}>Cancel</button>:<Link to={url(kind)}>Cancel</Link>}
 </form>
 }
 
