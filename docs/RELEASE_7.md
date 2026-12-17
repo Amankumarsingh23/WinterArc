@@ -14,7 +14,7 @@ Production `main` was still at Release 6 (`a637b25`) when the candidate was prep
 
 ## Promotion status
 
-Verified and ready. Not yet merged or deployed. Promotion waits for the owner's explicit confirmation that a fresh, complete ZIP v16 of the actual Release 6 workspace has been exported, checked in the import preview without applying it, and stored privately, as the [migration plan](MIGRATION_PLAN.md#promotion-gate) requires.
+On 17 December 2026 the owner confirmed that a fresh, complete ZIP v16 of the actual Release 6 workspace had been exported, checked in the import preview without being applied, and stored privately, and authorized promotion. This meets the backup requirement in the [migration plan](MIGRATION_PLAN.md#promotion-gate). The [release tag](https://github.com/Amankumarsingh23/WinterArc/tree/atlas-release-7) marks the verified deployed commit. The code was verified at `4e0ebcc`; the deployed commit adds only this paragraph.
 
 ## Production destinations
 
