@@ -194,7 +194,15 @@ export function commandResults(
     {id:'career-opportunity',title:'Track a career opportunity',keywords:'career job application interview',href:'/atlas/career/opportunities/new',icon:Plus},
     {id:'career-machine',title:'Professional Time Machine',keywords:'career history date',href:'/atlas/career/machine',icon:Search},
   ]
-  return [...actions,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  const circle:AtlasCommand[]=settings.hidden.includes('circle')?[]:[
+    {id:'circle-person',title:'Add a person to Inner Circle',keywords:'inner circle family friend people',href:'/atlas/circle/people/new',icon:Plus},
+    {id:'circle-gratitude',title:'Record gratitude',keywords:'inner circle thank kindness gratitude',href:'/atlas/circle/gratitude/new',icon:Plus},
+    {id:'circle-heritage',title:'Preserve a family story',keywords:'inner circle heritage family story recipe tradition',href:'/atlas/circle/heritage/new',icon:Plus},
+    {id:'circle-occasions',title:'Upcoming occasions',keywords:'inner circle birthday anniversary',href:'/atlas/circle/occasions',icon:Search},
+    {id:'circle-tree',title:'Open the Family Tree',keywords:'inner circle family tree relatives',href:'/atlas/circle/tree',icon:Search},
+    {id:'circle-people',title:'Find a person in Inner Circle',keywords:'inner circle people search',href:'/atlas/circle/people',icon:Search},
+  ]
+  return [...actions,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
 }

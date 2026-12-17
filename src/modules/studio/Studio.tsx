@@ -279,6 +279,7 @@ function Desk({ k }: { k: Kind }) {
                         {i + 1} ·{' '}
                         {String(
                           d.input.title ||
+                            d.input.displayName ||
                             d.input.date ||
                             d.input.id ||
                             'Record',

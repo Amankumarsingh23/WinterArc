@@ -5,6 +5,7 @@ import type { Row } from '../../core/database'
 import { newId } from '../../core/identity'
 import { sortKey, weigh, achievementCategories, credentialStatuses, experienceTypes, goalStatuses, hallKinds, journalKinds, opportunityStatuses, resumeSections, roleChanges, storyCategories, structures, type CareerKey, careerRefTables } from '../../core/career-schema'
 import { achievementPage, collections, compensation, dateOf, label, remove, save, Conflict, type Career, type Slug } from './repository'
+import { link, save as saveCircle, sharedWith } from '../circle/repository'
 import { Area, CareerPick, Empty, Flag, href, List as Words, message, Metrics, Pick, Problem, Refs, Section, Text, useCareer, When } from './ui'
 
 const size = 24
@@ -196,6 +197,7 @@ function Editor({ slug, row: opened }: { slug: Slug; row?: Career }) {
         <div className="cc-grid"><Pick label="Kind" value={s('kind') as never} options={journalKinds} onChange={set('kind')} /><When label="Date" value={s('date')} onChange={set('date')} /></div>
         <Text label={s('kind') === 'Person' ? 'Name or how you remember them' : 'Title'} required value={s('title')} onChange={set('title')} />
         {s('kind') === 'Person' && <><Pick label="Relationship" value={s('relationship') as never} options={['', 'Mentor', 'Manager', 'Colleague', 'Collaborator', 'Mentee', 'Other']} onChange={set('relationship')} /><p className="cc-note">Keep only role context and what you learned. No contact details or personal information about others.</p></>}
+        {s('kind') === 'Person' && row && <InnerCircle entry={row} name={s('title')} />}
         <CareerPick table="careerExperiences" label="Experience" {...one_('experienceId')} />
         <Area label={s('kind') === 'Person' ? 'Role context and lessons' : 'Writing'} rows={8} value={s('body')} onChange={set('body')} privacy />
         <Flag label="Include in retrospective exports (Wrapped, autobiography)" value={b('includeInExports')} onChange={set('includeInExports')} />
@@ -458,6 +460,25 @@ function Story({ s, a, set, one_ }: P & { a: <T>(k: string) => T[]; one_: (k: st
     <Area label="Practice notes" value={s('practice')} onChange={set('practice')} privacy />
     <Area label="Interview reflections" value={s('reflection')} onChange={set('reflection')} privacy />
   </>
+}
+
+/**
+ * Inner Circle link for a Career Person entry. Linking is explicit: no colleague becomes an
+ * Inner Circle person automatically, and the Career entry stays exactly as it is.
+ */
+function InnerCircle({ entry, name }: { entry: Career; name: string }) {
+  const { db } = useCareer()
+  const go = useNavigate()
+  const [error, setError] = useState('')
+  const people = useLiveQuery(() => sharedWith(db, 'careerJournal', entry.id), [db, entry.id])
+  return (
+    <div className="cc-note">
+      {people?.length ? <>In Inner Circle: {people.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<Link to={'/atlas/circle/people/' + p.id}>{p.displayName}</Link></span>)}</> : <>Not in Inner Circle. <button type="button" className="cc-link" onClick={async () => {
+        try { const p = await saveCircle(db, 'circlePeople', { displayName: name }); await link(db, [p.id], 'careerJournal', entry.id); go('/atlas/circle/people/' + p.id + '/edit') } catch (e) { setError(message(e)) }
+      }}>Add {name || 'this person'} to Inner Circle</button></>}
+      <Problem error={error} />
+    </div>
+  )
 }
 
 export const refTableList = careerRefTables

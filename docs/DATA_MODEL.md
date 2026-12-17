@@ -159,3 +159,22 @@ Schema v20 adds eleven stores. Every row has `id`, `created`, `updated`, `refs` 
 | careerJournal | id, kind, date, updated, experienceId | Includes lightweight `Person` entries; `includeInExports`. |
 
 `brainTargets` (and so Life in Chapters references) gain `careerExperiences`, `careerAchievements` and `careerProjects`.
+
+## Phase 5C · Inner Circle
+
+Schema v21 adds ten stores. Rows other than `circleShared` have `id`, `created`, `updated`, `refs`, `archived` and `history` (≤30 prior versions). Partial dates are `YYYY`, `YYYY-MM` or `YYYY-MM-DD`.
+
+| Store | Indexes | Notes |
+|---|---|---|
+| circlePeople | id, displayName, updated, birthMD, *groups, *terms, *aliases | `birthDay`/`birthMonth`/`birthYear` all optional; derived `birthMD` (`MM-DD`, or `MM-00` without a day). `visibility` Normal / Private / Hidden; `featured` is stored as the reserved term `__featured` (IndexedDB cannot index booleans). `photoId` names a Memory Lane photograph. `deceased`, `died`, `remember`; `birthdayCalendar` Off / Generic / Named; `aliases`, `distinct`; at most one `self`. |
+| circleGroups | id, order, name | User-defined; people hold group IDs. |
+| circleBonds | id, from, to, &pair, kind | Parent / Guardian (directed), Partner / Sibling / Chosen family / Other (symmetric); `nature`, `label`, `certainty`, `start`, `end`. `pair` is derived and unique. No self-links or Parent cycles. |
+| circleMoments | id, kind, start, updated, *people, *terms | Overlapping chapters; `quotes[]` marked paraphrase or recorded quotation; `private`. |
+| circleShared | id, &key, date, [person+date], [table+target], updated | Join rows `person → {table, target}` with `note`, `shared` (manual date) and a sort `date` captured when linked. `key` = `person|table|target`. |
+| circleOccasions | id, md, kind, updated, *people | `recurrence` Annual / Once, `year`, `month`, optional `day`, derived `md`; `celebrations[]` per year; `calendar`, `reminders`, `hidden`. |
+| circleGifts | id, status, target, updated, *people, *transactions | `budget` is an estimate in minor units; `transactions` are MoneyOS IDs; optional `occasionId`. |
+| circleIntentions | id, status, target, updated, *people | `agreed` defaults to false; optional `dreamId` (Before 30). |
+| circleGratitude | id, date, updated, *people | `reflection` is private. |
+| circleHeritage | id, kind, when, updated, *people, *terms | `body` ≤ 60,000 characters in any script; `storyteller` (person ID) or `storytellerName`; `recorded`, `source`, `reliability`; recipe `ingredients` and `method`; `private`. |
+
+`brainTargets` (and so Life in Chapters references) gain `circlePeople` and `circleHeritage`. The calendar world list gains *Inner Circle*. The shared word splitter now keeps combining marks (`\p{M}`), so Devanagari and other Indic words are indexed whole; this also corrects Career search for such text.

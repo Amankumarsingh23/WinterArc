@@ -259,8 +259,9 @@ export const careerStores = {
 export const DRAFT = '__draft'
 export const achievementTerms = (a: { title: string; tags?: string[]; skills?: string[]; category?: string; draft?: boolean }) =>
   [...words(a.title, a.tags ?? [], a.skills ?? [], a.category), ...(a.draft ? [DRAFT] : [])]
+/** Search terms. Combining marks stay inside words, so Devanagari and other Indic scripts tokenize correctly. */
 export function words(...parts: (string | string[] | undefined)[]) {
-  const all = parts.flat().filter(Boolean).join(' ').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u)
+  const all = parts.flat().filter(Boolean).join(' ').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u)
   return [...new Set(all.filter((w) => w.length >= 2))].slice(0, 80)
 }
 /** Weighted totals are decision support only. Must-have criteria scored 0 mark an alternative as failing a constraint. */

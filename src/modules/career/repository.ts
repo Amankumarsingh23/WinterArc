@@ -218,9 +218,9 @@ export async function compensation(db: WinterDB, ids: string[]) {
 /** Resolves a canonical cross-world reference to a label and path, or undefined when unavailable. */
 export const refTargets: Record<string, { label: string; path: string }> = {
   skills: { label: 'Skill', path: '/atlas/skills/concepts/' }, expeditions: { label: 'Learning expedition', path: '/atlas/skills/expeditions/' },
-  skillEvidence: { label: 'Mastery evidence', path: '/atlas/skills' }, brainEntries: { label: 'Second Brain', path: '/atlas/brain/note/' },
+  skillEvidence: { label: 'Mastery evidence', path: '/atlas/skills' }, brainEntries: { label: 'Second Brain', path: '/atlas/second-brain/note/' },
   creativeProjects: { label: 'Playground project', path: '/atlas/playground/creativeProjects/' }, hobbies: { label: 'Hobby', path: '/atlas/playground/hobbies/' },
-  dreams: { label: 'Before 30', path: '/atlas/before-30/edit/' }, lifeEntries: { label: 'Life in Chapters', path: '/atlas/life/entry/' },
+  dreams: { label: 'Before 30', path: '/atlas/before-30/edit/' }, lifeEntries: { label: 'Life in Chapters', path: '/atlas/chapters/entry/' },
   envelopes: { label: 'Time Capsule letter', path: '/atlas/time-capsule' }, memories: { label: 'Photograph', path: '/atlas/memories/photo/' },
   photoCollections: { label: 'Photo collection', path: '/atlas/memories/collection/' }, arcs: { label: 'Arc', path: '/atlas/arcs/arc/' },
   problems: { label: 'Algorithm Workshop', path: '/atlas/dsa/problem/' }, books: { label: 'Library', path: '/atlas/library/book/' },

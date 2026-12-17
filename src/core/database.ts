@@ -1,5 +1,6 @@
 import {playSchemas} from './play-schema'
 import { careerSchemas, careerStores } from './career-schema'
+import { circleSchemas, circleStores } from './circle-schema'
 import { moneySchemas, type Rollup } from './money-schema'
 import {place,indexedJourney} from './travel-schema'
 import { dream } from './dream-schema'
@@ -36,6 +37,7 @@ const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
+  ...circleSchemas,
   ...careerSchemas,
   ...moneySchemas,
   ...playSchemas,
@@ -475,6 +477,8 @@ export class WinterDB extends Dexie {
     })
     // Career Chronicle (Phase 5B). Additive typed stores only.
     this.version(20).stores(careerStores)
+    // Inner Circle (Phase 5C). Additive typed stores only.
+    this.version(21).stores(circleStores)
   }
   get issueCards(): Table<IssueCard, string> {
     return this.table('issueCards')

@@ -64,6 +64,7 @@ function database(page: Page, seed = false) {
     if (db.version >= 190)
       stores.push('moneyAccounts', 'moneyCategories', 'moneyTransactions', 'moneyHoldings', 'moneyValuations', 'moneyRates', 'moneyBudgets', 'moneyRecurring', 'moneyGoals', 'moneyCompensation', 'moneyPolicies', 'moneyTaxYears', 'moneyJournal')
     if (db.version >= 200) stores.push('careerExperiences', 'careerProjects', 'careerAchievements', 'careerCredentials', 'careerGoals', 'careerOpportunities', 'careerDecisions', 'careerReviews', 'careerResumes', 'careerStories', 'careerJournal')
+    if (db.version >= 210) stores.push('circlePeople', 'circleGroups', 'circleBonds', 'circleMoments', 'circleShared', 'circleOccasions', 'circleGifts', 'circleIntentions', 'circleGratitude', 'circleHeritage')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -531,9 +532,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion>=170?[0,0]:[]),
       ...(baselineVersion >= 180 ? [0, 0, 0, 0] : []),
       ...(baselineVersion >= 190 ? Array(13).fill(0) : []),
+      ...(baselineVersion >= 200 ? Array(11).fill(0) : []),
     ])
     const upgraded = {
-      version: 200,
+      version: 210,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -553,6 +555,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 180 ? [[], [], [], []] : []),
         ...(baselineVersion < 190 ? Array.from({ length: 13 }, () => []) : []),
         ...(baselineVersion < 200 ? Array.from({ length: 11 }, () => []) : []),
+        ...(baselineVersion < 210 ? Array.from({ length: 10 }, () => []) : []),
       ],
     }
     await page.goto(url + '#/settings')
@@ -674,7 +677,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(18)
+    ).toBe(19)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

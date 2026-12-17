@@ -24,6 +24,7 @@ type Source =
   | 'letters'
   | 'pressEditions'
   | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
+  | 'circlePeople' | 'circleOccasions'
   | 'careerCredentials' | 'careerOpportunities' | 'careerReviews' | 'careerAchievements' | 'careerExperiences' | 'careerJournal'
   | 'moneyRecurring' | 'moneyJournal' | 'moneyPolicies'
   | 'journeys'
@@ -133,6 +134,14 @@ export async function project({
   }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
     // Privacy-safe financial dates: generic titles only, never amounts, payees or account names.
+    // Inner Circle: birthdays and occasions as generic labels ("Birthday", "Anniversary"). A name
+    // appears only where the owner chose it for a person who is not private. Never resurfaced.
+    'Inner Circle': async () => {
+      if (incidental) return []
+      const { calendarEvents } = await import('../circle/repository')
+      return (await calendarEvents(db, range.from, range.to)).map((e) =>
+        event([e.table, 'Inner Circle', e.table === 'circlePeople' ? '/atlas/circle/people/{id}' : '/atlas/circle/occasions/{id}'], { id: e.id }, e.date, e.label))
+    },
     // Career dates use generic categories only: never titles, organizations or outcomes.
     Career: async () => {
       if (incidental) return []
