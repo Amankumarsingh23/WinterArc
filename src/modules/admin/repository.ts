@@ -572,9 +572,18 @@ export const refHref = (table: AdminRefTable, id: string) => refTargets[table].p
 export type Resolved = { table: AdminRefTable; id: string; label: string; href: string; photo?: string }
 export async function resolve(db: WinterDB, refs: { table: AdminRefTable; id: string }[]): Promise<(Resolved | undefined)[]> {
   return Promise.all(refs.map(async ({ table, id }) => {
-    const row = (await db.table(table).get(id)) as Record<string, unknown> | undefined
-    return row ? { table, id, label: refLabel(table, row), href: refHref(table, id), photo: table === 'memories' ? id : undefined } : undefined
+    const row = (table === 'circlePeople' ? (await people(db, [id]))[0] : await db.table(table).get(id)) as Record<string, unknown> | undefined
+    const target = row ? String(row.id) : id
+    return row ? { table, id, label: refLabel(table, row), href: refHref(table, target), photo: table === 'memories' ? id : undefined } : undefined
   }))
+}
+/**
+ * Inner Circle people by the IDs stored here, in the same order. Merging two people in Inner Circle
+ * keeps the removed ID as an alias of the person kept, so a link made before the merge still finds them.
+ */
+export async function people(db: WinterDB, ids: string[]) {
+  const found = await db.rows('circlePeople').bulkGet(ids)
+  return Promise.all(found.map(async (p, i) => p ?? (await db.rows('circlePeople').where('aliases').equals(ids[i]).first())))
 }
 /** Spending linked to a record, read live from MoneyOS postings. Nothing financial is stored here. */
 export async function linkedTransactions(db: WinterDB, ids: string[]) {

@@ -182,4 +182,4 @@ From Inner Circle: The Aman Times People department; Data Studio import of famil
 
 ## Next milestone
 
-Release 7 would promote MoneyOS, Career Chronicle, Inner Circle and Life Admin together. Production is Release 6 and exports ZIP v16: keep that backup. Promotion requires the owner's explicit confirmation of a fresh, verified backup first. Not deployed, not merged into `main`, Phase 6 not begun.
+Accepted by the owner at `4766f66`. [Release 7](RELEASE_7.md) promotes MoneyOS, Career Chronicle, Inner Circle and Life Admin together. Its cumulative audit changed Life Admin in one place: person links, reference links and the emergency sheet now follow an Inner Circle merge alias. Production exports ZIP v16 until then: keep that backup.

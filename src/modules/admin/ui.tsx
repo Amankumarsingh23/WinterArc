@@ -6,7 +6,7 @@ import type { World } from '../../core/practice-ui'
 import { adminRefTables, words, type AdminKey, type AdminRefTable } from '../../core/admin-schema'
 import { pictureKey } from '../../core/attachment-record'
 import { usePicture } from '../../core/attachments'
-import { label, linkedTransactions, refLabel, refTargets, resolve, root, slugOf, type Admin } from './repository'
+import { label, linkedTransactions, people, refLabel, refTargets, resolve, root, slugOf, type Admin } from './repository'
 
 export const layouts = ['Steward’s Office', 'Life Almanac', 'Compact'] as const
 export type Layout = (typeof layouts)[number]
@@ -85,7 +85,7 @@ export function Ticks({ legend, value, onChange, placeholder = 'Add a step' }: {
 export function PeoplePick({ label: l, value, onChange }: { label: string; value: string[]; onChange: Set<string[]> }) {
   const { db } = useAdmin()
   const [q, setQ] = useState('')
-  const chosen = useLiveQuery(() => db.rows('circlePeople').bulkGet(value), [db, value.join()])
+  const chosen = useLiveQuery(() => people(db, value), [db, value.join()])
   const options = useLiveQuery(async () => {
     const t = words(q)
     if (!t.length) return []
@@ -94,7 +94,7 @@ export function PeoplePick({ label: l, value, onChange }: { label: string; value
   return (
     <fieldset className="la-pick">
       <legend>{l}</legend>
-      {value.map((id, i) => <span key={id} className="la-chip">{chosen?.[i] ? <Link to={'/atlas/circle/people/' + id}>{chosen[i]!.preferredName || chosen[i]!.displayName}</Link> : 'Unavailable person'}<button type="button" aria-label="Remove person" onClick={() => onChange(value.filter((x) => x !== id))}>×</button></span>)}
+      {value.map((id, i) => <span key={id} className="la-chip">{chosen?.[i] ? <Link to={'/atlas/circle/people/' + chosen[i]!.id}>{chosen[i]!.preferredName || chosen[i]!.displayName}</Link> : 'Unavailable person'}<button type="button" aria-label="Remove person" onClick={() => onChange(value.filter((x) => x !== id))}>×</button></span>)}
       <input aria-label={'Find ' + l.toLowerCase() + ' in Inner Circle'} placeholder="Type a name from Inner Circle…" value={q} onChange={(e) => setQ(e.target.value)} />
       {options?.map((p) => <button type="button" className="la-option" key={p.id} onClick={() => { onChange([...value, p.id]); setQ('') }}>＋ {p.displayName}</button>)}
       {q && options && !options.length && <small>No one by that name in Inner Circle.</small>}

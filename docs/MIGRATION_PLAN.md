@@ -166,3 +166,16 @@ Starts from the Career Chronicle checkpoint `7f040f5` (schema 20). Dexie upgrade
 ## Phase 5D · Life Admin
 
 Starts from the accepted Inner Circle checkpoint `e578230` (schema 21). Dexie upgrades 21 to 22 by adding fifteen empty Life Admin stores; no existing store, index, row, attachment key, database name, route, origin or manifest identity changes, and no new attachment kind is introduced (possessions reference Memory Lane photographs). ZIP v20 adds the fifteen Life Admin arrays; JSON v1 and ZIP v2–19 import them as empty. Restores refuse duplicate reminder preferences and two live audits for one year; cross-world links stay advisory. Rehearsed in Chromium, with recovery in separate profiles, from production Release 6 (`a637b25`, v18), MoneyOS (`5e4a275`, v19), Career Chronicle (`7f040f5`, v20) and Inner Circle (`e578230`, v21), each rebuilt from its commit with the Pages base; and in a unit test that upgrades a populated v21 workspace. All four older builds reject ZIP v20 with *This ZIP backup version is unsupported.* and keep their workspace (`e2e/older-builds.spec.ts`). Production still runs Release 6 and exports ZIP v16: keep that backup. Release 7 must obtain the owner's explicit confirmation of a fresh verified backup before promotion.
+
+## Release 7 · The Architecture of Adulthood
+
+Release tag `atlas-release-7` promotes `atlas-life-admin`, which contains MoneyOS `5e4a275`, Career Chronicle `7f040f5`, Inner Circle `e578230` and Life Admin `4766f66`, onto Release 6 `a637b25` as a fast-forward. A Release 6 workspace opens the new build once and Dexie applies v19, v20, v21 and v22 in sequence, adding 50 empty stores (13 MoneyOS stores and the `moneyRollups` cache, 11 Career, 10 Inner Circle, 15 Life Admin). No existing store or index is transformed. ZIP v20 is the complete backup format. JSON v1 and ZIP v2–19 stay readable, and missing worlds import as empty.
+
+The cumulative rehearsal rebuilt the Release 6 baseline from `a637b25` with `PAGES_BASE=/WinterArc/` and ran `e2e/release.spec.ts` against the release candidate with `ATLAS_BASELINE_VERSION=18`. The MoneyOS, Career Chronicle and Inner Circle intermediate rehearsals (v19, v20, v21) passed in the [Life Admin verification](LIFE_ADMIN.md#migration-and-older-builds). The candidate changed no schema, migration or backup code after them, so they were not repeated. See [Release 7](RELEASE_7.md) for the results.
+
+### Recovery
+
+1. If the upgrade notice appears, save work and close every other Atlas tab and installed window, then reopen Atlas online. Never clear site data and never uninstall the app to resolve it.
+2. A redeploy of `a637b25` cannot open an upgraded v22 database, and IndexedDB does not downgrade. Do not use an older build as a rollback. Fix forward from `atlas-release-7` with a v22-compatible build on the same origin.
+3. To inspect the pre-upgrade state, run the `atlas-release-6` build on an isolated origin or in a fresh browser profile and restore the owner's ZIP v16 there with **Replace**. Compare counts, photographs and sealed letters.
+4. Records entered after the upgrade exist only in the v22 workspace and in ZIP v20 exports. Release 6 rejects ZIP v20 before reading any record, so keep both archives until Release 7 is accepted.

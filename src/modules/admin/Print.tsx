@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { WinterDB } from '../../core/database'
 import { composeAudit, composeEmergency, composeHandbook, composeInventory, composeRun, emergencyDefaults, emergencyFields, toMarkdown, toText, type Doc } from './compose'
-import { wrapped } from './repository'
+import { people as peopleOf, wrapped } from './repository'
 import { href, useAdmin } from './ui'
 
 type Candidate = { id: string; label: string; private?: boolean }
@@ -33,7 +33,8 @@ async function build(db: WinterDB, doc: string, id: string, params: URLSearchPar
     case 'emergency': {
       const rows = await db.rows('adminEmergency').orderBy('order').filter((e) => !e.archived).toArray()
       const set = new Set(chosen ?? emergencyDefaults(rows))
-      const people = new Map((await db.rows('circlePeople').bulkGet([...new Set(rows.flatMap((r) => r.people))])).flatMap((p) => (p ? [[p.id, p.preferredName || p.displayName] as const] : [])))
+      const ids = [...new Set(rows.flatMap((r) => r.people))]
+      const people = new Map((await peopleOf(db, ids)).flatMap((p, i) => (p ? [[ids[i], p.preferredName || p.displayName] as const] : [])))
       const docs = new Map((await db.rows('adminDocuments').bulkGet([...new Set(rows.flatMap((r) => r.documentIds))])).flatMap((d) => (d ? [[d.id, { name: d.name, location: d.location }] as const] : [])))
       return { doc: composeEmergency(rows, set, people, docs), candidates: rows.flatMap((r) => emergencyFields(r).map((f) => ({ id: f.key, label: f.label, private: r.sensitive || !f.key.startsWith('t:') && !f.key.startsWith('b:') }))), defaults: emergencyDefaults(rows) }
     }

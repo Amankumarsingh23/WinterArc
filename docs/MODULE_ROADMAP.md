@@ -15,13 +15,16 @@
 | Phase 4B | [Explorer](EXPLORER.md) | Live in [Release 6](RELEASE_6.md). |
 | Phase 4C | Playground | Live in [Release 6](RELEASE_6.md). |
 | Release 6 | The Art of Living | Explorer and Playground in production with Before 30. Tag `atlas-release-6`. |
-| Phase 5A | [MoneyOS](MONEYOS.md) | Accepted by the owner at `5e4a275` on branch `atlas-moneyos` (schema v19, ZIP v17). Not deployed. |
-| Phase 5B | [Career Chronicle](CAREER.md) | Built and verified on branch `atlas-career-chronicle` from `5e4a275` (schema v20, ZIP v18). Accepted by the owner. Not deployed. |
-| Phase 5C | [Inner Circle](INNER_CIRCLE.md) | Accepted by the owner at `e578230` on branch `atlas-inner-circle` (schema v21, ZIP v19). Not deployed. |
-| Phase 5D | [Life Admin](LIFE_ADMIN.md) | Built and verified on branch `atlas-life-admin` from `e578230` (schema v22, ZIP v20). Not deployed. Next: Release 7, which needs the owner's explicit confirmation of a fresh verified backup before promotion. |
-| Phase 6 | Connected Atlas and Universal Day Machine | Planned. Includes historical date exploration, daily newspapers and cross-world discovery. |
-| Phase 7 | Signature experiences | Planned. |
-| Phase 8 | Cloud persistence, synchronization and durability | Planned. Includes hybrid local-cloud persistence and indexed paging for full-archive worlds such as Playground and Explorer. |
+| Phase 5A | [MoneyOS](MONEYOS.md) | Accepted at `5e4a275` (schema v19, ZIP v17). Ships in [Release 7](RELEASE_7.md). |
+| Phase 5B | [Career Chronicle](CAREER.md) | Accepted at `7f040f5` (schema v20, ZIP v18). Ships in [Release 7](RELEASE_7.md). |
+| Phase 5C | [Inner Circle](INNER_CIRCLE.md) | Accepted at `e578230` (schema v21, ZIP v19). Ships in [Release 7](RELEASE_7.md). |
+| Phase 5D | [Life Admin](LIFE_ADMIN.md) | Accepted at `4766f66` (schema v22, ZIP v20). Ships in [Release 7](RELEASE_7.md). |
+| Release 7 | The Architecture of Adulthood | The four Phase 5 worlds, promoted together after a cumulative audit (schema v22, ZIP v20). Tag `atlas-release-7`. Promotion requires the owner's explicit confirmation of a fresh verified ZIP v16 backup. |
+| Phase 6 | Connected Atlas | Planned. Universal Day Machine, historical date exploration, cross-world search, canonical relationships and unified capture. Lays the foundations later intelligence needs (a common retrieval interface, privacy-aware projections, structured action contracts) without choosing an AI provider. |
+| Phase 7 | Signature experiences | Planned. Life Wrapped, an enhanced Aman Times with daily editions, the Memory Museum and personal storytelling. |
+| Phase 8 | Atlas Durability | Planned. Hybrid local-cloud persistence, synchronization, security, recovery, and indexed paging for full-archive worlds such as Playground, Explorer and the Life Admin Observatory. |
+| Phase 9 | Atlas Intelligence | Proposed. AI-assisted capture, questions over the archive, semantic search and editorial help, built on the Phase 6 foundations. |
+| Phase 10 | Atlas Agents | Proposed. Authorized natural-language actions and automation. |
 | Future experiences         | Signature views and exports                                                                                                         | Group storytelling and reflection inside the parent experiences below.                                                                                                                                      |
 
 ### Creative experiences by parent

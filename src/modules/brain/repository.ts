@@ -100,7 +100,12 @@ export function sourceLabel(row: Row<Ref['table']>) {
   return 'kind' in row && 'date' in row ? row.kind + ' ' + row.date : row.id
 }
 export async function resolveSource(db: WinterDB, ref: Ref) {
-  const row = await db.rows(ref.table).get(ref.id)
+  // A person merged in Inner Circle keeps the removed ID as an alias.
+  const row =
+    (await db.rows(ref.table).get(ref.id)) ??
+    (ref.table === 'circlePeople'
+      ? await db.rows('circlePeople').where('aliases').equals(ref.id).first()
+      : undefined)
   if (
     !row ||
     (ref.table === 'pressEditions' && (!('published' in row) || !row.published))
