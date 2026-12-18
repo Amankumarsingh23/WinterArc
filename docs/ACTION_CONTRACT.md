@@ -138,3 +138,7 @@ Navigation-only shortcuts (no write; they open the world's full editor): `cinema
 - Add an action: write its descriptor, add or extend a handler that calls the world's repository, and extend `capture.test.ts`. The registry tests check IDs, versions, scopes, target tables, option parity with the world schemas and sensitivity markings; the world test saves a representative capture through every handler.
 - Change an action's inputs or meaning: bump `version`. Receipts carry the version they were produced with.
 - Never add an action that deletes, merges, publishes, seals or bulk-updates. Those remain deliberate operations in their worlds.
+
+## Records made from an inbox item (Phase 6D)
+
+A record created while processing an inbox item has the id `inbox-<item id>~<8 characters>`. Committing a second time for the same item fails with `reconcile`, even when the item has lost its processing note. Reading evidence is a separate permission: see [Evidence Contract](EVIDENCE_CONTRACT.md#for-atlas-intelligence-phase-9-not-built).

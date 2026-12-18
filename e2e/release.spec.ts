@@ -545,6 +545,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 190 ? Array(13).fill(0) : []),
       ...(baselineVersion >= 200 ? Array(11).fill(0) : []),
       ...(baselineVersion >= 210 ? [1, ...Array(9).fill(0)] : []),
+      ...(baselineVersion >= 220 ? Array(15).fill(0) : []),
     ])
     const upgraded = {
       version: 220,
@@ -568,7 +569,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 190 ? Array.from({ length: 13 }, () => []) : []),
         ...(baselineVersion < 200 ? Array.from({ length: 11 }, () => []) : []),
         ...(baselineVersion < 210 ? Array.from({ length: 10 }, () => []) : []),
-        ...Array.from({ length: 15 }, () => []),
+        ...(baselineVersion < 220 ? Array.from({ length: 15 }, () => []) : []),
       ],
     }
     await page.goto(url + '#/settings')
@@ -660,14 +661,20 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       { timeout: 45_000 },
     )
     await page.goto(url + '?release=1#/atlas/library')
-    await expect(blocker).toHaveTitle('Upgrade waiting')
-    await expect(page.getByRole('alert')).toContainText(
-      'close other Winter Arc or Atlas tabs',
-    )
-    await blocker.close()
-    await expect(
-      page.getByRole('heading', { name: 'Reading Room' }),
-    ).toBeVisible()
+    const opened = page.getByRole('heading', { name: 'Reading Room' })
+    if (baselineVersion < 220) {
+      await expect(blocker).toHaveTitle('Upgrade waiting')
+      await expect(page.getByRole('alert')).toContainText(
+        'close other Winter Arc or Atlas tabs',
+      )
+      await blocker.close()
+      await expect(opened).toBeVisible()
+    } else {
+      // Nothing to upgrade, so an older tab that is still open does not hold the new build up.
+      await expect(opened).toBeVisible()
+      await expect(blocker).toHaveTitle('Fictional older connection')
+      await blocker.close()
+    }
     await expect(
       page.getByText('Atlas is waiting to update your workspace.'),
     ).toHaveCount(0)

@@ -70,7 +70,7 @@ New stores are `expeditions`, `skillEvidence`, `revisions` and `skillReviews`. E
 
 ## Phase 2E Time Capsule
 
-The existing `letters` table owns every letter body, original creation time, optional date, sealing and opening times, and its original photograph under `letter/<id>`. Arc ownership is optional for new lifetime letters. Opening conditions, recipients, tags, stationery, conversation references and archival state are additive. The derived `envelopes` table holds titles, type and delivery metadata for indexed retrieval. Bodies, conditions, recipients, occasion text, reflections and attachment bytes are absent from the projection. Archived and opened are separate properties on the canonical letter.
+The existing `letters` table owns every letter body, original creation time, optional date, sealing and opening times, and its photograph (a resized copy) under `letter/<id>`. Arc ownership is optional for new lifetime letters. Opening conditions, recipients, tags, stationery, conversation references and archival state are additive. The derived `envelopes` table holds titles, type and delivery metadata for indexed retrieval. Bodies, conditions, recipients, occasion text, reflections and attachment bytes are absent from the projection. Archived and opened are separate properties on the canonical letter.
 
 `capsuleBoxes` keeps optional delivery conditions and typed enclosures, with existing photographs and letters referenced by ID. A missing source can remain in the box. `predictions` stores the original answer separately from the later outcome and reflection. `interviews` stores each question?s stable ID and wording beside the original answer. Follow-up interviews can reuse question IDs for comparisons even where the wording changes.
 
@@ -210,3 +210,14 @@ No new stores or fields. `src/modules/discover/records.ts` describes, for every 
 ## Phase 6C · Universal Capture
 
 No new stores or indexes. Three optional fields on `brainEntries` support the Atlas Inbox: `intended` (the world an inbox item probably belongs in), `awaiting` (waiting on something) and `capture` (`{ action, table, id, at }`: what the item became when processed). Captured records are ordinary rows in their world's tables, written through that world's repository. The ID of a captured record is the capture draft's ID, which makes saving idempotent. See [Universal Capture](UNIVERSAL_CAPTURE.md#data-changes).
+
+## Phase 6D · Evidence Layer
+
+No new stores, indexes or fields. Schema v22 and ZIP v20 are unchanged. Evidence Packets, comparisons and exports are never saved by Atlas.
+
+- `pressEditions` may now name two more departments, `people` and `practical`, and eight more source kinds: `moment`, `occasion`, `shared`, `gratitude`, `heritage`, `adminCase`, `adminRun` and `adminService`. Only an edition that uses them contains them, and builds before 6D cannot read such an edition.
+- Records made from an inbox item use ids of the form `inbox-<item id>~<8 characters>`. They are ordinary ids to every other part of Atlas.
+
+### What Atlas keeps of a photograph
+
+Atlas keeps two JPEG copies: one resized so its longest side is at most 1920 px, and a thumbnail of at most 360 px. Camera metadata is not carried over. **The original file is not kept**, and no backup contains it. Keep originals in your own photo library. Storing originals belongs to a later durability phase.

@@ -254,6 +254,20 @@ Lazy chunks (raw / gzip):
 
 Each world's handler loads only when one of its actions is first used. The command palette chunk grew by 0.6 KB raw.
 
+## Older builds and the inbox (Phase 6D)
+
+Builds before 6C open the same database but do not know the fields `intended`, `awaiting` and `capture`. If such a build saves an inbox item, those fields are lost. Without them the item could be processed twice.
+
+- A record made from an inbox item now carries the item's id in its own id: `inbox-<item id>~<8 characters>`. Older builds never change ids.
+- Processing looks for that id first. If it exists, Atlas refuses to process the item again (`reconcile`).
+- The Atlas Inbox lists such items and offers **Restore processing notes**. It restores only what the id proves, and says the original action is unknown.
+- Similar text or dates are never treated as proof. An item whose record was deleted, or that was processed elsewhere, is left for the owner to decide.
+- `intended` and `awaiting` cannot be recovered. They are only notes.
+
+**Limit:** items processed in a 6C development build have no such id and cannot be recognised. Production was still Release 7, so no production item is affected.
+
+**Earlier offline tests.** The corrected `e2e/offline-ready.ts` is used by every offline test. The whole suite, including the older worlds' offline tests, was run again with it for 6D. Results are in [Migration plan](MIGRATION_PLAN.md#phase-6d--evidence-layer).
+
 ## Known limitations
 
 - **Photographs.** Memory Lane captures go through the existing photo pipeline, which stores a 1920 px JPEG display copy and a thumbnail, not the original file. Photographs are not offered in batches or inbox processing.

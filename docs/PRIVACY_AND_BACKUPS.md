@@ -156,3 +156,14 @@ Capture is local: no network request, model or provider is involved. ZIP v20 is 
 - The future assistant contract denies everything by default and hides sensitive preview values from non-owner principals; only the owner can confirm.
 
 See [Universal Capture](UNIVERSAL_CAPTURE.md#privacy).
+
+## Phase 6D · Evidence Layer
+
+- A report reads only the worlds selected for it. MoneyOS and health values need their own tick each time, and that choice is never stored.
+- Showing something on this device never permits sending it. A report for someone else or for an AI is built separately, from 12 standard worlds only.
+- Outgoing text has no ids, links, photographs, people, sealed letters, passwords or codes, employer information, journal, money, health measurements or private administration.
+- Titles and notes that name someone in Inner Circle, a travel companion or an employer, or look like an identifier, are withheld. Nicknames and descriptions cannot be recognised. **Read the text before you share it.**
+- Atlas sends nothing. Copying into an AI service gives that service the text, under its own terms. Copying by hand does not make it private.
+- The clipboard and saved files are outside Atlas. Delete them yourself.
+- Evidence writes nothing. A workspace restored from a full backup gives the same evidence, which a test confirms by fingerprint.
+- **Backups contain the resized copies of photographs (at most 1920 px), not the original files.** Keep your originals.

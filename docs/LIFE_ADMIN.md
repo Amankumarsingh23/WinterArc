@@ -64,7 +64,7 @@ Printable documents: Steward's Handbook, a transition checklist (`print/run/:id`
 - **Second Brain and Life in Chapters** can reference handbook entries and possessions.
 - **Before 30, Playground, Arc Hall, Time Capsule:** available as `refs` on records (dreams, creative projects, hobbies, arcs, letters). Sealed letters remain sealed.
 - **Atlas Home and global search** show the launcher tile and seven commands (capture, new document, new case, new possession, renewals, Transition Desk, handbook), hidden when Life Admin is hidden; never records.
-- **The Aman Times:** no Practical Life department in this phase (deferred to Phase 6 with Inner Circle's People department). Published editions are untouched by Life Admin deletion and survive the ZIP v20 round trip (tested).
+- **The Aman Times:** no Practical Life department in this phase (added, opt-in, in [6D](ATLAS_EVIDENCE_LAYER.md#newspapers-and-the-day-machine)). Published editions are untouched by Life Admin deletion and survive the ZIP v20 round trip (tested).
 
 ## Design
 
@@ -158,7 +158,7 @@ A first run under background load measured up to twice these values (Observatory
 | Calendar, Day Machine, Home, search previews, prints and exports keep private details out | Verified | unit; e2e |
 | Second Brain and Life in Chapters references | Partial | targets registered; not exercised in tests |
 | Before 30, Playground, Arc Hall, Time Capsule via refs | Partial | allow-listed `refs`; no dedicated UI test |
-| The Aman Times Practical Life department | Deferred | Phase 6; editions preserved (unit) |
+| The Aman Times Practical Life department | Deferred, then built in 6D | editions preserved (unit) |
 | Data Studio: six datasets, CSV/JSON, docs, templates, prompt with sensitivity warning, preview, duplicates, transactional import, undo, persistence after reload | Verified | unit; e2e import → reload → undo |
 | Secrets and full identifiers refused | Verified | unit; e2e password refused |
 | Backup ZIP v20 with attachments; older formats restore; older builds reject v20 safely | Verified | unit; e2e restore; `older-builds.spec.ts` |

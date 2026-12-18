@@ -187,3 +187,21 @@ No schema, store, index or backup-format change: schema v22 and ZIP v20 remain c
 ## Phase 6C · Universal Capture
 
 No schema, store, index or backup-format change: schema v22 and ZIP v20 remain current. The three new `brainEntries` fields (`intended`, `awaiting`, `capture`) are optional and validated by the existing Zod schema, so existing data and backups need no migration and restore round-trips them. Rollback caveat: a pre-6C build drops these fields if it re-saves an entry, so a processed inbox item could reappear as unprocessed; the record it became is unaffected. Capture preferences (`atlas.capture.v1.personal` and `.demo` in `localStorage`) and session drafts are device-local and not part of backups.
+
+## Phase 6D · Evidence Layer
+
+No schema, store, index or backup-format change. Schema v22 and ZIP v20 remain current.
+
+### Which builds can share a workspace
+
+An unchanged schema does not make an older build safe. Release 7 and every Phase 6 build open the same database, with these limits:
+
+| If this build opens a 6D workspace | What happens |
+|---|---|
+| Release 7, 6A or 6B | Saving an inbox item drops its processing note. 6D recognises the item afterwards and offers to restore the note. `intended` and `awaiting` are lost. |
+| Release 7 to 6C | A newspaper that includes People & Relationships or Practical Life cannot be read there, and a backup that contains one is refused. |
+| Release 6 or earlier | Cannot open the v22 database and refuses ZIP v20. |
+
+**Supported:** moving forward to 6D from Release 7 or later. **Not supported:** going back to an older build after using 6D, or using two versions on one workspace. Close every Atlas tab when upgrading. If something goes wrong, fix forward with a v22-compatible build.
+
+Development and tests used fictional workspaces only. The owner's workspace was not opened.

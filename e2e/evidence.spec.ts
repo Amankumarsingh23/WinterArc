@@ -195,6 +195,8 @@ test('the desk works by keyboard on a phone, offline, and keeps the demo apart',
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await expect(page.locator('tr[data-metric="library.pages@1"]')).toContainText('+100%')
   await fits(page)
+  // The difference is in view without scrolling sideways.
+  expect(await page.locator('.rd-scroll').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true)
   await shot(page, 'compare-mobile', '.rd-compare')
   await context.setOffline(false)
 

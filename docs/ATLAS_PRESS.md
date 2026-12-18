@@ -62,3 +62,11 @@ The optional Life & Milestones department uses existing Life records, and requir
 ## Life Calendar
 
 Parallel Lives consumes existing Press reporting metrics. Private comparison selections require explicit inclusion and existing newspaper snapshots are retained. See [Life Calendar](LIFE_CALENDAR.md).
+
+## People & Relationships and Practical Life (Phase 6D)
+
+Both departments are optional and start excluded. Include them in the Editorial Studio, refresh, then tick the names and stories you want printed. The shareable view leaves those out. Private and hidden people, sealed letters, document details, costs and open matters are never offered. Details: [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md#newspapers-and-the-day-machine).
+
+All departments now take the names of their figures from the shared catalogue. Published editions keep the names and values they were printed with. The printable MoneyOS Chronicle now follows the financial year.
+
+An edition that includes either new department cannot be opened by a build from before 6D.

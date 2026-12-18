@@ -427,6 +427,31 @@
   .rd-shares li {
     grid-template-columns: 8.5rem 1fr 3rem;
   }
+  /* Every column stays in view, the difference above all. */
+  .rd-compare table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 0.82rem;
+  }
+  .rd-compare th,
+  .rd-compare td {
+    padding-right: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+  .rd-compare th:first-child {
+    width: 31%;
+  }
+  .rd-compare th:last-child {
+    width: 27%;
+  }
+  .rd-compare .cx-world {
+    display: flex;
+    border: 0;
+    background: none;
+    padding: 0;
+    font-size: 0.74rem;
+    white-space: normal;
+  }
 }
 @media print {
   .rd-form,

@@ -316,3 +316,13 @@ Universal Capture adds one lazy route, `/atlas/capture` (Notebook, Inbox, Batch,
 - `contract.ts` is the provider-independent, deny-by-default action contract for future assistants. No model is integrated.
 
 See [Universal Capture](UNIVERSAL_CAPTURE.md) and [Action Contract](ACTION_CONTRACT.md).
+
+## Phase 6D · Evidence Layer
+
+- `src/modules/evidence/` calculates nothing that a world, Atlas Press or MoneyOS already calculates. `catalogue.ts` names the authoritative function for each figure.
+- `buildPacket` checks the authorization first, reads only the selected worlds and period through existing indexes, and returns a plain object. It writes nothing.
+- The desk, its charts (recharts) and its styles load only on `/atlas/research`.
+- Reports are not stored. An open report keeps what it has read in memory, so leaving out one event does not read everything again. That memory is tied to the request, the scope and the data version, and goes when the page closes or the audience changes.
+- `press/connected.ts` supplies the records for People & Relationships and Practical Life to the newspaper, the desk and the drill-down.
+
+See [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md) and [Evidence Contract](EVIDENCE_CONTRACT.md).

@@ -292,11 +292,10 @@ About 900 ms of every full-page figure is the shared cost of a cold load: route 
   - Time Capsule predictions and memory boxes.
   - Reading goals (plan ranges) and Skills revision due dates (planned).
   - MoneyOS valuations and budgets.
-  - Life Admin case updates and possession lifecycle events (dated sub-records inside a record).
-  - Playground hobby journal entries.
-  - Inner Circle gratitude and heritage.
+  - Possession lifecycle events (dated sub-records inside a record).
+- Added in 6D: Life Admin case updates and completed work, Playground hobby journal entries and milestones, Inner Circle gratitude and heritage, and early skill self-assessments.
 - Previous and next documented day use the incidental scope, so they respect On This Day's switches and skip personal worlds.
-- Daily figures reuse Press reporting. Its practice report reads every attempt to identify first solves, so very large practice archives cost more than other departments.
+- Daily figures reuse Press reporting. Until 6D its practice report read every attempt to identify first solves. It now reads only the period and the earlier attempts of the problems solved in it.
 - Inner Circle birthdays reuse the occasion projection; per-person filtering beyond its existing visibility rules is unchanged.
 
 ## Phase 6B additions
@@ -305,3 +304,8 @@ About 900 ms of every full-page figure is the shared cost of a cold load: route 
 - **Chapter boundaries.** Life chapters produce *Chapter began* and *Chapter ended* events through the `beginDay` and `endDay` indexes, keeping the chapter's date precision. Chapters still appear as day context.
 
 The 37-event fixture is unchanged. See [Connected Discovery](CONNECTED_DISCOVERY.md#historical-corrections).
+
+## Phase 6D additions
+
+- Daily figures take their names and definitions from the [metric catalogue](ATLAS_EVIDENCE_LAYER.md#metric-catalogue). Each carries its reference, such as `library.pages@1`.
+- `project` accepts `evidence: { health }`. The evidence builder uses it so that health values are not read unless the owner granted them.

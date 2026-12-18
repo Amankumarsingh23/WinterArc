@@ -94,7 +94,8 @@ Phase 6 connects the individual worlds. It needs no LLM, cloud or paid services.
 - **6A · Universal Day Machine** (branch `atlas-day-machine`): comprehensive, privacy-aware historical exploration of any day across every world. It also provides a versioned temporal evidence contract. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).
 - **6B · Connected Discovery** (branch `atlas-connected-discovery`): unified, privacy-tiered search across every world, central canonical resolution, backlinks and documented relationships, Connected Record panels and a bounded Connection Map. See [Connected Discovery](CONNECTED_DISCOVERY.md).
 - **6C · Universal Capture** (branch `atlas-universal-capture`): an Action Registry of 56 validated, versioned actions across 19 worlds, previewed before any write, idempotent and stale-safe, with receipts and safe undo; the Command Desk and Capture Notebook; the Atlas Inbox; templates; multi-activity capture; and a deny-by-default action contract for future assistants. See [Universal Capture](UNIVERSAL_CAPTURE.md).
-- **6D · Atlas Evidence Layer**: shared reporting, the People and Practical Life newspaper departments, and authorized evidence packets built on the 6A contract.
+- **6D · Atlas Evidence Layer** (built, awaiting acceptance): one metric catalogue, the Research Desk, period comparison, the People & Relationships and Practical Life newspaper departments, and authorized evidence packets. See [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md).
+- **Next: Release 8 · Connected Atlas.** Needs acceptance of 6A to 6D together and the owner's confirmation of a current backup before production.
 - **Release 8 · Connected Atlas**: the cumulative production deployment.
 
 ### Future intelligence integration
@@ -102,3 +103,5 @@ Phase 6 connects the individual worlds. It needs no LLM, cloud or paid services.
 Atlas Intelligence (Phase 9) and Atlas Agents (Phase 10) should read history only through `src/modules/calendar/contract.ts`, and records and relationships only through `src/modules/discover/contract.ts`, and their successors. That contract returns canonical references, date semantics, privacy scope and metric provenance. It never runs arbitrary queries and never exposes sensitive values. Any later widening needs its own explicit, per-request authorization and must not inherit an on-screen reveal.
 
 They may propose writes only through `src/modules/capture/contract.ts` ([Action Contract](ACTION_CONTRACT.md)). An assistant principal starts with no granted scopes, its input is always marked *proposed* and reviewed, sensitive preview values are hidden from it, and only the owner can confirm a single, specific preview. There is no autonomous execution path, and no action deletes, merges, publishes or seals.
+
+For reports, comparisons and figures they should use the [Evidence Contract](EVIDENCE_CONTRACT.md). Its `assistant` scope refuses every request until that phase defines how the owner grants and revokes it.

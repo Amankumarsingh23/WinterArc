@@ -107,7 +107,7 @@ it('uses the Studio contract, preserves location privacy and guards linked undo'
   await expect(undo(db, batch.id)).rejects.toThrow('journeys')
   expect(await demo.rows('places').count()).toBe(0)
 })
-it('restores canonical references, visit days and original image bytes', async () => {
+it('restores canonical references, visit days and stored image bytes', async () => {
   const d = { ...blank(), title: 'Travel' }
   await save(db, d)
   await db

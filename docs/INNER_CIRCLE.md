@@ -47,7 +47,7 @@ Deletion is scoped to Inner Circle stores. Deleting a person removes their famil
 - **Life Calendar and the Day Machine** project birthdays and occasions under the *Inner Circle* world with generic labels (*Birthday*, *Anniversary*, *Remembrance*…). A name appears only when chosen for that person or occasion **and** the person is not private. Calendar mode *Off* removes it. Inner Circle is excluded from resurfacing.
 - **Commands** — add a person, record gratitude, preserve a family story, upcoming occasions, open the Family Tree, find a person (all hidden when Inner Circle is hidden). Launcher tile, favourites, visibility and resume navigation (print routes excluded) are registered.
 - **Atlas Home and global search** show only the launcher tile and commands, never people or records.
-- **The Aman Times** — no People department in this phase; published snapshots are untouched (a ZIP round trip preserves `pressEditions`, tested).
+- **The Aman Times** — no People department in this phase (added, opt-in, in [6D](ATLAS_EVIDENCE_LAYER.md#newspapers-and-the-day-machine)); published snapshots are untouched (a ZIP round trip preserves `pressEditions`, tested).
 
 ## Rooms
 
