@@ -31,7 +31,7 @@ function serve(root: string) {
   }))
 }
 
-test('older builds refuse a ZIP v20 backup without changing their workspace', async ({ page, browser }, info) => {
+test('older builds refuse a current backup without changing their workspace', async ({ page, browser }, info) => {
   test.skip(!dists.length, 'Set ATLAS_OLDER_DISTS to built baselines')
   test.setTimeout(240000)
   await onboard(page, './', 'Fictional candidate arc')
@@ -42,9 +42,9 @@ test('older builds refuse a ZIP v20 backup without changing their workspace', as
   await page.goto('./#/settings')
   const downloading = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export backup' }).click()
-  const zip = info.outputPath('fictional-v20.zip')
+  const zip = info.outputPath('fictional-current.zip')
   await (await downloading).saveAs(zip)
-  expect(JSON.parse(strFromU8(unzipSync(await readFile(zip))['manifest.json'])).version).toBe(20)
+  expect(JSON.parse(strFromU8(unzipSync(await readFile(zip))['manifest.json'])).version).toBe(21)
   for (const dist of dists) {
     const server = await serve(dist)
     const context = await browser.newContext()

@@ -215,7 +215,7 @@ it('projects canonical and retrospective activity with time-zone and resurfacing
       })),
     )
     const backup = await readBackup(await makeBackup(db, stamp.created))
-    expect(backup.version).toBe(20)
+    expect(backup.version).toBe(21)
     await restore(demo, backup, 'replace')
     expect(await demo.rows('calendarEvents').get('garden')).toEqual(anniversary)
     expect((await demo.rows('lifeEntries').get(historic.id))?.start).toBe(

@@ -201,7 +201,7 @@ test('restores both attachment types and rejects invalid ZIP and transaction inp
   const exported = new Date().toISOString()
   const zipped = await makeBackup(db, exported)
   const parsed = await readBackup(zipped)
-  expect(parsed.version).toBe(20)
+  expect(parsed.version).toBe(21)
   await expect(
     restore(db, { ...parsed, pictures: [] }, 'replace'),
   ).rejects.toThrow('missing')

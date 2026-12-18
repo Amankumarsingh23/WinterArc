@@ -219,6 +219,8 @@ export function earned(data: Data, today: string) {
 }
 export async function updateAwards(db: WinterDB, id: string, today: string) {
   return db.transaction('rw', db.tables, async () => {
+    // The arc may have just been replaced by a backup. Awards without an arc would make the next backup unusable.
+    if (!(await db.rows('arcs').get(id))) return []
     const old = await db.rows('achievements').get(id)
     const data = scope(await db.snapshot(), id)
     const next = earned(data, today)

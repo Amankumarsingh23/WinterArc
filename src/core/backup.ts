@@ -114,17 +114,32 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21
   exported: string
   data: Data
   pictures?: Picture[]
 }
+/**
+ * The version written now. Older builds refuse a version they do not know before reading any record, and that
+ * refusal is the only protection they have: they drop unknown fields without saying so. So the version rises
+ * whenever a backup can hold something the previous build would refuse, misread or drop, even when no store changes.
+ * v21 (Release 8): the People & Relationships and Practical Life newspaper departments, and Atlas Inbox processing.
+ */
+export const backupVersion = 21
 const maxArchive = 1_000_000_000
+/**
+ * Awards are worked out from an arc's records. Builds before Release 8 noted awards for the arc that a Replace
+ * had just removed, and a workspace with such a row could not be restored again. The row describes nothing.
+ */
+const withoutStrayAwards = (data: Data): Data => {
+  const arcs = new Set(data.arcs.map((row) => row.id))
+  return { ...data, achievements: data.achievements.filter((row) => arcs.has(row.arcId)) }
+}
 const maxManifest = 50_000_000
 const attachmentIds = (data: Data) => [
   ...data.memories.map((r) => pictureKey('memory', r.id)),
@@ -155,7 +170,7 @@ export async function zipFiles(files: Zippable) {
 export async function makeBackup(db: WinterDB, exported: string) {
   const { strToU8 } = await import('fflate')
   const [data, pictures] = await db.transaction('r', db.tables, async () => {
-    const data = await db.snapshot()
+    const data = withoutStrayAwards(await db.snapshot())
     return [data, await db.pictures.bulkGet(attachmentIds(data))] as const
   })
   const files: Zippable = {}
@@ -169,7 +184,7 @@ export async function makeBackup(db: WinterDB, exported: string) {
       files[path] = [new Uint8Array(bytes), { level: 0 }]
     }
   }
-  const manifest = strToU8(JSON.stringify({ version: 20, exported, data, checksums }))
+  const manifest = strToU8(JSON.stringify({ version: backupVersion, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
   return zipFiles(files)
@@ -213,9 +228,10 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
+  backup.data = withoutStrayAwards(backup.data)
   validateData(backup.data)
   const ids = attachmentIds(backup.data)
   if (
@@ -498,6 +514,7 @@ export function validateData(data: Data) {
 }
 export function parseBackup(raw: string): Backup {
   const backup = backupSchema.parse(JSON.parse(raw))
+  backup.data = withoutStrayAwards(backup.data)
   validateData(backup.data)
   if (attachmentIds(backup.data).length)
     throw Error('Photo attachments require a ZIP backup.')
@@ -509,7 +526,7 @@ export async function restore(
   mode: 'merge' | 'replace',
 ) {
   await db.transaction('rw', db.tables, async () => {
-    const current = await db.snapshot()
+    const current = withoutStrayAwards(await db.snapshot())
     const result = Object.fromEntries(
       keys.map((key) => {
         if (mode === 'replace') return [key, backup.data[key]]

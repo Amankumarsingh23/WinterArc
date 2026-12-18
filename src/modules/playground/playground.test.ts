@@ -94,7 +94,7 @@ it('round-trips ZIP v16 with Playground rows and intact photograph bytes, and re
   const zip = await makeBackup(db, time)
   const files = unzipSync(new Uint8Array(await zip.arrayBuffer()))
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  expect(manifest.version).toBe(20)
+  expect(manifest.version).toBe(21)
   // Playground stores references only; attachment bytes are not duplicated.
   expect(JSON.stringify(manifest.data.creativeProjects)).not.toContain('image')
   expect(Object.keys(files).filter(k => k.includes('p1')).length).toBeGreaterThan(0)

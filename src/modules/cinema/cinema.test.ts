@@ -147,7 +147,7 @@ test('upgrades populated v4 in place and round-trips v3 and v4 ZIPs with origina
     )
     expect(await demo.rows('watch').count()).toBe(1)
     const backup = await readBackup(await makeBackup(db, time))
-    expect(backup.version).toBe(20)
+    expect(backup.version).toBe(21)
     await restore(demo, backup, 'replace')
     expect(await demo.snapshot()).toEqual(data)
     await saveScreening(db, { ...cycle, minutes: 30, outcome: 'partial' })
