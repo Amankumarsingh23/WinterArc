@@ -96,7 +96,7 @@ export default function Ceremony({ db, arcs, today }: World) {
           vitality,
         },
       },
-    })
+    }, false, undefined, arc.updated)
   }
   return (
     <>

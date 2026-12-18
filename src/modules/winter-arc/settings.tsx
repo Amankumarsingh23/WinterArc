@@ -10,10 +10,10 @@ import {
   restore,
   type Backup,
 } from '../../core/backup'
+import { updatePreferences } from '../../core/settings'
 import { catalogFields, Dialog, EditForm } from './forms'
 import {
   formatDay,
-  schemas,
   stampRow,
   type Data,
   type Row,
@@ -88,17 +88,13 @@ export function Settings({
     }
   }
   async function savePrefs(input: Record<string, unknown>) {
-    await db.rows('settings').put(
-      schemas.settings.parse({
-        ...prefs,
-        ...input,
-        active: prefs.active,
-        daily: input.daily,
-        weekly: input.weekly,
-        target: input.target,
-        ...stampRow(prefs.id, prefs.created),
-      }),
-    )
+    await updatePreferences(db, (stored) => ({
+      ...input,
+      active: stored.active,
+      daily: input.daily as number | undefined,
+      weekly: input.weekly as number | undefined,
+      target: input.target as number | undefined,
+    }), prefs)
     await saved('Settings saved')
   }
   async function chooseArc(next: Row<'arcs'>) {
@@ -178,10 +174,11 @@ export function Settings({
               void run(async () => {
                 await saveArc(db, {
                   ...arc,
+                  ...stampRow(arc.id, arc.created),
                   archived: true,
                   state: 'Archived',
                   end: arc.end ?? (today >= arc.start ? today : arc.start),
-                })
+                }, false, undefined, arc.updated)
                 await saved('Arc archived')
               })
             }

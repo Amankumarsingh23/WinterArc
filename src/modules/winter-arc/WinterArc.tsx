@@ -288,7 +288,7 @@ export default function WinterArc() {
         ...row, ...input, ...common,
         archived: row && 'archived' in row ? row.archived : false,
       })
-      await saveArc(db, next, true, editor.newArc ? { id: arc.id, today } : undefined)
+      await saveArc(db, next, true, editor.newArc ? { id: arc.id, today } : undefined, row?.updated)
     }
     if (key === 'books') {
       const previous = row as Row<'books'> | undefined

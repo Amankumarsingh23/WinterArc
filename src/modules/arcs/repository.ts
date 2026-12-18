@@ -18,9 +18,15 @@ export async function saveArc(
   value: Arc,
   activate = false,
   closePrevious?: { id: string; today: string },
+  /** The arc's `updated` when editing began. A milestone or goal added since then must not be written over. */
+  opened?: string,
 ) {
   const row = schemas.arcs.parse(value)
   await db.transaction('rw', ['arcs', 'settings'], async () => {
+    if (opened && (await db.rows('arcs').get(row.id))?.updated !== opened)
+      throw Error(
+        'This arc changed after you opened it. Reopen it before saving.',
+      )
     const prefs = await db.rows('settings').get('preferences')
     if (closePrevious && closePrevious.id !== row.id) {
       const prior = await db.rows('arcs').get(closePrevious.id)

@@ -172,6 +172,8 @@ function ArcForm({
   source,
 }: World & { row?: Arc; source?: Arc }) {
   const navigate = useNavigate()
+  // `row` follows the stored arc, but the fields below keep what they started with.
+  const [opened] = useState(row?.updated)
   const [style, setStyle] = useState<Arc['theme']>(
     row?.theme ?? source?.theme ?? 'Custom',
   )
@@ -223,7 +225,7 @@ function ArcForm({
         }
         if (state === 'Completed' && !next.end)
           next.end = today >= next.start ? today : next.start
-        await saveArc(db, next, state === 'Active')
+        await saveArc(db, next, state === 'Active', undefined, opened)
         navigate(href(next.id))
       }}
     >

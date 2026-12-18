@@ -19,6 +19,7 @@ import {
 import type { Row } from '../../core/database'
 import { distance, formatDay, shift } from '../../core/dates'
 import { stampRow } from '../../core/identity'
+import { updatePreferences } from '../../core/settings'
 import { useWorld, type World } from '../../core/practice-ui'
 import { LifePhoto } from '../life/Life'
 import { collect } from '../press/reporting'
@@ -665,21 +666,17 @@ function Remember({ db, today, zone, prefs }: World) {
                   type="checkbox"
                   checked={!excluded.includes(world)}
                   onChange={async (e) => {
-                    const next = e.target.checked
-                      ? excluded.filter((item) => item !== world)
-                      : [...excluded, world]
-                    if (!prefs) {
-                      setSessionExcluded(next)
-                      return
-                    }
+                    const shown = e.target.checked
+                    const next = (hidden: WorldName[]) => [
+                      ...hidden.filter((item) => item !== world),
+                      ...(shown ? [] : [world]),
+                    ]
                     setSaveError('')
                     try {
-                      await db
-                        .rows('settings')
-                        .update(prefs.id, {
-                          calendarHidden: next,
-                          updated: new Date().toISOString(),
-                        })
+                      const saved = await updatePreferences(db, (stored) => ({
+                        calendarHidden: next(stored.calendarHidden ?? []),
+                      }))
+                      if (!saved) setSessionExcluded(next)
                     } catch {
                       setSaveError(
                         'Resurfacing preferences could not be saved.',
