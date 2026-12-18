@@ -215,6 +215,8 @@ test('searches every world, follows documented connections and keeps private rec
 
   // The Connection Map: bounded, deterministic, with a list alternative.
   await page.goto('./#/atlas/library/book/ddia')
+  // The panel computes nothing until it is near the screen, so go to it as a reader would.
+  await page.locator('.cx-connections').scrollIntoViewIfNeeded()
   await page.locator('.cx-connections').getByRole('link', { name: 'Open the Connection Map' }).click()
   await expect(page.getByRole('heading', { name: 'Designing Data-Intensive Applications', level: 1 })).toBeVisible()
   const list = page.getByRole('region', { name: 'Connections as a list' })
