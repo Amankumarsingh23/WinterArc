@@ -9,6 +9,7 @@ import {
 } from '../../core/circle-schema'
 import { collections, Conflict, dateOf, giftSpending, label, remove, save, type Circle, type Slug } from './repository'
 import { Area, Empty, Flag, href, List as Words, message, Num, PeopleNames, PeoplePick, Pick, Problem, Refs, Text, useCircle, When, type Ref } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const size = 30
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -39,7 +40,7 @@ export function Collection({ slug }: { slug: Slug }) {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? '', kind = params.get('kind') ?? '', person = params.get('person') ?? '', archived = params.get('archived') === '1'
   const page = Number(params.get('page') ?? 0)
-  const update = (patch: Record<string, string>) => setParams((p) => { for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v); else p.delete(k); if (!('page' in patch)) p.delete('page'); return p }, { replace: true })
+  const update = (patch: Record<string, string>) => setParams(() => { const p = liveParams(); for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v); else p.delete(k); if (!('page' in patch)) p.delete('page'); return p }, { replace: true })
   const result = useLiveQuery(async () => {
     const t = db.rows(key)
     const term = words(q)

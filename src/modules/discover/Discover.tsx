@@ -4,8 +4,9 @@ import { Compass, Network, Search as SearchIcon } from 'lucide-react'
 import { useWorld } from '../../core/practice-ui'
 import { discoveryWorlds, parseRef, type World } from './records'
 import { indexStats, search, warm, type Hit, type SearchResult, type Sort } from './search'
-import { Marked, Toggle, WorldMark, liveParams, root, useChanges, when } from './ui'
+import { Marked, Toggle, WorldMark, root, useChanges, when } from './ui'
 import { ConnectionMap } from './MapView'
+import { liveParams } from '../../core/live-params'
 import './discover.css'
 
 const PAGE = 20
@@ -146,7 +147,7 @@ function SearchPage() {
           <Toggle checked={archived} onChange={(on) => set({ archived: on ? '1' : '' })}>Include archived records</Toggle>
           <Toggle checked={grouped} onChange={(on) => set({ view: on ? 'grouped' : '' })}>Group by world</Toggle>
         </div>
-        {(world || type || from || to || personal || archived || sort !== 'relevance') && <button type="button" className="cx-link" onClick={() => setParams(q ? { q } : {}, { replace: true })}>Clear filters</button>}
+        {(world || type || from || to || personal || archived || sort !== 'relevance') && <button type="button" className="cx-link" onClick={() => { const now = liveParams().get('q'); setParams(now ? { q: now } : {}, { replace: true }) }}>Clear filters</button>}
       </section>
       {personal && <p className="cx-note">Personal worlds (Career, Inner Circle, Life Admin, Time Capsule, Journal and your calendar) contribute titles only. Private people and moments, confidential career records, sealed letters and sensitive administrative records are never searched.</p>}
       <section className="cx-results" aria-labelledby="cx-results-title" aria-busy={busy}>

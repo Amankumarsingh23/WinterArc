@@ -3,7 +3,8 @@ import { Link, type SetURLSearchParams } from 'react-router-dom'
 import type { WinterDB } from '../../core/database'
 import { neighbourhood, type ConnectionMap as Map_, type MapNode } from './graph'
 import { discoveryWorlds, refKey, type Ref, type World } from './records'
-import { Toggle, WorldMark, root, useChanges, worldTone, liveParams } from './ui'
+import { Toggle, WorldMark, root, useChanges, worldTone } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const R1 = 250
 const R2 = 390

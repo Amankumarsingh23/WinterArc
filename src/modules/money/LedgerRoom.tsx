@@ -5,6 +5,7 @@ import { transactionTypes } from '../../core/money-schema'
 import { deleteVoided, page, reversal, saveTransaction, setVoid, type Cursor, type Transaction } from './ledger'
 import { TransactionEditor, refLabels } from './Editor'
 import { Amount, Empty, Problem, describe, headline, href, message, useCatalogue, useMoney, type Catalogue } from './ui'
+import { liveParams } from '../../core/live-params'
 
 export default function Ledger({ id }: { id?: string }) {
   const catalogue = useCatalogue()
@@ -23,7 +24,7 @@ function Browse({ catalogue }: { catalogue: Catalogue }) {
   const key = params.toString()
   const result = useLiveQuery(() => page(db, filter, cursor, 50), [db, key, cursor])
   const set = (name: string, value: string) => {
-    const next = new URLSearchParams(params)
+    const next = liveParams()
     if (value) next.set(name, value)
     else next.delete(name)
     setParams(next, { replace: true })

@@ -31,6 +31,7 @@ import {
   visible,
   type Context,
 } from './ui'
+import { liveParams } from '../../core/live-params'
 import './vitality.css'
 
 const Capture = lazy(() => import('./Capture'))
@@ -574,7 +575,7 @@ function CaptureRoute(props: Context) {
   )
   if (!kind || !record) return null
   const close = () => {
-    const next = new URLSearchParams(params)
+    const next = liveParams()
     ;['log', 'edit', 'template'].forEach((key) => next.delete(key))
     setParams(next, { replace: true })
   }

@@ -31,6 +31,7 @@ import {
   val,
   type Context,
 } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const fields = [
   ['description', 'Short explanation'],
@@ -61,7 +62,7 @@ export function ConceptResults({
     [db, query, domain, status, page],
   )
   function update(key: string, value: string) {
-    const next = new URLSearchParams(params)
+    const next = liveParams()
     if (value) next.set(key, value)
     else next.delete(key)
     if (key !== 'page') next.delete('page')

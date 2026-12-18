@@ -8,9 +8,6 @@ import { onTablesChanged } from './derived'
 import type { World } from './records'
 
 export const root = '/atlas/discover'
-
-/** The filters in the address now. The router redraws a little later, so a quick second change must not start from the drawn ones. */
-export const liveParams = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '')
 export const worldIcons: Record<World, LucideIcon> = {
   Library: BookOpen, Cinema: Film, 'Memory Lane': Camera, Vitality: Activity, Skills: Sparkles, Workshop: CodeXml,
   Arcs: Flag, Journal: NotebookPen, 'Second Brain': Brain, 'Life in Chapters': BookMarked, 'Time Capsule': Mail,

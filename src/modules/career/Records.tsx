@@ -8,6 +8,7 @@ import { sortKey, weigh, achievementCategories, credentialStatuses, experienceTy
 import { achievementPage, collections, compensation, dateOf, label, remove, save, Conflict, type Career, type Slug } from './repository'
 import { link, save as saveCircle, sharedWith } from '../circle/repository'
 import { Area, CareerPick, Empty, Flag, href, List as Words, message, Metrics, Pick, Problem, Refs, Section, Text, useCareer, When } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const size = 24
 const blank: { [K in CareerKey]: () => Record<string, unknown> } = {
@@ -31,7 +32,7 @@ export function Collection({ slug }: { slug: Slug }) {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? '', category = params.get('category') ?? '', drafts = params.get('drafts') === '1', from = params.get('from') ?? '', to = params.get('to') ?? ''
   const page = Number(params.get('page') ?? 0)
-  const update = (patch: Record<string, string>) => setParams((p) => { for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v); else p.delete(k); if (!('page' in patch)) p.delete('page'); return p }, { replace: true })
+  const update = (patch: Record<string, string>) => setParams(() => { const p = liveParams(); for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v); else p.delete(k); if (!('page' in patch)) p.delete('page'); return p }, { replace: true })
   const result = useLiveQuery(async () => {
     if (key === 'careerAchievements' && !from && !to) return achievementPage(db, { q, category, drafts, offset: page * size, size })
     const t = db.rows(key)

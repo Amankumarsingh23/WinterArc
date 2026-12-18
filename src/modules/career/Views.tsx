@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { achievementCategories, sortKey } from '../../core/career-schema'
 import { chronicle, collections, machine, momentCategories, save, wrapped, type Slug } from './repository'
 import { Empty, href, message, Problem, Section, useCareer } from './ui'
+import { liveParams } from '../../core/live-params'
 
 /** The Career Study. Two directions compose the same records differently; Compact puts capture first. */
 export function Study() {
@@ -97,7 +98,7 @@ export function Chronicle() {
   const category = params.get('category') ?? '', organization = params.get('organization') ?? '', type = params.get('type') ?? '', from = params.get('from') ?? '', to = params.get('to') ?? ''
   const [limit, setLimit] = useState(60)
   const all = useLiveQuery(() => chronicle(db), [db])
-  const set = (k: string, v: string) => setParams((p) => { if (v) p.set(k, v); else p.delete(k); return p }, { replace: true })
+  const set = (k: string, v: string) => setParams(() => { const p = liveParams(); if (v) p.set(k, v); else p.delete(k); return p }, { replace: true })
   const rows = all?.filter((m) => (!category || m.category === category) && (!organization || m.organization === organization) && (!type || m.type === type) && (!from || (m.date && sortKey(m.date) >= from)) && (!to || (m.date && sortKey(m.date) <= to)))
   const organizations = [...new Set(all?.flatMap((m) => (m.organization ? [m.organization] : [])))].sort()
   let year = ''
@@ -169,7 +170,7 @@ export function Wrapped() {
       <header className="cc-head"><div><p className="cc-kicker">Annual retrospective</p><h1>Career Wrapped {params.get('from') ? from + ' – ' + to : year}</h1></div>
         <div className="cc-row"><button type="button" onClick={() => setParams({ year: String(Number(year) - 1) })}>← {Number(year) - 1}</button><button type="button" onClick={() => setParams({ year: String(Number(year) + 1) })}>{Number(year) + 1} →</button><Link to={href('print/wrapped?' + new URLSearchParams({ from, to }))}>Print</Link></div>
       </header>
-      <div className="cc-filters"><label>Custom from<input type="date" value={params.get('from') ?? ''} onChange={(e) => setParams((p) => { p.set('from', e.target.value); return p })} /></label><label>to<input type="date" value={params.get('to') ?? ''} onChange={(e) => setParams((p) => { p.set('to', e.target.value); return p })} /></label></div>
+      <div className="cc-filters"><label>Custom from<input type="date" value={params.get('from') ?? ''} onChange={(e) => setParams(() => { const p = liveParams(); p.set('from', e.target.value); return p })} /></label><label>to<input type="date" value={params.get('to') ?? ''} onChange={(e) => setParams(() => { const p = liveParams(); p.set('to', e.target.value); return p })} /></label></div>
       {!data ? <p role="status">Gathering the year…</p> : (
         <div className="cc-columns">
           <Section title={data.achievements.length + ' documented achievements'}>{data.categories.length ? <ul>{data.categories.map(([c, n]) => <li key={c}>{c}: {n}</li>)}</ul> : <Empty>None recorded in this period.</Empty>}</Section>

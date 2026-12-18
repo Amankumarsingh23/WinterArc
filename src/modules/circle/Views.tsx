@@ -6,6 +6,7 @@ import { FEATURED } from '../../core/circle-schema'
 import { bondText, constellation, family, generationName, occasionsBetween, personName, resolve, retrospective, save, shiftDays, type Person } from './repository'
 import { Collection } from './Records'
 import { Empty, href, Initials, message, PeopleNames, PeoplePick, Problem, Section, ShareFinder, useCircle } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const monthName = (d: string) => new Date(d + 'T12:00:00Z').toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const dayName = (d: string) => new Date(d + 'T12:00:00Z').toLocaleString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -275,11 +276,16 @@ export function Reunion() {
   const chosen = (params.get('people') ?? '').split(',').filter(Boolean)
   const from = params.get('from') || '1900-01-01', to = params.get('to') || today
   const data = useLiveQuery(async () => (chosen.length ? retrospective(db, from, to, chosen) : null), [db, chosen.join(), from, to])
-  const set = (k: string, v: string) => setParams((p) => { if (v) p.set(k, v); else p.delete(k); return p }, { replace: true })
+  const set = (k: string, v: string) => setParams(() => { const p = liveParams(); if (v) p.set(k, v); else p.delete(k); return p }, { replace: true })
+  // The picker hands back the drawn list with one change; apply that change to the list in the address.
+  const choose = (v: string[]) => {
+    const live = (liveParams().get('people') ?? '').split(',').filter(Boolean)
+    set('people', [...new Set([...live.filter((id) => v.includes(id) || !chosen.includes(id)), ...v.filter((id) => !chosen.includes(id))])].join(','))
+  }
   return (
     <div className="ic-collection">
       <header className="ic-head"><div><p className="ic-kicker">Revisit what you shared</p><h1>The Reunion Time Machine</h1></div></header>
-      <PeoplePick label="With" value={chosen} onChange={(v) => set('people', v.join(','))} />
+      <PeoplePick label="With" value={chosen} onChange={choose} />
       <div className="ic-filters"><label>From<input type="date" value={params.get('from') ?? ''} onChange={(e) => set('from', e.target.value)} /></label><label>Through<input type="date" value={params.get('to') ?? ''} onChange={(e) => set('to', e.target.value)} /></label>{chosen.length > 0 && <Link to={href('print/album?people=' + chosen.join(',') + '&from=' + from + '&to=' + to)}>Friendship Album</Link>}</div>
       {!chosen.length ? <Empty>Choose an old friend, a classmate or family members to travel back through what you recorded together.</Empty> : !data ? <p role="status">Travelling…</p> : <Retro data={data} />}
     </div>
@@ -298,7 +304,7 @@ export function Wrapped() {
         <div className="ic-row"><button type="button" onClick={() => setParams({ year: String(Number(year) - 1) })}>← {Number(year) - 1}</button><button type="button" onClick={() => setParams({ year: String(Number(year) + 1) })}>{Number(year) + 1} →</button><Link to={href('print/wrapped?' + new URLSearchParams({ from, to }))}>Print</Link></div>
       </header>
       <p className="ic-note">A record of what you kept, never a measure of any relationship. No one is ranked or scored.</p>
-      <div className="ic-filters"><label>Custom from<input type="date" value={params.get('from') ?? ''} onChange={(e) => setParams((p) => { p.set('from', e.target.value); return p })} /></label><label>to<input type="date" value={params.get('to') ?? ''} onChange={(e) => setParams((p) => { p.set('to', e.target.value); return p })} /></label></div>
+      <div className="ic-filters"><label>Custom from<input type="date" value={params.get('from') ?? ''} onChange={(e) => setParams(() => { const p = liveParams(); p.set('from', e.target.value); return p })} /></label><label>to<input type="date" value={params.get('to') ?? ''} onChange={(e) => setParams(() => { const p = liveParams(); p.set('to', e.target.value); return p })} /></label></div>
       {!data ? <p role="status">Gathering the year…</p> : <Retro data={data} />}
     </div>
   )

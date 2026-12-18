@@ -3,6 +3,7 @@ import { formatDay, shift } from '../../core/dates'
 import type { World } from '../../core/practice-ui'
 import { calendarRoot as root, project } from './projection'
 import { addMonths, fullDate } from './dates'
+import { liveParams } from '../../core/live-params'
 
 export const dayLink = (day: string) => root + '/day?date=' + day
 export const format = (day: string) =>
@@ -62,8 +63,8 @@ export function useDay(today: string) {
         ? addMonths(today, -12)
         : today,
     (date: string) =>
-      set((current) => {
-        const next = new URLSearchParams(current)
+      set(() => {
+        const next = liveParams()
         if (fullDate(date)) {
           next.set('date', date)
           next.delete('jump')

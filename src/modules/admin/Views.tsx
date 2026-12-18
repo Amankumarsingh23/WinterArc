@@ -8,6 +8,7 @@ import {
   when, wrapped, type Admin, type Renewal, type Run,
 } from './repository'
 import { Area, Badge, Empty, href, message, OnePick, Problem, RecordPick, Section, Text, Ticks, useAdmin, When, type Tick } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const monthName = (d: string) => new Date(d + 'T12:00:00Z').toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -26,8 +27,8 @@ export function Observatory() {
       <header className="la-head"><div><p className="la-kicker">Life Admin</p><h1>The Renewal Observatory</h1></div></header>
       <p className="la-lede">Expiry and renewal dates from documents, warranties, memberships, leases and maintenance, with insurance and subscriptions from MoneyOS and credentials from Career Chronicle. Each date comes from its own record; your reminder date is shown beside it, never instead of it.</p>
       <div className="la-filters">
-        <label>Look ahead<select value={span} onChange={(e) => setParams((p) => { p.set('days', e.target.value); return p }, { replace: true })}>{[30, 90, 365, 730].map((d) => <option key={d} value={d}>{d === 730 ? 'Two years' : d === 365 ? 'A year' : d + ' days'}</option>)}</select></label>
-        <label>From<select value={world} onChange={(e) => setParams((p) => { if (e.target.value) p.set('world', e.target.value); else p.delete('world'); return p }, { replace: true })}><option value="">Every world</option><option>Life Admin</option><option>MoneyOS</option><option>Career Chronicle</option></select></label>
+        <label>Look ahead<select value={span} onChange={(e) => setParams(() => { const p = liveParams(); p.set('days', e.target.value); return p }, { replace: true })}>{[30, 90, 365, 730].map((d) => <option key={d} value={d}>{d === 730 ? 'Two years' : d === 365 ? 'A year' : d + ' days'}</option>)}</select></label>
+        <label>From<select value={world} onChange={(e) => setParams(() => { const p = liveParams(); if (e.target.value) p.set('world', e.target.value); else p.delete('world'); return p }, { replace: true })}><option value="">Every world</option><option>Life Admin</option><option>MoneyOS</option><option>Career Chronicle</option></select></label>
       </div>
       {months.size ? [...months].map(([m, rows]) => (
         <section key={m} className="la-card la-month"><h2>{monthName(m + '-01')}</h2>

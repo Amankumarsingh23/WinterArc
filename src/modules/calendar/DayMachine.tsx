@@ -10,6 +10,7 @@ import { addMonths, fullDate, monthRange } from './dates'
 import { summarize } from './summary'
 import { healthDetails, moneyDetails, type Detail } from './details'
 import { findDocumented, format, Illustration, useDay } from './parts'
+import { liveParams } from '../../core/live-params'
 
 type Occurrence = 'all' | 'actual' | 'planned'
 const galleryLimit = 8
@@ -193,8 +194,8 @@ export function DayMachine({ db, today, zone, arcs }: World) {
   // One update per change: separate calls in one handler would each start from the same params.
   const setParam = (changes: Record<string, string>) =>
     setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
+      () => {
+        const next = liveParams()
         for (const [key, value] of Object.entries(changes))
           if (value) next.set(key, value)
           else next.delete(key)

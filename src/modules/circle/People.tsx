@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { bondKinds, bondNatures, calendarModes, certainties, directedBonds, visibilities } from '../../core/circle-schema'
 import { bondText, Conflict, duplicates, findPerson, markDistinct, merge, peoplePage, personName, remove, save, story, type Bond, type Person } from './repository'
 import { Area, Empty, Flag, href, Initials, List as Words, message, Num, PeoplePick, Pick, Problem, Section, ShareFinder, Text, useCircle, When } from './ui'
+import { liveParams } from '../../core/live-params'
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 export function birthdayText(p: Pick<Person, 'birthYear' | 'birthMonth' | 'birthDay'>) {
@@ -16,7 +17,7 @@ export function List() {
   const { db, layout } = useCircle()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? '', group = params.get('group') ?? '', show = params.get('show') ?? '', page = Number(params.get('page') ?? 0)
-  const update = (patch: Record<string, string>) => setParams((p) => { for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v); else p.delete(k); if (!('page' in patch)) p.delete('page'); return p }, { replace: true })
+  const update = (patch: Record<string, string>) => setParams(() => { const p = liveParams(); for (const [k, v] of Object.entries(patch)) if (v) p.set(k, v); else p.delete(k); if (!('page' in patch)) p.delete('page'); return p }, { replace: true })
   const result = useLiveQuery(() => peoplePage(db, { q, group, show, offset: page * 30, size: 30 }), [db, q, group, show, page])
   const groups = useLiveQuery(() => db.rows('circleGroups').orderBy('order').toArray(), [db])
   return (

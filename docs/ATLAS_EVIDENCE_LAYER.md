@@ -157,7 +157,7 @@ When the laptop ran at full speed, a year took 1.0 s and a lifetime 3.4 s. Most 
 - The check on outgoing text cannot recognise nicknames or descriptions. The owner must read the text.
 - Very long periods take seconds on a slow machine.
 - Workshop's *Current roadmap* and similar present-day states are not in any report.
-- Other screens that keep filters in the address were not checked in 6D for the quick-change fault found in Discovery.
+- The quick-change fault found in Discovery was then checked on every screen that keeps filters in the address. Setters that keep the other filters now start from `liveParams()` (`src/core/live-params.ts`); `e2e/quick-filters.spec.ts` covers seven of these screens. Buttons that step from the drawn page (Next day, year arrows, pagers) can still count two very quick presses as one.
 - A finished report is not saved. Copy or save it to keep it.
 - See also [which builds can share a workspace](MIGRATION_PLAN.md#which-builds-can-share-a-workspace).
 

@@ -19,6 +19,7 @@ import {
   val,
   type Context,
 } from './ui'
+import { liveParams } from '../../core/live-params'
 
 export default function Revision({ db, today }: Context) {
   const [params, setParams] = useSearchParams()
@@ -93,13 +94,11 @@ export default function Revision({ db, today }: Context) {
       <Pager
         page={page}
         more={records.length > 24}
-        set={(value) =>
-          setParams(
-            concept
-              ? { concept, page: String(value) }
-              : { page: String(value) },
-          )
-        }
+        set={(value) => {
+          const next = liveParams()
+          next.set('page', String(value))
+          setParams(next)
+        }}
       />
       <Form
         key={(concept ?? 'new') + (current?.updated ?? '')}

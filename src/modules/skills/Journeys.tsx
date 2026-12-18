@@ -35,12 +35,13 @@ import {
   val,
   type Context,
 } from './ui'
+import { liveParams } from '../../core/live-params'
 
 export function Chronicle({
   db,
   journal = false,
 }: Context & { journal?: boolean }) {
-  const [page, set] = usePage()
+  const [page] = usePage()
   const [params, setParams] = useSearchParams()
   const arc = params.get('arc') ?? ''
   const arcs = useLiveQuery(
@@ -136,9 +137,11 @@ export function Chronicle({
       <Pager
         page={page}
         more={data.rows.length > 24}
-        set={(value) =>
-          arc ? setParams({ arc, page: String(value) }) : set(value)
-        }
+        set={(value) => {
+          const next = liveParams()
+          next.set('page', String(value))
+          setParams(next)
+        }}
       />
     </>
   )
