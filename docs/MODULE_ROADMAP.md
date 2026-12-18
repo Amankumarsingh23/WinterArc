@@ -104,3 +104,10 @@ Atlas Intelligence (Phase 9) and Atlas Agents (Phase 10) should read history onl
 They may propose writes only through `src/modules/capture/contract.ts` ([Action Contract](ACTION_CONTRACT.md)). An assistant principal starts with no granted scopes, its input is always marked *proposed* and reviewed, sensitive preview values are hidden from it, and only the owner can confirm a single, specific preview. There is no autonomous execution path, and no action deletes, merges, publishes or seals.
 
 For reports, comparisons and figures they should use the [Evidence Contract](EVIDENCE_CONTRACT.md). Its `assistant` scope refuses every request until that phase defines how the owner grants and revokes it.
+
+## Phase 7 · Signature Experiences
+
+- **7A · The Aman Times: Editorial Renaissance** (branch `atlas-editorial-renaissance`): purposes, a staged Studio with automatic saving, four layouts, typed pieces, photograph frames, evidence beside the writing, an optional bridge to an outside assistant, and an archive of covers. Built, not deployed, awaiting the owner's acceptance. See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md).
+- **7B to 7F**: not started. Each needs its own go-ahead.
+
+An assistant inside Atlas (Phase 9) may later produce the same [editorial response](EDITORIAL_RESPONSE_CONTRACT.md). It would pass through the same checks and the same review, and could not publish.

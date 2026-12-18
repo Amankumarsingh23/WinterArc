@@ -5,12 +5,12 @@ import { collect, type Report } from '../press/reporting'
 import { metricRef, type MetricDefinition, type World } from './catalogue'
 import type { MetricResult, Period } from './contract'
 import { authorize, metricsFor, type Authorization } from './scopes'
-import { arcs, between, calendar, career, creative, editions, health, interviews, travel } from './values'
+import { arcs, between, calendar, creative, editions, health, interviews, travel } from './values'
 
 const department: Partial<Record<World, Report['id']>> = {
   Library: 'literary', Cinema: 'cinema', Workshop: 'coding', Skills: 'intellectual', Vitality: 'vitality', 'Memory Lane': 'photographs', Arcs: 'arcs', Journal: 'editorial',
   'Second Brain': 'ideas', 'Life in Chapters': 'life', 'Time Capsule': 'letters', Playground: 'creativity', MoneyOS: 'money', Explorer: 'travel', 'Before 30': 'dreams',
-  'Inner Circle': 'people', 'Life Admin': 'practical',
+  'Inner Circle': 'people', 'Life Admin': 'practical', Career: 'career',
 }
 const worldOfDepartment = (id: string) => (Object.keys(department) as World[]).find((w) => department[w] === id)
 export const daysIn = (p: Period) => distance(p.from, p.to) + 1
@@ -52,14 +52,13 @@ export async function figures(db: WinterDB, range: Period, zone: string, auth: A
   const only = worlds.flatMap((w) => (department[w] && wanted.some((m) => m.world === w && m.press) ? [department[w]!] : []))
   const hidden = worlds.includes('Vitality') ? new Set<string>((await db.rows('settings').get('preferences'))?.vitalityHidden ?? []) : new Set<string>()
   const none = Promise.resolve(undefined)
-  const [reports, body, activity, talks, made, trips, work, papers, kept, money] = await Promise.all([
+  const [reports, body, activity, talks, made, trips, papers, kept, money] = await Promise.all([
     only.length ? collect(db, range, zone, undefined, undefined, only) : [],
     has('vitality.') ? health(db, range) : none,
     has('arcs.') ? arcs(db, range) : none,
     has('capsule.') ? interviews(db, range) : none,
     has('playground.') ? creative(db, range) : none,
     has('explorer.') ? travel(db, range) : none,
-    has('career.') ? career(db, range) : none,
     has('press.') ? editions(db, range, zone) : none,
     has('calendar.') ? calendar(db, range) : none,
     has('money.') ? moneySummary(db, range) : none,
@@ -68,8 +67,8 @@ export async function figures(db: WinterDB, range: Period, zone: string, auth: A
   const down = reports.filter((r) => r.status === 'unavailable').map((r) => worldOfDepartment(r.id)!)
   const counts: Record<string, number | undefined> = {
     'arcs.activities': activity?.length, 'capsule.interviews': talks?.length, 'playground.milestones': made?.milestones.length, 'playground.completed': made?.completed.length,
-    'explorer.journeys': trips?.journeys.length, 'explorer.places': trips?.places.length, 'career.achievements': work?.achievements.length, 'career.credentials': work?.credentials.length,
-    'career.projects': work?.projects.length, 'press.published': papers?.length, 'calendar.completed': kept?.length, 'vitality.sleep-nights': body?.nights.length, 'vitality.weight-count': body?.weights.length,
+    'explorer.journeys': trips?.journeys.length, 'explorer.places': trips?.places.length, 
+    'press.published': papers?.length, 'calendar.completed': kept?.length, 'vitality.sleep-nights': body?.nights.length, 'vitality.weight-count': body?.weights.length,
   }
   const base = (m: MetricDefinition) => ({ metric: metricRef(m), world: m.world, name: m.name, unit: m.unit, aggregation: m.aggregation })
   const pressCount = (id?: string) => { const key = id && wanted.find((m) => m.id === id)?.press; return key ? (raw.get(key) ?? 0) : 0 }

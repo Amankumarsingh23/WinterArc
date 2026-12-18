@@ -16,6 +16,10 @@ export function issueCard(row: Edition) {
     published: row.published,
     mode: row.mode,
     theme: row.theme,
+    purpose: row.purpose,
+    favorite: row.favorite || undefined,
+    cover: row.cover,
+    subtitle: row.subtitle || undefined,
   }
 }
 export type IssueCard = ReturnType<typeof issueCard>

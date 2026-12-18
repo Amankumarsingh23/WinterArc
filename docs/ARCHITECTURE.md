@@ -326,3 +326,13 @@ See [Universal Capture](UNIVERSAL_CAPTURE.md) and [Action Contract](ACTION_CONTR
 - `press/connected.ts` supplies the records for People & Relationships and Practical Life to the newspaper, the desk and the drill-down.
 
 See [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md) and [Evidence Contract](EVIDENCE_CONTRACT.md).
+
+## Phase 7A · Editorial Renaissance
+
+- The Aman Times keeps one database and one reporting engine. `purposes.ts`, `layouts.ts`, `pieces.ts` and `bridge.ts` are plain functions without React. The Studio stages call them.
+- `layoutVersion` decides the renderer. Version 1 in `Reading.tsx` is frozen. Version 2 is `Paper.tsx`. A published edition never changes version.
+- `draft.ts` keeps one open draft: the page changes at once, saves run one after another, and a conflict stops saving without losing text.
+- The bridge builds its evidence with `buildPacket` and scope `external`. It makes no request and has no write path except through the draft the owner is editing.
+- Studio, Paper, Bridge, Archive and the drill-down are separate chunks. Atlas Home loads none of them.
+
+See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md) and [Editorial Response Contract](EDITORIAL_RESPONSE_CONTRACT.md).

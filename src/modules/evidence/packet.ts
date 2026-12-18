@@ -64,6 +64,11 @@ export type Built = {
   keys: string[]
   /** For the owner only: titles and excerpts left out because they named a private person, an employer or an identifier. */
   withheld: number
+  /**
+   * The record behind each reference, for use on this device. It is kept outside the packet, so an outgoing
+   * packet still holds no table, id or address.
+   */
+  origins: Record<string, { table: string; id: string }>
 }
 type Reading = [Awaited<ReturnType<typeof figures>>, Event[]]
 /**
@@ -209,7 +214,13 @@ export async function buildPacket(db: WinterDB, request: EvidenceRequest, auth: 
     missing, truncation, limitations,
     definitions: metricsFor(auth, worlds).filter((m) => figure.metrics.some((r) => r.metric === metricRef(m))).map(describe),
   }
-  return { packet: { ...body, id: newId(), generated: now.toISOString(), fingerprint: fingerprint(body) }, keys: chosen.map((e) => e.key), withheld: refused.size }
+  return { packet: { ...body, id: newId(), generated: now.toISOString(), fingerprint: fingerprint(body) }, keys: chosen.map((e) => e.key), withheld: refused.size,
+    origins: Object.fromEntries([
+      ...chosen.map((e, i) => ['E' + (i + 1), { table: e.source.table as string, id: e.source.id }] as const),
+      ...resolved.slice(0, limits.records).map((r, i) => ['R' + (i + 1), { table: r.canonical.table as string, id: r.canonical.id }] as const),
+      ...drafts.slice(0, limits.excerpts).map((d, i) => ['X' + (i + 1), { table: d.key.table, id: d.key.id }] as const),
+    ]),
+  }
 }
 
 /** Figures frozen in newspapers published about this period. They are quoted, never recalculated. */

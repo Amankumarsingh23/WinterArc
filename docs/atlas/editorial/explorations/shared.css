@@ -1,0 +1,8 @@
+@font-face{font-family:Fraunces;font-weight:400;src:url(../../../../node_modules/@fontsource/fraunces/files/fraunces-latin-400-normal.woff2)}
+@font-face{font-family:Fraunces;font-weight:600;src:url(../../../../node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff2)}
+@font-face{font-family:Fraunces;font-weight:400;font-style:italic;src:url(../../../../node_modules/@fontsource/fraunces/files/fraunces-latin-400-italic.woff2)}
+@font-face{font-family:'DM Sans';font-weight:100 1000;src:url(../../../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#cfc7b8;color:#211e19}
+.sheet{width:210mm;min-height:297mm;margin:8mm auto;background:#fffdf8;padding:14mm 15mm;font:9.6pt/1.5 Fraunces,Georgia,serif}
+h1,h2,h3,p,figure{margin:0}p+p{text-indent:1.2em}.k{font:600 7pt/1.4 'DM Sans';letter-spacing:.12em;text-transform:uppercase}
+figcaption{font:7.6pt/1.4 'DM Sans';color:#5c5347;margin-top:1.5mm}svg{display:block;width:100%;height:auto}

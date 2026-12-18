@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense, useState } from 'react'
+﻿import { lazy, Suspense } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   Link,
@@ -6,34 +6,27 @@ import {
   Navigate,
   Route,
   Routes,
-  useNavigate,
   useParams,
-  useSearchParams,
 } from 'react-router-dom'
 import { openCommandPalette } from '../../atlas/command-trigger'
-import { editionTypes, formats } from '../../core/press-schema'
-import {
-  Choice,
-  Form,
-  Input,
-  opt,
-  useWorld,
-  val,
-  type World,
-} from '../../core/practice-ui'
+import { useWorld, type World } from '../../core/practice-ui'
 import {
   archive,
-  createDraft,
+  coversFor,
   currentMonth,
+  fromEarlierYears,
   issuePath,
-  monthPeriod,
-  pageSize,
   pressRoot,
   studioPath,
 } from './repository'
+import type { IssueCard } from '../../core/issue-card'
+import { Cover } from './Cover'
+import { editionLabel, periodText, purposeById } from './purposes'
 import './press.css'
 const Studio = lazy(() => import('./Studio'))
 const Reading = lazy(() => import('./Reading'))
+const Create = lazy(() => import('./Create'))
+const Archive = lazy(() => import('./Archive'))
 
 export function PressArt({ className = '' }: { className?: string }) {
   return (
@@ -66,27 +59,19 @@ export function PressArt({ className = '' }: { className?: string }) {
     </svg>
   )
 }
-function Home({ db, zone }: World) {
+function Home({ db, zone, today }: World) {
   const month = currentMonth(zone)
   const cards = useLiveQuery(async () => {
-    const [current, drafts, published, special] = await Promise.all([
-      db.issueCards
-        .where('slot')
-        .equals('month:' + month)
-        .first(),
+    const [current, drafts, published, earlier] = await Promise.all([
+      db.issueCards.where('slot').equals('month:' + month).first(),
       archive(db, { state: 'Draft' }, 0),
-      archive(db, { state: 'Published' }, 0),
-      archive(db, { kind: 'Special' }, 0),
+      archive(db, { state: 'Published', order: 'Newest period' }, 0),
+      fromEarlierYears(db, today),
     ])
-    return {
-      current: current
-        ? { id: current.id, state: current.state, number: current.number }
-        : undefined,
-      drafts,
-      published,
-      special,
-    }
-  }, [db, month])
+    const recent = published.slice(0, 4)
+    return { current, drafts: drafts.slice(0, 4), recent, earlier, covers: await coversFor(db, [...recent, ...earlier]) }
+  }, [db, month, today])
+  const shelf = (rows: IssueCard[]) => <ul className="press-shelf">{rows.map((row) => <li key={row.id}><Cover db={db} card={row} photo={cards?.covers.get(row.id)} /></li>)}</ul>
   return (
     <>
       <header className="press-entrance">
@@ -95,9 +80,7 @@ function Home({ db, zone }: World) {
           <h1>The Atlas Press</h1>
           <p className="press-tagline">A chronicle of a life in progress.</p>
           <div className="press-actions">
-            <Link className="press-primary" to={pressRoot + '/new'}>
-              Create an edition
-            </Link>
+            <Link className="press-primary" to={pressRoot + '/new'}>Create an edition</Link>
             <Link to={pressRoot + '/archive'}>Browse the archive</Link>
           </div>
         </div>
@@ -106,275 +89,24 @@ function Home({ db, zone }: World) {
       <div className="press-home-grid">
         <section>
           <h2>On the desk</h2>
-          <p>
-            <time>{month}</time> · Monthly edition in progress
-          </p>
-          {cards?.current ? (
-            <Link
-              to={
-                cards.current.state === 'Draft'
-                  ? studioPath(cards.current.id)
-                  : issuePath(cards.current.id)
-              }
-            >
-              Open {cards.current.number}
-            </Link>
-          ) : (
-            <Link to={pressRoot + '/new'}>Prepare the current month</Link>
-          )}
-          {cards?.drafts[0] && (
-            <p>
-              <Link to={studioPath(cards.drafts[0].id)}>
-                Continue latest draft
-              </Link>
-            </p>
-          )}
+          {cards?.drafts.length ? (
+            <ul className="press-list">{cards.drafts.map((row) => <li key={row.id}><Link to={studioPath(row.id)}>{row.headline}</Link><small>{editionLabel(row)} · {periodText(row)}</small></li>)}</ul>
+          ) : <p>No drafts are open.</p>}
+          {cards && !cards.current && <Link to={pressRoot + '/new'}>Prepare the current month</Link>}
         </section>
         <section>
-          <h2>Recently published</h2>
-          {cards?.published.length ? (
-            <ul className="press-list">
-              {cards.published.slice(0, 5).map((row) => (
-                <li key={row.id}>
-                  <Link to={issuePath(row.id)}>{row.headline}</Link>
-                  <small>{row.number}</small>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Published issues will appear here.</p>
-          )}
-          <Link to={pressRoot + '/latest?print=1'}>Print latest edition</Link>
-        </section>
-        <section>
-          <h2>Special editions</h2>
-          {cards?.special.length ? (
-            <ul className="press-list">
-              {cards.special.slice(0, 4).map((row) => (
-                <li key={row.id}>
-                  <Link
-                    to={
-                      row.state === 'Draft'
-                        ? studioPath(row.id)
-                        : issuePath(row.id)
-                    }
-                  >
-                    {row.headline}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <Link to={pressRoot + '/new?type=Special'}>
-            Create a special edition
-          </Link>
+          <h2>Start one</h2>
+          <ul className="press-list">
+            {(['daily', 'sunday', 'birthday', 'travel'] as const).map((id) => <li key={id}><Link to={pressRoot + '/new?purpose=' + id}>{purposeById(id)!.label}</Link><small>{purposeById(id)!.note}</small></li>)}
+            <li><Link to={pressRoot + '/new?type=Special'}>Create a special edition</Link></li>
+          </ul>
         </section>
       </div>
-    </>
-  )
-}
-function Create({ db, zone, arcs }: World) {
-  const [params] = useSearchParams()
-  const [kind, set] = useState<(typeof editionTypes)[number]>(
-    params.get('type') === 'Special' ? 'Special' : 'Monthly',
-  )
-  const navigate = useNavigate()
-  const month = currentMonth(zone)
-  return (
-    <>
-      <h1>Prepare an edition</h1>
-      <Form
-        label="Create draft"
-        action={async (f) => {
-          const period =
-            kind === 'Monthly'
-              ? monthPeriod(val(f, 'month'))
-              : kind === 'Annual'
-                ? {
-                    from: val(f, 'year') + '-01-01',
-                    to: val(f, 'year') + '-12-31',
-                  }
-                : { from: val(f, 'from'), to: val(f, 'to') }
-          const row = await createDraft(
-            db,
-            kind,
-            { ...period, arcId: opt(f, 'arc') },
-            zone,
-            opt(f, 'headline') ??
-              (kind === 'Special'
-                ? 'A special edition'
-                : kind === 'Annual'
-                  ? 'The year in review'
-                  : kind === 'Custom'
-                    ? 'From the archive'
-                    : 'A month in review'),
-            val(f, 'format') as (typeof formats)[number],
-          )
-          navigate(studioPath(row.id))
-        }}
-      >
-        <label>
-          Edition type
-          <select
-            value={kind}
-            onChange={(e) => set(e.target.value as typeof kind)}
-          >
-            {editionTypes.map((type) => (
-              <option key={type}>{type}</option>
-            ))}
-          </select>
-        </label>
-        {kind === 'Monthly' ? (
-          <Input
-            name="month"
-            type="month"
-            label="Reporting month"
-            value={month}
-            required
-          />
-        ) : kind === 'Annual' ? (
-          <Input
-            name="year"
-            label="Reporting year"
-            value={month.slice(0, 4)}
-            required
-          />
-        ) : (
-          <div className="press-actions">
-            <Input
-              type="date"
-              name="from"
-              label="From"
-              value={month + '-01'}
-              required
-            />
-            <Input
-              type="date"
-              name="to"
-              label="Through"
-              value={monthPeriod(month).to}
-              required
-            />
-          </div>
-        )}
-        <Input
-          name="headline"
-          label="Working headline"
-          required={kind === 'Special'}
-        />
-        <Choice
-          name="arc"
-          label="Arc association"
-          options={[
-            { id: '', label: 'All activity in the period' },
-            ...arcs.map((row) => ({ id: row.id, label: row.name })),
-          ]}
-        />
-        <Choice
-          name="format"
-          label="Edition format"
-          value="Classic"
-          options={formats}
-        />
-      </Form>
-    </>
-  )
-}
-function Archive({ db }: World) {
-  const [filters, set] = useState<{
-    year?: string
-    kind?: string
-    state?: string
-    query?: string
-  }>({})
-  const [page, at] = useState(0)
-  const [shelf, show] = useState(true)
-  const rows = useLiveQuery(
-    () => archive(db, filters, page),
-    [db, filters, page],
-    [],
-  )
-  function filter(key: keyof typeof filters, value: string) {
-    set({ ...filters, [key]: value })
-    at(0)
-  }
-  return (
-    <>
-      <h1>Publication archive</h1>
-      <div className="press-filters">
-        <label>
-          Search headlines
-          <input
-            type="search"
-            value={filters.query ?? ''}
-            onChange={(e) => filter('query', e.target.value)}
-          />
-        </label>
-        <label>
-          Year
-          <input
-            value={filters.year ?? ''}
-            onChange={(e) => filter('year', e.target.value)}
-          />
-        </label>
-        <label>
-          Edition type
-          <select
-            value={filters.kind ?? ''}
-            onChange={(e) => filter('kind', e.target.value)}
-          >
-            <option value="">All editions</option>
-            {editionTypes.map((type) => (
-              <option key={type}>{type}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          State
-          <select
-            value={filters.state ?? ''}
-            onChange={(e) => filter('state', e.target.value)}
-          >
-            <option value="">All states</option>
-            <option>Draft</option>
-            <option>Published</option>
-            <option>Archived</option>
-          </select>
-        </label>
-      </div>
-      <button aria-pressed={!shelf} onClick={() => show(!shelf)}>
-        {shelf ? 'Use compact list' : 'Show issue shelves'}
-      </button>
-      {rows.length ? (
-        <ul className={shelf ? 'press-shelf' : 'press-list'}>
-          {rows.slice(0, pageSize).map((row) => (
-            <li key={row.id}>
-              {shelf && <span className="press-label">The Aman Times</span>}
-              <Link
-                to={
-                  row.state === 'Draft' ? studioPath(row.id) : issuePath(row.id)
-                }
-              >
-                {row.headline}
-              </Link>
-              <small>
-                {row.number} · {row.state} · {row.from}
-              </small>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No matching editions.</p>
-      )}
-      <div className="press-actions">
-        <button disabled={!page} onClick={() => at(page - 1)}>
-          Previous
-        </button>
-        <span>Page {page + 1}</span>
-        <button disabled={rows.length <= pageSize} onClick={() => at(page + 1)}>
-          Next
-        </button>
-      </div>
+      {!!cards?.earlier.length && <section><h2>From earlier years</h2><p>Editions about these same days.</p>{shelf(cards.earlier)}</section>}
+      <section>
+        <h2>Recently published</h2>
+        {cards?.recent.length ? <>{shelf(cards.recent)}<Link to={pressRoot + '/latest?print=1'}>Print latest edition</Link></> : <p>Published issues will appear here.</p>}
+      </section>
     </>
   )
 }
@@ -461,7 +193,7 @@ export default function Press() {
                 <>
                   <h1>Editorial preferences</h1>
                   <p>
-                    Set the format, design and privacy mode in each issue’s
+                    Set the purpose, layout and privacy mode in each issue’s
                     studio. Print exports use A4 unless you select another paper
                     size in the preview.
                   </p>

@@ -1,0 +1,252 @@
+/*
+ * The Aman Times, layout version 2. Sizes are in points and millimetres, because the page is made for paper;
+ * the screen shows the same sheet. Rules here are scoped to .tat so the original layouts keep theirs.
+ */
+.press .tat {
+  --type: 'Fraunces', 'Noto Serif Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', Georgia, serif;
+  --label: 'DM Sans Variable', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
+  --rule: #8d8371;
+  --hair: #cbbfa9;
+  --soft: #574e42;
+  --size: 11.2pt;
+  --gap: 7mm;
+  --photo: 78mm;
+  --page: 250mm;
+  background: #fffdf8;
+  color: #211e19;
+  font: 400 var(--size) / 1.5 var(--type);
+  max-width: 210mm;
+  margin: 1rem auto;
+  padding: clamp(1rem, 4vw, 14mm);
+  overflow-wrap: break-word;
+}
+.press .tat-d-airy { --size: 12pt; --gap: 9mm; }
+.press .tat-d-compact { --size: 10pt; --gap: 5mm; }
+.press .tat-p-small { --photo: 56mm; }
+.press .tat-p-large { --photo: 112mm; }
+.press .tat :is(p, figure, blockquote, dl, dd, ul, ol, table) { margin: 0; padding: 0; }
+.press .tat :is(h1, h2, h3) { font-family: var(--type); font-weight: 600; letter-spacing: -0.02em; margin: 0; overflow-wrap: break-word; text-wrap: balance; }
+.press .tat h1 { font-size: clamp(22pt, 6.4vw, 33pt); line-height: 1.05; letter-spacing: -0.028em; margin-bottom: 2.4mm; }
+.press .tat h3 { font-size: 15pt; line-height: 1.16; }
+.press .tat a { color: inherit; text-decoration-color: var(--hair); }
+.press .tat :is(.tat-kicker, .tat-line, .tat-period, h2) { font-family: var(--label); font-size: 7.6pt; font-weight: 650; letter-spacing: 0.12em; line-height: 1.4; text-transform: uppercase; }
+.press .tat .tat-kicker { color: var(--soft); margin-bottom: 1.2mm; }
+.press .tat .tat-deck { font-style: italic; font-size: 1.18em; line-height: 1.38; color: var(--soft); margin-bottom: 2.6mm; }
+.press .tat .tat-byline { font: 500 8.4pt/1.4 var(--label); color: var(--soft); margin-bottom: 2mm; }
+.press .tat .tat-prose { white-space: pre-line; hyphens: auto; }
+.press .tat .tat-prose + .tat-prose { text-indent: 1.25em; }
+.press .tat .tat-hindi, .press .tat [lang='hi'] { line-height: 1.75; hyphens: none; letter-spacing: 0; font-style: normal; }
+.press .tat :is(h1, h2, h3)[lang='hi'] { line-height: 1.35; letter-spacing: 0; text-transform: none; }
+.press .tat .tat-drop::first-letter { font-size: 3.55em; font-weight: 600; line-height: 0.8; float: left; padding: 0.055em 0.07em 0 0; }
+.press .tat .tat-small { font: 8.2pt/1.45 var(--label); color: var(--soft); margin-top: 1.6mm; }
+
+/* Masthead */
+.press .tat .tat-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; border-block: 0.5pt solid currentcolor; padding: 1.3mm 0; }
+.press .tat .tat-name { font: 600 clamp(27pt, 10.5vw, 58pt) / 1 var(--type); letter-spacing: -0.035em; text-align: center; padding: 4mm 0 3mm; }
+.press .tat .tat-period { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.4em; border-top: 2pt solid; border-bottom: 0.5pt solid; padding: 1.2mm 0; margin-bottom: 4.5mm; }
+
+/* Front page */
+.press .tat .tat-hero { margin-bottom: 3.6mm; }
+.press .tat .tat-hero img { max-height: calc(var(--photo) * 1.25); }
+.press .tat .tat-hero { width: min(100%, calc(var(--photo) * 1.25 * var(--ratio))); margin-inline: auto; }
+.press .tat :is(.tat-hero-plate, .tat-jacket) .tat-hero { width: auto; }
+.press .tat-broadsheet .tat-has-side.tat-hero-above .tat-hero { width: min(100%, calc(var(--photo) * var(--ratio))); }
+.press .tat .tat-side { border-top: 0.5pt solid var(--rule); padding-top: 2mm; margin-top: 5mm; }
+.press .tat .tat-side .tat-kicker:not(:first-child) { margin-top: 4mm; }
+.press .tat .tat-side .tat-piece { margin: 0; padding: 2mm 0; border-top: 0.5pt solid var(--hair); }
+.press .tat .tat-side .tat-kicker + .tat-piece { border: 0; padding-top: 0; }
+.press .tat .tat-side h3 { font-size: 12pt; margin-bottom: 0.6mm; }
+
+/* Photographs: the frame is drawn here, the photograph is never altered. */
+.press .tat .tat-photo { break-inside: avoid; min-width: 0; }
+.press .tat .tat-photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: var(--photo); margin: 0 auto; }
+.press .tat .tat-photo figcaption, .press .tat .tat-quote figcaption, .press .tat .tat-passage figcaption { font: 8.2pt/1.42 var(--label); color: var(--soft); margin-top: 1.4mm; }
+.press .tat .tat-feature { margin-bottom: 3mm; }
+.press .tat .tat-feature:not(.tat-upright) { width: min(100%, calc(var(--photo) * var(--ratio))); margin-inline: auto; }
+.press .tat .tat-body:not(.tat-cols) { max-width: 135mm; }
+.press .tat .tat-piece::after, .press .tat .tat-beside::after { content: ''; display: block; clear: both; }
+.press .tat :is(.tat-hero, .tat-feature) img { width: 100%; max-height: none; }
+.press .tat .tat-essay { display: grid; gap: 4mm; margin: 3mm 0; }
+.press .tat .tat-row { display: flex; gap: 4mm; align-items: flex-start; break-inside: avoid; }
+.press .tat .tat-row .tat-photo { flex: var(--ratio) 1 0; }
+.press .tat .tat-row .tat-photo img { width: 100%; max-height: none; }
+.press .tat .tat-row .tat-photo:only-child { flex: 0 1 auto; margin: 0 auto; }
+.press .tat .tat-row .tat-photo:only-child img { width: auto; max-height: calc(var(--photo) * 1.1); }
+.press .tat .tat-contact { display: grid; grid-template-columns: repeat(auto-fill, minmax(36mm, 1fr)); gap: 3.5mm; margin: 3mm 0; align-items: start; }
+.press .tat .tat-contact .tat-photo img { width: 100%; height: 30mm; max-height: none; aspect-ratio: auto !important; }
+.press .tat .tat-contact figcaption { font-size: 7.4pt; }
+
+/* Departments */
+.press .tat .tat-desk { margin-top: 6mm; scroll-margin-top: 1rem; }
+.press .tat .tat-desk:focus { outline: none; }
+/* The rule belongs to the heading, so a page never ends with a rule whose department is on the next one. */
+.press .tat .tat-desk > h2 { border-top: 1.4pt solid; padding-top: 1.6mm; margin-bottom: 2mm; break-after: avoid; }
+.press .tat .tat-piece { margin-bottom: 4mm; }
+.press .tat .tat-piece > header { break-after: avoid; break-inside: avoid; margin-bottom: 1.4mm; }
+.press .tat .tat-piece + .tat-piece { border-top: 0.5pt solid var(--hair); padding-top: 3mm; }
+.press .tat .tat-desk-body > .tat-piece h3 { font-size: 19pt; line-height: 1.1; }
+.press .tat .tat-notes > * { break-inside: avoid; margin-bottom: 3mm; }
+.press .tat .tat-notes > .tat-body, .press .tat .tat-notes > .tat-records { break-inside: auto; }
+.press .tat .tat-recorded { color: var(--soft); }
+.press .tat .tat-cover { float: left; width: 15mm; max-height: 24mm; object-fit: contain; object-position: left top; margin: 0.6mm 2.6mm 1mm 0; }
+.press .tat .tat-records { list-style: none; }
+.press .tat .tat-records li { display: flex; gap: 2.4mm; padding: 1.3mm 0; border-top: 0.5pt solid var(--hair); break-inside: avoid; }
+.press .tat .tat-records .tat-cover { float: none; width: 9mm; margin: 0; }
+.press .tat .tat-records strong { font-weight: 600; display: block; line-height: 1.3; }
+.press .tat .tat-records span { font: 8.2pt/1.4 var(--label); color: var(--soft); display: block; }
+.press .tat :is(.tat-quote, .tat-passage) { break-inside: avoid; }
+.press .tat .tat-quote { border-block: 0.8pt solid; padding: 2.6mm 0; margin: 1mm 0 4mm; text-align: center; }
+.press .tat .tat-quote blockquote { font-style: italic; font-size: 1.42em; line-height: 1.28; text-wrap: balance; }
+.press .tat .tat-quote blockquote::before { content: '“'; }
+.press .tat .tat-quote blockquote::after { content: '”'; }
+.press .tat .tat-passage blockquote { border-left: 1.4pt solid var(--rule); padding-left: 3mm; font-style: italic; }
+.press .tat .tat-figures { display: grid; gap: 0; }
+.press .tat .tat-figures > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 3mm; border-bottom: 0.5pt solid var(--hair); padding: 1mm 0; break-inside: avoid; }
+.press .tat .tat-figures dt { font: 8.8pt/1.35 var(--label); }
+.press .tat .tat-figures dd { font: 600 14pt/1.1 var(--type); font-variant-numeric: lining-nums tabular-nums; }
+.press .tat .tat-figures dd.tat-none { font: italic 9.5pt var(--type); color: var(--soft); }
+.press .tat .tat-marks { grid-column: 1 / -1; width: 62mm; max-width: 100%; height: auto; fill: #773f3b; margin: 0.6mm 0 0.8mm; justify-self: start; }
+.press .tat .tat-desk-body > .tat-figures, .press .tat .tat-k-figures .tat-figures { grid-template-columns: repeat(auto-fit, minmax(48mm, 1fr)); gap: 0 var(--gap); }
+.press .tat .tat-timeline > div { display: grid; grid-template-columns: 27mm 1fr; gap: 3mm; border-left: 1.4pt solid var(--rule); padding: 0.8mm 0 1.6mm 3.4mm; break-inside: avoid; }
+.press .tat .tat-timeline dt { font: 600 8.6pt/1.7 var(--label); color: #773f3b; }
+.press .tat .tat-facts { border: 0.8pt solid; padding: 2.4mm 3mm; }
+.press .tat .tat-facts > div { display: grid; grid-template-columns: minmax(20mm, 1fr) 2fr; gap: 3mm; padding: 0.7mm 0; break-inside: avoid; }
+.press .tat .tat-facts dt { font: 600 8.6pt/1.6 var(--label); }
+.press .tat .tat-compared { width: 100%; border-collapse: collapse; }
+.press .tat .tat-compared tr { break-inside: avoid; }
+.press .tat .tat-compared :is(th, td) { border-bottom: 0.5pt solid var(--hair); padding: 1.1mm 0 1.1mm 3mm; text-align: right; font-weight: 400; vertical-align: baseline; }
+.press .tat .tat-compared td { font: 600 12pt var(--type); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.press .tat .tat-compared th { font: 8.8pt/1.35 var(--label); }
+.press .tat .tat-compared :is(thead, tbody) th:first-child { text-align: left; padding-left: 0; width: 60%; }
+.press .tat .tat-compared svg { display: block; width: 92%; height: 2.6mm; margin-top: 0.8mm; }
+.press .tat .tat-compared .tat-then { fill: #c3b294; }
+.press .tat .tat-compared .tat-now { fill: #773f3b; }
+.press .tat .tat-desk-back > h2 { border-top: 2pt solid #773f3b; }
+.press .tat .tat-desk-back .tat-body { font-style: italic; font-size: 1.1em; }
+.press .tat .tat-behind { font: 9pt/1.5 var(--label); color: var(--soft); margin-top: 1.5mm; }
+.press .tat .tat-behind ul { padding-left: 1.1em; }
+.press .tat .press-missing { font: 9pt var(--label); }
+.press .tat .tat-colophon { border-top: 0.5pt solid; margin-top: 7mm; padding-top: 2mm; font: 8.2pt/1.5 var(--label); color: var(--soft); text-align: center; break-inside: avoid; }
+.press .tat .press-contents { font: 9.4pt var(--label); margin-top: 4mm; }
+
+/* Columns need width. On a phone every layout is one column. */
+@media screen and (min-width: 700px) {
+  .press .tat-broadsheet .tat-has-side { display: grid; grid-template-columns: 2fr 1fr; gap: 0 6mm; }
+  .press .tat-broadsheet .tat-has-side .tat-side { border-top: 0; border-left: 0.5pt solid var(--rule); padding: 0 0 0 6mm; margin: 0; }
+  .press .tat-broadsheet.tat-long .tat-has-side { display: block; }
+  .press .tat-broadsheet.tat-long .tat-side { border-left: 0; border-top: 0.5pt solid var(--rule); padding: 2mm 0 0; margin-top: 5mm; }
+  .press .tat .tat-notes, .press .tat-long .tat-side { columns: var(--columns); column-gap: var(--gap); }
+  .press .tat .tat-cols { columns: var(--cols); column-gap: var(--gap); }
+  .press .tat .tat-upright { float: left; width: min(46%, calc(var(--photo) * 1.2 * var(--ratio))); margin: 0 6mm 2mm 0; }
+  .press .tat :is(.tat-side, .tat-notes) .tat-cols { columns: auto; }
+  .press .tat .tat-beside .tat-hero { float: left; width: min(50%, calc(var(--photo) * var(--ratio))); margin: 1mm 5mm 2mm 0; }
+  .press .tat .tat-beside .tat-body { columns: auto; max-width: none; }
+}
+
+/* Illustrated Journal */
+.press .tat-journal .tat-masthead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 8mm; margin-bottom: 4mm; }
+.press .tat-journal .tat-name { grid-area: 1 / 1 / 3; text-align: left; font-weight: 400; font-size: clamp(25pt, 7vw, 38pt); line-height: 0.92; color: #773f3b; letter-spacing: -0.05em; padding: 0; width: min-content; min-width: 6.1em; }
+.press .tat-journal .tat-line { grid-area: 1 / 2; border: 0; display: grid; text-align: right; justify-content: end; padding: 0; }
+.press .tat-journal .tat-period { grid-area: 2 / 2; border: 0; padding: 0; margin: 0; justify-content: end; text-align: right; max-width: 70mm; }
+.press .tat-journal :is(h1, h3) { font-weight: 400; letter-spacing: -0.035em; }
+.press .tat-journal .tat-hero img { width: 100%; max-height: 128mm; object-fit: cover !important; }
+.press .tat-journal .tat-hero-above .tat-hero img { max-height: 96mm; }
+.press .tat-journal .tat-deck, .press .tat-journal .tat-desk > h2 { color: #773f3b; }
+.press .tat-journal .tat-desk > h2 { border-top: 0.8pt solid #773f3b; }
+.press .tat-journal .tat-figures > div { display: block; border: 0; padding: 0 0 2.4mm; }
+.press .tat-journal .tat-figures dd { font-weight: 400; font-size: 23pt; }
+.press .tat-journal .tat-quote { border: 0; color: #773f3b; }
+@media screen and (min-width: 700px) {
+  .press .tat-journal .tat-has-side { display: grid; grid-template-columns: 34mm 1fr; gap: 0 8mm; }
+  .press .tat-journal .tat-has-side .tat-hero { grid-column: 1 / -1; }
+  .press .tat-journal .tat-has-side .tat-lead { grid-area: 2 / 2; }
+  .press .tat-journal .tat-has-side .tat-side { grid-area: 2 / 1; margin: 1.4mm 0 0; border-top: 0.8pt solid #773f3b; columns: auto; }
+  .press .tat-journal .tat-hero-none.tat-has-side :is(.tat-lead, .tat-side) { grid-row: 1; }
+}
+
+/* Literary Review */
+.press .tat-literary .tat-name { font-weight: 400; font-style: italic; font-size: clamp(26pt, 8vw, 44pt); letter-spacing: -0.03em; }
+.press .tat-literary .tat-line { border-top: 0; }
+.press .tat-literary .tat-period { border-width: 0.5pt 0; }
+.press .tat-literary h1 { font-weight: 400; text-align: center; max-width: 140mm; margin-inline: auto; }
+.press .tat-literary .tat-front > .tat-lead > .tat-deck { text-align: center; }
+.press .tat-literary .tat-front .tat-body { max-width: 122mm; margin-inline: auto; }
+.press .tat-literary .tat-front .tat-byline { text-align: center; }
+.press .tat-literary .tat-desk { border-top: 0.5pt solid; padding-top: 1.6mm; }
+.press .tat-literary .tat-desk > h2 { border: 0; padding: 0; }
+.press .tat-literary .tat-front .tat-kicker { text-align: center; }
+.press .tat-literary .tat-desk-body > .tat-piece h3 { font-weight: 400; font-size: 21pt; }
+@media screen and (min-width: 700px) {
+  .press .tat-literary .tat-desk { display: grid; grid-template-columns: 34mm 1fr; gap: 0 7mm; }
+  .press .tat-literary .tat-desk > h2 { text-align: right; }
+}
+
+/* Collector's Edition */
+.press .tat-collector .tat-jacket { display: flex; flex-direction: column; border: 0.8pt solid; outline: 0.5pt solid; outline-offset: 1.2mm; padding: 6mm; margin-bottom: 8mm; text-align: center; }
+.press .tat-collector .tat-line { border-top: 0; }
+.press .tat-collector .tat-name { font-size: clamp(25pt, 9vw, 50pt); }
+.press .tat-collector .tat-period { border-width: 0.5pt 0; }
+.press .tat-collector .tat-hero img { max-height: 125mm; }
+.press .tat-collector h1 { font-size: clamp(24pt, 7vw, 37pt); }
+.press .tat-collector .tat-index { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6mm 5mm; margin-top: auto; padding-top: 5mm; font: 8.8pt/1.6 var(--label); }
+.press .tat-collector .tat-desk > h2 { border: 0; padding: 0; font: 600 20pt/1.15 var(--type); letter-spacing: -0.02em; text-transform: none; margin-bottom: 3mm; }
+.press .tat-collector .tat-desk { margin-top: 9mm; }
+.press .tat-collector .tat-desk > h2::before { content: ''; display: block; border-top: 2pt solid; border-bottom: 0.5pt solid; height: 1mm; margin-bottom: 2.4mm; box-sizing: content-box; }
+.press .tat-collector .tat-desk-body > .tat-piece h3 { font-size: 16pt; }
+.press .tat-collector .tat-colophon { text-align: left; max-width: 122mm; margin-inline: auto; }
+.press .tat-collector .tat-colophon h2 { margin-bottom: 1.6mm; }
+.press .tat-collector .tat-colophon p + p { margin-top: 1.2mm; }
+
+@media print {
+  .press .tat { --size: 9.6pt; --gap: 6mm; max-width: none; margin: 0; padding: 0; background: none; border: 0; }
+  .press .tat-d-airy { --size: 10.6pt; --gap: 8mm; }
+  .press .tat-d-compact { --size: 8.8pt; --gap: 5mm; }
+  .press .tat[data-paper='Letter'] { --page: 238mm; }
+  .press .tat[data-paper='A3'] { --page: 372mm; --size: 12.6pt; --photo: 110mm; --gap: 9mm; }
+  .press .tat[data-paper='A3'] h1 { font-size: 46pt; }
+  .press .tat[data-paper='A3'] .tat-name { font-size: 84pt; }
+  .press .tat[data-paper='A3'] .tat-desk-body > .tat-piece h3 { font-size: 25pt; }
+  .press .tat[data-paper='A3'] :is(h2, .tat-kicker, .tat-line, .tat-period) { font-size: 9.4pt; }
+  .press .tat[data-paper='A3'] :is(.tat-figures dt, .tat-records span, .tat-small, figcaption, .tat-colophon) { font-size: 10pt; }
+  .press .tat[data-paper='A3'] .tat-body:not(.tat-cols) { max-width: 165mm; }
+  .press .tat a { text-decoration: none; }
+  .press .tat .tat-prose { orphans: 2; widows: 2; }
+  .press .tat h1 { font-size: 31pt; break-after: avoid; }
+  .press .tat :is(h2, h3) { break-after: avoid; }
+  .press .tat .tat-name { font-size: 54pt; }
+  .press .tat .tat-desk { break-inside: auto; }
+  .press .tat .tat-together { break-inside: avoid; }
+  .press .tat .tat-desk > h2 { break-inside: avoid; }
+  .press .tat .tat-short, .press .tat .tat-desk-body > .tat-figures { break-inside: avoid; }
+  /* The last lines of an edition never stand alone on a page: what comes before them moves too. */
+  .press .tat .tat-desk-back:not(.tat-break), .press .tat .tat-colophon { break-before: avoid; }
+  .press .tat .tat-break { break-before: page; margin-top: 0; }
+  .press .tat .tat-lead, .press .tat .tat-deck { break-before: avoid; }
+  .press .tat .tat-notes { columns: var(--columns); column-gap: var(--gap); }
+  .press .tat .tat-cols { columns: var(--cols); column-gap: var(--gap); }
+  .press .tat .tat-upright { float: left; width: min(46%, calc(var(--photo) * 1.2 * var(--ratio))); margin: 0 6mm 2mm 0; }
+  .press .tat :is(.tat-side, .tat-notes) .tat-cols { columns: auto; }
+  .press .tat .tat-beside .tat-hero { float: left; width: min(50%, calc(var(--photo) * var(--ratio))); margin: 1mm 5mm 2mm 0; }
+  .press .tat .tat-beside .tat-body { columns: auto; max-width: none; }
+  .press .tat-broadsheet:not(.tat-long) .tat-has-side { display: grid; grid-template-columns: 2fr 1fr; gap: 0 6mm; }
+  .press .tat-broadsheet:not(.tat-long) .tat-has-side .tat-side { border-top: 0; border-left: 0.5pt solid var(--rule); padding: 0 0 0 6mm; margin: 0; }
+  .press .tat-long .tat-side { columns: var(--columns); column-gap: var(--gap); }
+  .press .tat-journal .tat-name { font-size: 36pt; }
+  .press .tat-journal:not(.tat-long) .tat-has-side { display: grid; grid-template-columns: 34mm 1fr; gap: 0 8mm; }
+  .press .tat-journal:not(.tat-long) .tat-has-side .tat-hero { grid-column: 1 / -1; }
+  .press .tat-journal:not(.tat-long) .tat-has-side .tat-lead { grid-area: 2 / 2; }
+  .press .tat-journal:not(.tat-long) .tat-has-side .tat-side { grid-area: 2 / 1; margin: 1.4mm 0 0; border-top: 0.8pt solid #773f3b; columns: auto; }
+  .press .tat-journal:not(.tat-long) .tat-hero-none.tat-has-side :is(.tat-lead, .tat-side) { grid-row: 1; }
+  .press .tat-literary .tat-name { font-size: 42pt; }
+  /* The margin heading takes no height, so the review runs beside it and can continue on the next page. */
+  .press .tat-literary .tat-desk { display: block; border: 0; padding: 0; }
+  .press .tat-literary .tat-desk > h2 { height: 0; margin: 0; border-top: 0.5pt solid; padding: 0 calc(100% - 32mm) 0 0; line-height: 1.55; text-align: right; box-sizing: content-box; }
+  .press .tat-literary .tat-desk-body { margin-left: 39mm; padding-top: 1mm; }
+  .press .tat-literary .tat-records { columns: 2; column-gap: var(--gap); }
+  .press .tat-collector .tat-jacket { height: var(--page); margin: 1.4mm; break-after: page; justify-content: flex-start; }
+  .press .tat-collector .tat-jacket .tat-hero { margin-top: 2mm; }
+  .press .tat-collector .tat-jacket-title { margin-top: auto; }
+  .press .tat-collector .tat-name { font-size: 48pt; }
+  .press .tat-collector h1 { font-size: 34pt; }
+  .press .tat-collector[data-paper='A3'] .tat-hero img { max-height: 200mm; }
+}

@@ -1,5 +1,6 @@
 import { offlineReady } from './offline-ready'
 import { everything, seedEvidence } from './evidence-seed'
+import { publishLocally, refreshReports, studioStage } from './press-studio'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -259,6 +260,7 @@ test('a processed capture that lost its note is recognised, not processed twice'
 })
 
 test('People & Relationships and Practical Life are chosen, printed and kept out of a shareable paper', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.setViewportSize({ width: 1440, height: 1000 })
   await seedEvidence(page)
   await page.goto('./#/atlas/press/new')
@@ -268,19 +270,21 @@ test('People & Relationships and Practical Life are chosen, printed and kept out
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { name: 'Editorial Studio' })).toBeVisible()
   // Neither department is in a paper until the owner includes it.
-  await page.getByRole('button', { name: 'Refresh generated reports' }).click()
+  await refreshReports(page)
+  await studioStage(page, 'Writing')
   await expect(page.locator('summary').filter({ hasText: /^Edit article .*The Literary Review$/ })).toBeVisible()
   await expect(page.locator('summary').filter({ hasText: /^Edit article .*(People & Relationships|Practical Life)/ })).toHaveCount(0)
+  await studioStage(page, 'Departments')
   await page.getByRole('button', { name: 'Include People & Relationships' }).click()
   await page.getByRole('button', { name: 'Include Practical Life' }).click()
-  await page.getByRole('button', { name: 'Refresh generated reports' }).click()
+  await refreshReports(page)
+  await studioStage(page, 'Stories and photographs')
   for (const title of ['People & Relationships', 'Practical Life']) {
     const sources = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: new RegExp('^Source selection .*' + title) }) })
     await sources.locator('summary').first().click()
     for (const box of await sources.getByRole('checkbox').all()) await box.check()
   }
-  await page.getByRole('button', { name: 'Publish locally' }).click()
-  await expect(page.getByRole('heading', { name: 'A month among people', exact: true })).toBeVisible()
+  await publishLocally(page, 'A month among people')
   const people = page.locator('#press-section-people'), practical = page.locator('#press-section-practical')
   await expect(people).toContainText('Reunion at the old library')
   await expect(people).toContainText('Monsoon khichdi')

@@ -1,3 +1,4 @@
+import { publishLocally, refreshReports, studioStage } from './press-studio'
 import { expect, test, type Page } from '@playwright/test'
 
 // MoneyOS acceptance workflows: real interactions, persisted records, reloads.
@@ -468,11 +469,11 @@ test('integrations: commands, Treasury Desk, Day Machine and Home stay value-fre
   await page.getByRole('button', { name: 'Create draft' }).click()
   await expect(page.getByRole('heading', { name: 'Editorial Studio' })).toBeVisible()
   await expect(page.locator('main')).not.toContainText('Financial records kept')
+  await studioStage(page, 'Departments')
   await page.getByRole('button', { name: 'Include The Treasury Desk' }).click()
-  await page.getByRole('button', { name: 'Refresh generated reports' }).click()
+  await refreshReports(page)
   await expect(page.locator('main')).toContainText('Financial records kept')
-  await page.getByRole('button', { name: 'Publish locally' }).click()
-  await expect(page.getByRole('heading', { name: 'Fictional December edition', exact: true })).toBeVisible()
+  await publishLocally(page, 'Fictional December edition')
   await expect(page.locator('main')).toContainText('The Treasury Desk')
   for (const secret of ['73,421', '72,187', '1,234', 'Fictional Bookshop', 'Fictional Gym', '₹']) await expect(page.locator('main')).not.toContainText(secret)
 

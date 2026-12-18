@@ -223,3 +223,18 @@ Release 8 writes ZIP v21. Its content is the same as ZIP v20 from a 6D build. Th
 ### What Atlas keeps of a photograph
 
 Atlas keeps two JPEG copies: one resized so its longest side is at most 1920 px, and a thumbnail of at most 360 px. Camera metadata is not carried over. **The original file is not kept**, and no backup contains it. Keep originals in your own photo library. Storing originals belongs to a later durability phase.
+
+## Phase 7A · Editorial Renaissance
+
+No new stores or indexes. Schema v22 is unchanged. `pressEditions` gains optional fields, so every older edition is valid as it is:
+
+| Field | Holds |
+|---|---|
+| `purpose`, `tone`, `byline`, `favorite` | What the edition is for, and notes about it |
+| `layout` | Style, columns, spacing, cover placement, photograph size and page breaks. Required when `layoutVersion` is 2. |
+| `crops` | For each photograph: frame and focal point in per cent. Never a picture. |
+| `credits` | Nature, origin and evidence of the front and back page |
+| `articles[]` | `kind`, `department`, `deck`, `byline`, `attribution`, `photos` (ids), `arrangement`, `entries`, `figures` (metric keys), `nature`, `origin`, `evidence` |
+| `bridge` | The last prompt's choices, fingerprint and evidence, and the proposals read from answers. Removed on publishing. |
+
+`issueCards` (derived) gains `purpose`, `subtitle`, `cover` (an id) and `favorite`. The backup format is ZIP v22; see [Editorial Renaissance](EDITORIAL_RENAISSANCE.md#storage-and-backups).

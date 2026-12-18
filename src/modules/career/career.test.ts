@@ -217,7 +217,7 @@ describe('integrations, Data Studio and durability', () => {
     expect(w.achievements.map((x) => x.title)).toEqual(['Fictional award'])
     expect(w.reflections.map((x) => x.title)).toEqual(['Ask early'])
     const backup = await readBackup(await makeBackup(db, new Date().toISOString()))
-    expect(backup.version).toBe(21)
+    expect(backup.version).toBe(22)
     await restore(demo, backup, 'replace')
     for (const k of careerKeys) expect(await demo.rows(k).toArray()).toEqual(await db.rows(k).toArray())
     expect(await db.rows('careerAchievements').count()).toBe(1)

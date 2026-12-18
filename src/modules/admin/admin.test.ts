@@ -402,7 +402,7 @@ describe('backup, migration and isolation', () => {
     expect(await db.rows('adminReminders').count()).toBe(0)
     await db.table('pressEditions').delete('ed1')
     const backup = await readBackup(await makeBackup(db, new Date().toISOString()))
-    expect(backup.version).toBe(21)
+    expect(backup.version).toBe(22)
     await restore(demo, backup, 'replace')
     for (const k of adminKeys) expect(await demo.rows(k).toArray(), k).toEqual(await db.rows(k).toArray())
     expect(await demo.pictures.get(pictureKey('memory', 'desk'))).toBeTruthy()

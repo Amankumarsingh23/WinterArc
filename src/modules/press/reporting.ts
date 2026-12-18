@@ -11,6 +11,8 @@ import { aggregateScreenings, tickets } from '../cinema/screenings'
 import { resurfacing } from '../memories/repository'
 import { metricForPress } from '../evidence/catalogue'
 import { specOf } from '../discover/records'
+import { secretProblem } from '../../core/admin-schema'
+import { career as careerRecords, creative, travel as travelRecords } from '../evidence/values'
 import { peopleRecords, practicalRecords, type ConnectedRecord } from './connected'
 import type { z } from 'zod'
 import type {
@@ -92,6 +94,7 @@ export const departmentTitles: Record<Report['id'], string> = {
   dreams: 'Before 30',
   people: 'People & Relationships',
   practical: 'Practical Life',
+  career: 'The Professional Record',
   life: 'Life & Milestones',
   historical: 'A Year Ago',
   back: 'The Back Page',
@@ -556,8 +559,10 @@ async function life({db,range}:Context) {
 }
 
 async function creativity({db,range}:Context) {
+  const made=range.arcId?undefined:await creative(db,range)
   const count=await db.rows('hobbySessions').where('date').between(range.from,range.to,true,true).filter(s=>!range.arcId||s.arcId===range.arcId).count()
-  return ready(count>0,[m('creative-sessions',count)],[],label(count,'hobby session')+' recorded.')
+  const finished=made?.completed??[]
+  return ready(count+finished.length>0,[m('creative-sessions',count)],await named(db,'creation',finished),[count&&label(count,'hobby session')+' recorded.',finished.length&&label(finished.length,'creative project')+' completed.'].filter(Boolean).join(' '))
 }
 // Opt-in and value-free: counts of documented records, never amounts, balances or payees.
 async function money({db,range}:Context) {
@@ -568,13 +573,39 @@ async function money({db,range}:Context) {
 async function travel({db,range}:Context) {
   const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().filter(j=>!range.arcId||j.arcId===range.arcId).toArray()
   const days=new Set(trips.flatMap(j=>j.days.filter(d=>d>=range.from&&d<=range.to)))
-  return ready(days.size>0,[m('travel-days',days.size)],[],label(days.size,'day')+' of travel recorded.')
+  return ready(days.size>0,[m('travel-days',days.size)],[...trips.map(j=>ref('journey',j.id,j.title,{sensitive:true,date:j.days.find(d=>d>=range.from&&d<=range.to)})),...await named(db,'place',range.arcId?[]:(await travelRecords(db,range)).places)],label(days.size,'day')+' of travel recorded.')
 }
 
 async function dreams({db,range}:Context) {
-  const count = await db.rows('dreams').where('completed').between(range.from,range.to,true,true)
-    .filter(d => !d.loved && d.status === 'Fulfilled' && (!range.arcId || d.refs.some(r=>r.table==='arcs' && r.id===range.arcId))).count()
-  return ready(count > 0,[m('dreams-fulfilled',count)],[],label(count,'dream')+' became reality this period.')
+  const rows = await db.rows('dreams').where('completed').between(range.from,range.to,true,true)
+    .filter(d => !d.loved && d.status === 'Fulfilled' && (!range.arcId || d.refs.some(r=>r.table==='arcs' && r.id===range.arcId))).toArray()
+  return ready(rows.length > 0,[m('dreams-fulfilled',rows.length)],rows.map(d=>ref('dream',d.id,d.title,{sensitive:true,date:d.completed})),label(rows.length,'dream')+' became reality this period.')
+}
+
+/**
+ * Names for records another calculator has already chosen. They are private: an edition prints only those the
+ * owner selects, and a title that looks like an identifier or a code is not offered at all.
+ */
+const namedTables = { creation: 'creativeProjects', place: 'places', achievement: 'careerAchievements', credential: 'careerCredentials', careerProject: 'careerProjects' } as const
+async function named(db: WinterDB, kind: keyof typeof namedTables, found: { id: string; date?: string }[]) {
+  const rows = await db.rows(namedTables[kind]).bulkGet(found.map((f) => f.id))
+  return found.flatMap((f, i) => {
+    const row = rows[i]
+    const title = row && ('name' in row ? row.name : row.title)
+    return title && !secretProblem(title) ? [ref(kind, f.id, title, { sensitive: true, date: f.date?.length === 10 ? f.date : undefined })] : []
+  })
+}
+// Opt-in. Counts and dates come from the Evidence Layer. Employers, outcomes and reviews are never read.
+async function career({db,range}:Context) {
+  const found = range.arcId ? { achievements: [], credentials: [], projects: [] } : await careerRecords(db, range)
+  const total = found.achievements.length + found.credentials.length + found.projects.length
+  return ready(total > 0, [m('career-achievements', found.achievements.length), m('career-credentials', found.credentials.length), m('career-projects', found.projects.length)],
+    [...await named(db, 'achievement', found.achievements), ...await named(db, 'credential', found.credentials), ...await named(db, 'careerProject', found.projects)],
+    [
+      found.achievements.length && label(found.achievements.length, 'professional achievement'),
+      found.credentials.length && label(found.credentials.length, 'credential'),
+      found.projects.length && label(found.projects.length, 'completed project'),
+    ].filter(Boolean).join(', ') + ' recorded in this period.', 'Titles appear only when you select them. Read them for confidential work before you print.')
 }
 
 // Opt-in. Names and stories are marked private, so an issue shows only those the owner selects.
@@ -631,7 +662,7 @@ async function practical({db,range}:Context) {
 
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity, money, people, practical }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity, money, people, practical, career }
 
 export async function collect(
   db: WinterDB,
@@ -1079,11 +1110,17 @@ export function sourceHref(source: Source) {
     adminCase: '/atlas/admin/cases/',
     adminRun: '/atlas/admin/runs/',
     adminService: '/atlas/admin/service/',
+    journey: '/atlas/explorer/journey/',
+    place: '/atlas/explorer/place/',
+    dream: '/atlas/before-30/edit/',
+    creation: '/atlas/playground/creativeProjects/',
   }
   if (source.kind === 'shared') {
     const at = source.id.indexOf(':')
     return specOf(source.id.slice(0, at))?.path({ id: source.id.slice(at + 1) })
   }
+  const career = { achievement: 'careerAchievements', credential: 'careerCredentials', careerProject: 'careerProjects' }[source.kind as string]
+  if (career) return specOf(career)?.path({ id: source.id })
   const front = paths[source.kind]
   return front ? front + encodeURIComponent(source.id) : undefined
 }

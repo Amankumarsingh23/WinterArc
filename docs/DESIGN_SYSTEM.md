@@ -267,3 +267,11 @@ Two directions were built and both are kept:
 | **Capture Notebook** (`/atlas/capture`) | The world-grouped catalogue as brass-edged pills on the left, a sticky raised panel with the form on the right; one column below 860 px. Tabs: Capture, Inbox, Batch, Templates. |
 
 Shared components use the Atlas shell palette (`#191918` ground, `#22211e` raised, `#f5ecda` text, `#c1b6a3` secondary, `#d7b981` brass, `#403a31` rules), Fraunces headings and DM Sans text. Previews sit in a dashed brass frame headed *nothing is saved yet*; defaults and resolved values are labelled. High-risk captures show a brass-bordered confirmation tick. Receipts name the world and offer *Open record*, *Undo* and *Capture another*. Two-column fields collapse to one below 560 px, controls are at least 40 px tall, focus rings are brass, and motion is removed under reduced-motion preferences. The Atlas navigation gains *Capture* (four items in the mobile bar). Screenshots (1280 and 390 px) are in [`atlas/capture/`](atlas/capture/).
+
+## Phase 7A · The Aman Times
+
+Four print layouts share one ink, one paper tone and one oxblood accent, Fraunces for headlines and text and DM Sans for small print: **Classic Broadsheet** (three columns, short items beside the lead), **Illustrated Journal** (a wide plate, then text and pictures in turn), **Literary Review** (one column, headings in the margin) and **Collector's Edition** (cover, contents, colophon). No gradients, animation or dashboard tiles. Small drawings beside figures are lines and bars that print in black.
+
+The Studio is a working desk, not a newspaper: a row of stages that scrolls sideways on a phone, one subject at a time, the save state always visible. Archive covers are typographic and show a photograph only when the edition has a visible one.
+
+The two directions drawn first are in [`atlas/editorial/explorations/`](atlas/editorial/explorations/), the screens in [`atlas/editorial/`](atlas/editorial/) and the printed specimens in [`atlas/editorial/print/`](atlas/editorial/print/).

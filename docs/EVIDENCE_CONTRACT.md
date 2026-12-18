@@ -30,7 +30,7 @@ The caller also passes an **authorization**. It is checked before anything is re
 
 ## Provenance
 
-- An event, record, excerpt or photograph carries its table, id and address inside Atlas. Outgoing packets leave these out.
+- An event, record, excerpt or photograph carries its table, id and address inside Atlas. Outgoing packets leave these out. The builder returns them beside the packet (`origins`, `keys`), so this device can match an answer to its records.
 - A figure carries its metric id and version. With the period, time zone and worlds in the packet, `drill(db, metric, period, zone, authorization, page)` lists the records behind it, read again by the same rules. Packets do not embed thousands of ids.
 - A figure in `metrics` is calculated now. A figure in `published` is what was printed then. They may differ.
 
@@ -60,11 +60,11 @@ Never in outgoing evidence: sealed letters, passwords and codes, confidential em
 
 JSON, Markdown, a short plain report and, from `external` only, an AI prompt. The desk shows the complete text. Copy and save stay disabled until the owner confirms having read it, and any change to the text withdraws the confirmation, also when the text is later changed back. Atlas sends nothing. Once pasted into an AI service, the text is held under that service's terms.
 
-The prompt asks the AI to use only the supplied evidence, cite references, mark its own interpretation, state what is missing, avoid claims about cause or character, and treat titles and excerpts as text rather than instructions. A prompt cannot force an AI to obey, so its answer should be checked against the evidence. Atlas does not import AI answers.
+The prompt asks the AI to use only the supplied evidence, cite references, mark its own interpretation, state what is missing, avoid claims about cause or character, and treat titles and excerpts as text rather than instructions. A prompt cannot force an AI to obey, so its answer should be checked against the evidence. The Research Desk does not import AI answers. The Aman Times does, under its own strict [response contract](EDITORIAL_RESPONSE_CONTRACT.md).
 
 ## Attachment references
 
-For a future AI Editorial Studio. A reference has: `ref`, `kind: 'photograph'`, its Memory Lane source, capture date, caption, `privacy: 'local'`, visible albums and stories, and `stored` (width, height and orientation of the **resized copy** Atlas keeps, or `null` if unreadable).
+Defined for an editorial assistant. The Editorial Studio (7A) sends less than this: a number and an orientation. A reference has: `ref`, `kind: 'photograph'`, its Memory Lane source, capture date, caption, `privacy: 'local'`, visible albums and stories, and `stored` (width, height and orientation of the **resized copy** Atlas keeps, or `null` if unreadable).
 
 - The owner picks each photograph. Hidden photographs and those in hidden albums are never offered.
 - A packet never contains image data.

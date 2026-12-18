@@ -114,12 +114,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22
   exported: string
   data: Data
   pictures?: Picture[]
@@ -129,8 +129,10 @@ export type Backup = {
  * refusal is the only protection they have: they drop unknown fields without saying so. So the version rises
  * whenever a backup can hold something the previous build would refuse, misread or drop, even when no store changes.
  * v21 (Release 8): the People & Relationships and Practical Life newspaper departments, and Atlas Inbox processing.
+ * v22 (Phase 7A): newspaper layouts, typed pieces, crops and external drafts. Release 8 refuses the new layout
+ *   version with a technical message at best, and would drop a crop or a purpose without saying so.
  */
-export const backupVersion = 21
+export const backupVersion = 22
 const maxArchive = 1_000_000_000
 /**
  * Awards are worked out from an arc's records. Builds before Release 8 noted awards for the arc that a Replace
@@ -228,7 +230,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   backup.data = withoutStrayAwards(backup.data)

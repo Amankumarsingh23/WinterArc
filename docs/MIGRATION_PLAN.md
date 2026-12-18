@@ -235,3 +235,20 @@ A newer database version was considered and rejected. It would also stop an olde
 5. Do not use two versions on one workspace.
 
 The rehearsal and its results are in [Release 8](RELEASE_8.md#upgrade-and-recovery-rehearsal).
+
+## Phase 7A · Editorial Renaissance
+
+Starts from Release 8 (`7d4844c`, documentation `e71719a`, schema 22, ZIP v21). **No schema, store or index change**, and no record is rewritten on opening. An older tab does not hold the new build up.
+
+**Why ZIP v22.** Release 8 would accept a v21 archive that holds the new edition fields and drop them silently. As with v21, only the version number is refused before any record is read. The cost is the same: records entered after the upgrade cannot go back to Release 8 by backup.
+
+| Case | Result |
+|---|---|
+| A Release 8 ZIP v21 in this build | Restores record for record |
+| A ZIP v22 in Release 8 | *This ZIP backup version is unsupported.* Nothing changes. |
+| A paper published in Release 8, opened here | The same text and the same pixels, on screen and in print |
+| A Release 8 draft, opened here | Keeps its original layout until its owner chooses a new one |
+
+`e2e/editorial-upgrade.spec.ts` checks all four against the production build of `atlas-release-8` on fictional records.
+
+**Not deployed.** Before an eventual promotion: export a ZIP v21 from Release 8, check it in the import preview, keep it, and close every Atlas tab. If something goes wrong, fix forward with a v22-compatible build. Opening the workspace with Release 8 afterwards is not supported.

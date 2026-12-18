@@ -179,3 +179,14 @@ Release 8 writes ZIP v21 and reads JSON v1 and ZIP v2 to v21.
 **Backups refused after a Replace.** In Release 7, replacing the workspace with a backup of a different arc could leave an award for the arc that was removed. Every backup made afterwards was then refused with *A achievements record references a missing arc.* Release 8 no longer creates such an award, leaves existing ones out of new backups, and can read the affected backups. Awards are calculated from records, so nothing written by the owner is lost.
 
 **Outgoing evidence.** The check on titles and excerpts is not perfect redaction. Read the whole text before sharing it. See [Evidence Contract](EVIDENCE_CONTRACT.md).
+
+## Phase 7A · Editorial Renaissance
+
+- **Publishing is local.** *Publish locally* keeps an edition on this device. A PDF or printed copy holds everything on the page.
+- **Private in the newspaper does not mean allowed outside.** A prompt for an outside assistant is built from `external` evidence only. The edition's headline, your articles, captions, photograph ids and pictures are never in it.
+- A confirmation covers one exact text. Any change withdraws it.
+- The check on outgoing text cannot recognise everything private. **Read the whole prompt.** Once pasted elsewhere, it is held under that service's terms.
+- An answer is untrusted text. It becomes proposals for one draft, and cannot publish, change a record or name a table.
+- Draft editions keep the last prompt's evidence and unused proposals, so they are in a full backup until the edition is published or you press **Forget the prompt**.
+
+**ZIP v22.** Phase 7A writes ZIP v22 and reads JSON v1 and ZIP v2 to v22. Release 8 and earlier refuse v22 and change nothing. Keep a ZIP v21 exported from Release 8 before any upgrade.

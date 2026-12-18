@@ -6,11 +6,14 @@
   periodSchema,
 } from '../../core/press-schema'
 import type { WinterDB } from '../../core/database'
-import { issueCard } from '../../core/issue-card'
+import { issueCard, type IssueCard } from '../../core/issue-card'
 import { localDay } from '../../core/date-label'
 import { stampRow } from '../../core/identity'
 import type { ReportRange } from '../../core/phase-two-reporting'
 import type { Edition, Report, Source } from './reporting'
+import { layoutFor } from './layouts'
+import { resurfacing } from '../memories/repository'
+import { precedingPeriod, purposeById, type PurposeId } from './purposes'
 
 export const pressRoot = '/atlas/press'
 export const issuePath = (id: string) =>
@@ -51,6 +54,7 @@ export function comparisonHeading(
   if (period.from < '0002-01-01') return 'Historical comparison'
   if (matches(previousPeriod(period))) return 'Previous Month'
   if (matches(previousPeriod(period, 1))) return 'A Year Ago'
+  if (matches(precedingPeriod(period))) return 'The Period Before'
   return 'Historical comparison'
 }
 
@@ -77,14 +81,20 @@ export function currentMonth(zone: string) {
 }
 const tables = ['pressEditions', 'issueCards'] as const
 /** Source kinds that always name private people or household matters. */
-const privateKinds = ['moment', 'occasion', 'shared', 'gratitude', 'heritage', 'adminCase', 'adminRun', 'adminService']
+const privateKinds = ['moment', 'occasion', 'shared', 'gratitude', 'heritage', 'adminCase', 'adminRun', 'adminService', 'journey', 'place', 'dream', 'creation', 'achievement', 'credential', 'careerProject']
 async function write(db: WinterDB, input: Edition) {
   const row = editionSchema.parse(input)
   await db.rows('pressEditions').put(row)
   await db.issueCards.put(issueCard(row))
   return row
 }
-function identity(kind: Edition['kind'], range: ReportRange, headline: string) {
+function identity(kind: Edition['kind'], range: ReportRange, headline: string, purpose?: PurposeId) {
+  // A month and a year keep one edition each, whatever they are called. Other purposes may share a period.
+  if (kind === 'Custom' && purpose && purpose !== 'custom')
+    return [
+      [purpose, range.from, range.to, range.arcId ?? ''].join(':'),
+      purposeById(purpose)!.prefix + ' ' + range.from,
+    ]
   if (kind === 'Monthly')
     return [
       'month:' +
@@ -117,9 +127,12 @@ export async function createDraft(
   zone: string,
   headline = 'A month in review',
   format: Edition['format'] = 'Classic',
+  purposeId?: PurposeId,
 ) {
   const period = periodSchema.parse(range)
-  const [slot, number] = identity(kind, period, headline)
+  const purpose = purposeById(purposeId)
+  if (purpose && purpose.kind !== kind) throw Error('This purpose belongs to another kind of edition.')
+  const [slot, number] = identity(kind, period, headline, purposeId)
   if (kind === 'Monthly') {
     const month = monthPeriod(period.from.slice(0, 7))
     if (period.from !== month.from || period.to !== month.to)
@@ -156,7 +169,7 @@ export async function createDraft(
       captions: {},
       back: '',
       articles: [],
-      sections: sectionsFor(format),
+      sections: purpose ? [...purpose.sections] : sectionsFor(format),
       hiddenFigures: [],
       edits: {},
       selections: [],
@@ -166,7 +179,10 @@ export async function createDraft(
       reports: [],
       state: 'Draft',
       revision: 0,
-      layoutVersion: 1,
+      // Every new edition uses the layouts of version 2. Earlier ones keep theirs until the owner changes it.
+      layoutVersion: 2,
+      layout: layoutFor(purpose?.style ?? (format === 'Collector' ? 'collector' : 'broadsheet')),
+      ...(purpose ? { purpose: purpose.id, tone: purpose.tone } : {}),
     })
   })
 }
@@ -202,12 +218,15 @@ export function publishableSources(
   ]
 }
 function freeze(row: Edition) {
+  // A photograph or a title placed by a piece is as deliberate a choice as a ticked one.
+  const placed = new Set(row.articles.flatMap((a) => [...(a.photos ?? []).map((p) => 'photo:' + p), ...(a.evidence ?? []).flatMap((e) => e.source ?? [])]))
   return row.reports.map((report) => ({
     ...report,
     sources: report.sources.filter(
       (source) =>
         !source.sensitive ||
         row.selections.includes(source.key) ||
+        placed.has(source.key) ||
         (source.kind === 'photo' && row.photoOrder.includes(source.id)),
     ),
   }))
@@ -215,7 +234,7 @@ function freeze(row: Edition) {
 export async function saveEdition(
   db: WinterDB,
   input: Edition,
-  action: 'save' | 'publish' | 'correct' | 'archive' | 'redact' = 'save',
+  action: 'save' | 'publish' | 'correct' | 'archive' | 'redact' | 'favorite' = 'save',
 ) {
   return db.transaction('rw', [...tables], async () => {
     const existing = await db.rows('pressEditions').get(input.id)
@@ -237,6 +256,9 @@ export async function saveEdition(
             : 'Archived',
         updated: now,
       })
+    // Liking an edition is a note about it, not a change to it: no revision, and the writing is untouched.
+    if (action === 'favorite')
+      return write(db, { ...existing, favorite: existing.favorite ? undefined : true, updated: now })
     if (action === 'redact')
       return write(db, {
         ...existing,
@@ -249,6 +271,9 @@ export async function saveEdition(
         edits: {},
         photoOrder: [],
         captions: {},
+        crops: undefined,
+        credits: undefined,
+        bridge: undefined,
         excerpts: [],
         selections: existing.selections.filter(
           (key) =>
@@ -265,7 +290,9 @@ export async function saveEdition(
           ...report,
           sources: report.sources.filter((source) => !source.sensitive),
         })),
-        articles: existing.articles.filter((article) => !article.sensitive),
+        // Evidence can name a private record, so what stays keeps its words and loses its sources.
+        articles: existing.articles.filter((article) => !article.sensitive && !(article.kind && !article.body.trim() && article.photos?.length)).map((article) =>
+          article.kind ? { ...article, photos: undefined, evidence: undefined } : article),
       })
     if (action === 'save' && existing.published)
       throw Error('Create a corrected revision to edit a published issue.')
@@ -273,7 +300,7 @@ export async function saveEdition(
       throw Error('Publish the draft before making corrections.')
     if (action === 'publish' && existing.published)
       throw Error('This issue is already published.')
-    const [slot] = identity(existing.kind, input.period, input.headline)
+    const [slot] = identity(existing.kind, input.period, input.headline, existing.purpose)
     const nextSlot = existing.kind === 'Special' ? existing.slot : slot
     if (
       nextSlot !== existing.slot &&
@@ -286,6 +313,8 @@ export async function saveEdition(
       slot: nextSlot,
       number: existing.number,
       kind: existing.kind,
+      purpose: existing.purpose,
+      favorite: existing.favorite,
       created: existing.created,
       updated: now,
     }
@@ -296,6 +325,8 @@ export async function saveEdition(
       next.revision = existing.revision + (action === 'correct' ? 1 : 0)
       next.snapshot = freeze(next)
       next.reports = []
+      // Prompts and unused external drafts are working papers. The historical edition does not keep them.
+      next.bridge = undefined
     }
     return write(db, next)
   })
@@ -312,32 +343,47 @@ export async function removeEdition(
     await db.issueCards.delete(id)
   })
 }
-export function archive(
-  db: WinterDB,
-  filters: { year?: string; kind?: string; state?: string; query?: string },
-  page: number,
-) {
-  const cards = db.issueCards
-  const rows = filters.state
-    ? cards
-        .where('[state+updated]')
-        .between([filters.state, ''], [filters.state, '\uffff'], true, true)
-    : cards.orderBy('updated')
-  const term = filters.query?.trim().toLowerCase()
-  return rows
-    .reverse()
-    .filter(
-      (row) =>
-        (!filters.year || row.year === filters.year) &&
-        (!filters.kind || row.kind === filters.kind) &&
-        (!term ||
-          [row.headline, row.number].some((value) =>
-            value.toLowerCase().includes(term),
-          )),
-    )
-    .offset(page * pageSize)
-    .limit(pageSize + 1)
-    .toArray()
+/** Editions from before purposes existed are found under the one they match. */
+export const purposeOf = (row: { purpose?: string; kind: string }) =>
+  row.purpose ?? ({ Monthly: 'monthly', Annual: 'annual', Custom: 'custom' } as Record<string, string>)[row.kind] ?? 'special'
+/** Published editions about the same days of the year, in earlier years. */
+export async function fromEarlierYears(db: WinterDB, today: string, limit = 3) {
+  const near = (from: string, to: string) => {
+    const at = today.slice(5)
+    // An edition of a year or more is always near; it is kept for the turn of the year instead.
+    if (to.slice(0, 4) !== from.slice(0, 4) || (from.slice(5) === '01-01' && to.slice(5) === '12-31')) return at < '01-15' && Number(to.slice(0, 4)) < Number(today.slice(0, 4)) - 1
+    return from.slice(5) <= at && to.slice(5) >= at
+  }
+  return (await db.issueCards.where('state').equals('Published').filter((c) => c.to < today && c.from.slice(0, 4) < today.slice(0, 4) && near(c.from, c.to)).toArray())
+    .sort((a, b) => b.from.localeCompare(a.from)).slice(0, limit)
+}
+export const orders = ['Newest period', 'Oldest period', 'Recently changed'] as const
+export type ArchiveFilters = { year?: string; kind?: string; purpose?: string; state?: string; query?: string; favorite?: boolean; order?: (typeof orders)[number] }
+/** One page of the archive. Only the small issue cards are read, never whole editions. */
+export async function archive(db: WinterDB, filters: ArchiveFilters, page: number) {
+  const cards = db.issueCards, term = filters.query?.trim().toLowerCase()
+  const keep = (row: IssueCard) =>
+    (!filters.year || row.year === filters.year) &&
+    (!filters.kind || row.kind === filters.kind) &&
+    (!filters.purpose || purposeOf(row) === filters.purpose) &&
+    (!filters.favorite || !!row.favorite) &&
+    (!term || [row.headline, row.number, row.subtitle ?? ''].some((value) => value.toLowerCase().includes(term)))
+  const rows = filters.state ? cards.where('[state+updated]').between([filters.state, ''], [filters.state, '\uffff'], true, true) : cards.orderBy('updated')
+  if (!filters.order || filters.order === 'Recently changed') return rows.reverse().filter(keep).offset(page * pageSize).limit(pageSize + 1).toArray()
+  const way = filters.order === 'Oldest period' ? 1 : -1
+  return (await rows.filter(keep).toArray())
+    .sort((a, b) => way * (a.from.localeCompare(b.from) || a.to.localeCompare(b.to) || a.id.localeCompare(b.id)))
+    .slice(page * pageSize, (page + 1) * pageSize + 1)
+}
+/** Cover photographs that may be shown outside their edition. A hidden photograph, or one in a hidden album, is not. */
+export async function coversFor(db: WinterDB, cards: readonly IssueCard[]): Promise<Map<string, string>> {
+  // Cards written before Phase 7A do not name the cover, so those editions are opened once to look.
+  const older = cards.flatMap((c) => (Object.hasOwn(c, 'cover') ? [] : [c.id]))
+  const covers = new Map(cards.flatMap((c) => (c.cover ? [[c.id, c.cover] as const] : [])))
+  for (const row of await db.rows('pressEditions').bulkGet(older)) if (row?.cover) covers.set(row.id, row.cover)
+  const rows = (await db.rows('memories').bulkGet([...new Set(covers.values())])).flatMap((m) => (m ? [m] : []))
+  const open = new Set((await resurfacing(db, rows)).map((m) => m.id))
+  return new Map([...covers].filter(([, photo]) => open.has(photo)))
 }
 export function sourceDisplay(
   row: Edition,

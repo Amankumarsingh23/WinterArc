@@ -1,4 +1,5 @@
 import { offlineReady } from './offline-ready'
+import { publishLocally, refreshReports, studioStage } from './press-studio'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -261,7 +262,8 @@ async function prepare(
     page.getByRole('heading', { name: 'Editorial Studio' }),
   ).toBeVisible()
   const now = performance.now()
-  await page.getByRole('button', { name: 'Refresh generated reports' }).click()
+  await refreshReports(page)
+  await studioStage(page, 'Writing')
   await expect(
     page
       .locator('summary')
@@ -271,10 +273,7 @@ async function prepare(
 }
 
 async function publish(page: Page, title: string) {
-  await page.getByRole('button', { name: 'Publish locally' }).click()
-  await expect(
-    page.getByRole('heading', { name: title, exact: true }),
-  ).toBeVisible()
+  await publishLocally(page, title)
   return page.url()
 }
 
@@ -374,11 +373,13 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     .fill(
       'On the first cold morning, the harbor had the clarity of a clean page. By the end of the month that page held three books, an evening at the cinema, and the beginning of a better map of the work ahead.',
     )
+  await studioStage(page, 'Edition')
   await page.getByLabel('Historical comparison').selectOption('A year ago')
   let start = performance.now()
-  await page.getByRole('button', { name: 'Refresh generated reports' }).click()
+  await page.getByRole('button', { name: 'Use this period and gather again' }).click()
+  await studioStage(page, 'Writing')
   await expect(
-    page.locator('summary').filter({ hasText: /^Edit article .*A Year Ago$/ }),
+    page.locator('summary').filter({ hasText: /^Edit article .*Historical comparison$/ }),
   ).toBeVisible()
   await expect(page.getByText(/2025-12-01 to 2025-12-31/)).toHaveCount(1)
   measures['historical prepare'] = Math.round(performance.now() - start)
@@ -390,7 +391,11 @@ test('edits, publishes and prints fictional editions with privacy and offline na
   start = performance.now()
   const classic = await publish(page, 'The month of small discoveries')
   await expect(page.getByText(/Leave room for another walk/)).toBeVisible()
-  await expect(page.getByText(/Activity through 2026-12-18/)).toBeVisible()
+  await expect(page.getByText('Reported through 18 December 2026.')).toBeVisible()
+  // 124 + 82 + 46 pages this December, 34 the December before.
+  const compared = page.locator('#press-section-historical')
+  await expect(compared.getByRole('heading', { level: 2 })).toHaveText('A Year Ago')
+  await expect(compared.getByRole('row', { name: /Pages read/ })).toContainText(/34\s*252/)
   measures['publication save and navigation'] = Math.round(
     performance.now() - start,
   )
@@ -419,25 +424,28 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     page.getByRole('heading', { name: 'Editorial Studio' }),
   ).toBeVisible()
   start = performance.now()
-  await page.getByRole('button', { name: 'Refresh generated reports' }).click()
+  await refreshReports(page)
+  await studioStage(page, 'Stories and photographs')
   const photoSources = page.locator('details').filter({
     has: page
       .locator('summary')
-      .filter({ hasText: /^Source selection .*A Month in Photographs/ }),
+      .filter({ hasText: /^Source selection .*Photographs/ }),
   })
   await photoSources.locator('summary').click()
   measures['photo-heavy prepare'] = Math.round(performance.now() - start)
   const photoChoices = await photoSources.getByRole('checkbox').all()
   expect(photoChoices).toHaveLength(16)
   for (const choice of photoChoices) await choice.check()
-  await page.getByLabel('Theme').selectOption('Illustrated')
+  await page.getByLabel('Cover photograph').selectOption('shore-1')
+  await studioStage(page, 'Layout')
+  await page.getByRole('radio', { name: /^Illustrated Journal/ }).check()
+  await studioStage(page, 'Writing')
   await page.getByLabel('Subtitle').fill('Sixteen studies in harbor light')
   await page
     .getByLabel('Cover story')
     .fill(
       'The same shore drew a different horizon every day. These plates follow the changing color of the water, the long shadows on the path, and the light caught in the late afternoon.',
     )
-  await page.getByLabel('Cover photograph').selectOption('shore-1')
   const collector = await publish(page, 'Along the winter shoreline')
   await capture('illustrated')
   await capture('photo-essay', '#press-section-photographs')
@@ -447,11 +455,9 @@ test('edits, publishes and prints fictional editions with privacy and offline na
     page.getByText('The same shore drew', { exact: false }),
   ).toHaveCount(0)
   await page.getByLabel('Show shareable view').uncheck()
-  await expect(
-    page.getByRole('heading', { name: 'Previous Month' }),
-  ).toBeVisible()
-  await pdf(collector, 'collector', 17)
-  await pdf(collector, 'collector-a3', 17, 'A3')
+  // Sixteen photographs: the cover is not printed a second time.
+  await pdf(collector, 'collector', 16)
+  await pdf(collector, 'collector-a3', 16, 'A3')
   start = performance.now()
   await page.goto(root + '/archive')
   await expect(

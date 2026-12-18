@@ -1,0 +1,496 @@
+/* The Editorial Studio. A desk, not a dashboard: one column of work, a rail of stages, plain rules between things. */
+.press .st-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.2rem 1rem;
+  border-bottom: 3px double var(--ink);
+  padding-bottom: 0.7rem;
+}
+.press .st-head h1 {
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  margin: 0;
+}
+.press .st-head p {
+  margin: 0.3rem 0 0;
+}
+.press .st-head > p:last-child:not(.st-status) {
+  grid-column: 1 / -1;
+}
+.press .st-status {
+  font-size: 0.88rem;
+  color: #574a3a;
+  text-align: right;
+  max-width: 32ch;
+}
+.press .st-conflict,
+.press .st-problem {
+  color: var(--wine);
+  font-weight: 700;
+}
+.press .st {
+  scroll-margin-top: 0.5rem;
+}
+.press .st-stages ol {
+  list-style: none;
+  counter-reset: stage;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--brass);
+}
+.press .st-stages li {
+  counter-increment: stage;
+  flex: 1 0 auto;
+}
+.press .st-stages button {
+  width: 100%;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 0.6rem 0.7rem 0.45rem;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 0.92rem;
+}
+.press .st-stages button::before {
+  content: counter(stage);
+  font-family: Fraunces, Georgia, serif;
+  color: var(--wine);
+  margin-right: 0.45em;
+}
+.press .st-stages button[aria-current] {
+  border-bottom-color: var(--wine);
+  font-weight: 750;
+}
+.press .st-stages button:focus-visible {
+  outline-offset: -3px;
+}
+.press .st-stage {
+  max-width: 880px;
+  padding: 1.1rem 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.press .st-stage:has(.st-proof),
+.press .st-stage:has(.st-proposal) {
+  max-width: none;
+}
+.press .st-stage > p,
+.press .st-stage > h2,
+.press .st-stage > h3 {
+  margin: 0;
+  max-width: 68ch;
+}
+.press .st-stage > button {
+  justify-self: start;
+}
+.press .st-stage fieldset {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0.9rem 1rem 1rem;
+  margin: 0;
+  background: #f9f1e0;
+}
+.press .st-stage fieldset > button,
+.press .st-stage details > button,
+.press .st-assist > button,
+.press .st-bridge > div > button {
+  justify-self: start;
+}
+.press .st-stage fieldset fieldset {
+  background: none;
+  border-width: 1px 0 0;
+  padding: 0.5rem 0;
+}
+.press .st-stage legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+.press .st-stage .press-filters {
+  margin: 0;
+  gap: 0.8rem;
+}
+.press .st-stage textarea {
+  line-height: 1.5;
+}
+.press .st-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #574a3a;
+  max-width: 72ch;
+}
+.press .st-desk,
+.press .st-piece {
+  border-bottom: 1px solid #c7b69a;
+}
+.press .st-desk[open],
+.press .st-piece[open] {
+  padding-bottom: 0.9rem;
+}
+.press .st-desk > label,
+.press .st-piece > label,
+.press .st-piece > details,
+.press .st-piece > fieldset,
+.press .st-piece > .press-filters {
+  margin: 0.55rem 0;
+}
+.press .st-stage summary {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.press .st-stage summary::before {
+  content: '+';
+  color: var(--wine);
+  flex: 0 0 0.8em;
+}
+.press .st-stage details[open] > summary::before {
+  content: '–';
+}
+.press .st-stage summary::-webkit-details-marker {
+  display: none;
+}
+.press .st-stage summary small {
+  font-weight: 400;
+}
+.press .st-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: center;
+  border-top: 1px solid #dccdb2;
+}
+.press .st-figure strong {
+  font:
+    1.2rem Fraunces,
+    Georgia,
+    serif;
+}
+.press .st-inspect {
+  grid-column: 1 / -1;
+  padding-bottom: 0.4rem;
+}
+.press .st-inspect > button,
+.press .st-buttons button,
+.press .press-list button {
+  font-size: 0.87rem;
+}
+.press .st-changed {
+  border-left: 3px solid var(--brass);
+  padding-left: 0.8rem;
+}
+.press .st-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+.press .st-order {
+  padding: 0;
+  margin: 0;
+  list-style-position: inside;
+}
+.press .st-order li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #c7b69a;
+}
+.press .st-order li small {
+  display: inline;
+  margin-left: 0.4rem;
+}
+.press .st-ideas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 0.8rem;
+}
+.press .st-ideas li {
+  display: grid;
+  gap: 0.3rem;
+  align-content: space-between;
+}
+.press .st-ideas .press-thumb {
+  width: 100%;
+  height: 92px;
+  margin: 0;
+}
+.press .st-photos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.press .st-photos li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid #c7b69a;
+}
+.press .st-photos .press-thumb {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.press .st-photos li > div {
+  display: grid;
+  gap: 0.5rem;
+}
+.press .st-photos li > div > button {
+  justify-self: start;
+  text-align: left;
+}
+.press .st-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+.press .st-frames figure {
+  margin: 0;
+  width: min(100%, 230px);
+}
+.press .st-frames img {
+  display: block;
+  width: 100%;
+}
+.press .st-focus {
+  position: relative;
+  cursor: crosshair;
+}
+.press .st-focus span {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border: 3px solid #fffaf0;
+  outline: 2px solid var(--wine);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.press .st-stage input[type='range'] {
+  padding: 0;
+  accent-color: var(--wine);
+}
+.press .st-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+.press .st-entry {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  gap: 0.5rem;
+}
+.press .st-assist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.press .st-stage input[type='checkbox'] {
+  accent-color: var(--wine);
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+.press .st-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+}
+.press .st-outbound {
+  max-height: 26rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #fffbf0;
+  border: 1px solid #a18c6e;
+  padding: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.press .st-bridge,
+.press .st-bridge > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.press .st-bridge p {
+  margin: 0;
+}
+.press .st-proposal {
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--brass);
+  padding: 0.8rem 0 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.press .st-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 1.2rem;
+}
+.press .st-sides > div:first-child {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.press .st-sides h4 {
+  margin: 0 0 0.3rem;
+}
+.press .st-sides ul {
+  margin: 0 0 0.8rem;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.press .st-sides blockquote,
+.press .st-now {
+  margin: 0.2rem 0;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--brass);
+  white-space: pre-wrap;
+}
+.press .st-notes li {
+  margin: 0.3rem 0;
+}
+.press .st-problem strong,
+.press .st-stops h3 {
+  color: var(--wine);
+}
+.press .st-notes .st-problem {
+  font-weight: 400;
+}
+.press .st-designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 1rem;
+}
+.press .st-design {
+  position: relative;
+  align-content: start;
+  cursor: pointer;
+}
+.press .st-design input:not([type='checkbox']) {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  height: 100%;
+  cursor: pointer;
+}
+/* Small line drawings of each page: rules, a picture and columns. */
+.press .st-mini {
+  height: 138px;
+  background: #fffaf0;
+  border: 1px solid #a18c6e;
+  padding: 10px;
+  display: grid;
+  gap: 5px;
+}
+.press .st-design input:checked + .st-mini {
+  outline: 3px solid var(--wine);
+}
+.press .st-design input:focus-visible + .st-mini {
+  outline: 3px solid var(--wine);
+  outline-offset: 4px;
+}
+.press .st-mini i {
+  background: repeating-linear-gradient(#b9aa90 0 1px, transparent 1px 5px);
+}
+.press .st-mini i:first-child {
+  background: none;
+  border-bottom: 3px double var(--ink);
+  border-top: 5px solid var(--ink);
+}
+.press .st-mini-broadsheet {
+  grid-template: 14px 44px 1fr / 1fr 1fr 1fr;
+}
+.press .st-mini-broadsheet i:first-child {
+  grid-column: 1 / -1;
+}
+.press .st-mini-broadsheet i:nth-child(2) {
+  grid-column: span 2;
+  background: #a88b5c;
+}
+.press .st-mini-journal {
+  grid-template: 8px 62px 1fr / 1fr 1fr;
+}
+.press .st-mini-journal i:first-child,
+.press .st-mini-journal i:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.press .st-mini-journal i:nth-child(2) {
+  background: #a88b5c;
+}
+.press .st-mini-journal i:nth-child(5),
+.press .st-mini-literary i:nth-child(n + 4) {
+  display: none;
+}
+.press .st-mini-literary {
+  grid-template: 10px 1fr / 1fr 3fr;
+}
+.press .st-mini-literary i:first-child {
+  grid-column: 1 / -1;
+}
+.press .st-mini-literary i:nth-child(2) {
+  height: 26px;
+}
+.press .st-mini-collector {
+  grid-template: 8px 1fr 14px 8px / 1fr;
+  border: 4px double var(--ink);
+}
+.press .st-mini-collector i:nth-child(2) {
+  background: #a88b5c;
+}
+.press .st-mini-collector i:nth-child(5) {
+  display: none;
+}
+.press .st-paper {
+  overflow-x: auto;
+  min-width: 0;
+}
+.press .st-foot {
+  border-top: 1px solid var(--brass);
+  padding-top: 0.9rem;
+}
+@media (max-width: 620px) {
+  .press .st-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .press .st-status {
+    text-align: left;
+    max-width: none;
+  }
+  .press .st-stage fieldset {
+    padding: 0.7rem;
+  }
+  .press .st-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .press .st-photos li {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+  .press .st-designs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .press .st-stage input,
+  .press .st-stage select,
+  .press .st-stage textarea {
+    font-size: 16px;
+  }
+}

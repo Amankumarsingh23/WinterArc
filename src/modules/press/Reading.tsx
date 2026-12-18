@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Form, type World } from '../../core/practice-ui'
 import { localDay } from '../../core/date-label'
@@ -24,19 +24,11 @@ import {
 } from './repository'
 import { CatalogueArtwork, Image } from './images'
 import { PressArt } from './Press'
-const sectionFor: Partial<Record<Source['kind'], Report['id']>> = {
-  journal: 'editorial',
-  brainExcerpt: 'ideas',
-  lifeExcerpt: 'life',
-  commonplace: 'literary',
-  openedLetter: 'letters',
-  interview: 'letters',
-  prediction: 'letters',
-  review: 'cinema',
-  videoTakeaway: 'cinema',
-  health: 'vitality',
-  photo: 'photographs',
-}
+import { deskKeys, overviewKeys, sectionFor } from './desks'
+import { periodText } from './purposes'
+
+/** Editions from layout version 2 on. Version 1 below never changes, so papers already published keep their page. */
+const Paper = lazy(() => import('./Paper'))
 
 function Sources({
   sources,
@@ -167,36 +159,6 @@ function ComparisonChart({
   )
 }
 
-const overviewKeys = new Set([
-  'pages',
-  'books',
-  'films',
-  'series',
-  'videos-watched',
-  'solves',
-  'study',
-  'workouts',
-  'photos',
-])
-const deskKeys: Partial<Record<Report['id'], string[]>> = {
-  creativity: ['creative-sessions'],
-  people: ['people-moments', 'people-celebrations', 'people-shared', 'people-gratitude', 'people-heritage'],
-  practical: ['practical-cases', 'practical-transitions', 'practical-checklists', 'practical-service'],
-  money: ['money-records', 'money-budgets'],
-  travel: ['travel-days'],
-  dreams: ['dreams-fulfilled'],
-  life: ['life-milestones', 'life-chapters-start', 'life-chapters-end'],
-  ideas: ['brain-notes', 'brain-ideas', 'brain-decisions'],
-  literary: ['reading-time', 'chapters'],
-  cinema: ['screenings', 'rewatches', 'watch-time'],
-  coding: ['attempts', 'legacy', 'contests'],
-  intellectual: ['domains', 'mastery', 'evidence'],
-  vitality: ['sports', 'activity-time'],
-  photographs: ['photo-days'],
-  arcs: ['arcs-start', 'arcs-close', 'milestones'],
-  letters: ['letter-written', 'letter-opened'],
-}
-
 function PracticeChart({ metrics }: { metrics: Report['metrics'] }) {
   const values = metrics.filter(
     (item) =>
@@ -285,6 +247,14 @@ export default function Reading({
   const excerpts = share
     ? []
     : row.excerpts.filter((source) => row.selections.includes(source.key))
+  const modern = row.layoutVersion === 2
+  useEffect(() => {
+    // Saved as a PDF, the file takes the page title as its name.
+    if (!print) return
+    const before = document.title
+    document.title = 'The Aman Times ' + row.number.replace(/[^\w-]+/g, ' ').trim()
+    return () => void (document.title = before)
+  }, [print, row.number])
   const hasSensitive = !!(
     photoRows.length ||
     excerpts.length ||
@@ -334,6 +304,11 @@ export default function Reading({
             {row.published ? 'Create corrected revision' : 'Edit draft'}
           </Link>
         )}
+        {!print && row.published && (
+          <button type="button" aria-pressed={!!row.favorite} onClick={() => void saveEdition(db, row, 'favorite')}>
+            {row.favorite ? 'Favourite edition' : 'Add to favourites'}
+          </button>
+        )}
         <label className="pw-check">
           <input
             type="checkbox"
@@ -355,6 +330,9 @@ export default function Reading({
             <button
               onClick={async () => {
                 setOpening(true)
+                // Photographs of the new layouts arrive together. Printing waits for them.
+                for (let i = 0; i < 400 && document.querySelector('.press-newspaper.tat:not([data-ready])'); i++)
+                  await new Promise((done) => setTimeout(done, 50))
                 await document.fonts.ready
                 await Promise.all(
                   [
@@ -386,12 +364,19 @@ export default function Reading({
           {'@page { size:' +
             paper +
             '; margin: ' +
-            (paper === 'Letter' ? '11mm 13mm 13mm' : '15mm 15mm 17mm') +
+            (modern ? (row.layout?.style === 'literary' ? '17mm 20mm 18mm' : '13mm 14mm 15mm') : paper === 'Letter' ? '11mm 13mm 13mm' : '15mm 15mm 17mm') +
+            (modern ? '; font-family: "DM Sans Variable", system-ui, sans-serif' : '') +
             '; @bottom-left { content: ' +
-            JSON.stringify('The Aman Times / ' + row.period.from.slice(0, 7)) +
-            '; font-size: 8pt; color: #786C59; } @bottom-right { content: counter(page); font-size: 9pt; color: #786C59; } }'}
+            JSON.stringify(modern ? 'The Aman Times · ' + periodText(row.period) : 'The Aman Times / ' + row.period.from.slice(0, 7)) +
+            '; font-size: 8pt; color: #786C59; } @bottom-right { content: counter(page); font-size: 9pt; color: #786C59; } }' +
+            (modern ? ' @page :first { @bottom-left { content: none } @bottom-right { content: none } }' : '')}
         </style>
       )}
+      {modern ? (
+        <Suspense fallback={<p role="status">Setting the page…</p>}>
+          <Paper db={db} row={row} share={share} print={print} paper={paper} />
+        </Suspense>
+      ) : (
       <article
         className={
           'press-newspaper ' +
@@ -674,6 +659,7 @@ export default function Reading({
         </div>
         <footer className="press-footer">The Atlas Press · {row.number}</footer>
       </article>
+      )}
       {!print && (
         <details className="press-no-print">
           <summary>Manage edition</summary>

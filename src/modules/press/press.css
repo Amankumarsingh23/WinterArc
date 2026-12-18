@@ -18,7 +18,7 @@
 .press h2,
 .press h3,
 .press-name,
-.press-shelf a {
+.press-cover a {
   font-family: Fraunces, Georgia, serif;
   font-weight: 400;
   line-height: 1.06;
@@ -156,21 +156,121 @@
 }
 .press-shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
+  gap: 1.4rem;
 }
-.press-shelf li {
-  min-height: 125px;
-  display: grid;
-  align-content: start;
-  gap: 0.55rem;
-  padding: 1rem;
-  border-top: 4px double var(--ink);
+.press-cover {
+  position: relative;
+  height: 100%;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  background: #fffaf0;
+  border: 1px solid #b6a588;
+  box-shadow: 3px 3px 0 #d8c8ab;
+}
+.press .press-cover p {
+  margin: 0;
+}
+.press .press-cover-name {
+  font:
+    1.45rem/1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  text-align: center;
+  border-bottom: 3px double var(--ink);
+  padding-bottom: 0.4rem;
+}
+.press-cover-line,
+.press-cover-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 0.6rem;
+  font-size: 0.76rem;
+  color: #574a3a;
+}
+.press-cover .press-thumb {
+  width: 100%;
+  height: auto;
+  max-height: 190px;
+  object-fit: cover;
+  margin: 0;
+}
+.press-cover a {
+  font-size: 1.35rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.press-cover a:hover {
+  color: var(--wine);
+}
+/* The whole cover opens the edition. */
+.press-cover a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.press-cover-deck {
+  font-size: 0.88rem;
+  color: #574a3a;
+}
+.press-cover-foot {
+  margin-top: auto !important;
+  border-top: 1px solid #c7b69a;
+  padding-top: 0.4rem;
+}
+.press-cover-foot strong {
+  color: var(--wine);
+}
+.press-cover-draft {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+.press-year {
   border-bottom: 1px solid var(--brass);
-  background: #f8f0e1;
+  padding-bottom: 0.3rem;
+  margin-top: 1.5rem !important;
 }
-.press-shelf a {
-  font-size: 1.3rem;
+.press .press-purposes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 0.2rem 1.2rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.press-purposes legend {
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+.press .press-purposes label {
+  grid-template-columns: 1.4rem 1fr;
+  align-items: center;
+  padding: 0.5rem 0.3rem;
+  border-top: 1px solid #d6c6a8;
+  min-height: 44px;
+  align-content: start;
+  cursor: pointer;
+}
+.press .press-purposes input:not([type='checkbox']) {
+  width: 1.05rem;
+  height: 1.05rem;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--wine);
+}
+.press-purposes label > small {
+  grid-column: 2;
+  color: #574a3a;
+}
+.press .press-purposes label:has(:checked) {
+  background: #f1e4c9;
 }
 .press .pw-form {
   background: #f9f1e0;

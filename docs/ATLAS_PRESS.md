@@ -70,3 +70,9 @@ Both departments are optional and start excluded. Include them in the Editorial 
 All departments now take the names of their figures from the shared catalogue. Published editions keep the names and values they were printed with. The printable MoneyOS Chronicle now follows the financial year.
 
 An edition that includes either new department cannot be opened by a build from before 6D.
+
+## Editorial Renaissance (Phase 7A)
+
+The Studio has seven stages and stores drafts as they are typed. New editions have a purpose, typed pieces, per-edition photograph frames and one of four new layouts. An optional bridge prepares a prompt for an outside writing assistant and checks the pasted answer. See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md) and the [response contract](EDITORIAL_RESPONSE_CONTRACT.md).
+
+Everything above about reporting, periods, privacy and snapshots still holds. Editions made before 7A keep the Broadsheet or Illustrated page described above, unchanged. Where this document describes the earlier single-page studio, the new document replaces it.

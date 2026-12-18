@@ -200,10 +200,10 @@ export const catalogue: readonly MetricDefinition[] = [
     ['admin.appointments', 'practical-appointments', 'Appointments attended', 'appointments', 'count', 'Appointments marked completed. A routine obligation, not an achievement.'],
     ['admin.tasks', 'practical-tasks', 'Practical tasks done', 'tasks', 'count', 'Life Admin inbox tasks marked done. A routine obligation, not an achievement.'],
   ], { privacy: 'personal', limitations: 'Completed work only. Planned, missed and cancelled items are never counted.' }),
-  ...define('Career', 'The recorded professional date', ['careerAchievements', 'careerCredentials', 'careerProjects'], 'evidence/values.ts career', [
-    ['career.achievements', undefined, 'Professional achievements', 'items', 'count', 'Achievements recorded with a date, without drafts.'],
-    ['career.credentials', undefined, 'Credentials earned', 'items', 'count', 'Credentials with an issue date in the period, without those only planned or in progress.'],
-    ['career.projects', undefined, 'Professional projects completed', 'items', 'count', 'Projects marked completed with an end date in the period.'],
+  ...define('Career', 'The recorded professional date', ['careerAchievements', 'careerCredentials', 'careerProjects'], press('career'), [
+    ['career.achievements', 'career-achievements', 'Professional achievements', 'items', 'count', 'Achievements recorded with a date, without drafts.'],
+    ['career.credentials', 'career-credentials', 'Credentials earned', 'items', 'count', 'Credentials with an issue date in the period, without those only planned or in progress.'],
+    ['career.projects', 'career-projects', 'Professional projects completed', 'items', 'count', 'Projects marked completed with an end date in the period.'],
   ], { privacy: 'personal', limitations: 'Counts only. Employers, outcomes, reviews, applications and compensation are never read into evidence.' }),
   ...define('Atlas Press', 'The local day of publication', ['pressEditions'], 'evidence/values.ts editions', [
     ['press.published', undefined, 'Newspapers published', 'editions', 'count', 'Editions published. Drafts are not published newspapers.'],
