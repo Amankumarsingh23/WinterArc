@@ -25,7 +25,9 @@ export function ExportReview({ packet }: { packet: EvidencePacket }) {
   const [message, setMessage] = useState('')
   const text = useMemo(() => formats[format][2](packet), [format, packet])
   // A confirmation covers exactly one text. Any change to the evidence or the format asks again.
-  const ok = confirmed === text
+  // Returning to an earlier text does not bring its confirmation back.
+  if (confirmed && confirmed !== text) setConfirmed('')
+  const ok = !!text && confirmed === text
   const words = text.split(/\s+/).filter(Boolean).length
   async function copy() {
     try {

@@ -374,6 +374,16 @@ describe('Atlas Inbox', () => {
     expect(entry.id).toBe(item.id)
     expect(await db.rows('reading').count()).toBe(0)
   })
+  it('becomes one record when two tabs process it at the same moment', async () => {
+    const { receipt: item } = await capture('inbox.capture', { body: 'Read twenty pages' })
+    // Each tab has its own draft, so nothing but the stored item can stop the second one.
+    const drafts = [newDraft('library.session.create', { bookId: 'ddia', pages: 20 }, 'user', item.id), newDraft('brain.idea.create', { title: 'Read twenty pages' }, 'user', item.id)]
+    const ready = await Promise.all(drafts.map((d) => prepare(db, d)))
+    const results = await Promise.allSettled(ready.map((p) => commit(db, p, { confirmed: true, acknowledged: true })))
+    expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected'])
+    expect(results.find((r) => r.status === 'rejected')).toMatchObject({ reason: { code: 'already-processed' } })
+    expect((await db.rows('reading').count()) + (await db.rows('brainEntries').filter((e) => e.kind === 'Idea').count())).toBe(1)
+  })
   it('preserves the inbox item when processing fails', async () => {
     const { receipt: item } = await capture('inbox.capture', { body: 'Weigh in' })
     await capture('vitality.weight.create', { kg: 70 })
