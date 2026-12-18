@@ -1,0 +1,57 @@
+{
+  "records": 129800,
+  "processorProbeMs": 1079,
+  "processorProbeMsSamples": [
+    1079
+  ],
+  "photoSelectionMs": 594,
+  "photoSelectionMsSamples": [
+    1388,
+    587,
+    594,
+    518,
+    763
+  ],
+  "promptMs": 1883,
+  "promptMsSamples": [
+    1883
+  ],
+  "responseCheckMs": 1859,
+  "responseCheckMsSamples": [
+    1735,
+    1859,
+    1900
+  ],
+  "largeKeystrokeMs": 57,
+  "largeKeystrokeMsSamples": [
+    78,
+    57,
+    53,
+    73,
+    59,
+    50,
+    54,
+    55,
+    54,
+    57
+  ],
+  "pdfBytes": 951193,
+  "largePreviewMs": 4978,
+  "largePreviewMsSamples": [
+    5294,
+    4306,
+    4978
+  ],
+  "printPreparationMs": 5223,
+  "printPreparationMsSamples": [
+    5223,
+    4623,
+    5936
+  ],
+  "pdfMs": 1891,
+  "pdfMsSamples": [
+    1891,
+    2277,
+    1614
+  ]
+}

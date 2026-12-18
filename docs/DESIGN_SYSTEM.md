@@ -274,4 +274,4 @@ Four print layouts share one ink, one paper tone and one oxblood accent, Fraunce
 
 The Studio is a working desk, not a newspaper: a row of stages that scrolls sideways on a phone, one subject at a time, the save state always visible. Archive covers are typographic and show a photograph only when the edition has a visible one.
 
-The two directions drawn first are in [`atlas/editorial/explorations/`](atlas/editorial/explorations/), the screens in [`atlas/editorial/`](atlas/editorial/) and the printed specimens in [`atlas/editorial/print/`](atlas/editorial/print/).
+The two directions drawn first are in [`atlas/editorial/explorations/`](atlas/editorial/explorations/), the screens in [`atlas/editorial/screens/`](atlas/editorial/screens/) and the printed specimens in [`atlas/editorial/print/`](atlas/editorial/print/).

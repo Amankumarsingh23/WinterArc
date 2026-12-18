@@ -10,6 +10,8 @@ import { preview } from '../studio/engine'
 import { commit, undo } from '../studio/journal'
 import { encode, parse } from '../studio/formats'
 import { saveJourney, savePlace, travelIndex, type Place } from './repository'
+import type { Edition } from '../press/reporting'
+import { publishableSources } from '../press/repository'
 const date = '2025-03-09'
 const place: Place = {
   ...stampRow('bay'),
@@ -78,7 +80,12 @@ it('keeps wishlists, plans, revisits and historically uncertain dates distinct',
     (r) => r.id === 'travel',
   )
   expect(report?.metrics[0].value).toBe(2)
-  expect(JSON.stringify([events, report])).not.toContain('Private')
+  const { sources, ...counted } = report!
+  expect(JSON.stringify([events, counted])).not.toContain('Private')
+  // The Editorial Studio may offer titles. Each is marked private, and none can be printed or shared until it is ticked.
+  expect(sources.length).toBeGreaterThan(0)
+  expect(sources.every((s) => s.sensitive)).toBe(true)
+  for (const share of [true, false]) expect(publishableSources({ selections: [], format: 'Collector' } as unknown as Edition, report!, share)).toEqual([])
   await saveJourney(db, { ...trip, archived: true })
   expect(
     await project({ db, range, zone: 'UTC', worlds: ['Explorer'] }),

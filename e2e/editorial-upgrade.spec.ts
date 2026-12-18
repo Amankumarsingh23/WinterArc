@@ -137,7 +137,8 @@ test('a Release 8 backup restores here, and Release 8 refuses a Phase 7A backup 
     await onboard(here.page, 'To be replaced')
     await restoreBackup(here.page, zip)
     // The export time is noted after the file is made, so it is the one thing the file cannot hold.
-    const { lastBackup: _, ...settings } = written.settings[0] as Record<string, unknown>
+    const { lastBackup, ...settings } = written.settings[0] as Record<string, unknown>
+    expect(lastBackup).toBeTruthy()
     expect(await dump(here.page)).toEqual({ ...written, settings: [settings] })
     await here.context.close()
 

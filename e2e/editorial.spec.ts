@@ -70,9 +70,8 @@ test('gathering again replaces figures and leaves every written word and choice 
   await expect(page.locator('.st-changed')).toContainText('Pages read: 320 → 370')
   await saved(page)
   const after = await editionRow(page, 'again')
-  const { reports: oldReports, updated: _old, ...kept } = before, { reports: newReports, updated: _new, ...same } = after
-  expect(same).toEqual(kept)
-  expect(JSON.stringify(newReports)).not.toBe(JSON.stringify(oldReports))
+  expect({ ...after, reports: [], updated: '' }).toEqual({ ...before, reports: [], updated: '' })
+  expect(JSON.stringify(after.reports)).not.toBe(JSON.stringify(before.reports))
   await page.getByRole('button', { name: 'Refresh generated reports' }).click()
   await expect(page.locator('.st-changed')).toHaveText('Counted again. Nothing has changed.')
 })
@@ -103,7 +102,8 @@ test('a photograph is framed, captioned and removed without touching Memory Lane
   await seedEditorial(page)
   await draft(page, 'frames', monthly)
   await ready(page, 'frames')
-  const { pressEditions: _a, issueCards: _b, ...before } = await dump(page)
+  const others = async () => ({ ...(await dump(page)), pressEditions: [], issueCards: [] })
+  const before = await others()
   await stage(page, 'Stories and photographs')
   await page.locator('.st-ideas li').filter({ hasText: 'has a caption' }).first().getByRole('button').click()
   await expect(page.locator('.st-photos > li')).toHaveCount(1)
@@ -140,8 +140,7 @@ test('a photograph is framed, captioned and removed without touching Memory Lane
   expect(after.photoOrder).not.toContain('p2')
   expect([after.cover, after.crops, after.captions]).toEqual([undefined, {}, {}])
   // Every picture, every memory and every other record is byte for byte what it was.
-  const { pressEditions: _c, issueCards: _d, ...now } = await dump(page)
-  expect(now).toEqual(before)
+  expect(await others()).toEqual(before)
 })
 
 test('a figure opens the records it was counted from', async ({ page }) => {

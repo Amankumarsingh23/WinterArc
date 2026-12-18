@@ -1,0 +1,134 @@
+{
+  "before": {
+    "records": 129800,
+    "processorProbeMs": 1069,
+    "processorProbeMsSamples": [
+      1068,
+      1098,
+      1066,
+      1094,
+      1069
+    ],
+    "homeStartupMs": 1444,
+    "homeStartupMsSamples": [
+      1444,
+      1633,
+      1359,
+      1104,
+      1584
+    ],
+    "studioStartupMs": 1940,
+    "studioStartupMsSamples": [
+      2471,
+      2276,
+      1940,
+      1704,
+      1756
+    ],
+    "evidenceRefreshMs": 2652,
+    "evidenceRefreshMsSamples": [
+      3219,
+      2652,
+      1961,
+      3328,
+      2600
+    ],
+    "keystrokeMs": 4,
+    "keystrokeMsSamples": [
+      4,
+      6,
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      6,
+      2,
+      3,
+      3,
+      4,
+      3,
+      4,
+      3,
+      5,
+      3,
+      13,
+      3,
+      4,
+      4,
+      7,
+      4,
+      3
+    ],
+    "initialJsBytes": 424718,
+    "initialJsGzipBytes": 138564,
+    "pressCodeOnHome": false
+  },
+  "after": {
+    "records": 129800,
+    "processorProbeMs": 1077,
+    "processorProbeMsSamples": [
+      1074,
+      1089,
+      1112,
+      1067,
+      1077
+    ],
+    "homeStartupMs": 1663,
+    "homeStartupMsSamples": [
+      1663,
+      1805,
+      1492,
+      1628,
+      1957
+    ],
+    "studioStartupMs": 2001,
+    "studioStartupMsSamples": [
+      2957,
+      2121,
+      2001,
+      1783,
+      1980
+    ],
+    "evidenceRefreshMs": 1409,
+    "evidenceRefreshMsSamples": [
+      1505,
+      1409,
+      1475,
+      1326,
+      1295
+    ],
+    "keystrokeMs": 4,
+    "keystrokeMsSamples": [
+      5,
+      3,
+      4,
+      4,
+      4,
+      26,
+      3,
+      28,
+      10,
+      17,
+      1890,
+      3,
+      3,
+      3,
+      3,
+      1515,
+      5,
+      5,
+      4,
+      3,
+      6,
+      3,
+      5,
+      4,
+      17
+    ],
+    "initialJsBytes": 424919,
+    "initialJsGzipBytes": 138655,
+    "pressCodeOnHome": false
+  }
+}

@@ -20,7 +20,7 @@ const save = async (results: object, name: string, fallback: string) => {
 const T = '2026-06-01T00:00:00.000Z', period = { from: '2026-05-01', to: '2026-05-31' }
 const sections = ['numbers', 'editorial', 'literary', 'cinema', 'coding', 'intellectual', 'vitality', 'photographs', 'arcs', 'letters', 'back']
 /** A draft both builds can open: the original layout, nothing gathered yet. */
-const original = (id: string) => ({ id, created: T, updated: T, slot: id, number: 'B ' + id, kind: 'Custom', period, zone: 'Asia/Kolkata', headline: 'Benchmark ' + id, subtitle: '', coverStory: '', format: 'Classic', theme: 'Broadsheet', mode: 'Private', sections, hiddenFigures: [], edits: {}, articles: [], back: '', selections: [], excerpts: [], photoOrder: [], captions: {}, charts: true, reports: [], state: 'Draft', revision: 0, layoutVersion: 1 })
+const original = (id: string, month: number) => ({ id, created: T, updated: T, slot: id, number: 'B ' + id, kind: 'Custom', period: { from: '2026-0' + month + '-01', to: '2026-0' + month + '-28' }, zone: 'Asia/Kolkata', headline: 'Benchmark ' + id, subtitle: '', coverStory: '', format: 'Classic', theme: 'Broadsheet', mode: 'Private', sections, hiddenFigures: [], edits: {}, articles: [], back: '', selections: [], excerpts: [], photoOrder: [], captions: {}, charts: true, reports: [], state: 'Draft', revision: 0, layoutVersion: 1 })
 /** From one key press to the frame that shows it. */
 const keystroke = (page: Page, label: string) => page.evaluate((text) => new Promise<number>((ok) => {
   const field = [...document.querySelectorAll('label')].find((l) => l.textContent?.startsWith(text))!.querySelector('textarea')!
@@ -41,7 +41,7 @@ test('Release 8 beside this build', async ({ browser }, info) => {
     }))
     for (const b of builds) {
       b.results.records = await prepare(b.page)
-      await put(b.page, [0, 1, 2, 3, 4].map((n) => ['pressEditions', original('run' + n)]))
+      await put(b.page, [0, 1, 2, 3, 4].map((n) => ['pressEditions', original('run' + n, n + 1)]))
     }
     for (let run = 0; run < 5; run++)
       for (const { page, samples } of run % 2 ? [...builds].reverse() : builds) {
@@ -106,7 +106,7 @@ test('the Studio with sixty photographs and a full answer', async ({ page }, inf
   const ids = Array.from({ length: 60 }, (_, n) => 'big' + n), story = Array.from({ length: 60 }, (_, n) => 'Paragraph ' + (n + 1) + '. The fictional editor walked along the shore, put the notebook away, and came back with the next page in mind.').join('\n\n')
   const base = { kind: 'Custom', purpose: 'custom', period, sections, format: 'Collector' }
   await draft(page, 'photos', { ...base, headline: 'Choosing photographs' })
-  await draft(page, 'large', { ...base, headline: 'A large edition', layout: layouts.collector, coverStory: story, cover: 'big1', photoOrder: ids, articles: Array.from({ length: 20 }, (_, n) => ({ id: 'a' + n, kind: 'article', title: 'Article ' + n, body: story.slice(0, 4000), sensitive: false, department: 'editorial' })) })
+  await draft(page, 'large', { ...base, period: { ...period, to: '2026-05-30' }, headline: 'A large edition', layout: layouts.collector, coverStory: story, cover: 'big1', photoOrder: ids, articles: Array.from({ length: 20 }, (_, n) => ({ id: 'a' + n, kind: 'article', title: 'Article ' + n, body: story.slice(0, 4000), sensitive: false, department: 'editorial' })) })
 
   await open('./#/atlas/press/studio/photos')
   await expect(page.locator('.st-desk').first()).toBeVisible({ timeout: 60_000 })
@@ -127,6 +127,7 @@ test('the Studio with sixty photographs and a full answer', async ({ page }, inf
   // The largest answer the contract allows: twelve articles. The time includes building the evidence again.
   await stage(page, 'Writing')
   await page.getByRole('button', { name: 'Work with an outside writing assistant' }).click()
+  await expect(page.getByRole('button', { name: 'Prepare the prompt' })).toBeEnabled()
   note('promptMs', [await until(page, { click: 'button', text: 'Prepare the prompt' }, { selector: '.st-outbound', text: 'BEGIN EVIDENCE' })])
   await page.getByLabel('I have read this text and want to share it').check()
   await page.getByRole('button', { name: 'I copied it myself' }).click()

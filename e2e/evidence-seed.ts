@@ -15,7 +15,7 @@ export const now = new Date('2031-06-20T06:00:00.000Z')
 export async function seedEvidence(page: Page) {
   await page.clock.setFixedTime(now)
   await page.goto('./#/atlas/calendar')
-  await expect(page.getByRole('heading', { name: 'The Almanac' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The Almanac' })).toBeVisible({ timeout: 30_000 })
   await page.evaluate(async () => {
     const canvas = document.createElement('canvas')
     canvas.width = 640

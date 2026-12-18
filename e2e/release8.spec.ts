@@ -3,12 +3,9 @@ import { now, seedEvidence } from './evidence-seed'
 import { publishLocally, refreshReports, studioStage } from './press-studio'
 import { counts, dump, exportBackup, manifest, onboard, open, restoreBackup, site, type Dump } from './two-builds'
 import { chromium, expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { createHash } from 'node:crypto'
-import { createServer } from 'node:http'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { extname, join, resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { join, resolve } from 'node:path'
 
 /**
  * Release 7 and Release 8 side by side, each as its real production build on one origin.
@@ -17,7 +14,6 @@ import { strFromU8, unzipSync } from 'fflate'
  */
 const release7 = process.env.ATLAS_RELEASE7_DIST
 const candidate = resolve(process.env.ATLAS_CANDIDATE_DIST ?? 'dist')
-const base = '/WinterArc/'
 test.use({ actionTimeout: 15000 })
 test.skip(!release7, 'Build atlas-release-7 and set ATLAS_RELEASE7_DIST')
 
@@ -256,6 +252,9 @@ test('a full Release 7 workspace becomes Release 8 unchanged, works offline and 
     web.serve(candidate)
     const entry = (await readFile(resolve(candidate, 'index.html'), 'utf8')).match(/assets\/index-[^"]+\.js/)![0]
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update())
+    // Reloading while the new worker is still storing its files only slows it down, so it finishes first.
+    const installing = () => page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r?.installing || r?.waiting) })
+    await expect.poll(installing, { timeout: 90000, intervals: [1000] }).toBe(false)
     await expect.poll(async () => { await page.reload(); return page.evaluate(() => [...document.scripts].map((s) => s.src).join()) }, { timeout: 90000, intervals: [1000] }).toContain(entry)
     await page.goto('./#/atlas/discover')
     await expect(page.getByRole('heading', { name: 'Search your universe' })).toBeVisible()

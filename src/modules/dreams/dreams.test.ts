@@ -5,6 +5,8 @@ import { makeBackup, readBackup, restore } from '../../core/backup'
 import { project } from '../calendar/projection'
 import { collect } from '../press/reporting'
 import { blank, save, stamp } from './repository'
+import type { Edition } from '../press/reporting'
+import { publishableSources } from '../press/repository'
 
 it('preserves the original dream and limits selection even under concurrent writes', async () => {
   const db = new WinterDB()
@@ -57,7 +59,12 @@ it('restores references and only projects anonymous non-family fulfilments', asy
       (r) => r.id === 'dreams',
     )
     expect(report?.metrics[0].value).toBe(1)
-    expect(JSON.stringify([events, report])).not.toContain('Private')
+    const { sources, ...counted } = report!
+    expect(JSON.stringify([events, counted])).not.toContain('Private')
+    // The Editorial Studio may offer titles. Each is marked private, and none can be printed or shared until it is ticked.
+    expect(sources.length).toBeGreaterThan(0)
+    expect(sources.every((s) => s.sensitive)).toBe(true)
+    for (const share of [true, false]) expect(publishableSources({ selections: [], format: 'Collector' } as unknown as Edition, report!, share)).toEqual([])
     const backup = await readBackup(await makeBackup(db, row.created))
     await restore(copy, backup, 'replace')
     const saved = (await copy.rows('dreams').get(row.id))!
