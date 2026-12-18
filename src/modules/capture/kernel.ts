@@ -80,6 +80,8 @@ export type ErrorCode =
   | 'acknowledgement-required'
   | 'denied'
   | 'already-processed'
+  /** An inbox item whose processing history cannot be established: the owner decides. */
+  | 'reconcile'
   | 'unsafe-undo'
   | 'failed'
 export class CaptureError extends Error {

@@ -7,6 +7,7 @@ import { dsaRoot, type World } from '../../core/practice-ui'
 export default function Analysis({
   db,
   today,
+  zone,
   arcs,
   wrapped = false,
 }: World & { wrapped?: boolean }) {
@@ -30,9 +31,9 @@ export default function Analysis({
   const results = useLiveQuery(
     () =>
       start <= end
-        ? practiceReport(db, { from: start, to: end, arcId: arc || undefined })
+        ? practiceReport(db, { from: start, to: end, arcId: arc || undefined }, zone)
         : undefined,
-    [db, start, end, arc],
+    [db, start, end, arc, zone],
   )
   const patterns = useLiveQuery(() => db.rows('patterns').toArray(), [db], [])
   const notes = useLiveQuery(

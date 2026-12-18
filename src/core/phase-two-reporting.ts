@@ -1,4 +1,5 @@
 import type { Row, WinterDB } from './database'
+import { localDay } from './date-label'
 
 export type ReportRange = { from: string; to: string; arcId?: string }
 export function inRange(date: string, range: ReportRange) {
@@ -24,35 +25,93 @@ async function dated<
     .between(range.from, range.to, true, true)
     .toArray()) as Row<K>[]
 }
-export async function practiceReport(db: WinterDB, range: ReportRange) {
-  const [allAttempts, legacy, allProblems, contests, roadmaps] =
-    await Promise.all([
-      db.rows('attempts').orderBy('date').toArray(),
-      dated(db, 'dsa', range),
-      db.rows('problems').toArray(),
-      db
-        .rows('practiceContests')
-        .where('start')
-        .between(range.from, range.to + '\uffff', true, true)
-        .toArray(),
-      db.rows('practiceRoadmaps').toArray(),
-    ])
+/** Above this many solved problems, one read of the earlier history is cheaper than one lookup each. */
+const manyProblems = 250
+/**
+ * Which of these problems were already solved before the period. Earlier dates always precede the
+ * period, so only their existence matters; order within the period is settled from the loaded rows.
+ * Indexed either way, and both branches give the same answer.
+ */
+async function solvedBefore(db: WinterDB, problems: string[], day: string) {
+  if (!problems.length) return new Set<string>()
+  const attempts = db.rows('attempts')
+  if (problems.length > manyProblems)
+    return new Set(
+      (await attempts.where('date').below(day).toArray())
+        .filter((row) => row.outcome === 'Solved')
+        .map((row) => row.problemId),
+    )
+  const earlier = await Promise.all(
+    problems.map((id) =>
+      attempts
+        .where('[problemId+date]')
+        .between([id, ''], [id, day], true, false)
+        .filter((row) => row.outcome === 'Solved')
+        .first(),
+    ),
+  )
+  return new Set(earlier.flatMap((row) => (row ? [row.problemId] : [])))
+}
+/**
+ * Contests whose start falls in the period. Starts are instants: with a zone they are placed on the
+ * workspace's local day, the same rule the Day Machine uses. Without one the stored UTC day is used.
+ */
+async function contestsIn(db: WinterDB, range: ReportRange, zone?: string) {
+  const table = db.rows('practiceContests').where('start')
+  if (!zone)
+    return table.between(range.from, range.to + '\uffff', true, true).toArray()
+  const shift = (day: string, days: number) =>
+    day < '0002-01-01' || day > '9999-12-30'
+      ? day
+      : new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10)
+  const rows = await table
+    .between(shift(range.from, -1), shift(range.to, 1) + '\uffff', true, true)
+    .toArray()
+  return rows.filter((row) => inRange(localDay(zone, new Date(row.start)), range))
+}
+/**
+ * The authoritative Algorithm Workshop figures for a period. Reads are bounded by the period: its
+ * attempts, the problems they solved, and an indexed look back to tell a first solve from a re-solve.
+ * A first solve is the earliest solved attempt across every arc; legacy counts stay separate.
+ */
+export async function practiceReport(
+  db: WinterDB,
+  range: ReportRange,
+  zone?: string,
+) {
+  const [every, legacy, contests, roadmaps] = await Promise.all([
+    dated(db, 'attempts', range),
+    dated(db, 'dsa', range),
+    contestsIn(db, range, zone),
+    db.rows('practiceRoadmaps').toArray(),
+  ])
+  const solvedHere = [
+    ...new Set(
+      every.filter((row) => row.outcome === 'Solved').map((row) => row.problemId),
+    ),
+  ]
+  const [before, found] = await Promise.all([
+    solvedBefore(db, solvedHere, range.from),
+    db.rows('problems').bulkGet(solvedHere),
+  ])
   const first = new Map<string, string>()
-  allAttempts.sort(
+  every.sort(
     (a, b) =>
       a.date.localeCompare(b.date) ||
       (a.occurred ?? a.created).localeCompare(b.occurred ?? b.created) ||
       a.id.localeCompare(b.id),
   )
-  for (const row of allAttempts)
-    if (row.outcome === 'Solved' && !first.has(row.problemId))
+  for (const row of every)
+    if (
+      row.outcome === 'Solved' &&
+      !before.has(row.problemId) &&
+      !first.has(row.problemId)
+    )
       first.set(row.problemId, row.id)
-  const attempts = allAttempts.filter(
-    (row) => inRange(row.date, range) && belongs(row, range),
-  )
+  const attempts = every.filter((row) => belongs(row, range))
   const solved = attempts.filter((row) => row.outcome === 'Solved')
   const unique = new Set(solved.map((row) => row.problemId))
-  const known = allProblems.filter((row) => unique.has(row.id))
+  const known = found.filter((row) => row !== undefined && unique.has(row.id)) as Row<'problems'>[]
   const counts = (groups: string[]) => {
     const counts = new Map<string, number>()
     for (const group of groups) counts.set(group, (counts.get(group) ?? 0) + 1)
@@ -106,6 +165,7 @@ export async function practiceReport(db: WinterDB, range: ReportRange) {
     contests: participation.map((row) => ({
       id: row.id,
       date: row.start,
+      day: zone ? localDay(zone, new Date(row.start)) : row.start.slice(0, 10),
       platform: row.platform,
       rank: row.rank,
       before: row.before,
@@ -187,11 +247,12 @@ export async function editorialSummary(
     milestoneIds?: string[]
     achievementIds?: string[]
   } = {},
+  zone?: string,
 ) {
   const [arcs, journal, practice, achievements] = await Promise.all([
     db.rows('arcs').orderBy('start').toArray(),
     dated(db, 'journal', range),
-    practiceReport(db, range),
+    practiceReport(db, range, zone),
     db.rows('village').bulkGet([...new Set(selection.achievementIds ?? [])]),
   ])
   const relevant = arcs.filter((row) => !range.arcId || row.id === range.arcId)

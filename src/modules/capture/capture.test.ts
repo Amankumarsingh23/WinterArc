@@ -13,7 +13,8 @@ import { project } from '../calendar/projection'
 import { calendarWorlds } from '../../core/calendar-schema'
 import { credentialStatuses } from '../../core/career-schema'
 import { contract, owner, assistant } from './contract'
-import { inboxItems, statusOf } from './inbox'
+import { inboxItems, setInboxState, statusOf } from './inbox'
+import { lostMarkers, restoreMarkers } from './processing'
 import { runBatch } from './batch'
 
 vi.mock('../../core/attachments', () => ({
@@ -387,6 +388,68 @@ describe('Atlas Inbox', () => {
     const all = await inboxItems(db, 'all')
     expect(all.filter((i) => i.source === 'Life Admin')).toHaveLength(1)
     expect(await db.rows('brainEntries').count()).toBe(0)
+  })
+})
+
+describe('Inbox items saved by a build from before 6C', () => {
+  // Those builds validate with a schema that has no processing fields, so saving drops all three.
+  const olderSave = async (id: string, change: object = {}) => {
+    const row = { ...(await db.rows('brainEntries').get(id))! }
+    delete row.capture
+    delete row.awaiting
+    delete row.intended
+    await db.rows('brainEntries').put({ ...row, ...change, updated: '2031-06-01T00:00:00.000Z' })
+  }
+  const process = async (inboxId: string, action: string, values: Record<string, unknown>) => {
+    const prepared = await prepare(db, newDraft(action, values, 'user', inboxId))
+    return commit(db, prepared, { confirmed: true, acknowledged: true })
+  }
+  it('refuses to process a returned item again when its record exists, whatever the second action', async () => {
+    const { receipt: item } = await capture('inbox.capture', { body: 'Read DDIA' })
+    const made = await process(item.id, 'library.session.create', { bookId: 'ddia', pages: 20 })
+    expect(made.id.startsWith('inbox-' + item.id + '~')).toBe(true)
+    await olderSave(item.id, { inbox: true, archived: false })
+    expect((await inboxItems(db, 'unprocessed')).map((i) => i.id)).toContain(item.id)
+    await expect(process(item.id, 'library.session.create', { bookId: 'ddia', pages: 20 })).rejects.toMatchObject({ code: 'already-processed' })
+    await expect(process(item.id, 'brain.idea.create', { title: 'Same thought' })).rejects.toMatchObject({ code: 'already-processed' })
+    expect(await db.rows('reading').count()).toBe(1)
+    // The owner can restore the note; it names the canonical record and changes nothing else.
+    expect((await lostMarkers(db)).map((l) => l.evidence)).toEqual([{ table: 'reading', id: made.id }])
+    expect(await restoreMarkers(db)).toBe(1)
+    const stored = (await db.rows('brainEntries').get(item.id))!
+    expect(stored).toMatchObject({ inbox: false, archived: true, body: 'Read DDIA', capture: { action: 'recovered', table: 'reading', id: made.id } })
+    expect(await restoreMarkers(db)).toBe(0)
+  })
+  it('recognises financial records and milestones stored inside an arc', async () => {
+    const { receipt: one } = await capture('inbox.capture', { body: 'Lunch 250' })
+    await process(one.id, 'money.expense.create', { amount: '250', accountId: 'bank', categoryId: 'cat-food' })
+    const { receipt: two } = await capture('inbox.capture', { body: 'Finished the course' })
+    await process(two.id, 'arcs.milestone.create', { arcId: 'arc', title: 'Finished the course' })
+    await olderSave(one.id, { inbox: true })
+    await olderSave(two.id, { inbox: true })
+    expect((await lostMarkers(db)).map((l) => l.evidence.table).sort()).toEqual(['arcs', 'moneyTransactions'])
+    await expect(process(one.id, 'money.expense.create', { amount: '250', accountId: 'bank', categoryId: 'cat-food' })).rejects.toMatchObject({ code: 'already-processed' })
+    expect(await db.rows('moneyTransactions').count()).toBe(1)
+  })
+  it('asks the owner when nothing proves what happened, and never guesses from similar text', async () => {
+    const { receipt: item } = await capture('inbox.capture', { body: 'Quasar idea' })
+    await capture('brain.idea.create', { title: 'Quasar idea' })
+    await olderSave(item.id, { inbox: false, archived: true })
+    await expect(process(item.id, 'brain.idea.create', { title: 'Quasar idea' })).rejects.toMatchObject({ code: 'reconcile' })
+    expect(await lostMarkers(db)).toEqual([])
+    // Returning it to the inbox is the owner's explicit decision, and then it can be processed once.
+    await setInboxState(db, item.id, 'unprocessed')
+    await process(item.id, 'brain.idea.create', { title: 'Quasar idea' })
+    await expect(process(item.id, 'brain.idea.create', { title: 'Quasar idea' })).rejects.toMatchObject({ code: 'already-processed' })
+  })
+  it('reopens the item on undo even when its marker was dropped', async () => {
+    const { receipt: item } = await capture('inbox.capture', { body: 'Walk' })
+    const made = await process(item.id, 'library.session.create', { bookId: 'ddia', pages: 5 })
+    await olderSave(item.id)
+    await undo(db, made)
+    expect((await db.rows('brainEntries').get(item.id))!).toMatchObject({ inbox: true, archived: false })
+    await process(item.id, 'library.session.create', { bookId: 'ddia', pages: 5 })
+    expect(await db.rows('reading').count()).toBe(1)
   })
 })
 

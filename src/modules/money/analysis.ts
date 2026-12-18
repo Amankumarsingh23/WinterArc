@@ -1,5 +1,5 @@
 import type { Row, WinterDB } from '../../core/database'
-import { add, addMonths, decimal, decimalText, lastDay, monthOf, months, negate } from '../../core/money'
+import { add, addMonths, decimal, decimalText, financialYear, financialYearRange, lastDay, monthOf, months, negate } from '../../core/money'
 import { isLiability, liquidKinds, investmentKinds, type Transaction } from '../../core/money-schema'
 import { bookOf, booksAt, type Account, type Books, type Holding, type Valuation } from './ledger'
 import { rollupsOf } from '../../core/money-rollups'
@@ -286,4 +286,24 @@ export const thresholds = [{ label: 'The First Lakh', amount: 1_00_000_00 }, { l
 /** First month-end where documented INR net worth reached each threshold. */
 export function milestones(series: { month: string; totals: Map<string, Totals> }[]) {
   return thresholds.map((t) => ({ ...t, month: series.find((s) => (s.totals.get('INR')?.net ?? 0) >= t.amount)?.month }))
+}
+
+// ---- The printable Financial Chronicle ------------------------------------------------------
+/** The year a Chronicle covers: a financial year (FY2027-28, 1 April to 31 March) or a calendar year. */
+export function chroniclePeriod(requested: string, today: string) {
+  if (/^FY\d{4}-\d{2}$/.test(requested) && financialYear(requested.slice(2, 6) + '-04-01') === requested)
+    return { label: requested, ...financialYearRange(requested), financial: true }
+  const year = /^\d{4}$/.test(requested) ? requested : today.slice(0, 4)
+  return { label: year, from: year + '-01-01', to: year + '-12-31', financial: false }
+}
+/** Everything a Chronicle prints, from the same calculations the Reports page uses for that period. */
+export async function chronicle(db: WinterDB, { from, to }: { from: string; to: string }, today: string) {
+  const end = to > today ? today : to
+  const [summary, pos, journal, series, records] = await Promise.all([
+    summarize(db, monthOf(from), monthOf(to)), position(db, end), db.rows('moneyJournal').where('date').between(from, to, true, true).toArray(),
+    // One month earlier than the year, so a milestone already held before it is not "crossed" in it.
+    netWorthSeries(db, addMonths(monthOf(from), -1), monthOf(end)),
+    db.rows('moneyTransactions').where('[date+id]').between([from, ''], [to, '\uffff'], true, true).filter((t) => t.status === 'Posted').count(),
+  ])
+  return { summary: summary.get('INR'), net: pos.totals.get('INR'), journal, reached: milestones(series).filter((m) => m.month && m.month >= monthOf(from)), records }
 }

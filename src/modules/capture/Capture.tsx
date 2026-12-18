@@ -9,6 +9,7 @@ import { CaptureForm } from './CaptureForm'
 import { describe, type Draft, type Prepared } from './engine'
 import { runBatch, type BatchResult } from './batch'
 import { inboxItems, setInboxState, type InboxItem, type InboxStatus } from './inbox'
+import { lostMarkers, restoreMarkers } from './processing'
 import { newId } from '../../core/identity'
 import { readPreferences, starters, toggleFavourite, writePreferences, type CapturePreferences } from './preferences'
 import { matchAction, valuesFromInbox, visibleActions, type Visible } from './visible'
@@ -159,6 +160,7 @@ function InboxPage() {
   const [params, setParams] = useSearchParams()
   const filter = (params.get('status') ?? 'unprocessed') as InboxStatus | 'all'
   const items = useLiveQuery(() => inboxItems(db, filter), [db, filter])
+  const lost = useLiveQuery(() => lostMarkers(db), [db])
   const [processing, setProcessing] = useState<{ item: InboxItem; action?: ActionDescriptor }>()
   const [message, setMessage] = useState('')
   const change = async (id: string, to: 'awaiting' | 'unprocessed' | 'archived') => {
@@ -190,6 +192,12 @@ function InboxPage() {
         {statuses.map(([s, label]) => <button key={s} type="button" aria-pressed={filter === s} onClick={() => setParams(s === 'unprocessed' ? {} : { status: s })}>{label}</button>)}
       </div>
       {message && <p role="alert" className="cap-error">{message}</p>}
+      {Boolean(lost?.length) && (
+        <div className="cap-hint" role="status">
+          <p>{lost!.length === 1 ? 'One item became a record but has' : lost!.length + ' items became records but have'} no processing note. This happens when an older version of Atlas saves a processed item. Atlas will not process {lost!.length === 1 ? 'it' : 'them'} again.</p>
+          <button type="button" className="cap-button cap-quiet" onClick={() => void restoreMarkers(db).then((n) => setMessage(n ? '' : 'Nothing needed restoring.'), (e) => setMessage((e as Error).message))}>Restore processing notes</button>
+        </div>
+      )}
       {items === undefined ? <p role="status">Loading…</p> : !items.length ? (
         <p className="cap-empty-line">Nothing here. <Link to={root + '?action=inbox.capture'}>Capture something to the inbox</Link>.</p>
       ) : (

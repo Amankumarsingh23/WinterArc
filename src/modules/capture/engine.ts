@@ -1,6 +1,7 @@
 import type { WinterDB } from '../../core/database'
 import { newId } from '../../core/identity'
 import { specOf } from '../discover/records'
+import { evidenceFor, evidenceTables, inboxDraftId } from './processing'
 import { actionById, confirmationFor, type ActionDescriptor, type Confirmation, type HandlerModule } from './catalogue'
 import {
   CaptureError,
@@ -71,7 +72,9 @@ export type Draft = {
   inboxId?: string
 }
 export function newDraft(action: string, values: Values = {}, provenance: Provenance = 'user', inboxId?: string): Draft {
-  return { id: newId(), action, values, provenance: Object.fromEntries(Object.keys(values).map((k) => [k, provenance])), inboxId }
+  // A record made from an inbox item carries the item's ID in its own, so an older build that drops the
+  // processing marker cannot erase the evidence (see processing.ts).
+  return { id: inboxId ? inboxDraftId(inboxId) : newId(), action, values, provenance: Object.fromEntries(Object.keys(values).map((k) => [k, provenance])), inboxId }
 }
 
 export type Prepared = {
@@ -182,7 +185,7 @@ async function run(db: WinterDB, prepared: Prepared, options: { confirmed?: bool
   if (prepared.blocked) throw new CaptureError('blocked', prepared.blocked)
   if (prepared.acknowledge && !options.acknowledged) throw new CaptureError('acknowledgement-required', 'A similar record already exists. Choose to add it anyway, or open the existing one.')
   const handler = await handlerFor(action)
-  const tables = [...new Set([...handler.tables, action.table, ...(draft.inboxId ? ['brainEntries'] : [])])]
+  const tables = [...new Set([...handler.tables, action.table, ...(draft.inboxId ? ['brainEntries', ...evidenceTables] : [])])]
   const today_ = await today(db)
   const saveEntry = draft.inboxId ? (await import('../brain/repository')).saveEntry : undefined
   let status: Receipt['status'] = 'saved'
@@ -196,6 +199,11 @@ async function run(db: WinterDB, prepared: Prepared, options: { confirmed?: bool
       const inbox = draft.inboxId ? await db.rows('brainEntries').get(draft.inboxId) : undefined
       if (draft.inboxId && !inbox) throw new CaptureError('stale', 'This inbox item is no longer available.')
       if (inbox?.capture) throw new CaptureError('already-processed', 'This inbox item was already processed. Open what it became instead.')
+      if (inbox) {
+        // The marker may be missing because an older build re-saved the item. The record itself is evidence.
+        if (await evidenceFor(db, inbox.id)) throw new CaptureError('already-processed', 'This inbox item already became a record, although its processing note is missing. Use “Restore processing notes” in the Atlas Inbox to reconnect them.')
+        if (!inbox.inbox) throw new CaptureError('reconcile', 'This item is no longer in the Atlas Inbox, and nothing shows what happened to it. Check your records, then return it to the inbox from Second Brain if it still needs processing.')
+      }
       const plan = await handler.plan(db, { id: draft.id, values: prepared.values, today: today_, files: prepared.files })
       if (fingerprintOf(plan.observed, plan.duplicates ?? [], plan.blocked) !== prepared.fingerprint)
         throw new CaptureError('stale', 'Something changed since the preview. Review the capture again before saving.')
@@ -245,7 +253,8 @@ export async function undo(db: WinterDB, receipt: Receipt) {
       if (receipt.inboxId && saveEntry) {
         const entry = await db.rows('brainEntries').get(receipt.inboxId)
         // The inbox item returns to the inbox with its original words.
-        if (entry?.capture?.id === receipt.id) await saveEntry(db, { ...entry, inbox: true, archived: false, capture: undefined }, true)
+        // Also when an older build dropped the marker: the record just removed was made from this item.
+        if (entry && (entry.capture ? entry.capture.id === receipt.id : !entry.inbox)) await saveEntry(db, { ...entry, inbox: true, archived: false, capture: undefined }, true)
       }
     })
   } catch (e) {

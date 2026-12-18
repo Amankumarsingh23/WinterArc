@@ -8,7 +8,7 @@ import * as compose from './compose'
 import { blankTransaction, bookOf, deleteVoided, ensureCategories, page, reconcile, reversal, saveRecord, saveTransaction, setVoid, systemCategory, verifyRollups, rebuildRollups, removeTransactions, type TransactionInput } from './ledger'
 import { preview } from '../studio/engine'
 import { commit, undo } from '../studio/journal'
-import { amortize, flowsFor, independence, milestones, netWorthSeries, occurrences, position, project, summarize, savingsRate, xirr } from './analysis'
+import { amortize, chronicle, chroniclePeriod, flowsFor, independence, milestones, netWorthSeries, occurrences, position, project, summarize, savingsRate, xirr } from './analysis'
 
 let db = new WinterDB(), demo = new WinterDB(true)
 afterEach(async () => {
@@ -246,6 +246,28 @@ describe('valuations, wealth and planning', () => {
     await expect(saveRecord(db, 'moneyBudgets', { ...stamp('b2'), period: '2027-01', currency: 'INR', lines: [] })).rejects.toThrow('already exists')
     await expect(saveRecord(db, 'moneyBudgets', { ...stamp('b3'), period: '2027-02', currency: 'INR', lines: [{ categoryId: 'cat-salary', planned: 1, rollover: false }] })).rejects.toThrow('expense categories')
     expect(savingsRate({ income: 0, expenses: 10 })).toBeUndefined()
+  })
+  it('prints the year that Reports shows: financial or calendar, with milestones crossed in it', async () => {
+    await seed()
+    // Income ₹60,000 in March 2027 (FY2026-27) and ₹50,000 in April 2027 (FY2027-28); ₹4,000 spent in January 2028.
+    await post('2027-03-31', compose.income('bank', 'INR', [{ categoryId: 'cat-salary', amount: rupees(60000) }]))
+    await post('2027-04-01', compose.income('bank', 'INR', [{ categoryId: 'cat-salary', amount: rupees(50000) }]))
+    await post('2028-01-10', compose.expense('bank', 'INR', [{ categoryId: 'cat-food', amount: rupees(4000) }]))
+    const today = '2028-06-01'
+    const fy = chroniclePeriod('FY2027-28', today)
+    expect(fy).toEqual({ label: 'FY2027-28', from: '2027-04-01', to: '2028-03-31', financial: true })
+    const book = await chronicle(db, fy, today)
+    expect(book.summary).toMatchObject({ income: rupees(50000), expenses: rupees(4000) })
+    expect(book.records).toBe(2)
+    expect(book.net?.net).toBe(rupees(106000))
+    // Net worth passed ₹1,00,000 in April 2027: crossed in FY2027-28, and not crossed again in calendar 2028.
+    expect(book.reached.map((m) => m.month)).toEqual(['2027-04'])
+    const calendar = await chronicle(db, chroniclePeriod('2027', today), today)
+    expect(calendar.summary).toMatchObject({ income: rupees(110000), expenses: 0 })
+    expect(calendar.records).toBe(2)
+    expect((await chronicle(db, chroniclePeriod('2028', today), today)).reached).toEqual([])
+    // A label whose years do not follow each other is not a financial year.
+    expect(chroniclePeriod('FY2027-30', today)).toMatchObject({ label: '2028', financial: false })
   })
   it('prevents the same balance funding two goals', async () => {
     await seed()

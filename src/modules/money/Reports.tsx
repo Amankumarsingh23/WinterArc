@@ -130,7 +130,9 @@ function Summaries({ catalogue }: { catalogue: Catalogue }) {
       <div className="mo-row mo-filters">
         <label>Period<select value={kind} onChange={(e) => { const k = e.target.value as typeof kind; setKind(k); setValue(defaults[k]) }}>{Object.keys(defaults).map((k) => <option key={k}>{k}</option>)}</select></label>
         {kind !== 'Lifetime' && <label>{kind === 'Financial year' ? 'Financial year (FY2027-28)' : kind === 'Month' ? 'Month (YYYY-MM)' : 'Year'}<input value={value} onChange={(e) => setValue(e.target.value)} /></label>}
-        {(() => { const year = kind === 'Calendar year' ? value : today.slice(0, 4); return <Link to={href('print') + '?kind=chronicle&year=' + year}>Printable Financial Chronicle for calendar year {year}</Link> })()}
+        {/* The Chronicle prints whole years: the financial year on screen, or the calendar year the period falls in. */}
+        {valid && kind !== 'Lifetime' && <Link to={href('print') + '?kind=chronicle&year=' + (kind === 'Month' ? value.slice(0, 4) : value)}>Printable Financial Chronicle for {kind === 'Financial year' ? 'financial year ' + value : 'calendar year ' + value.slice(0, 4)}</Link>}
+        {kind === 'Lifetime' && <Link to={href('print') + '?kind=chronicle&year=' + today.slice(0, 4)}>Printable Financial Chronicle for calendar year {today.slice(0, 4)}</Link>}
       </div>
       <p className="mo-note">Actual records only, in INR. Plans and projections are reported separately in Budgets and the Dream Fund.</p>
       {!valid ? <p role="alert">Enter a period in the format shown.</p> : !data ? <p role="status">Reading…</p> : !s ? <Empty>Nothing recorded in {period!.label}.</Empty> : <>
