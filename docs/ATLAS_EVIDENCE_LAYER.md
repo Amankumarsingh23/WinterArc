@@ -95,6 +95,72 @@ Case resolved, case update, transition or checklist completed, maintenance compl
 
 Still deferred: prediction outcomes and film reviews (no recorded date), reading-goal milestones (derived), concept creation, and celebrated occasions as separate events (the occasion is already there).
 
+## Verification
+
+Fictional workspaces only. The owner's workspace was not opened.
+
+**Unit and integration.** 263 tests in 31 files. `evidence.test.ts` has 27, on a June 2031 fixture whose figures were counted by hand. They cover every metric, agreement with Atlas Press and the Day Machine, drill-down, missing values, approximate dates, several currencies, unequal periods, each privacy scope, hidden photographs, sealed letters, truncation, frozen newspapers, both departments, restore from a full backup and the separate demo workspace.
+
+**Browser.** `evidence.spec.ts` has 6 tests: report, drill-down and navigation with the database unchanged; the AI export reviewed, copied and saved, with no network request leaving the device; comparison; phone, keyboard and offline use; a lost inbox note; and both departments included, published, shared and printed.
+
+**Complete browser suite.** Run serially three times, with the upgrade rehearsal, the older-build check and the 365-photograph backup test switched on. The five opt-in benchmarks are skipped in a normal run; the two for the evidence layer were run separately. No run was free of failures, and each failure was followed up:
+
+| Run | Build | Passed | Skipped | Failed |
+|---|---|---|---|---|
+| 1 | `b1861a8` | 120 | 6 | 1 |
+| 2 | `0f0c017` | 121 | 5 | 1 |
+| 3 | `2ee4f82` | 122 | 5 | 1 |
+
+1. The upgrade rehearsal did not know a v22 starting point. The test was extended, and passed in runs 2 and 3.
+2. A real fault in Connected Discovery since 6B: a filter changed straight after **Clear filters** brought the old filter back, because each change started from the filters last drawn. Discovery and the Connection Map now start from the address. A new test forces the timing; it failed before the fix and passes after it.
+3. The 1,000-book Library page missed a five-second limit while other work was running on this laptop and the test's own fourfold slowdown was on. It passed in runs 1 and 2. Run again three times each, in turn with 6C, it passed all six times: the page took a median of 3.5 s here and 3.7 s in 6C.
+
+The offline tests of the older worlds are part of these runs and use the corrected helper from 6C. All passed.
+
+**Print.** The A4 newspaper with both departments was rendered to PDF and its page inspected. Other paper sizes were not inspected for these departments.
+
+Screenshots: `docs/atlas/evidence/`. `EVIDENCE_ART=1` makes them again.
+
+## Benchmarks
+
+129,800 fictional records, 50,000 of them MoneyOS transactions. Medians of three, Chromium, production build. The two builds were measured in turn within one run, because this laptop was running at about a fifth of its full speed. Treat the times as slow-machine figures and the comparison as the result.
+
+| | 6C `5232005` | 6D |
+|---|---|---|
+| Atlas Home startup | 442 ms | 442 ms |
+| Workshop analytics, one month | 2,081 ms | 136 ms |
+| Workshop analytics, lifetime | 2,062 ms | 2,292 ms |
+| Newspaper refresh, one month | 4,227 ms | 495 ms |
+| Initial JavaScript, raw | 423,527 B | 424,630 B (+0.26%) |
+| Initial JavaScript, gzip | 137,998 B | 138,508 B (+0.37%) |
+
+Lifetime analytics became about 11% slower. It still has to read every attempt, so bounding the period does not help there.
+
+| Research Desk | Time |
+|---|---|
+| Open | 483 ms |
+| Report, one day: first / again | 95 / 158 ms |
+| Report, one month: first / again | 392 / 514 ms |
+| Report, one year: first / again | 3.0 / 3.1 s |
+| Report, lifetime: first / again | 9.8 / 10.0 s |
+| Report, lifetime, every world with MoneyOS (one run) | 16.5 s |
+| Leave one event out of a lifetime report | 0.2 s |
+| Records behind a lifetime figure (15,000 sessions) | 1.1 s |
+| Compare two years, four worlds | 5.4 s |
+| Export JSON / Markdown | 75 / 16 ms |
+| Memory after the largest report | 109 MB |
+
+When the laptop ran at full speed, a year took 1.0 s and a lifetime 3.4 s. Most of that time is spent waiting for IndexedDB, and the page stays responsive. "Again" is not faster because **Gather evidence** always reads the records afresh. Raw results: `docs/atlas/evidence/benchmark-*.json`.
+
+## Known limits
+
+- The check on outgoing text cannot recognise nicknames or descriptions. The owner must read the text.
+- Very long periods take seconds on a slow machine.
+- Workshop's *Current roadmap* and similar present-day states are not in any report.
+- Other screens that keep filters in the address were not checked in 6D for the quick-change fault found in Discovery.
+- A finished report is not saved. Copy or save it to keep it.
+- See also [which builds can share a workspace](MIGRATION_PLAN.md#which-builds-can-share-a-workspace).
+
 ## Metric catalogue
 
 A version changes whenever the same records could give a different value.

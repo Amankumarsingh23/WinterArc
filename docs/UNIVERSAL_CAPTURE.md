@@ -266,7 +266,7 @@ Builds before 6C open the same database but do not know the fields `intended`, `
 
 **Limit:** items processed in a 6C development build have no such id and cannot be recognised. Production was still Release 7, so no production item is affected.
 
-**Earlier offline tests.** The corrected `e2e/offline-ready.ts` is used by every offline test. The whole suite, including the older worlds' offline tests, was run again with it for 6D. Results are in [Migration plan](MIGRATION_PLAN.md#phase-6d--evidence-layer).
+**Earlier offline tests.** The corrected `e2e/offline-ready.ts` is used by every offline test. The whole suite, including the older worlds' offline tests, was run again with it for 6D. Results are in [Evidence Layer](ATLAS_EVIDENCE_LAYER.md#verification).
 
 ## Known limitations
 

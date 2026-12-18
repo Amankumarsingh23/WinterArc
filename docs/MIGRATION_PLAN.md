@@ -205,3 +205,7 @@ An unchanged schema does not make an older build safe. Release 7 and every Phase
 **Supported:** moving forward to 6D from Release 7 or later. **Not supported:** going back to an older build after using 6D, or using two versions on one workspace. Close every Atlas tab when upgrading. If something goes wrong, fix forward with a v22-compatible build.
 
 Development and tests used fictional workspaces only. The owner's workspace was not opened.
+
+### Upgrade rehearsals
+
+`e2e/release.spec.ts` was run from builds of Release 7 (`ATLAS_BASELINE_VERSION=22`) and Release 6 (`18`) to this build, on fictional records. Both passed: records equal before and after, old and new backups restored in a fresh profile, offline reload, and recovery of the earlier backup on the earlier build. From Release 7 there is no schema upgrade, so an older tab that is still open does not hold the new build up. `older-builds.spec.ts` confirmed that Release 6 refuses a ZIP v20. A separate check with the Release 7 and 6C code confirmed that both refuse a backup whose newspaper includes a new department.
