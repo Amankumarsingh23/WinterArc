@@ -189,6 +189,39 @@ export async function sharedWith(db: WinterDB, table: string, target: string) {
   return (await db.rows('circlePeople').bulkGet(rows.map((r) => r.person))).filter((p) => p !== undefined)
 }
 
+/**
+ * Records shared with someone, dated in [from, to] by the source record as it is now: the sort date
+ * stored on the link is only an index and may lag. Each record appears once with everyone it is
+ * shared with. Financial records, unopened letters, private records and hidden photographs
+ * (including those in hidden albums) are never returned.
+ */
+export async function sharedRecords(db: WinterDB, from: string, to: string) {
+  const targets = new Map<string, { table: CircleRefTable; id: string; people: string[] }>()
+  for (const l of await db.rows('circleShared').toArray()) {
+    if (l.table === 'moneyTransactions') continue
+    const key = l.table + ':' + l.target
+    const known = targets.get(key)
+    if (known) known.people.push(l.person)
+    else targets.set(key, { table: l.table, id: l.target, people: [l.person] })
+  }
+  const byTable = new Map<CircleRefTable, string[]>()
+  for (const t of targets.values()) byTable.set(t.table, [...(byTable.get(t.table) ?? []), t.id])
+  const found: { table: CircleRefTable; id: string; date: string; people: string[]; row: Record<string, unknown> }[] = []
+  for (const [table, ids] of byTable) {
+    const rows = ((await db.table(table).bulkGet(ids)) as (Record<string, unknown> | undefined)[]).filter((row) => row !== undefined)
+    const visible = table === 'memories' ? new Set((await (await import('../memories/repository')).resurfacing(db, rows as never)).map((p) => p.id)) : undefined
+    for (const row of rows) {
+      const id = String(row.id)
+      if (row.hidden === true || row.private === true || (visible && !visible.has(id))) continue
+      if (table === 'envelopes' && row.state !== 'Opened') continue
+      const date = sourceDate(table, row)
+      if (date.length !== 10 || date < from || date > to) continue
+      found.push({ table, id, date, people: targets.get(table + ':' + id)!.people, row })
+    }
+  }
+  return found
+}
+
 /** Resolves a reference to a privacy-safe label and route. Sealed letter contents and titles stay sealed. */
 export const refTargets: Record<CircleRefTable, { label: string; path: string }> = {
   memories: { label: 'Photograph', path: '/atlas/memories/photo/' },

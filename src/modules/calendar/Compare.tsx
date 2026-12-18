@@ -19,7 +19,7 @@ export const comparisonMetrics = [
   ['coding', 'attempts', 'Identified attempts'],
   ['coding', 'legacy', 'Legacy aggregate practice'],
   ['intellectual', 'concepts-studied', 'Concepts studied'],
-  ['intellectual', 'mastery', 'Mastery transitions'],
+  ['intellectual', 'mastery', 'Mastery updates'],
   ['intellectual', 'study', 'Learning sessions'],
   ['photographs', 'photos', 'Eligible photographs'],
   ['vitality', 'workouts', 'Workouts'],
@@ -135,7 +135,7 @@ export function Compare({ db, today, zone, arcs }: World) {
     return Promise.all(
       ranges.map(async (range) => {
         const [reports, events] = await Promise.all([
-          collect(db, range, zone),
+          collect(db, range, zone, undefined, undefined, ['literary', 'cinema', 'coding', 'intellectual', 'photographs', 'vitality', 'ideas', 'life']),
           project({ db, range, zone }),
         ])
         return { reports, events }

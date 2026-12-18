@@ -131,6 +131,10 @@ export async function practiceReport(
     unique: unique.size,
     newlySolved: solved.filter((row) => first.get(row.problemId) === row.id)
       .length,
+    /** The attempts that were first solves, so the count can be traced to its records. */
+    firstSolves: solved
+      .filter((row) => first.get(row.problemId) === row.id)
+      .map((row) => row.id),
     attempts: attempts.length,
     resolves: solved.filter((row) => first.get(row.problemId) !== row.id)
       .length,

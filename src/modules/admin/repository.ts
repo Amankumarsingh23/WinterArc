@@ -396,13 +396,14 @@ export async function office(db: WinterDB, today: string) {
 }
 
 // ---- Calendar and the Day Machine ---------------------------------------------------------------
+type AdminEvent = { table: 'adminAppointments' | 'adminInbox' | 'adminCases' | 'adminDocuments' | 'adminWarranties' | 'adminMemberships' | 'adminResidences' | 'adminPossessions' | 'adminRuns' | 'adminService'; id: string; date: string; label: string; path: string; part?: string }
 /**
  * Life Calendar projection. Always generic: "Appointment", "Document expiry", "Follow-up"… Titles,
  * organizations, document names and locations never appear in Calendar or the Day Machine.
  * Appointments already linked to a Life Calendar event appear only as that event.
  */
 export async function calendarEvents(db: WinterDB, from: string, to: string) {
-  const out: { table: 'adminAppointments' | 'adminInbox' | 'adminCases' | 'adminDocuments' | 'adminWarranties' | 'adminMemberships' | 'adminResidences' | 'adminPossessions' | 'adminRuns'; id: string; date: string; label: string; path: string }[] = []
+  const out: AdminEvent[] = []
   const r = <K extends AdminKey>(key: K, index: string) => db.rows(key).where(index).between(from, to, true, true).toArray()
   const [appts, inbox, cases, docs, warranties, memberships, homes, things, runs] = await Promise.all([
     r('adminAppointments', 'date'), r('adminInbox', 'due'), r('adminCases', 'followUp'), r('adminDocuments', 'expiry'), r('adminWarranties', 'end'),
@@ -417,6 +418,29 @@ export async function calendarEvents(db: WinterDB, from: string, to: string) {
   for (const h of homes) if (!h.archived) out.push({ table: 'adminResidences', id: h.id, date: h.leaseEnd, label: 'Lease ends', path: 'housing' })
   for (const p of things) if (!p.archived) out.push({ table: 'adminPossessions', id: p.id, date: p.due, label: 'Maintenance due', path: 'household' })
   for (const x of runs) if (!x.archived && x.status === 'Active') out.push({ table: 'adminRuns', id: x.id, date: x.target, label: 'Transition target', path: 'runs' })
+  return out
+}
+
+/**
+ * Work that was finished, and updates written on cases, each on its recorded date (Phase 6D). Generic
+ * labels only: never a title, organization, outcome or note.
+ */
+export async function completedWork(db: WinterDB, from: string, to: string) {
+  const out: AdminEvent[] = []
+  const inRange = (d: string) => d >= from && d <= to
+  const [cases, runs, service, tasks] = await Promise.all([
+    db.rows('adminCases').filter((c) => !c.archived && (inRange(c.closed) || c.updates.some((u) => inRange(u.date)))).toArray(),
+    db.rows('adminRuns').where('completed').between(from, to, true, true).filter((r) => !r.archived && r.status === 'Completed').toArray(),
+    db.rows('adminService').where('date').between(from.slice(0, 4), to, true, true).filter((s) => !s.archived && s.status === 'Done').toArray(),
+    db.rows('adminInbox').where('status').equals('Done').filter((i) => !i.archived && inRange(i.completed)).toArray(),
+  ])
+  for (const c of cases) {
+    if (inRange(c.closed) && c.status === 'Resolved') out.push({ table: 'adminCases', id: c.id, date: c.closed, label: 'Case resolved', path: 'cases' })
+    for (const u of c.updates) if (inRange(u.date)) out.push({ table: 'adminCases', id: c.id, date: u.date, label: 'Case update', path: 'cases', part: u.id })
+  }
+  for (const r of runs) out.push({ table: 'adminRuns', id: r.id, date: r.completed, label: r.kind === 'Transition kit' ? 'Transition completed' : 'Checklist completed', path: 'runs' })
+  for (const s of service) out.push({ table: 'adminService', id: s.id, date: s.date, label: 'Maintenance completed', path: 'service' })
+  for (const t of tasks) out.push({ table: 'adminInbox', id: t.id, date: t.completed, label: 'Practical task completed', path: 'inbox' })
   return out
 }
 

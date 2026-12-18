@@ -17,10 +17,17 @@ export const departmentIds = [
   'life',
   'travel', 'creativity', 'money',
   'dreams',
+  // Phase 6D, always opt-in. Builds from before 6D cannot read an edition that includes them.
+  'people',
+  'practical',
   'letters',
   'historical',
   'back',
 ] as const
+/** Departments an issue never includes until the owner adds them. */
+export const optInDepartments: readonly string[] = ['ideas', 'life', 'dreams', 'travel', 'creativity', 'money', 'people', 'practical']
+/** Opt-in departments whose prepared report is discarded, not just hidden, while they are excluded. */
+export const discardedWhenExcluded: readonly string[] = ['dreams', 'travel', 'creativity', 'money', 'people', 'practical']
 export const formats = ['Brief', 'Classic', 'Collector'] as const
 export const themes = ['Broadsheet', 'Illustrated'] as const
 export const editionTypes = ['Monthly', 'Annual', 'Custom', 'Special'] as const
@@ -48,6 +55,14 @@ export const sourceKinds = [
   'interview',
   'review',
   'health',
+  'moment',
+  'occasion',
+  'shared',
+  'gratitude',
+  'heritage',
+  'adminCase',
+  'adminRun',
+  'adminService',
 ] as const
 export const periodSchema = z
   .object({ from: day, to: day, arcId: id.optional() })

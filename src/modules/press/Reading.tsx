@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Form, type World } from '../../core/practice-ui'
 import { localDay } from '../../core/date-label'
+import { discardedWhenExcluded } from '../../core/press-schema'
 import {
   departmentTitles,
   sourceHref,
@@ -179,6 +180,8 @@ const overviewKeys = new Set([
 ])
 const deskKeys: Partial<Record<Report['id'], string[]>> = {
   creativity: ['creative-sessions'],
+  people: ['people-moments', 'people-celebrations', 'people-shared', 'people-gratitude', 'people-heritage'],
+  practical: ['practical-cases', 'practical-transitions', 'practical-checklists', 'practical-service'],
   money: ['money-records', 'money-budgets'],
   travel: ['travel-days'],
   dreams: ['dreams-fulfilled'],
@@ -264,7 +267,7 @@ export default function Reading({
   const [paper, setPaper] = useState('A4')
   const [opening, setOpening] = useState(false)
   const navigate = useNavigate()
-  const reports = reportFor(row).filter(report => !['dreams','travel','creativity','money'].includes(report.id) || row.sections.includes(report.id))
+  const reports = reportFor(row).filter(report => !discardedWhenExcluded.includes(report.id) || row.sections.includes(report.id))
   const reportBy = new Map(reports.map((report) => [report.id, report]))
   const sourceBy = new Map(
     [...reports.flatMap((report) => report.sources), ...row.excerpts].map(

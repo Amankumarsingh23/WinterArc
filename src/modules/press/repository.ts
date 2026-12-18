@@ -1,6 +1,8 @@
 ﻿import {
   editionSchema,
   departmentIds,
+  discardedWhenExcluded,
+  optInDepartments,
   periodSchema,
 } from '../../core/press-schema'
 import type { WinterDB } from '../../core/database'
@@ -68,12 +70,14 @@ export function sectionsFor(format: Edition['format']) {
           'back',
         ].includes(id),
       )
-    : departmentIds.filter(id => id !== 'ideas' && id !== 'life' && id !== 'dreams' && id !== 'travel' && id !== 'creativity' && id !== 'money')
+    : departmentIds.filter((id) => !optInDepartments.includes(id))
 }
 export function currentMonth(zone: string) {
   return localDay(zone).slice(0, 7)
 }
 const tables = ['pressEditions', 'issueCards'] as const
+/** Source kinds that always name private people or household matters. */
+const privateKinds = ['moment', 'occasion', 'shared', 'gratitude', 'heritage', 'adminCase', 'adminRun', 'adminService']
 async function write(db: WinterDB, input: Edition) {
   const row = editionSchema.parse(input)
   await db.rows('pressEditions').put(row)
@@ -250,7 +254,8 @@ export async function saveEdition(
           (key) =>
             !key.startsWith('photo:') &&
             !key.startsWith('collection:') &&
-            !key.startsWith('openedLetter:'),
+            !key.startsWith('openedLetter:') &&
+            !privateKinds.some((kind) => key.startsWith(kind + ':')),
         ),
         reports: existing.reports.map((report) => ({
           ...report,
@@ -277,7 +282,7 @@ export async function saveEdition(
       throw Error('An issue already exists for that period and arc.')
     const next = {
       ...input,
-      reports: input.reports.filter(report => !['dreams','travel','creativity','money'].includes(report.id) || input.sections.includes(report.id)),
+      reports: input.reports.filter(report => !discardedWhenExcluded.includes(report.id) || input.sections.includes(report.id)),
       slot: nextSlot,
       number: existing.number,
       kind: existing.kind,

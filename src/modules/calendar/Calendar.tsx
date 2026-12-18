@@ -868,7 +868,7 @@ function Portrait({ db, today, zone }: World) {
     [],
   )
   const summary = useLiveQuery(
-    () => collect(db, range, zone, undefined, today),
+    () => collect(db, range, zone, undefined, today, ['literary', 'cinema', 'coding', 'intellectual', 'photographs']),
     [db, range.from, range.to, zone, today],
     [],
   )

@@ -84,7 +84,7 @@ export function occurrenceOf(
   // Inner Circle labels can carry a chosen name after a separator: "Birthday · Asha".
   if (informational.has(category.split(' · ')[0])) return 'informational'
   // A shared moment happened; birthdays and other occasions recur and are informational.
-  if (world === 'Inner Circle') return category === 'Shared moment' || category === 'Shared experience' ? 'actual' : 'informational'
+  if (world === 'Inner Circle') return ['Shared moment', 'Shared experience', 'Gratitude recorded', 'Heritage recorded', 'Occasion celebrated'].includes(category) ? 'actual' : 'informational'
   return 'actual'
 }
 

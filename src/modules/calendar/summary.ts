@@ -1,5 +1,6 @@
 import type { WinterDB } from '../../core/database'
 import { collect, type Report } from '../press/reporting'
+import { metricForPress, metricRef } from '../evidence/catalogue'
 import type { Range } from './dates'
 
 /**
@@ -21,6 +22,8 @@ export type Figure = {
   value: number | null
   /** Canonical provenance: the Press department and metric key that produced the value. */
   provenance: string
+  /** The shared catalogue definition and its version, such as `library.pages@1`. */
+  definition: string
 }
 export type Summary = {
   version: 1
@@ -76,7 +79,7 @@ export async function summarize(
   range: Range,
   zone: string,
 ): Promise<Summary> {
-  const reports = await collect(db, range, zone)
+  const reports = await collect(db, range, zone, undefined, undefined, [...new Set(dailyMetrics.map(([department]) => department))])
   const byId = new Map(reports.map((report) => [report.id, report]))
   const figures: Figure[] = []
   for (const [department, key, label] of dailyMetrics) {
@@ -95,6 +98,7 @@ export async function summarize(
       label: label ?? metric.label,
       value: metric.value,
       provenance: 'press:' + department + ':' + key,
+      definition: metricRef(metricForPress(key)!),
     })
   }
   return {

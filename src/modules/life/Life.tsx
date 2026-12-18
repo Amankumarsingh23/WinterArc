@@ -993,7 +993,7 @@ function Almanac({ db, zone, today }: World) {
       .filter((row) => row.from <= to && row.to >= from)
       .limit(24)
       .toArray()
-    const reports = await collect(db, range, zone, undefined, today)
+    const reports = await collect(db, range, zone, undefined, today, ['literary', 'cinema', 'coding', 'intellectual', 'photographs'])
     return { relevant, issues, reports }
   }, [db, zone, range, today])
   return (

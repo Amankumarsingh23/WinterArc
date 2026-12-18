@@ -13,6 +13,7 @@ import {
 } from '../../core/practice-ui'
 import {
   departmentIds,
+  discardedWhenExcluded,
   formats,
   modes,
   themes,
@@ -399,7 +400,9 @@ export default function Studio(props: World & { row: Edition }) {
             next = {
               ...next,
               reportedThrough: reportCutoff(period, today),
-              reports: await collect(db, period, row.zone, compare, today),
+              // Departments that stay out unless included are not read at all until then.
+              reports: await collect(db, period, row.zone, compare, today,
+                departmentIds.filter((id) => !discardedWhenExcluded.includes(id) || next.sections.includes(id))),
             }
           if (correcting && action !== 'correct') {
             configure(next)

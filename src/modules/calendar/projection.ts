@@ -41,8 +41,8 @@ type Source =
   | 'interviews'
   | 'pressEditions'
   | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
-  | 'circlePeople' | 'circleOccasions' | 'circleMoments' | 'circleShared'
-  | 'adminAppointments' | 'adminInbox' | 'adminCases' | 'adminDocuments' | 'adminWarranties' | 'adminMemberships' | 'adminResidences' | 'adminPossessions' | 'adminRuns'
+  | 'circlePeople' | 'circleOccasions' | 'circleMoments' | 'circleShared' | 'circleGratitude' | 'circleHeritage'
+  | 'adminAppointments' | 'adminInbox' | 'adminCases' | 'adminDocuments' | 'adminWarranties' | 'adminMemberships' | 'adminResidences' | 'adminPossessions' | 'adminRuns' | 'adminService'
   | 'careerCredentials' | 'careerOpportunities' | 'careerReviews' | 'careerAchievements' | 'careerExperiences' | 'careerJournal'
   | 'moneyRecurring' | 'moneyJournal' | 'moneyPolicies' | 'moneyTransactions'
   | 'journeys'
@@ -98,6 +98,12 @@ type Projection = {
   resurfacing?: boolean
   scope?: Scope
   worlds?: readonly WorldName[]
+  /**
+   * Set when building evidence (Phase 6D). Providers then read only what evidence may hold: no
+   * health records unless `health` is granted, no career applications, reviews, notes or drafts, no
+   * sealed letters, and no Inner Circle record that involves a private, hidden or archived person.
+   */
+  evidence?: { health: boolean }
 }
 type Route = [Source, WorldName, string]
 type Entry = { id: string; arcId?: string }
@@ -156,6 +162,7 @@ export async function project({
   resurfacing: legacyIncidental,
   scope: requested,
   worlds: selected,
+  evidence,
 }: Projection): Promise<Event[]> {
   if (range.from > range.to) return []
   const scope: Scope = legacyIncidental ? 'incidental' : (requested ?? 'direct')
@@ -237,25 +244,9 @@ export async function project({
    * never placed. Each source appears once, however many people it is shared with.
    */
   const sharedExperiences = async () => {
-    const { sourceDate, refHref } = await import('../circle/repository')
-    const links = await db.rows('circleShared').toArray()
-    const targets = new Map<string, { table: string; id: string }>()
-    for (const l of links) if (l.table !== 'moneyTransactions') targets.set(l.table + ':' + l.target, { table: l.table, id: l.target })
-    const byTable = new Map<string, string[]>()
-    for (const t of targets.values()) byTable.set(t.table, [...(byTable.get(t.table) ?? []), t.id])
-    const found: Event[] = []
-    for (const [table, ids] of byTable) {
-      const rows = (await db.table(table).bulkGet(ids)) as (Record<string, unknown> | undefined)[]
-      for (const row of rows) {
-        if (!row || row.hidden === true || row.private === true) continue
-        if (table === 'envelopes' && row.state !== 'Opened') continue
-        const date = sourceDate(table as never, row)
-        if (date.length !== 10 || date < range.from || date > range.to) continue
-        const id = table + ':' + String(row.id)
-        found.push(event(['circleShared', 'Inner Circle', refHref(table as never, String(row.id))], { id }, date, 'Shared experience'))
-      }
-    }
-    return found
+    const { sharedRecords, refHref } = await import('../circle/repository')
+    return (await sharedRecords(db, range.from, range.to)).map((row) =>
+      event(['circleShared', 'Inner Circle', refHref(row.table, row.id)], { id: row.table + ':' + row.id }, row.date, 'Shared experience'))
   }
   /** Life chapter boundaries: when a chapter began and ended, with the precision the owner gave. */
   const chapterBoundaries = async () => {
@@ -275,12 +266,30 @@ export async function project({
     // name, organization, location or note. Never resurfaced.
     'Life Admin': async () => {
       if (incidental) return []
-      const { calendarEvents } = await import('../admin/repository')
+      const { calendarEvents, completedWork } = await import('../admin/repository')
       // A completed appointment is labelled as such (actual history); a scheduled one stays a plan.
-      return (await calendarEvents(db, range.from, range.to)).map((e) => event([e.table, 'Life Admin', '/atlas/admin/' + e.path + '/{id}'], { id: e.id }, e.date, e.label))
+      return (await calendarEvents(db, range.from, range.to)).concat(await completedWork(db, range.from, range.to)).map((e) => ({
+        ...event([e.table, 'Life Admin', '/atlas/admin/' + e.path + '/{id}'], { id: e.id }, e.date, e.label),
+        // Several updates of one case can share a day.
+        ...(e.part ? { key: 'admin-update:' + e.id + ':' + e.part } : {}),
+      }))
     },
     'Inner Circle': async () => {
       if (incidental) return []
+      if (evidence) {
+        const { peopleRecords } = await import('../press/connected')
+        const { refHref } = await import('../circle/repository')
+        const found = await peopleRecords(db, range)
+        const place = (rows: { id: string; date: string }[], table: Source, path: string, label: string) =>
+          rows.map((r) => event([table, 'Inner Circle', '/atlas/circle/' + path + '/{id}'], { id: r.id }, r.date, label))
+        return [
+          ...place(found.moments, 'circleMoments', 'moments', 'Shared moment'),
+          ...place(found.celebrations, 'circleOccasions', 'occasions', 'Occasion celebrated'),
+          ...place(found.gratitude, 'circleGratitude', 'gratitude', 'Gratitude recorded'),
+          ...place(found.heritage, 'circleHeritage', 'heritage', 'Heritage recorded'),
+          ...found.shared.map((r) => event(['circleShared', 'Inner Circle', refHref(r.table as never, r.id)], { id: r.table + ':' + r.id }, r.date, 'Shared experience')),
+        ]
+      }
       const { calendarEvents } = await import('../circle/repository')
       const events = (await calendarEvents(db, range.from, range.to)).map((e) =>
         event([e.table, 'Inner Circle', e.table === 'circlePeople' ? '/atlas/circle/people/{id}' : '/atlas/circle/occasions/{id}'], { id: e.id }, e.date, e.label))
@@ -289,6 +298,11 @@ export async function project({
       const moments = await db.rows('circleMoments').where('start').between(range.from.slice(0, 4), range.to + '\uffff', true, true)
         .filter((m) => !m.private && !m.archived && !!m.start).toArray()
       for (const m of moments) events.push(event(['circleMoments', 'Inner Circle', '/atlas/circle/moments/{id}'], m, m.start, 'Shared moment'))
+      // Gratitude and heritage (Phase 6D): generic labels, only where the owner recorded a date.
+      for (const g of await db.rows('circleGratitude').where('date').between(range.from.slice(0, 4), range.to + '\uffff', true, true).filter((g) => !g.archived && !!g.date).toArray())
+        events.push(event(['circleGratitude', 'Inner Circle', '/atlas/circle/gratitude/{id}'], g, g.date, 'Gratitude recorded'))
+      for (const h of await db.rows('circleHeritage').filter((h) => !h.archived && !h.private && !!h.recorded && within(h.recorded, range)).toArray())
+        events.push(event(['circleHeritage', 'Inner Circle', '/atlas/circle/heritage/{id}'], h, h.recorded, 'Heritage recorded'))
       events.push(...(await sharedExperiences()))
       return events
     },
@@ -301,11 +315,11 @@ export async function project({
         for (const r of rows) for (const [d, label] of calendarDates(key, r as never)) if (d >= range.from && d <= range.to) events.push(event([key, 'Career', '/atlas/career/' + key.slice(6).toLowerCase() + '/{id}'], r, d, label))
       }
       add('careerCredentials', await read('careerCredentials', 'expires'))
-      add('careerReviews', await read('careerReviews'))
-      add('careerAchievements', await read('careerAchievements'))
-      add('careerJournal', await read('careerJournal'))
-      add('careerExperiences', await db.rows('careerExperiences').toArray())
-      add('careerOpportunities', await db.rows('careerOpportunities').where('status').noneOf(['Accepted', 'Declined', 'Not selected', 'Withdrawn', 'Closed']).toArray())
+      add('careerAchievements', (await read('careerAchievements')).filter((r) => !evidence || !r.archived))
+      if (!evidence) add('careerReviews', await read('careerReviews'))
+      if (!evidence) add('careerJournal', await read('careerJournal'))
+      add('careerExperiences', (await db.rows('careerExperiences').toArray()).filter((r) => !evidence || !r.archived))
+      if (!evidence) add('careerOpportunities', await db.rows('careerOpportunities').where('status').noneOf(['Accepted', 'Declined', 'Not selected', 'Withdrawn', 'Closed']).toArray())
       return events
     },
     MoneyOS: async () => {
@@ -335,6 +349,9 @@ export async function project({
       const hobbies = await lookup('hobbies', sessions.map((r) => r.hobbyId))
       const events=sessions.map(r=>event(['hobbySessions','Playground',path+'hobbySessions/{id}'],r,r.date,'Hobby session',r.id,{minutes:r.minutes,detail:explore?join(named(hobbies,r.hobbyId),r.minutes!==undefined&&r.minutes+' min'):undefined}))
       for(const r of await read('hobbies','discovered')) if(r.discovered?.length===10) events.push(event(['hobbies','Playground',path+'hobbies/{id}'],r,r.discovered,'Hobby discovered',r.id,{detail:explore?r.title:undefined}))
+      // Dated hobby journal entries (Phase 6D). Their text stays in Playground.
+      for(const r of await db.rows('hobbies').filter(h=>h.entries.length>0).toArray())
+        for(const e of r.entries) if(e.date<=range.to&&historicalBounds(e.date).to>=range.from) events.push({...event(['hobbies','Playground',path+'hobbies/{id}'],r,e.date,e.kind==='Milestone'?'Creative milestone':'Hobby journal entry',r.id,{detail:explore?r.title:undefined}),key:'hobby-entry:'+r.id+':'+e.id})
       for(const key of ['creativeProjects','experiments'] as const){
         for(const r of await db.rows(key).where('days').between(range.from,range.to,true,true).distinct().toArray()){
           for(const d of r.days) if(d>=range.from&&d<=range.to) events.push(event([key,'Playground',path+key+'/{id}'],r,d,key==='experiments'?'Experiment':r.entries.some(e=>e.kind==='Milestone'&&e.date===d)?'Creative milestone':'Creative project',r.id,{detail:explore?r.title:undefined}))
@@ -496,7 +513,11 @@ export async function project({
       const hidden = new Set(
         (await db.rows('settings').get('preferences'))?.vitalityHidden ?? [],
       )
-      const rows = (await read('vitalityEntries')).filter(
+      const active = async () =>
+        (await Promise.all((['workout', 'sport'] as const).map((kind) =>
+          db.rows('vitalityEntries').where('[kind+date]').between([kind, range.from], [kind, range.to], true, true).toArray()))).flat()
+      const values = !evidence || evidence.health
+      const rows = (await (values ? read('vitalityEntries') : active())).filter(
         (row) => !hidden.has(row.kind),
       )
       const room = {
@@ -529,7 +550,7 @@ export async function project({
             return incidental ? [] : [event(route, row, row.date, 'Body measurement')]
         }
       })
-      if (!incidental && !hidden.has('weight'))
+      if (!incidental && values && !hidden.has('weight'))
         for (const row of await read('weight'))
           events.push(event(['weight', 'Vitality', '/atlas/vitality/body'], row, row.date, 'Weight recorded'))
       return events
@@ -559,7 +580,8 @@ export async function project({
             ],
             row,
             row.date,
-            row.kind === 'mastery' ? 'Mastery transition' : 'Learning session',
+            // Early Winter Arc rows without a kind are self-assessments, not sessions.
+            row.kind === 'mastery' ? 'Mastery transition' : row.kind === 'session' ? 'Learning session' : 'Skill self-assessment',
             row.kind === 'mastery' ? row.skillId : row.id,
             {
               minutes: row.minutes,
@@ -786,7 +808,7 @@ export async function project({
       const upper = new Date(Date.parse(range.to) + 172800000).toISOString()
       const [opened, written, interviews] = await Promise.all([
         db.envelopes.where('opened').between(lower, upper, true, true).toArray(),
-        db.envelopes.where('created').between(lower, upper, true, true).toArray(),
+        db.envelopes.where('created').between(lower, upper, true, true).filter((row) => !evidence || row.state === 'Opened').toArray(),
         read('interviews'),
       ])
       return [

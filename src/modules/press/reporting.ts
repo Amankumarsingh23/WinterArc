@@ -9,6 +9,9 @@ import {
 } from '../../core/phase-two-reporting'
 import { aggregateScreenings, tickets } from '../cinema/screenings'
 import { resurfacing } from '../memories/repository'
+import { metricForPress } from '../evidence/catalogue'
+import { specOf } from '../discover/records'
+import { peopleRecords, practicalRecords, type ConnectedRecord } from './connected'
 import type { z } from 'zod'
 import type {
   editionSchema,
@@ -51,11 +54,12 @@ const minutes = (rows: { minutes?: number }[]) =>
     : rows.some((row) => row.minutes !== undefined)
       ? rows.reduce((sum, row) => sum + (row.minutes ?? 0), 0)
       : null
-const m = (key: string, label: string, value: number | null): Metric => ({
-  key,
-  label,
-  value,
-})
+/** One figure. Its name comes from the shared catalogue, so a key without a definition cannot be reported. */
+const m = (key: string, value: number | null): Metric => {
+  const definition = metricForPress(key)
+  if (!definition) throw Error('No metric is defined for ' + key + '.')
+  return { key, label: definition.name, value }
+}
 export const ref = (
   kind: Source['kind'],
   id: string,
@@ -86,6 +90,8 @@ export const departmentTitles: Record<Report['id'], string> = {
   money: 'The Treasury Desk',
   travel: 'Travel & Exploration',
   dreams: 'Before 30',
+  people: 'People & Relationships',
+  practical: 'Practical Life',
   life: 'Life & Milestones',
   historical: 'A Year Ago',
   back: 'The Back Page',
@@ -174,17 +180,13 @@ async function literary({ db, range }: Context) {
   return ready(
     !!books.length || !!sessions.length,
     [
-      m(
-        'pages',
-        'Pages read',
+      m('pages',
         sessions.length && !pageRecords.length ? null : pages,
       ),
-      m('books', 'Books completed', done.length),
-      m('reads', 'Reading sessions', sessions.length),
-      m('reading-time', 'Recorded reading minutes', minutes(sessions)),
-      m(
-        'chapters',
-        'Distinct linked chapter records',
+      m('books', done.length),
+      m('reads', sessions.length),
+      m('reading-time', minutes(sessions)),
+      m('chapters',
         unique(sessions.flatMap((row) => row.chapters)).length,
       ),
     ],
@@ -256,60 +258,44 @@ async function cinema({ db, range }: Context) {
   return ready(
     sessions.length > 0,
     [
-      m('titles', 'Unique screened titles', stats.titles.size),
-      m('screenings', 'Screenings', sessions.length),
-      m('films', 'Films completed', movies),
-      m('series', 'Series completed', series),
-      m(
-        'films-watched',
-        'Films watched',
+      m('titles', stats.titles.size),
+      m('screenings', sessions.length),
+      m('films', movies),
+      m('series', series),
+      m('films-watched',
         titles.filter(
           (row) => row.type === 'Movie' || row.type === 'Short film',
         ).length,
       ),
-      m(
-        'series-watched',
-        'Series watched',
+      m('series-watched',
         titles.filter((row) =>
           ['TV series', 'Web series', 'Anime'].includes(row.type),
         ).length,
       ),
-      m('videos-watched', 'YouTube videos watched', videos.length),
-      m(
-        'videos-completed',
-        'YouTube videos completed',
+      m('videos-watched', videos.length),
+      m('videos-completed',
         videos.filter((row) => uniqueDone.has(row.id)).length,
       ),
-      m(
-        'video-viewings',
-        'YouTube viewing sessions',
+      m('video-viewings',
         sessions.filter((row) => videoIds.has(row.mediaId)).length,
       ),
-      m('other-watched', 'Other media watched', other.length),
-      m(
-        'other-completed',
-        'Other media completed',
+      m('other-watched', other.length),
+      m('other-completed',
         other.filter((row) => uniqueDone.has(row.id)).length,
       ),
-      m('cycles', 'Completion cycles', done.length),
-      m(
-        'seasons',
-        'Season completion sessions',
+      m('cycles', done.length),
+      m('seasons',
         sessions.filter((row) => row.outcome === 'season').length,
       ),
-      m('episodes', 'Identified episodes', stats.episodes),
-      m('episode-counts', 'Count-only episodes', stats.unassignedEpisodes),
-      m(
-        'partials',
-        'Partial screenings',
+      m('episodes', stats.episodes),
+      m('episode-counts', stats.unassignedEpisodes),
+      m('partials',
         sessions.filter((row) => row.outcome === 'partial').length,
       ),
-      m(
-        'rewatches',
-        'Rewatch screenings',
+      m('rewatches',
         sessions.filter((row) => row.rewatch).length,
       ),
-      m('watch-time', 'Recorded viewing minutes', minutes(sessions)),
+      m('watch-time', minutes(sessions)),
     ],
     [
       ...titles.map((row) =>
@@ -390,27 +376,21 @@ async function intellectual({ db, range, zone }: Context) {
   return ready(
     !!(learning.length || concepts.length || reviews.length || evidence.length),
     [
-      m(
-        'concepts-created',
-        'Concepts created',
+      m('concepts-created',
         created.filter((row) => belongs(row, range)).length,
       ),
-      m('concepts-studied', 'Concepts studied', studied.length),
-      m(
-        'domains',
-        'Domains represented',
+      m('concepts-studied', studied.length),
+      m('domains',
         unique(concepts.map((row) => row.domainId)).length,
       ),
-      m(
-        'mastery',
-        'Mastery transitions',
+      m('mastery',
         learning.filter((row) => row.kind !== 'session').length,
       ),
-      m('study', 'Learning sessions', sessions.length),
-      m('study-time', 'Recorded learning minutes', minutes(sessions)),
-      m('reviews', 'Reviews recorded', reviews.length),
-      m('evidence', 'New evidence items', evidence.length),
-      m('expeditions', 'Expeditions with sessions', trips.length),
+      m('study', sessions.length),
+      m('study-time', minutes(sessions)),
+      m('reviews', reviews.length),
+      m('evidence', evidence.length),
+      m('expeditions', trips.length),
     ],
     concepts.map((row) =>
       ref('concept', row.id, row.name, {
@@ -423,7 +403,7 @@ async function intellectual({ db, range, zone }: Context) {
           domainNames.get(row.domainId),
         ]
           .filter(Boolean)
-          .join(' ? '),
+          .join(' · '),
       }),
     ),
     label(sessions.length, 'learning session') +
@@ -453,11 +433,9 @@ async function vitality({ db, range }: Context) {
   return ready(
     workouts.length + sports.length > 0,
     [
-      m('workouts', 'Workouts', workouts.length),
-      m('sports', 'Sports sessions', sports.length),
-      m(
-        'activity-time',
-        'Recorded activity minutes',
+      m('workouts', workouts.length),
+      m('sports', sports.length),
+      m('activity-time',
         minutes([...workouts, ...sports]),
       ),
     ],
@@ -492,10 +470,8 @@ async function photographs({ db, range }: Context) {
   return ready(
     eligible.length > 0,
     [
-      m('photos', 'Eligible photographs', eligible.length),
-      m(
-        'photo-days',
-        'Days photographed',
+      m('photos', eligible.length),
+      m('photo-days',
         unique(eligible.map((row) => row.date)).length,
       ),
     ],
@@ -537,8 +513,8 @@ async function letters({ db, range, zone }: Context) {
   return ready(
     started + read.length > 0,
     [
-      m('letter-written', 'Letters written', started),
-      m('letter-opened', 'Letters opened', read.length),
+      m('letter-written', started),
+      m('letter-opened', read.length),
     ],
     read.map((row) =>
       ref('openedLetter', row.id, 'Opened correspondence', {
@@ -556,9 +532,9 @@ async function ideas({db,range,zone}:Context) {
   const rows = await instantRows(db, 'brainEntries', 'created', range, zone)
   const entries = rows.filter(row => belongs(row,range))
   return ready(entries.length > 0, [
-    m('brain-notes','Notes and fragments captured',entries.filter(row => !['Idea','Decision'].includes(row.kind)).length),
-    m('brain-ideas','Ideas captured',entries.filter(row => row.kind === 'Idea').length),
-    m('brain-decisions','Decisions recorded',entries.filter(row => row.kind === 'Decision').length),
+    m('brain-notes',entries.filter(row => !['Idea','Decision'].includes(row.kind)).length),
+    m('brain-ideas',entries.filter(row => row.kind === 'Idea').length),
+    m('brain-decisions',entries.filter(row => row.kind === 'Decision').length),
   ], [], label(entries.length,'entry','entries') + ' recorded in Second Brain.')
 }
 
@@ -573,37 +549,89 @@ async function life({db,range}:Context) {
   const chapters=starts.filter(row=>row.kind==='Chapter')
   const endings=closing.filter(row=>row.kind==='Chapter'&&!row.ongoing&&occurrenceWithin(row.end,range.from,range.to)&&(!range.arcId||row.refs.some(ref=>ref.table==='arcs'&&ref.id===range.arcId)))
   return ready(!!(milestones.length||chapters.length||endings.length),[
-    m('life-milestones','Life milestones recorded',milestones.length),
-    m('life-chapters-start','Life chapters begun',chapters.length),
-    m('life-chapters-end','Life chapters completed',endings.length),
+    m('life-milestones',milestones.length),
+    m('life-chapters-start',chapters.length),
+    m('life-chapters-end',endings.length),
   ],[],label(milestones.length,'dated milestone')+' in the reporting period.')
 }
 
 async function creativity({db,range}:Context) {
   const count=await db.rows('hobbySessions').where('date').between(range.from,range.to,true,true).filter(s=>!range.arcId||s.arcId===range.arcId).count()
-  return ready(count>0,[m('creative-sessions','Hobby sessions',count)],[],label(count,'hobby session')+' recorded.')
+  return ready(count>0,[m('creative-sessions',count)],[],label(count,'hobby session')+' recorded.')
 }
 // Opt-in and value-free: counts of documented records, never amounts, balances or payees.
 async function money({db,range}:Context) {
   const records=await db.rows('moneyTransactions').where('[date+id]').between([range.from,''],[range.to,'\uffff'],true,true).filter(t=>t.status==='Posted'&&(!range.arcId||t.arcId===range.arcId)).count()
   const budgets=await db.rows('moneyBudgets').where('period').between(range.from.slice(0,7),range.to.slice(0,7),true,true).count()
-  return ready(records>0,[m('money-records','Financial records kept',records),m('money-budgets','Monthly plans made',budgets)],[],label(records,'financial record')+' kept this period.')
+  return ready(records>0,[m('money-records',records),m('money-budgets',budgets)],[],label(records,'financial record')+' kept this period.')
 }
 async function travel({db,range}:Context) {
   const trips=await db.rows('journeys').where('days').between(range.from,range.to,true,true).distinct().filter(j=>!range.arcId||j.arcId===range.arcId).toArray()
   const days=new Set(trips.flatMap(j=>j.days.filter(d=>d>=range.from&&d<=range.to)))
-  return ready(days.size>0,[m('travel-days','Documented travel days',days.size)],[],label(days.size,'day')+' of travel recorded.')
+  return ready(days.size>0,[m('travel-days',days.size)],[],label(days.size,'day')+' of travel recorded.')
 }
 
 async function dreams({db,range}:Context) {
   const count = await db.rows('dreams').where('completed').between(range.from,range.to,true,true)
     .filter(d => !d.loved && d.status === 'Fulfilled' && (!range.arcId || d.refs.some(r=>r.table==='arcs' && r.id===range.arcId))).count()
-  return ready(count > 0,[m('dreams-fulfilled','Dreams fulfilled',count)],[],label(count,'dream')+' became reality this period.')
+  return ready(count > 0,[m('dreams-fulfilled',count)],[],label(count,'dream')+' became reality this period.')
+}
+
+// Opt-in. Names and stories are marked private, so an issue shows only those the owner selects.
+async function people({db,range}:Context) {
+  const found = await peopleRecords(db, range)
+  const { moments, celebrations, shared, gratitude, heritage, stories } = found
+  const source = (kind: Source['kind'], row: ConnectedRecord, id = row.id) =>
+    ref(kind, id, row.title, { sensitive: true, detail: row.detail, date: row.date.length === 10 ? row.date : undefined })
+  return ready(Object.values(found).some((rows) => rows.length > 0), [
+    m('people-moments', moments.length), m('people-celebrations', celebrations.length), m('people-shared', shared.length),
+    m('people-gratitude', gratitude.length), m('people-heritage', heritage.length),
+  ], [
+    ...moments.map((row) => source('moment', row)),
+    // One occasion can be celebrated in several years of a long period.
+    ...celebrations.map((row) => ({ ...source('occasion', row), key: 'occasion:' + row.id + ':' + row.date })),
+    ...[...shared, ...stories].map((row) => source('shared', row, row.table + ':' + row.id)),
+    ...gratitude.map((row) => source('gratitude', row)),
+    ...heritage.map((row) => source('heritage', row)),
+  ], [
+    moments.length && label(moments.length, 'shared moment'),
+    celebrations.length && label(celebrations.length, 'celebration'),
+    shared.length && label(shared.length, 'shared experience'),
+    gratitude.length && label(gratitude.length, 'note of gratitude', 'notes of gratitude'),
+    heritage.length && label(heritage.length, 'piece of family heritage', 'pieces of family heritage'),
+    stories.length && label(stories.length, 'life story', 'life stories'),
+  ].filter(Boolean).join(', ') + ' recorded in this period.', 'Names and stories appear only when you select them.')
+}
+// Opt-in. Only finished work, described by category; obligations are reported plainly, not as achievements.
+async function practical({db,range}:Context) {
+  const found = await practicalRecords(db, range)
+  const { cases, transitions, checklists, service, appointments, tasks } = found
+  const source = (kind: Source['kind'], row: ConnectedRecord) =>
+    ref(kind, row.id, row.title, { sensitive: true, detail: row.detail, date: row.date.length === 10 ? row.date : undefined })
+  const finished = [
+    transitions.length && label(transitions.length, 'life transition') + ' completed',
+    checklists.length && label(checklists.length, 'checklist') + ' completed',
+    cases.length && label(cases.length, 'administrative case') + ' resolved',
+    service.length && label(service.length, 'maintenance or repair job') + ' done',
+  ].filter(Boolean)
+  const routine = [
+    appointments.length && label(appointments.length, 'appointment') + ' attended',
+    tasks.length && label(tasks.length, 'practical task') + ' done',
+  ].filter(Boolean)
+  return ready(Object.values(found).some((rows) => rows.length > 0), [
+    m('practical-cases', cases.length), m('practical-transitions', transitions.length), m('practical-checklists', checklists.length),
+    m('practical-service', service.length), m('practical-appointments', appointments.length), m('practical-tasks', tasks.length),
+  ], [
+    ...[...transitions, ...checklists].map((row) => source('adminRun', row)),
+    ...cases.map((row) => source('adminCase', row)),
+    ...service.map((row) => source('adminService', row)),
+  ], [finished.length && finished.join(', ') + '.', routine.length && 'Everyday matters: ' + routine.join(', ') + '.'].filter(Boolean).join(' '),
+  'Finished work only. Plans and open matters are not counted.')
 }
 
 const registry: Partial<
   Record<Report['id'], (context: Context) => Promise<Payload>>
-> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity, money }
+> = { literary, cinema, intellectual, vitality, photographs, letters, ideas, life, dreams, travel, creativity, money, people, practical }
 
 export async function collect(
   db: WinterDB,
@@ -611,12 +639,16 @@ export async function collect(
   zone: string,
   comparison?: ReportRange,
   through?: string,
+  /** Prepare only these departments. Nothing is read for the others. */
+  only?: readonly Report['id'][],
 ): Promise<Report[]> {
   const requested = range
   if (through && through < range.to) range = { ...range, to: through }
   const context = { db, range, zone }
   const elapsed = range.from <= range.to
-  const shared = elapsed ? editorialSummary(db, range) : undefined
+  const wants = (id: Report['id']) => !only || only.includes(id)
+  // Three departments share one summary; it is not read when none of them is asked for.
+  const shared = elapsed && (wants('coding') || wants('arcs') || wants('editorial')) ? editorialSummary(db, range, {}, zone) : undefined
   const providers = {
     ...registry,
     coding: async () => {
@@ -639,20 +671,18 @@ export async function collect(
           practice.contests.length
         ),
         [
-          m('solves', 'Unique identified solves', practice.unique),
-          m('new-solves', 'Newly solved problems', practice.newlySolved),
-          m('attempts', 'Identified attempts', practice.attempts),
-          m('resolves', 'Re-solves', practice.resolves),
-          m('upsolves', 'Upsolves', practice.upsolved),
-          m('legacy', 'Legacy aggregate problems', practice.legacyAggregate),
-          m('named-legacy', 'Legacy named entries', practice.legacyDetailed),
-          m(
-            'practice-time',
-            'Recorded practice minutes',
+          m('solves', practice.unique),
+          m('new-solves', practice.newlySolved),
+          m('attempts', practice.attempts),
+          m('resolves', practice.resolves),
+          m('upsolves', practice.upsolved),
+          m('legacy', practice.legacyAggregate),
+          m('named-legacy', practice.legacyDetailed),
+          m('practice-time',
             practice.minutes ?? (practice.attempts ? null : 0),
           ),
-          m('contests', 'Contest participations', practice.contests.length),
-          m('revision', 'Revision attempts', practice.revisions),
+          m('contests', practice.contests.length),
+          m('revision', practice.revisions),
         ],
         [
           ...problems.map((row) =>
@@ -660,7 +690,7 @@ export async function collect(
           ),
           ...practice.contests.map((row) =>
             ref('contest', row.id, row.platform + ' contest', {
-              date: row.date.slice(0, 10),
+              date: row.day,
               detail:
                 row.before !== undefined && row.after !== undefined
                   ? 'Rating ' + row.before + ' to ' + row.after
@@ -702,9 +732,9 @@ export async function collect(
       return ready(
         !!rows.length,
         [
-          m('arcs-start', 'Arcs started', value.starts.length),
-          m('arcs-close', 'Arcs completed', value.completions.length),
-          m('milestones', 'Selected arc milestones', value.milestones.length),
+          m('arcs-start', value.starts.length),
+          m('arcs-close', value.completions.length),
+          m('milestones', value.milestones.length),
         ],
         [
           ...rows.map((row) =>
@@ -735,7 +765,7 @@ export async function collect(
       const value = (await shared)!
       return ready(
         value.journalCount > 0,
-        [m('journal', 'Journal entries', value.journalCount)],
+        [m('journal', value.journalCount)],
         [],
         label(value.journalCount, 'journal entry', 'journal entries') +
           ' recorded.',
@@ -743,7 +773,7 @@ export async function collect(
     },
   }
   const reports = await Promise.all(
-    (Object.keys(providers) as (keyof typeof providers)[]).map(async (id) => {
+    (Object.keys(providers) as (keyof typeof providers)[]).filter(wants).map(async (id) => {
       try {
         return {
           id,
@@ -767,7 +797,7 @@ export async function collect(
     }),
   )
   if (comparison) {
-    const previous = await collect(db, comparison, zone, undefined, through)
+    const previous = await collect(db, comparison, zone, undefined, through, ['literary', 'cinema', 'coding', 'intellectual', 'photographs', 'arcs', 'editorial'])
     const figures = [
       'pages',
       'titles',
@@ -1042,6 +1072,17 @@ export function sourceHref(source: Source) {
     openedLetter: '/atlas/time-capsule/letter/',
     interview: '/atlas/time-capsule/interviews/',
     prediction: '/atlas/time-capsule/predictions/',
+    moment: '/atlas/circle/moments/',
+    occasion: '/atlas/circle/occasions/',
+    gratitude: '/atlas/circle/gratitude/',
+    heritage: '/atlas/circle/heritage/',
+    adminCase: '/atlas/admin/cases/',
+    adminRun: '/atlas/admin/runs/',
+    adminService: '/atlas/admin/service/',
+  }
+  if (source.kind === 'shared') {
+    const at = source.id.indexOf(':')
+    return specOf(source.id.slice(0, at))?.path({ id: source.id.slice(at + 1) })
   }
   const front = paths[source.kind]
   return front ? front + encodeURIComponent(source.id) : undefined
