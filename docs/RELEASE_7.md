@@ -84,3 +84,16 @@ These are documented and do not block the release.
 3. Open MoneyOS, Career Chronicle, Inner Circle and Life Admin. They start empty for your workspace. Add one fictional or real record in each if you want to try them.
 4. Export a fresh ZIP v20, check the counts in the import preview without applying it, and keep it privately **beside** the pre-upgrade ZIP v16. Do not delete the ZIP v16: it is the only archive Release 6 can restore.
 5. If you can, open Atlas once on a phone and once in a non-Chromium browser.
+
+## Deployment record
+
+On 17 December 2026 `main` was fast-forwarded from `a637b25` to `17dca8c`, without force. The [Checks and GitHub Pages run](https://github.com/Amankumarsingh23/WinterArc/actions/runs/50098185261) passed lint, type checking, unit tests, the serial Chromium suite and the build, then deployed. Production serves the bundle `index-CdY6e_0k.js`, identical to the locally verified build. Tag `atlas-release-7` marks `17dca8c`. Earlier release tags are unchanged.
+
+### Live production checks
+
+These ran against the production site in isolated browser profiles with fictional records, on 17 and 18 December 2026. They are separate from the local migration rehearsals above.
+
+- **Upgrade in place.** A profile opened on Release 6 before deployment (database version 180, 52 stores, one fictional arc) was reopened after it. The new service worker took control, the database opened at version 220 with 102 stores (the 50 Phase 5 stores added) and the arc kept its ID. MoneyOS, Career Chronicle, Inner Circle, Life Admin and the legacy `#/` link opened directly. An already-open tab kept its old shell until it was reopened, as documented.
+- **Browser suite against production:** 103 passed, 1 failed, 3 skipped. The skips are the local-only upgrade and older-build checks and the opt-in photograph stress test. The suite covers every world, the launcher, favourites, the command palette, resume navigation, Data Studio imports and undo, privacy-controlled prints, published newspaper snapshots, backup export and isolated restore, and the new loan, currency and report test.
+- **The one failure is a test timing issue, not an application defect.** `personal.spec.ts` › *desktop and mobile personal-space screenshots and reduced-motion navigation* goes offline about 7 s after a first visit and reloads (`page.reload: net::ERR_INTERNET_DISCONNECTED`). On the production network the service worker needed 15 to 28 s to precache 196 files and take control of a first visit, so nothing could answer the reload yet. It fails the same way when rerun alone. When the same steps wait for the worker to take control, the offline reload of the Time Capsule page succeeds, and MoneyOS, Life Admin, Inner Circle, Career Chronicle and the Library all open offline with no failed requests. The test passes against the local preview and in CI, where installation is near-instant.
+- **Not reproduced live:** the blocked-upgrade notice. It needs an older connection to stay open while a new build deploys, and it was verified in the local rehearsal.
