@@ -260,3 +260,20 @@ test('searches every world, follows documented connections and keeps private rec
   await expect(results(page)).toHaveText(general)
   await context.setOffline(false)
 })
+
+test('filters changed in quick succession do not undo each other', async ({ page }) => {
+  await page.goto(discover('?q=distributed&type=Problem'))
+  await expect(page.getByRole('button', { name: 'Clear filters' })).toBeVisible()
+  // All three changes happen before the page can redraw.
+  await page.evaluate(() => {
+    const fill = (label: string, value: string) => {
+      const input = [...document.querySelectorAll('label')].find((l) => l.textContent?.trim() === label)!.querySelector('input')!
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    ;[...document.querySelectorAll('button')].find((b) => b.textContent === 'Clear filters')!.click()
+    fill('From', '2031-03-01')
+    fill('To', '2031-03-31')
+  })
+  await expect(page).toHaveURL(/\?q=distributed&from=2031-03-01&to=2031-03-31$/)
+})

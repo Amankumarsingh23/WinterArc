@@ -4,7 +4,7 @@ import { Compass, Network, Search as SearchIcon } from 'lucide-react'
 import { useWorld } from '../../core/practice-ui'
 import { discoveryWorlds, parseRef, type World } from './records'
 import { indexStats, search, warm, type Hit, type SearchResult, type Sort } from './search'
-import { Marked, Toggle, WorldMark, root, useChanges, when } from './ui'
+import { Marked, Toggle, WorldMark, liveParams, root, useChanges, when } from './ui'
 import { ConnectionMap } from './MapView'
 import './discover.css'
 
@@ -55,7 +55,7 @@ function SearchPage() {
   const request = useRef(0)
   const changes = useChanges(db)
   const set = (next: Record<string, string>) => {
-    const p = new URLSearchParams(params)
+    const p = liveParams()
     for (const [k, v] of Object.entries(next)) {
       if (v) p.set(k, v)
       else p.delete(k)

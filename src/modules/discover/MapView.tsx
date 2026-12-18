@@ -3,7 +3,7 @@ import { Link, type SetURLSearchParams } from 'react-router-dom'
 import type { WinterDB } from '../../core/database'
 import { neighbourhood, type ConnectionMap as Map_, type MapNode } from './graph'
 import { discoveryWorlds, refKey, type Ref, type World } from './records'
-import { Toggle, WorldMark, root, useChanges, worldTone } from './ui'
+import { Toggle, WorldMark, root, useChanges, worldTone, liveParams } from './ui'
 
 const R1 = 250
 const R2 = 390
@@ -43,7 +43,7 @@ export function ConnectionMap({ db, anchor, params, setParams }: { db: WinterDB;
   const changes = useChanges(db)
   const request = useRef(0)
   const set = (k: string, v: string) => {
-    const p = new URLSearchParams(params)
+    const p = liveParams()
     if (v) p.set(k, v)
     else p.delete(k)
     setParams(p, { replace: true })
@@ -65,7 +65,7 @@ export function ConnectionMap({ db, anchor, params, setParams }: { db: WinterDB;
     )
   const centre = map.nodes[0]
   const nodes = new Map(map.nodes.map((n) => [n.key, n]))
-  const recentre = (key: string) => setParams((p) => { const n = new URLSearchParams(p); n.set('ref', key); return n })
+  const recentre = (key: string) => setParams(() => { const n = liveParams(); n.set('ref', key); return n })
   return (
     <>
       <section className="cx-hero cx-map-head">
