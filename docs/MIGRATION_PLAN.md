@@ -190,7 +190,7 @@ No schema, store, index or backup-format change: schema v22 and ZIP v20 remain c
 
 ## Phase 6D · Evidence Layer
 
-No schema, store, index or backup-format change. Schema v22 and ZIP v20 remain current.
+No schema, store, index or backup-format change in 6D itself. Release 8 then raised the backup format to ZIP v21 (below).
 
 ### Which builds can share a workspace
 
@@ -200,7 +200,8 @@ An unchanged schema does not make an older build safe. Release 7 and every Phase
 |---|---|
 | Release 7, 6A or 6B | Saving an inbox item drops its processing note. 6D recognises the item afterwards and offers to restore the note. `intended` and `awaiting` are lost. |
 | Release 7 to 6C | A newspaper that includes People & Relationships or Practical Life cannot be read there, and a backup that contains one is refused. |
-| Release 6 or earlier | Cannot open the v22 database and refuses ZIP v20. |
+| Release 7 and every build before Release 8 | Refuses a ZIP v21 backup and changes nothing. |
+| Release 6 or earlier | Cannot open the v22 database, and refuses ZIP v20 and v21. |
 
 **Supported:** moving forward to 6D from Release 7 or later. **Not supported:** going back to an older build after using 6D, or using two versions on one workspace. Close every Atlas tab when upgrading. If something goes wrong, fix forward with a v22-compatible build.
 
@@ -209,3 +210,28 @@ Development and tests used fictional workspaces only. The owner's workspace was 
 ### Upgrade rehearsals
 
 `e2e/release.spec.ts` was run from builds of Release 7 (`ATLAS_BASELINE_VERSION=22`) and Release 6 (`18`) to this build, on fictional records. Both passed: records equal before and after, old and new backups restored in a fresh profile, offline reload, and recovery of the earlier backup on the earlier build. From Release 7 there is no schema upgrade, so an older tab that is still open does not hold the new build up. `older-builds.spec.ts` confirmed that Release 6 refuses a ZIP v20. A separate check with the Release 7 and 6C code confirmed that both refuse a backup whose newspaper includes a new department.
+
+## Release 8 · Connected Atlas
+
+Starts from production Release 7 (`17dca8c`, schema 22, ZIP v20) and contains 6A `3711e0d`, 6B `d348d96`, 6C `5232005` and 6D `2164bdd`. **No schema, store or index changes**: the database stays at v22 and no record is rewritten on opening. An older tab that is still open therefore does not hold the new build up, and no upgrade notice appears.
+
+### Why the backup format is now ZIP v21
+
+Older builds check only the version number of a ZIP. The Release 7 build was given a backup made by this candidate while it was still labelled v20. It accepted it, offered **Confirm merge**, and would have dropped the optional inbox fields `capture`, `intended` and `awaiting` without a word, because its validation removes fields it does not know. A marker inside the manifest would be ignored in the same way. Only the version number is refused before any record is read.
+
+- The content is the same as a ZIP v20 from a 6D build. Only the number is new.
+- Release 8 reads JSON v1 and ZIP v2 to v21, including ZIP v20 from Release 7 and from the Phase 6 development builds.
+- Release 7 and earlier refuse ZIP v21 with *This ZIP backup version is unsupported.* and change nothing.
+- **Cost:** records entered after the upgrade cannot be moved back to Release 7 by backup.
+
+A newer database version was considered and rejected. It would also stop an older build from opening the live workspace, but it is a schema change with no data reason, and it would remove the only way to open the workspace if the new build failed.
+
+### Recovery
+
+1. Before promotion, export a complete ZIP v20 from the real Release 7 workspace, check it in the import preview without applying it, and keep it.
+2. If Release 8 misbehaves, stop editing and do not clear site data or uninstall the app. Export a ZIP v21 if the app opens, then fix forward with a v22-compatible build.
+3. Release 7 can technically open the workspace, because the schema is the same. It is not a supported rollback. It keeps the records, but saving an inbox item there drops its processing note, and it cannot read a newspaper with a Phase 6 department. Release 8 recognises such inbox items afterwards and will not process them twice.
+4. To inspect the state before the upgrade, run `atlas-release-7` in an isolated profile and restore the ZIP v20 there with **Replace**.
+5. Do not use two versions on one workspace.
+
+The rehearsal and its results are in [Release 8](RELEASE_8.md#upgrade-and-recovery-rehearsal).

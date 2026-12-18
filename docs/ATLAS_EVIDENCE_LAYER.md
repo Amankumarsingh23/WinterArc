@@ -4,7 +4,7 @@
 
 The evidence layer is the fourth and last part of Connected Atlas. It gives every figure in Atlas one definition, shows the records behind it, and prepares bounded reports that the owner can read, compare, print or copy. It contains no AI, sends nothing and stores nothing: reports exist only while they are on screen.
 
-Schema v22 and ZIP v20 are unchanged. The packet format is described in [Evidence Contract](EVIDENCE_CONTRACT.md).
+Schema v22 is unchanged. 6D was built with ZIP v20. Release 8 raises the backup format to ZIP v21; see the [migration plan](MIGRATION_PLAN.md#release-8--connected-atlas). The packet format is described in [Evidence Contract](EVIDENCE_CONTRACT.md).
 
 ## Parts
 
@@ -103,6 +103,8 @@ Fictional workspaces only. The owner's workspace was not opened.
 
 **Browser.** `evidence.spec.ts` has 6 tests: report, drill-down and navigation with the database unchanged; the AI export reviewed, copied and saved, with no network request leaving the device; comparison; phone, keyboard and offline use; a lost inbox note; and both departments included, published, shared and printed.
 
+**These are the results of 6D itself.** The final results for the whole release are in [Release 8](RELEASE_8.md#verification).
+
 **Complete browser suite.** Run serially three times, with the upgrade rehearsal, the older-build check and the 365-photograph backup test switched on. The five opt-in benchmarks are skipped in a normal run; the two for the evidence layer were run separately. No run was free of failures, and each failure was followed up:
 
 | Run | Build | Passed | Skipped | Failed |
@@ -154,10 +156,10 @@ When the laptop ran at full speed, a year took 1.0 s and a lifetime 3.4 s. Most 
 
 ## Known limits
 
-- The check on outgoing text cannot recognise nicknames or descriptions. The owner must read the text.
+- **The automated check on outgoing text is an aid, not a guarantee of redaction.** In a note that is otherwise eligible, it cannot reliably recognise every name, nickname, secret or piece of confidential information. A person who is not in Inner Circle, a nickname, a description of someone, a misspelling, or a confidential fact in ordinary words all pass it. Excerpts are never added on their own: the owner picks each one, and must read the complete text before copying or saving it.
 - Very long periods take seconds on a slow machine.
 - Workshop's *Current roadmap* and similar present-day states are not in any report.
-- The quick-change fault found in Discovery was then checked on every screen that keeps filters in the address. Setters that keep the other filters now start from `liveParams()` (`src/core/live-params.ts`); `e2e/quick-filters.spec.ts` covers seven of these screens. Buttons that step from the drawn page (Next day, year arrows, pagers) can still count two very quick presses as one.
+- The quick-change fault found in Discovery was then checked on every screen that keeps filters in the address. Setters that keep the other filters now start from `liveParams()` (`src/core/live-params.ts`); `e2e/quick-filters.spec.ts` covers seven of these screens. Buttons that step from the drawn page (Next day, year arrows, pagers) can still count two very quick presses as one. This is accepted. It concerns the address only: no saved record is involved. Saved records have their own, separate protection, described in [Release 8](RELEASE_8.md#saved-records-and-two-tabs).
 - A finished report is not saved. Copy or save it to keep it.
 - See also [which builds can share a workspace](MIGRATION_PLAN.md#which-builds-can-share-a-workspace).
 

@@ -213,7 +213,9 @@ No new stores or indexes. Three optional fields on `brainEntries` support the At
 
 ## Phase 6D · Evidence Layer
 
-No new stores, indexes or fields. Schema v22 and ZIP v20 are unchanged. Evidence Packets, comparisons and exports are never saved by Atlas.
+No new stores, indexes or fields. Schema v22 is unchanged. Evidence Packets, comparisons and exports are never saved by Atlas.
+
+Release 8 writes ZIP v21. Its content is the same as ZIP v20 from a 6D build. The number changed so that older builds refuse a backup they could only restore incompletely.
 
 - `pressEditions` may now name two more departments, `people` and `practical`, and eight more source kinds: `moment`, `occasion`, `shared`, `gratitude`, `heritage`, `adminCase`, `adminRun` and `adminService`. Only an edition that uses them contains them, and builds before 6D cannot read such an edition.
 - Records made from an inbox item use ids of the form `inbox-<item id>~<8 characters>`. They are ordinary ids to every other part of Atlas.

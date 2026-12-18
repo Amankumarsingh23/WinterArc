@@ -94,9 +94,8 @@ Phase 6 connects the individual worlds. It needs no LLM, cloud or paid services.
 - **6A · Universal Day Machine** (branch `atlas-day-machine`): comprehensive, privacy-aware historical exploration of any day across every world. It also provides a versioned temporal evidence contract. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).
 - **6B · Connected Discovery** (branch `atlas-connected-discovery`): unified, privacy-tiered search across every world, central canonical resolution, backlinks and documented relationships, Connected Record panels and a bounded Connection Map. See [Connected Discovery](CONNECTED_DISCOVERY.md).
 - **6C · Universal Capture** (branch `atlas-universal-capture`): an Action Registry of 56 validated, versioned actions across 19 worlds, previewed before any write, idempotent and stale-safe, with receipts and safe undo; the Command Desk and Capture Notebook; the Atlas Inbox; templates; multi-activity capture; and a deny-by-default action contract for future assistants. See [Universal Capture](UNIVERSAL_CAPTURE.md).
-- **6D · Atlas Evidence Layer** (built, awaiting acceptance): one metric catalogue, the Research Desk, period comparison, the People & Relationships and Practical Life newspaper departments, and authorized evidence packets. See [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md).
-- **Next: Release 8 · Connected Atlas.** Needs acceptance of 6A to 6D together and the owner's confirmation of a current backup before production.
-- **Release 8 · Connected Atlas**: the cumulative production deployment.
+- **6D · Atlas Evidence Layer** (branch `atlas-evidence-layer`, `2164bdd`): one metric catalogue, the Research Desk, period comparison, the People & Relationships and Practical Life newspaper departments, and authorized evidence packets. See [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md).
+- **Next: [Release 8 · Connected Atlas](RELEASE_8.md)**, the cumulative production deployment of 6A to 6D. The candidate is prepared and not deployed. It needs the owner's acceptance and explicit confirmation of a current backup.
 
 ### Future intelligence integration
 

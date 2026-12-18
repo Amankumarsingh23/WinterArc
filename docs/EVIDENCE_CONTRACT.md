@@ -50,7 +50,7 @@ The caller also passes an **authorization**. It is checked before anything is re
 4. An `external` packet is always built again. A local packet cannot be converted into one.
 5. Errors say that something is unavailable, never what or why.
 
-**The check on outgoing text.** Titles and excerpts are withheld if they name someone in Inner Circle, a travel companion or an organization in Career, or look like an identifier, password or code. Names match as whole words. This withholds too much rather than too little, but it cannot recognise a nickname or a description, so **the owner's own reading of the text is the last check**.
+**The check on outgoing text.** Titles and excerpts are withheld if they name someone in Inner Circle, a travel companion or an organization in Career, or look like an identifier, password or code. Names match as whole words. This withholds too much rather than too little, but it is not redaction. It cannot reliably recognise every name, nickname, secret or piece of confidential information in a note that is otherwise eligible, so **the owner's own reading of the text is the last check**.
 
 **One exception to the world list.** Second Brain notes may be added to an outgoing report one at a time, although that world is otherwise excluded. Decisions, excluded notes and notes that refer to private worlds are never offered.
 
@@ -58,7 +58,7 @@ Never in outgoing evidence: sealed letters, passwords and codes, confidential em
 
 ## Export
 
-JSON, Markdown, a short plain report and, from `external` only, an AI prompt. The desk shows the complete text. Copy and save stay disabled until the owner confirms having read it, and any change to the text withdraws the confirmation. Atlas sends nothing. Once pasted into an AI service, the text is held under that service's terms.
+JSON, Markdown, a short plain report and, from `external` only, an AI prompt. The desk shows the complete text. Copy and save stay disabled until the owner confirms having read it, and any change to the text withdraws the confirmation, also when the text is later changed back. Atlas sends nothing. Once pasted into an AI service, the text is held under that service's terms.
 
 The prompt asks the AI to use only the supplied evidence, cite references, mark its own interpretation, state what is missing, avoid claims about cause or character, and treat titles and excerpts as text rather than instructions. A prompt cannot force an AI to obey, so its answer should be checked against the evidence. Atlas does not import AI answers.
 

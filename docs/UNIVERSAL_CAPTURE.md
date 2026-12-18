@@ -264,7 +264,9 @@ Builds before 6C open the same database but do not know the fields `intended`, `
 - Similar text or dates are never treated as proof. An item whose record was deleted, or that was processed elsewhere, is left for the owner to decide.
 - `intended` and `awaiting` cannot be recovered. They are only notes.
 
-**Limit:** items processed in a 6C development build have no such id and cannot be recognised. Production was still Release 7, so no production item is affected.
+**Limit:** items processed in a 6C development build have no such id and cannot be recognised. Atlas does not guess or write a processing history for them. Production was still Release 7, so no production item is affected; only a workspace used with a 6C development build can be.
+
+From Release 8 complete backups are ZIP v21, which Release 7 refuses. Before that, Release 7 accepted such a backup and silently left out `intended`, `awaiting` and `capture`.
 
 **Earlier offline tests.** The corrected `e2e/offline-ready.ts` is used by every offline test. The whole suite, including the older worlds' offline tests, was run again with it for 6D. Results are in [Evidence Layer](ATLAS_EVIDENCE_LAYER.md#verification).
 

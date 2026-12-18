@@ -167,3 +167,15 @@ See [Universal Capture](UNIVERSAL_CAPTURE.md#privacy).
 - The clipboard and saved files are outside Atlas. Delete them yourself.
 - Evidence writes nothing. A workspace restored from a full backup gives the same evidence, which a test confirms by fingerprint.
 - **Backups contain the resized copies of photographs (at most 1920 px), not the original files.** Keep your originals.
+
+## Release 8 · ZIP v21
+
+Release 8 writes ZIP v21 and reads JSON v1 and ZIP v2 to v21.
+
+- **A Release 8 backup cannot be restored into Release 7 or earlier.** They answer *This ZIP backup version is unsupported.* and change nothing. This is deliberate: Release 7 accepted the previous format and silently dropped the Atlas Inbox notes.
+- **Keep the ZIP v20 exported from Release 7 before the upgrade.** It is the only archive Release 7 can restore. Export a fresh ZIP v21 after the upgrade and keep both.
+- A backup holds every record in readable form. Store it as privately as the workspace itself.
+
+**Backups refused after a Replace.** In Release 7, replacing the workspace with a backup of a different arc could leave an award for the arc that was removed. Every backup made afterwards was then refused with *A achievements record references a missing arc.* Release 8 no longer creates such an award, leaves existing ones out of new backups, and can read the affected backups. Awards are calculated from records, so nothing written by the owner is lost.
+
+**Outgoing evidence.** The check on titles and excerpts is not perfect redaction. Read the whole text before sharing it. See [Evidence Contract](EVIDENCE_CONTRACT.md).
