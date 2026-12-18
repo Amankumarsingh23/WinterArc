@@ -1,4 +1,5 @@
-﻿import { mkdir } from 'node:fs/promises'
+﻿import { offlineReady } from './offline-ready'
+import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 test.use({ timezoneId: 'Asia/Kolkata' })
@@ -118,6 +119,7 @@ test('mobile launcher search and preferences persist, including on an offline re
   )
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(

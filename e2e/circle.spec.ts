@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
@@ -57,6 +58,7 @@ test('people, groups, family relationships and Our Story through the real forms,
   await open(page)
   await expect(page.getByRole('heading', { name: 'The people in my life' })).toBeVisible()
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await offlineReady(page)
   await page.context().setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'The people in my life' })).toBeVisible()

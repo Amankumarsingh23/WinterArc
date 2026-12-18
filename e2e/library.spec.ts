@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
@@ -195,6 +196,7 @@ test('reads one book across arcs, records outside an arc, and preserves historic
   )
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(root + '/book/book-0')
   await page.reload()

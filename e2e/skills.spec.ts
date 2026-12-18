@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -199,6 +200,7 @@ test('keyboard Galaxy, expeditions, journal, evidence and revision stay private 
       page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
     )
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(

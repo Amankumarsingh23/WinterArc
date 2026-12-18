@@ -1,4 +1,5 @@
-﻿import { test, expect } from '@playwright/test'
+﻿import { offlineReady } from './offline-ready'
+import { test, expect } from '@playwright/test'
 test('Data Studio previews, imports and undoes offline', async ({
   page,
 }, info) => {
@@ -16,6 +17,7 @@ test('Data Studio previews, imports and undoes offline', async ({
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
+  await offlineReady(page)
   await page.context().setOffline(true)
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })

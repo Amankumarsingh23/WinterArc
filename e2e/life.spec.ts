@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -355,6 +356,7 @@ test('curates overlapping history, edits a story and prints a private fictional 
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(base + '/entry/coast')
   await page.reload()

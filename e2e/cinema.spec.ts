@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 const root = './#/atlas/cinema'
@@ -151,6 +152,7 @@ test('mobile capture preserves spoilers and produces a stable editable ticket of
       .evaluate((el) => getComputedStyle(el).animationName),
   ).toBe('none')
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(root + '/diary')
   await page.reload()

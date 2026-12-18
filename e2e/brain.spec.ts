@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -107,6 +108,7 @@ test('captures, autosaves and connects local notes, and reads them offline', asy
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(note)
   await page.reload()

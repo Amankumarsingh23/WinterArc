@@ -22,6 +22,26 @@ Life in Weeks uses the entered birth date for exact weeks and an optional user-c
 
 Parallel Lives reuses Press reporting for factual metrics and separates missing evidence from a recorded zero. In-progress ranges are clipped to today and can be aligned to the same elapsed duration. Selected photographs, story excerpts, an individually selected annual interview answer and a personal observation can be included explicitly. The comparison and postcard previews use live references and can be printed to PDF. Published newspaper snapshots retain their original contents. Calendar exchange via ICS, persisted comparison configurations, external synchronization and universal search remain deferred.
 
+## Universal Day Machine (Phase 6A)
+
+Phase 6A extends the shared projection to contract version 2. Events now carry:
+
+- an occurrence: actual, planned or informational;
+- date precision;
+- a privacy class;
+- in deliberate exploration only, safe display metadata.
+
+New providers cover legacy DSA, commonplace entries, book starts, learning evidence and reviews, activities, interviews, written letters, dated knowledge, photo stories, Vitality measurements, planned journeys, Inner Circle shared moments and grouped MoneyOS days.
+
+The Day Machine adds:
+
+- daily figures from Press reporting;
+- world and timeline arrangements, rich and compact layouts;
+- filters, a thumbnail gallery and a local health and financial reveal;
+- entry points from Atlas Home, the command palette and record pages.
+
+There are no schema or backup changes. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).
+
 ## Upgrade and backup
 
 IndexedDB v14 adds `calendarEvents` and an end-date index to the existing arcs store. It preserves database names, record IDs, attachments and edition snapshots. ZIP v13 adds calendar events and carries the optional resurfacing preference in workspace settings. JSON v1 and ZIP v2–v12 remain importable. Close older applications or tabs if an upgrade is blocked. Recover using a compatible build and an isolated restore. See the [migration plan](MIGRATION_PLAN.md).

@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 const root = './#/atlas/vitality'
@@ -179,6 +180,7 @@ test('mobile command capture, DST split, routine and private retrospective work 
       .getByText('The Kitchen'),
   ).toHaveCount(0)
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(root + '/training')
   await page.reload()

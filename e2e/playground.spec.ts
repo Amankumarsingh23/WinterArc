@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { test, expect, type Page } from '@playwright/test'
 test.use({ actionTimeout: 10000 })
 const route = './#/atlas/playground'
@@ -12,6 +13,7 @@ test('hobbies, sessions, projects and experiments persist offline', async ({ pag
   test.setTimeout(90000)
   await open(page)
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await offlineReady(page)
   await page.context().setOffline(true)
 
   // Hobby with an approximate historical date, then edited twice.

@@ -348,7 +348,7 @@ test('insurance policies and the Indian financial-year organizer persist', async
 
   // The renewal appears on the Life Calendar under a generic title, without insurer, policy or premium.
   await page.goto('./#/atlas/calendar/day?date=2027-02-15')
-  await expect(page.getByText('Policy renewal').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Policy renewal' }).first()).toBeVisible()
   await expect(page.locator('main')).not.toContainText('Fictional Family Health')
   await expect(page.locator('main')).not.toContainText('Fictional Assurance')
   await expect(page.locator('main')).not.toContainText('₹')
@@ -452,7 +452,7 @@ test('integrations: commands, Treasury Desk, Day Machine and Home stay value-fre
 
   // Day Machine: the schedule appears as a generic "Payment due", without title or amount.
   await page.goto('./#/atlas/calendar/day?date=2026-12-28')
-  await expect(page.getByText('Payment due').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Payment due' }).first()).toBeVisible()
   await expect(page.locator('main')).not.toContainText('Fictional Gym Membership')
   await expect(page.locator('main')).not.toContainText('2,345')
   await expect(page.locator('main')).not.toContainText('₹')

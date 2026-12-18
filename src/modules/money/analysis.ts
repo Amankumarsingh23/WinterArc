@@ -2,6 +2,8 @@ import type { Row, WinterDB } from '../../core/database'
 import { add, addMonths, decimal, decimalText, lastDay, monthOf, months, negate } from '../../core/money'
 import { isLiability, liquidKinds, investmentKinds, type Transaction } from '../../core/money-schema'
 import { bookOf, booksAt, type Account, type Books, type Holding, type Valuation } from './ledger'
+import { rollupsOf } from '../../core/money-rollups'
+import type { Rollup } from '../../core/money-schema'
 
 // ---- Positions and net worth ----------------------------------------------------------------
 export type Basis = 'Book balance' | 'Valuation' | 'Valuation + later activity' | 'Holding valuations'
@@ -119,11 +121,22 @@ export async function netWorthSeries(db: WinterDB, from: string, to: string) {
 export type Summary = { income: number; expenses: number; byCategory: Map<string, number>; byIncome: Map<string, number>; contributions: number; count: number }
 /** Income, spending and investment additions for whole months in [fromMonth, toMonth], per currency. */
 export async function summarize(db: WinterDB, fromMonth: string, toMonth: string) {
+  return classify(db, await db.moneyRollups.where('month').between(fromMonth, toMonth, true, true).toArray())
+}
+/**
+ * The same summary for individual days in [from, to], computed from that range's posted
+ * transactions with the rollup arithmetic used everywhere else in MoneyOS. Used by the Day Machine
+ * only after an explicit local reveal; it reads the indexed date range, never the whole ledger.
+ */
+export async function summarizeDays(db: WinterDB, from: string, to: string) {
+  return classify(db, rollupsOf(await db.rows('moneyTransactions').where('date').between(from, to, true, true).toArray()))
+}
+async function classify(db: WinterDB, rollups: Rollup[]) {
   const [categories, accounts] = await Promise.all([db.rows('moneyCategories').toArray(), db.rows('moneyAccounts').toArray()])
   const kind = new Map(categories.map((c) => [c.id, c])), account = new Map(accounts.map((a) => [a.id, a]))
   const out = new Map<string, Summary>()
   const at = (c: string) => out.get(c) ?? (out.set(c, { income: 0, expenses: 0, byCategory: new Map(), byIncome: new Map(), contributions: 0, count: 0 }), out.get(c)!)
-  await db.moneyRollups.where('month').between(fromMonth, toMonth, true, true).each((r) => {
+  for (const r of rollups) {
     const s = at(r.currency)
     if (r.subject.startsWith('c:')) {
       const c = kind.get(r.subject.slice(2))
@@ -134,7 +147,7 @@ export async function summarize(db: WinterDB, fromMonth: string, toMonth: string
       if (a && investmentKinds.includes(a.kind)) s.contributions = add(s.contributions, r.sum)
       s.count += r.count
     }
-  })
+  }
   return out
 }
 export const savingsRate = (s: Pick<Summary, 'income' | 'expenses'>) => (s.income > 0 ? (s.income - s.expenses) / s.income : undefined)

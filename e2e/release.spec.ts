@@ -1,4 +1,5 @@
-﻿import { chromium, expect, test, type Page } from '@playwright/test'
+﻿import { offlineReady } from './offline-ready'
+import { chromium, expect, test, type Page } from '@playwright/test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -711,6 +712,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       page.getByRole('heading', { name: 'A life in progress.' }),
     ).toBeVisible()
     expect(await database(page)).toEqual(upgraded)
+    await offlineReady(page)
     await context.setOffline(true)
     await page.reload()
     await expect(

@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -199,6 +200,7 @@ test('explores a fictional calendar, preserves private events and creates printa
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(calendar + '/day?date=2026-12-13')
   await page.reload()

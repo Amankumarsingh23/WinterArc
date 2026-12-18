@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { test, expect } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 const root = './#/atlas/before-30'
@@ -67,6 +68,7 @@ test('captures, links, fulfils, prints and archives dreams offline', async ({
   await expect(page.locator('.leaf img')).toHaveCount(0)
   await expect(page.locator('.leaf')).not.toContainText('Private peace')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('navigation').getByText('Dream Catalogue').click()

@@ -1,3 +1,4 @@
+import { DayLink } from '../../core/DayLink'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -848,6 +849,7 @@ function DetailPage({ db, row }: { db: World['db']; row: Life }) {
           <button onClick={() => update({ edit: '1' })}>
             Edit {row.kind.toLowerCase()}
           </button>
+          {row.kind !== 'Chapter' && <DayLink date={row.start} />}
           {row.first && (
             <Link to={lifePath(row.id) + '?postcard=1'}>
               Commemorative postcard

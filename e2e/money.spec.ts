@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
@@ -30,6 +31,7 @@ test('offline journey: accounts, capture, card payment, discreet mode, import an
   // Missing data is not shown as zero.
   await expect(page.getByText('No financial records yet.', { exact: false })).toBeVisible()
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await offlineReady(page)
   await page.context().setOffline(true)
 
   await addAccount(page, 'Fictional Savings', 'Savings account', '1,00,000', '2026-11-01')

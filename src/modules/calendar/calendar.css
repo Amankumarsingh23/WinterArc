@@ -282,6 +282,131 @@
   width: 100%;
   height: auto;
 }
+/* Universal Day Machine (Phase 6A) */
+.dm-context {
+  font-size: 1.05rem;
+  color: #efd49e;
+}
+.dm-detail {
+  display: block;
+  color: #4b4034;
+  font-size: 0.92rem;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+.dm-meta {
+  color: #5a4c3a;
+  font-size: 0.86rem;
+}
+.dm-events li[data-occurrence='planned'] a,
+.dm-events li[data-occurrence='informational'] a {
+  font-style: italic;
+}
+.dm-worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.dm-world {
+  min-width: 0;
+  border: 1px solid #c9b796;
+  background: #fffaf0;
+  padding: 0.4rem 0.9rem 0.6rem;
+}
+.dm-world .cal-events li {
+  grid-template-columns: minmax(5.5rem, 0.6fr) 2fr;
+}
+.dm-world .cal-events li .dm-meta {
+  grid-column: 2;
+}
+.dm-figures {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.5rem;
+}
+.dm-figures li {
+  border-top: 3px double #8e7650;
+  padding: 0.45rem 0.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.dm-figures strong {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+}
+.dm-figures span {
+  font-size: 0.88rem;
+  color: #4b4034;
+}
+.dm-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.dm-gallery a {
+  display: block;
+  text-decoration: none;
+}
+.temporal .dm-gallery figure {
+  margin: 0;
+}
+.temporal .dm-gallery img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  max-height: none;
+}
+.dm-gallery figcaption {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.dm-filters {
+  margin-bottom: 0.5rem;
+}
+.dm-toggle {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: end;
+}
+.dm-toggle legend {
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+.temporal .dm-toggle button[aria-pressed='true'] {
+  background: #28343d;
+  color: #fff7e5;
+}
+.dm-reveal {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 1rem;
+}
+.dm-reveal div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  gap: 0.5rem;
+  border-bottom: 1px solid #d4c5aa;
+  padding: 0.3rem 0;
+}
+.dm-reveal dt {
+  font-weight: 500;
+}
+.dm-reveal dd {
+  margin: 0;
+}
 @media (max-width: 580px) {
   .cal-grid a {
     min-height: 2.5rem;

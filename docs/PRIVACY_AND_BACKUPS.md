@@ -113,6 +113,20 @@ Kept out of Atlas Home, global search previews, Life Calendar titles, the Day Ma
 
 Every room's footer says that browser storage is not encrypted, masking is not encryption, and complete backups include these records. ZIP v20 adds the fifteen Life Admin arrays; JSON v1 and ZIP v2–19 import them as empty. Restores refuse two reminder preferences for one record and two live audits for one year; links between Life Admin records and other worlds stay advisory. All development, test and screenshot data are fictional.
 
+## Phase 6A · Universal Day Machine
+
+No stored data, schema or backup format changes. ZIP v20 is unchanged.
+
+The temporal projection separates four kinds of access: deliberate exploration, incidental resurfacing, local sensitive detail and the read-only evidence contract.
+
+- Health values, money amounts, payees and accounts are never read into default projections or the daily summary. MoneyOS contributes only a per-day count of posted records.
+- People, administration, career, correspondence, journal and personal calendar events stay generic in every scope.
+- Hidden photographs, hidden albums, private Inner Circle moments, archived or excluded notes, private decisions and sealed letter contents are excluded at the query boundary.
+- The Day Machine's reveal switches show health values (without notes) and MoneyOS-calculated daily totals on that screen only. They are never stored, placed in the address, exported, carried to another view or made available to the evidence contract.
+- Nothing is transmitted.
+
+See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md#privacy-boundaries).
+
 ## Release 7 · ZIP v20 in production
 
 Release 7 makes ZIP v20 the production backup format. It contains MoneyOS ledgers, Career reflections, notes about other people and household administration, all readable. Before promotion, export a complete ZIP v16 from Release 6 and check its counts in the import preview without applying it. After promotion, export a ZIP v20 and keep it beside the ZIP v16: Release 6 cannot read ZIP v20. The cumulative privacy review and the limits of discreet mode, masks and secret detection are in [Release 7](RELEASE_7.md#privacy). Development, tests and screenshots used fictional records only.

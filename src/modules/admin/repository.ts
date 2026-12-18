@@ -408,7 +408,7 @@ export async function calendarEvents(db: WinterDB, from: string, to: string) {
     r('adminAppointments', 'date'), r('adminInbox', 'due'), r('adminCases', 'followUp'), r('adminDocuments', 'expiry'), r('adminWarranties', 'end'),
     r('adminMemberships', 'renewal'), r('adminResidences', 'leaseEnd'), r('adminPossessions', 'due'), r('adminRuns', 'target'),
   ])
-  for (const a of appts) if (!a.archived && !a.eventId && ['Planned', 'Completed'].includes(a.status)) out.push({ table: 'adminAppointments', id: a.id, date: a.date, label: a.kind === 'Deadline' ? 'Administrative deadline' : 'Appointment', path: 'appointments' })
+  for (const a of appts) if (!a.archived && !a.eventId && ['Planned', 'Completed'].includes(a.status)) out.push({ table: 'adminAppointments', id: a.id, date: a.date, label: a.kind === 'Deadline' ? 'Administrative deadline' : a.status === 'Completed' ? 'Appointment attended' : 'Appointment', path: 'appointments' })
   for (const i of inbox) if (!i.archived && i.deadline === 'Hard deadline' && (i.status === 'Open' || i.status === 'Waiting')) out.push({ table: 'adminInbox', id: i.id, date: i.due, label: 'Administrative deadline', path: 'inbox' })
   for (const c of cases) if (!c.archived && (openCase as readonly string[]).includes(c.status)) out.push({ table: 'adminCases', id: c.id, date: c.followUp, label: 'Follow-up', path: 'cases' })
   for (const d of docs) if (!d.archived && !['Replaced', 'Lost'].includes(d.status)) out.push({ table: 'adminDocuments', id: d.id, date: d.expiry, label: 'Document expiry', path: 'documents' })

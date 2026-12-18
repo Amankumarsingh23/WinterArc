@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -173,6 +174,7 @@ test('daily photo processing, offline persistence, calendar, collage, ZIP restor
   await expect(page.getByRole('status')).toContainText('Backup restored')
   await route(page, 'personal/memories')
   await page.evaluate(() => navigator.serviceWorker.ready)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByText('Winter evening', { exact: true })).toBeVisible()
@@ -433,6 +435,7 @@ test('desktop and mobile personal-space screenshots and reduced-motion navigatio
       expect(overflow, name + ' at ' + width + 'px').toEqual([])
     }
   }
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(

@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
@@ -26,6 +27,7 @@ test('capture, convert, catalogue and renew through the real forms, also offline
   await open(page)
   await expect(page.getByRole('heading', { name: 'What needs a little care' })).toBeVisible()
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await offlineReady(page)
   await page.context().setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'What needs a little care' })).toBeVisible()

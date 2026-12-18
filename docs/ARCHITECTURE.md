@@ -274,3 +274,18 @@ Life Admin loads at `#/atlas/admin` behind its own lazy route. The shell (`Admin
 ## Release 7 · cumulative Phase 5
 
 The four Phase 5 worlds share the Dexie database (schema v22) and the backup format (ZIP v20) but own their records separately. Each world's `remove()` and Inner Circle's `merge()` run in a Dexie transaction limited to that world's stores, so they cannot write to another world. Other worlds hold MoneyOS transactions, compensation packages and subscriptions as ID references only (`transactions`, `transactionId`, `compensationId`, `recurringId`) and read amounts live. MoneyOS rows are written only by its ledger, by Data Studio's MoneyOS import and undo (through the same ledger functions), and by backup restore. Data Studio refuses to undo a batch that any store still cites. People merged in Inner Circle keep the removed ID as an alias. Inner Circle, Life Admin and Second Brain resolve a stored person ID through that alias, so links made before a merge still work. `src/core/release7.test.ts` checks these boundaries in one combined workspace. See [Release 7](RELEASE_7.md).
+
+## Phase 6A · Universal Day Machine
+
+Connected Atlas begins by refining, not replacing, the Life Calendar projection.
+
+- `project()` in `src/modules/calendar/projection.ts` is the single temporal read model. Contract version 2 is additive. A final pass applies `semantics.ts`: occurrence, privacy and precision. That pass strips display metadata from personal and sensitive events.
+- Providers read existing date indexes only, so there is no schema change and no derived event store.
+- Daily figures (`summary.ts`) reuse Atlas Press `collect()`.
+- MoneyOS remains the only money calculator: its new `summarizeDays` shares the rollup classification with `summarize`.
+- `contract.ts` is the versioned, read-only evidence interface for Phase 6D and Atlas Intelligence.
+- The Day Machine screen (`DayMachine.tsx`) stays inside the lazy Life Calendar chunk. Atlas Home gains one link.
+- The command palette recognises dates (`src/atlas/date-command.ts`).
+- `src/core/DayLink.tsx` links records to their day.
+
+End-to-end offline checks share `e2e/offline-ready.ts`, which waits for a controlling worker and cached assets. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).

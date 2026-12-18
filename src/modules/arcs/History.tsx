@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+﻿import { DayLink } from '../../core/DayLink'
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   Link,
@@ -121,6 +122,7 @@ function Entry({ db, today, arcs }: World) {
   return (
     <>
       <h1>{kind === 'activities' ? 'Activity record' : 'Journal entry'}</h1>
+      {row && <p><DayLink date={row.date} /></p>}
       <Form
         key={id}
         action={async (f) => {

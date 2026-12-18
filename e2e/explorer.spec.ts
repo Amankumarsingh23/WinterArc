@@ -1,4 +1,5 @@
-﻿import { test, expect, type Page } from '@playwright/test'
+﻿import { offlineReady } from './offline-ready'
+import { test, expect, type Page } from '@playwright/test'
 test.use({actionTimeout:10000})
 const route = './#/atlas/explorer'
 async function open(page: Page) {
@@ -14,6 +15,7 @@ test('record and revisit, archive a diary and manage destinations offline', asyn
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
+  await offlineReady(page)
   await page.context().setOffline(true)
   await page.getByText('＋ New place').click()
   await page.getByLabel('Place name').fill('Courtyard')

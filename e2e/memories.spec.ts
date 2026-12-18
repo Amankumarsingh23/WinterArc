@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { mkdir, stat } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
@@ -220,6 +221,7 @@ test('capture saves a valid file beside a corrupt one, keeps daily scope and wor
   ).toBeVisible()
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(root + '/gallery')
   await page.reload()

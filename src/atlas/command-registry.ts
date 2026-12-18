@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CalendarDays,
   Bookmark,
   Compass,
   Film,
@@ -12,6 +13,7 @@ import {
 import { destinations, winterArc } from './destinations'
 import { matchesSearch } from '../core/search'
 import type { LauncherSettings } from './launcher-settings'
+import { parseDateQuery } from './date-command'
 
 export type AtlasCommand = {
   id: string
@@ -211,7 +213,18 @@ export function commandResults(
     {id:'circle-tree',title:'Open the Family Tree',keywords:'inner circle family tree relatives',href:'/atlas/circle/tree',icon:Search},
     {id:'circle-people',title:'Find a person in Inner Circle',keywords:'inner circle people search',href:'/atlas/circle/people',icon:Search},
   ]
-  return [...actions,...admin,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  // A typed date opens the Day Machine for that day, ahead of ordinary matches.
+  const date = settings.hidden.includes('life-calendar') ? undefined : parseDateQuery(query)
+  const travelTo: AtlasCommand[] = date
+    ? [{
+        id: 'calendar-date-' + date,
+        title: 'Open the Day Machine on ' + new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z')),
+        keywords: 'life calendar date history',
+        href: '/atlas/calendar/day?date=' + date,
+        icon: CalendarDays,
+      }]
+    : []
+  return [...travelTo, ...[...actions,...admin,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
-    .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
+    .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))]
 }

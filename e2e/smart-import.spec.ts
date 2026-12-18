@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test } from '@playwright/test'
 
 const root = './#/atlas/cinema'
@@ -178,6 +179,7 @@ test('reviews a YouTube link, saves local artwork and learning references, and i
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.goto(titleUrl)
   await page.reload()

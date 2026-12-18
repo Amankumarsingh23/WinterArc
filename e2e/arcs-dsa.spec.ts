@@ -1,4 +1,5 @@
-﻿import { mkdir } from 'node:fs/promises'
+﻿import { offlineReady } from './offline-ready'
+import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 const arcs = './#/atlas/arcs'
 const dsa = './#/atlas/dsa'
@@ -266,6 +267,7 @@ test('arc lifecycle, lifetime journal, postcard privacy and independent Workshop
       page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
     )
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(

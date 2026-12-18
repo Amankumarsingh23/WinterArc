@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -464,6 +465,7 @@ test('edits, publishes and prints fictional editions with privacy and offline na
       page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
     )
     .toBe(true)
+  await offlineReady(page)
   await page.context().setOffline(true)
   await page.reload()
   await expect(

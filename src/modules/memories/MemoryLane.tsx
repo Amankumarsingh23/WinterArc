@@ -1,3 +1,4 @@
+import { DayLink } from '../../core/DayLink'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -679,6 +680,7 @@ function Detail(props: MemoryContext) {
           Next photograph
         </Link>
       )}
+      {!viewer && <DayLink date={photo.date} />}
       {viewer && (
         <button disabled={!after} onClick={() => setPlaying(!playing)}>
           {playing ? 'Pause slideshow' : 'Play slideshow'}

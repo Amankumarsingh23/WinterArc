@@ -86,3 +86,17 @@ Phase 3B adds [Life in Chapters](LIFE_IN_CHAPTERS.md), including Firsts, the Per
 ## Life Calendar
 
 Phase 3C adds [Life Calendar](LIFE_CALENDAR.md), Day Machine and Parallel Lives. [Release 5](RELEASE_5.md) includes all three Phase 3 worlds. The release tag records the verified production checkpoint.
+
+## Phase 6 · Connected Atlas
+
+Phase 6 connects the individual worlds. It needs no LLM, cloud or paid services.
+
+- **6A · Universal Day Machine** (branch `atlas-day-machine`): comprehensive, privacy-aware historical exploration of any day across every world. It also provides a versioned temporal evidence contract. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).
+- **6B · Connected Discovery**: unified search, backlinks and cross-world relationships.
+- **6C · Universal Capture**: one structured capture experience with validated action contracts.
+- **6D · Atlas Evidence Layer**: shared reporting, the People and Practical Life newspaper departments, and authorized evidence packets built on the 6A contract.
+- **Release 8 · Connected Atlas**: the cumulative production deployment.
+
+### Future intelligence integration
+
+Atlas Intelligence (Phase 9) and Atlas Agents (Phase 10) should read history only through `src/modules/calendar/contract.ts` and its successors. That contract returns canonical references, date semantics, privacy scope and metric provenance. It never runs arbitrary queries and never exposes sensitive values. Any later widening needs its own explicit, per-request authorization and must not inherit an on-screen reveal.

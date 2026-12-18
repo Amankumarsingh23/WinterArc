@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 
 async function start(page: Page) {
@@ -161,6 +162,7 @@ test('mobile navigation and local writes survive offline reload', async ({
     await navigator.serviceWorker.ready
   })
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(

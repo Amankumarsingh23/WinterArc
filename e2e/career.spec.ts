@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
@@ -25,6 +26,7 @@ test('capture, enrich, archive and delete achievements, also offline', async ({ 
   await expect(page.getByRole('heading', { name: 'The Career Study' })).toBeVisible()
   await expect(page.getByText('No current role recorded')).toBeVisible()
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await offlineReady(page)
   await page.context().setOffline(true)
   await page.reload()
   const capture = page.getByRole('form', { name: 'Quick achievement capture' })
@@ -123,7 +125,7 @@ test('experiences keep promotions, overlap and approximate dates; Calendar stays
   await saveButton(page, 'opportunity').click()
   await expect(page.getByRole('heading', { name: 'Staff Engineer · Secret Fictional Corp' })).toBeVisible()
   await page.goto('./#/atlas/calendar/day?date=2026-12-21')
-  await expect(page.getByText('Career follow-up').first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Career follow-up' }).first()).toBeVisible()
   await expect(page.locator('body')).not.toContainText('Secret Fictional Corp')
 })
 

@@ -1,3 +1,4 @@
+import { offlineReady } from './offline-ready'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -224,6 +225,7 @@ test('draft persistence, intentional sealing, replies, printable privacy and off
       page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
     )
     .toBe(true)
+  await offlineReady(page)
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue(
