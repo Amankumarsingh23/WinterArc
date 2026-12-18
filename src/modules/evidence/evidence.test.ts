@@ -16,7 +16,7 @@ import { collect } from '../press/reporting'
 import { createDraft, publishableSources, saveEdition, sectionsFor } from '../press/repository'
 import { blank } from '../skills/repository'
 import { catalogue, metricById } from './catalogue'
-import { comparePackets, namedPeriods, previous } from './compare'
+import { comparePackets, namedPeriods, previous, yearEarlier } from './compare'
 import type { EvidencePacket, EvidenceRequest } from './contract'
 import { drill } from './drill'
 import { toJson, toMarkdown, toPrompt, toReport } from './export'
@@ -447,7 +447,7 @@ describe('comparison', () => {
     expect(at('library.sessions')).toMatchObject({ a: { value: 8 }, b: { value: 3 }, difference: -5, percent: -62.5 })
     // June has a session without pages, so its total is only a lower bound.
     expect(at('library.pages')).toMatchObject({ difference: 10, percent: undefined, noPercent: 'Some records lack this measurement.' })
-    expect(at('library.books-completed')).toMatchObject({ a: { value: 0 }, b: { value: 1 }, difference: 1, percent: undefined, noPercent: 'The first period is zero.' })
+    expect(at('library.books-completed')).toMatchObject({ a: { value: 0 }, b: { value: 1 }, difference: 1, percent: undefined, noPercent: 'Nothing was recorded in the first period.' })
     expect(at('vitality.minutes')).toMatchObject({ a: { value: null, state: 'none' }, b: { value: 45 }, difference: undefined, noPercent: 'One period has no record of this.' })
   })
 
@@ -459,6 +459,13 @@ describe('comparison', () => {
     expect(result.changes.find((c) => c.metric === 'library.sessions@1')).toMatchObject({ difference: 1, noPercent: 'The periods are 15 and 30 days long.', rate: { a: 0.93, b: 0.7, per: 'per 7 days' } })
     expect(result.changes.find((c) => c.metric === 'library.chapters@1')?.rate).toBeUndefined()
     expect(result.notes.join(' ')).not.toMatch(/improv|better than|because|productiv/i)
+  })
+
+  it('finds the same dates a year earlier, keeping whole months whole', () => {
+    expect(yearEarlier({ from: '2031-05-03', to: '2031-05-17' })).toEqual({ from: '2030-05-03', to: '2030-05-17' })
+    expect(yearEarlier({ from: '2029-02-01', to: '2029-02-28' })).toEqual({ from: '2028-02-01', to: '2028-02-29' })
+    expect(yearEarlier({ from: '2028-02-01', to: '2028-02-29' })).toEqual({ from: '2027-02-01', to: '2027-02-28' })
+    expect(yearEarlier({ from: '2029-01-01', to: '2029-12-31' })).toEqual({ from: '2028-01-01', to: '2028-12-31' })
   })
 
   it('offers earlier periods, arcs and life chapters with their dates', async () => {

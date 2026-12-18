@@ -4,6 +4,7 @@ import {
   Bookmark,
   Compass,
   Film,
+  FileSearch,
   Camera,
   PenLine,
   Plus,
@@ -50,6 +51,13 @@ const actions: readonly AtlasCommand[] = [
     keywords: 'search find connections backlinks map knowledge graph related',
     href: '/atlas/discover',
     icon: Search,
+  },
+  {
+    id: 'research-desk',
+    title: 'The Research Desk · evidence and reports',
+    keywords: 'evidence report review compare periods figures statistics retrospective export ai prompt',
+    href: '/atlas/research',
+    icon: FileSearch,
   },
   {
     id: 'atlas-home',

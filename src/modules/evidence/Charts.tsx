@@ -80,13 +80,13 @@ export default function Charts({ packet }: { packet: EvidencePacket }) {
   return (
     <div className="rd-charts">
       <figure>
-        <figcaption><strong>When things were recorded</strong> Dated records per {unit}, all selected worlds. One book can add several: a session, a completion.</figcaption>
+        <figcaption><strong>When things happened</strong> Dated records per {unit}, all selected worlds. One book can add several: a session, a completion.</figcaption>
         <Bars points={data.total} name="Dated records" />
         {data.approximate > 0 && <p className="cx-muted">{data.approximate === 1 ? '1 record is' : data.approximate + ' records are'} known only to a month or year and not shown on the axis.</p>}
         <Table head={[unit[0].toUpperCase() + unit.slice(1), 'Dated records']} rows={data.total.filter((p) => p.value).map((p) => [when(p.bucket), p.value])} />
       </figure>
       <figure>
-        <figcaption><strong>Where they were recorded</strong> Dated records by world. This shows where you keep records, not what matters most.</figcaption>
+        <figcaption><strong>Where they are recorded</strong> Dated records by world. This shows where you keep records, not what matters most.</figcaption>
         <ul className="rd-shares">
           {data.shares.map(([world, n]) => (
             <li key={world}><WorldMark world={world} /><span className="rd-track" aria-hidden="true"><i style={{ width: (n / top) * 100 + '%' }} /></span><b>{number.format(n)}</b></li>

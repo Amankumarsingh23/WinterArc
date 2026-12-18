@@ -55,7 +55,7 @@ export function comparePackets(first: EvidencePacket, second: EvidencePacket): C
       return [{ ...out, noPercent: 'The periods are ' + days[0] + ' and ' + days[1] + ' days long.' }]
     }
     if (partial) return [{ ...out, noPercent: 'Some records lack this measurement.' }]
-    if (av <= 0) return [{ ...out, noPercent: 'The first period is zero.' }]
+    if (av <= 0) return [{ ...out, noPercent: out.a.state === 'none' ? 'Nothing was recorded in the first period.' : 'The first period is zero.' }]
     if (av < smallBase && m.unit !== 'money') return [{ ...out, noPercent: 'The first period is too small for a percentage.' }]
     return [{ ...out, percent: round(((bv - av) / av) * 100, 1) }]
   })
@@ -81,6 +81,16 @@ export const previous = (p: Period): Period => {
   const before = shift(p.from, -1)
   if (unit) return historicalBounds(before.slice(0, unit === 'year' ? 4 : 7))
   return { from: shift(before, -Math.round((Date.parse(p.to) - Date.parse(p.from)) / 86400000)), to: before }
+}
+/** The same calendar dates one year before. */
+export const yearEarlier = (p: Period): Period => {
+  const back = (day: string) => {
+    const year = String(Number(day.slice(0, 4)) - 1).padStart(4, '0')
+    return day.slice(5) === '02-29' ? year + '-02-28' : year + day.slice(4)
+  }
+  // A month that ends on 28 February ends on the 29th a year earlier, if that was a leap year.
+  const to = back(p.to), next = shift(to, 1)
+  return { from: back(p.from), to: shift(p.to, 1).endsWith('-01') && !next.endsWith('-01') ? next : to }
 }
 export type NamedPeriod = { id: string; label: string; period: Period; approximate: boolean }
 /** Arcs and life chapters as periods. Approximate chapter dates use their whole month or year and say so. */
