@@ -384,7 +384,7 @@
     border-top: 1px solid var(--atlas-line);
   }
   .atlas-navigation {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
   }
   .atlas-navigation a {

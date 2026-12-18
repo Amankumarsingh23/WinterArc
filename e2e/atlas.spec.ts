@@ -31,7 +31,7 @@ test('Atlas capture uses the existing journal and keeps legacy hash routes worki
   await expect(
     page.getByRole('heading', { level: 1, name: 'A life in progress.' }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Quick capture' }).click()
+  await page.getByRole('link', { name: 'Winter Arc log' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Start tracking' }).click()
   await expect(dialog).toHaveAccessibleName('Quick log')
@@ -71,7 +71,7 @@ test('Atlas capture uses the existing journal and keeps legacy hash routes worki
   await expect(
     page.getByRole('heading', { level: 1, name: 'A life in progress.' }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Quick capture' }).click()
+  await page.getByRole('link', { name: 'Winter Arc log' }).click()
   await expect(dialog).toHaveAccessibleName('Quick log')
   await dialog.getByRole('button', { name: 'Done' }).click()
   await expect(page).toHaveURL(/#\/$/)

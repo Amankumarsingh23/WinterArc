@@ -5,6 +5,7 @@ import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource/fraunces/latin-400.css'
 import './base.css'
 import { GlobalCommands } from './atlas/GlobalCommands'
+import { GlobalCapture } from './atlas/GlobalCapture'
 import {
   isUpgradeBlocked,
   subscribeToUpgradeStatus,
@@ -33,6 +34,7 @@ const TimeCapsule = lazy(() => import('./modules/time-capsule/TimeCapsule'))
 const SkillUniverse = lazy(() => import('./modules/skills/SkillUniverse'))
 const Vitality = lazy(() => import('./modules/vitality/Vitality'))
 const Discover = lazy(() => import('./modules/discover/Discover'))
+const Capture = lazy(() => import('./modules/capture/Capture'))
 
 function UpgradeNotice() {
   const blocked = useSyncExternalStore(
@@ -60,6 +62,7 @@ createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <UpgradeNotice />
       <GlobalCommands />
+      <GlobalCapture />
       <Suspense
         fallback={
           <p className="route-loading" role="status">
@@ -89,6 +92,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/atlas/skills/*" element={<SkillUniverse />} />
           <Route path="/atlas/vitality/*" element={<Vitality />} />
           <Route path="/atlas/discover/*" element={<Discover />} />
+          <Route path="/atlas/capture/*" element={<Capture />} />
           <Route path="/atlas/*" element={<Atlas />} />
           <Route path="/*" element={<WinterArc />} />
         </Routes>

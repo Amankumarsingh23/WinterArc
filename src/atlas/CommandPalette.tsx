@@ -3,6 +3,7 @@ import { ArrowUpRight, Search, Star, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { commandResults, type AtlasCommand } from './command-registry'
 import { readLauncherSettings } from './launcher-settings'
+import { openCapture } from './capture-trigger'
 import './command-palette.css'
 
 export default function CommandPalette({ close }: { close: () => void }) {
@@ -31,7 +32,9 @@ export default function CommandPalette({ close }: { close: () => void }) {
   }, [active])
   function run(item: AtlasCommand) {
     close()
-    navigate(item.href)
+    // Capture actions open the capture desk over the current page instead of navigating away.
+    if (item.capture !== undefined) openCapture({ action: item.capture || undefined })
+    else navigate(item.href)
   }
   return (
     <dialog

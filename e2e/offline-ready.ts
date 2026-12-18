@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /**
  * Waits until the page can genuinely survive going offline: an activated service worker controls
@@ -6,10 +6,13 @@ import type { Page } from '@playwright/test'
  * (including lazily imported chunks) is present in CacheStorage. This replaces fixed delays and a
  * bare `serviceWorker.ready`, which resolves before the worker controls the page and before a
  * first-visit precache has finished on a slow network.
+ *
+ * The check is polled with `expect.poll`: `page.waitForFunction` does not await an async predicate,
+ * so the pending Promise it returned counted as truthy and the wait ended at once (found in 6C).
  */
 export async function offlineReady(page: Page, timeout = 90000) {
-  await page.waitForFunction(
-    async () => {
+  const check = () =>
+    page.evaluate(async () => {
       if (!('serviceWorker' in navigator) || !('caches' in window)) return false
       const registration = await navigator.serviceWorker.getRegistration()
       if (
@@ -32,8 +35,6 @@ export async function offlineReady(page: Page, timeout = 90000) {
       for (const url of [shell.href + 'index.html', ...new Set(assets)])
         if (!(await caches.match(url, { ignoreSearch: true }))) return false
       return true
-    },
-    undefined,
-    { timeout, polling: 250 },
-  )
+    })
+  await expect.poll(check, { timeout, intervals: [250] }).toBe(true)
 }

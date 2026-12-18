@@ -206,3 +206,7 @@ Schema v22 adds fifteen stores. Rows have `id`, `created`, `updated`, `refs` (`{
 ## Phase 6B · Connected Discovery
 
 No new stores or fields. `src/modules/discover/records.ts` describes, for every existing table, its world, record type, canonical route, safe title, privacy tier and searchable fields; `graph.ts` lists which existing fields are relationships. Canonical references remain `{table, id}`. A reference to a merged Inner Circle person resolves through `circlePeople.aliases`. `circleShared.date` is a derived sort value that follows the source record's date.
+
+## Phase 6C · Universal Capture
+
+No new stores or indexes. Three optional fields on `brainEntries` support the Atlas Inbox: `intended` (the world an inbox item probably belongs in), `awaiting` (waiting on something) and `capture` (`{ action, table, id, at }`: what the item became when processed). Captured records are ordinary rows in their world's tables, written through that world's repository. The ID of a captured record is the capture draft's ID, which makes saving idempotent. See [Universal Capture](UNIVERSAL_CAPTURE.md#data-changes).

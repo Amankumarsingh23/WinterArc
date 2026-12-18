@@ -256,3 +256,14 @@ Palette: warm ivory `#f5efe3`, slate blue `#3e5470`, muted olive `#6b7046`, waln
 | **Compact** | Capture, board, search and the three essential lists in one column. |
 
 Print documents use a white A4 or Letter sheet, serif text and a brass note rule. Screenshots (1280 and 390 px) are in [`atlas/life-admin/`](atlas/life-admin/).
+
+## Phase 6C · Universal Capture
+
+Two directions were built and both are kept:
+
+| Direction | Composition |
+|---|---|
+| **Command Desk** (default from Home, the palette and worlds) | A 640 px dialog in the palette's style: a pen icon and one search field, grouped results (Favourites, Recent, the current world, Suggested) with the world on the right, a keyboard hint footer. Choosing an action swaps the list for the compact form. Full screen below 560 px. |
+| **Capture Notebook** (`/atlas/capture`) | The world-grouped catalogue as brass-edged pills on the left, a sticky raised panel with the form on the right; one column below 860 px. Tabs: Capture, Inbox, Batch, Templates. |
+
+Shared components use the Atlas shell palette (`#191918` ground, `#22211e` raised, `#f5ecda` text, `#c1b6a3` secondary, `#d7b981` brass, `#403a31` rules), Fraunces headings and DM Sans text. Previews sit in a dashed brass frame headed *nothing is saved yet*; defaults and resolved values are labelled. High-risk captures show a brass-bordered confirmation tick. Receipts name the world and offer *Open record*, *Undo* and *Capture another*. Two-column fields collapse to one below 560 px, controls are at least 40 px tall, focus rings are brass, and motion is removed under reduced-motion preferences. The Atlas navigation gains *Capture* (four items in the mobile bar). Screenshots (1280 and 390 px) are in [`atlas/capture/`](atlas/capture/).

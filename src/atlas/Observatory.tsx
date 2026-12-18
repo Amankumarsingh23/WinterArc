@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, CalendarDays, Plus, Search } from 'lucide-react'
+import { ArrowRight, CalendarDays, Plus, Search, Snowflake } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { winterArc, type Destination } from './destinations'
+import { openCapture } from './capture-trigger'
 import { ObservatoryArtwork, DeskCompass } from './ObservatoryArtwork'
 import { localSky } from './local-sky'
 import { readResume, resumeDestination } from './resume'
@@ -49,11 +50,18 @@ export function Observatory({
           </p>
           <h1>A life in progress.</h1>
           <div className="atlas-actions">
-            <Link
+            <button
+              type="button"
               className="atlas-button atlas-button-primary"
-              to={winterArc.capture}
+              onClick={() => openCapture()}
             >
               <Plus size={17} /> Quick capture
+            </button>
+            <Link
+              className="atlas-button atlas-button-outline"
+              to={winterArc.capture}
+            >
+              <Snowflake size={17} /> Winter Arc log
             </Link>
             {items.some((item) => item.id === 'life-calendar') && (
               <Link

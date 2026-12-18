@@ -5,6 +5,7 @@ import {
   Compass,
   Film,
   Camera,
+  PenLine,
   Plus,
   Search,
   Settings,
@@ -14,6 +15,7 @@ import { destinations, winterArc } from './destinations'
 import { matchesSearch } from '../core/search'
 import type { LauncherSettings } from './launcher-settings'
 import { parseDateQuery } from './date-command'
+import { allActions, worldDestination, worldNames } from '../modules/capture/catalogue'
 
 export type AtlasCommand = {
   id: string
@@ -22,6 +24,8 @@ export type AtlasCommand = {
   href: string
   icon: LucideIcon
   favourite?: boolean
+  /** Opens Universal Capture (on this action, or the desk when empty) instead of navigating. */
+  capture?: string
 }
 
 const actions: readonly AtlasCommand[] = [
@@ -31,6 +35,14 @@ const actions: readonly AtlasCommand[] = [
     keywords: 'journal reading log write entry activity',
     href: winterArc.capture,
     icon: Plus,
+  },
+  {
+    id: 'universal-capture',
+    title: 'Capture anything',
+    keywords: 'universal capture anything record add new inbox',
+    href: '/atlas/capture',
+    icon: PenLine,
+    capture: '',
   },
   {
     id: 'discover',
@@ -241,5 +253,14 @@ export function commandResults(
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
     .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
   // Destination matches stay first; the full-search command follows them.
-  return [...travelTo, ...matches, ...discover]
+  // Registry actions appear only for a typed query, after the existing matches, so established
+  // results keep their order. Choosing one opens the capture desk on that action.
+  const captures: AtlasCommand[] = term && !date
+    ? allActions
+        .filter((a) => a.id === 'inbox.capture' || !settings.hidden.includes(worldDestination[a.world]))
+        .filter((a) => matchesSearch(query, ['capture ' + a.title, a.keywords, worldNames[a.world]]))
+        .slice(0, 8)
+        .map((a) => ({ id: 'capture-' + a.id, title: 'Capture · ' + a.title, keywords: a.keywords, href: '/atlas/capture?action=' + a.id, icon: PenLine, capture: a.id }))
+    : []
+  return [...travelTo, ...matches, ...captures, ...discover]
 }

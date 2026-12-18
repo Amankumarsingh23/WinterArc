@@ -142,3 +142,17 @@ No stored data, schema or backup format changes. ZIP v20 is unchanged. The searc
 - Nothing is transmitted.
 
 See [Connected Discovery](CONNECTED_DISCOVERY.md#privacy).
+
+## Phase 6C · Universal Capture
+
+Capture is local: no network request, model or provider is involved. ZIP v20 is unchanged; the optional `brainEntries` fields `intended`, `awaiting` and `capture` are included in backups like any other field.
+
+- Recents and favourites store action IDs only. Templates never keep dates, amounts, health measures, photographs, long free text or links, and never a field marked sensitive.
+- Unfinished forms are kept in `sessionStorage` for standard-privacy actions only.
+- Restricted captures (MoneyOS, Vitality, Time Capsule letters, Inner Circle gratitude, moments and gift ideas, Life Admin cases and appointments, Career achievements and opportunities) show only their kind in receipts, and follow Connected Discovery's tiers, so they are never searchable.
+- Sensitive inputs use `autocomplete="off"`. Selectors show labels only, never hidden people or MoneyOS role categories.
+- Life Admin's secret detection also guards Second Brain and inbox captures.
+- The demo workspace has its own database and its own preferences key.
+- The future assistant contract denies everything by default and hides sensitive preview values from non-owner principals; only the owner can confirm.
+
+See [Universal Capture](UNIVERSAL_CAPTURE.md#privacy).

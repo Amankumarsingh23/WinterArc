@@ -302,3 +302,17 @@ Connected Discovery adds one lazy route, `/atlas/discover`, and a lazy Connectio
 - The Day Machine projection gains shared experiences (dated by the source's current date) and chapter boundaries.
 
 See [Connected Discovery](CONNECTED_DISCOVERY.md).
+
+## Phase 6C · Universal Capture
+
+Universal Capture adds one lazy route, `/atlas/capture` (Notebook, Inbox, Batch, Templates), and a lazily loaded Command Desk dialog mounted beside the command palette (`GlobalCapture`, opened with `openCapture()`).
+
+- `src/modules/capture/catalogue.ts` is the Action Registry: descriptors only, with no repository imports, so the palette and the desk can list actions without loading any world.
+- `engine.ts` runs the lifecycle: validate, defaults, read-only preview, confirmation, then one Dexie transaction that checks idempotency (the draft ID is the record ID), re-plans to detect a stale preview, writes through the world's repository and reads the record back.
+- `handlers/*.ts` hold one lazily loaded handler per world. Each calls that world's existing repository functions, so validation, rollups and invariants are the world's own.
+- Photos are processed before the transaction (`handler.files`), because a Dexie transaction must not await non-Dexie work.
+- Search invalidation needs no code: Connected Discovery's derived parts already listen to `storagemutated`.
+- The Atlas Inbox is a projection over Second Brain's `inbox` entries and Life Admin's `adminInbox`, not a new store.
+- `contract.ts` is the provider-independent, deny-by-default action contract for future assistants. No model is integrated.
+
+See [Universal Capture](UNIVERSAL_CAPTURE.md) and [Action Contract](ACTION_CONTRACT.md).

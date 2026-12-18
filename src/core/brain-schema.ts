@@ -100,6 +100,15 @@ export const brainSchemas = {
         )
         .max(500)
         .optional(),
+      // Atlas Inbox (Phase 6C). Additive and optional: older entries and backups need nothing.
+      /** The world the owner thinks this belongs in. A hint only, never acted on automatically. */
+      intended: short.optional(),
+      /** Kept in the inbox because it needs more information. */
+      awaiting: z.boolean().optional(),
+      /** What processing this inbox item created, exactly once. */
+      capture: z
+        .object({ action: short, table: short, id, at: z.iso.datetime() })
+        .optional(),
     })
     .refine(
       (row) => Boolean(row.title.trim() || row.body.trim() || row.url),

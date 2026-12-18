@@ -5,6 +5,7 @@ import {
   Compass,
   Grid2X2,
   Home,
+  Plus,
   Search,
   Settings,
   Snowflake,
@@ -41,6 +42,7 @@ const Observatory = lazy(() =>
 
 const navigation = [
   { href: '/atlas', title: 'Home', icon: Home },
+  { href: '/atlas/capture', title: 'Capture', icon: Plus },
   { href: '/atlas/modules', title: 'Launcher', icon: Grid2X2 },
   { href: '/atlas/settings', title: 'Settings', icon: Settings },
 ] as const

@@ -183,3 +183,7 @@ The cumulative rehearsal rebuilt the Release 6 baseline from `a637b25` with `PAG
 ## Phase 6B · Connected Discovery
 
 No schema, store, index or backup-format change: schema v22 and ZIP v20 remain current. The search index and relationship adjacency are rebuilt in memory from existing stores in each tab, so there is nothing to migrate, back up or roll back. Inner Circle's `reconcileShared()` rewrites only the derived sort `date` of `circleShared` rows whose source date changed; it keeps `updated`, and the value is recomputed again on every open. A Release 7 build ignores the change. Development and tests used fictional workspaces only; the owner's production workspace was not opened.
+
+## Phase 6C · Universal Capture
+
+No schema, store, index or backup-format change: schema v22 and ZIP v20 remain current. The three new `brainEntries` fields (`intended`, `awaiting`, `capture`) are optional and validated by the existing Zod schema, so existing data and backups need no migration and restore round-trips them. Rollback caveat: a pre-6C build drops these fields if it re-saves an entry, so a processed inbox item could reappear as unprocessed; the record it became is unaffected. Capture preferences (`atlas.capture.v1.personal` and `.demo` in `localStorage`) and session drafts are device-local and not part of backups.
