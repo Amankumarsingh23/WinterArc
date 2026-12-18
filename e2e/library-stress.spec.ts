@@ -4,6 +4,7 @@ for (const size of [12, 100, 1000]) {
   test(
     'reads and filters a fictional collection with ' + size + ' books',
     async ({ page, context }) => {
+      test.setTimeout(120000)
       await page.setViewportSize({ width: 390, height: 844 })
       const root = './#/atlas/library'
       await page.goto(root)
@@ -98,9 +99,12 @@ for (const size of [12, 100, 1000]) {
       }, size)
       const cdp = await context.newCDPSession(page)
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+      // From here the page runs at a quarter of this laptop's speed, which itself varies threefold. These waits ask
+      // whether the page opens; how long it took is reported below, not judged by a five-second default.
+      const slowed = expect.configure({ timeout: 30000 })
       const began = performance.now()
       await page.reload()
-      await expect(
+      await slowed(
         page.getByRole('link', { name: 'Resume reading' }),
       ).toBeVisible()
       const room = performance.now() - began
@@ -116,7 +120,7 @@ for (const size of [12, 100, 1000]) {
       )
       const entered = performance.now()
       await page.getByRole('link', { name: 'Bookshelf', exact: true }).click()
-      await expect(
+      await slowed(
         page.getByRole('heading', { name: 'Bookshelf', level: 1 }),
       ).toBeVisible()
       const nav = performance.now() - entered
@@ -127,7 +131,7 @@ for (const size of [12, 100, 1000]) {
       await page
         .getByRole('searchbox', { name: 'Find a book' })
         .fill('Rare Lantern Almanac')
-      await expect(
+      await slowed(
         page.getByRole('link', { name: /Rare Lantern Almanac/ }),
       ).toBeVisible()
       const search = performance.now() - searched

@@ -61,6 +61,9 @@ async function seed(page: Page) {
     })
     db.close()
   }, D)
+  // The fixture is written behind the app's back, and the calendar reads the arcs once. Start from a fresh document.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'The Almanac' })).toBeVisible()
 }
 
 async function noOverflow(page: Page) {
