@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, CalendarDays, Plus } from 'lucide-react'
+import { ArrowRight, CalendarDays, Plus, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { winterArc, type Destination } from './destinations'
 import { ObservatoryArtwork, DeskCompass } from './ObservatoryArtwork'
@@ -63,6 +63,12 @@ export function Observatory({
                 <CalendarDays size={17} /> Day Machine
               </Link>
             )}
+            <Link
+              className="atlas-button atlas-button-outline"
+              to="/atlas/discover"
+            >
+              <Search size={17} /> Discover
+            </Link>
             <Link
               className="atlas-button atlas-button-outline"
               to="/atlas/modules"

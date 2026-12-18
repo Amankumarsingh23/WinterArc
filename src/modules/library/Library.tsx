@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { importPlan } from './reading-plan'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -1035,6 +1036,7 @@ function Details({
           remove={remove}
         />
       </Section>
+      <ConnectionsPanel table="books" id={book.id} />
     </>
   )
 }

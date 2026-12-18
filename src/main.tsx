@@ -32,6 +32,7 @@ const Workshop = lazy(() => import('./modules/dsa/Workshop'))
 const TimeCapsule = lazy(() => import('./modules/time-capsule/TimeCapsule'))
 const SkillUniverse = lazy(() => import('./modules/skills/SkillUniverse'))
 const Vitality = lazy(() => import('./modules/vitality/Vitality'))
+const Discover = lazy(() => import('./modules/discover/Discover'))
 
 function UpgradeNotice() {
   const blocked = useSyncExternalStore(
@@ -87,6 +88,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/atlas/time-capsule/*" element={<TimeCapsule />} />
           <Route path="/atlas/skills/*" element={<SkillUniverse />} />
           <Route path="/atlas/vitality/*" element={<Vitality />} />
+          <Route path="/atlas/discover/*" element={<Discover />} />
           <Route path="/atlas/*" element={<Atlas />} />
           <Route path="/*" element={<WinterArc />} />
         </Routes>

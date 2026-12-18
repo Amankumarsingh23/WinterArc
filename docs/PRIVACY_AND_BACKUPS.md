@@ -130,3 +130,15 @@ See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md#privacy-boundaries).
 ## Release 7 · ZIP v20 in production
 
 Release 7 makes ZIP v20 the production backup format. It contains MoneyOS ledgers, Career reflections, notes about other people and household administration, all readable. Before promotion, export a complete ZIP v16 from Release 6 and check its counts in the import preview without applying it. After promotion, export a ZIP v20 and keep it beside the ZIP v16: Release 6 cannot read ZIP v20. The cumulative privacy review and the limits of discreet mode, masks and secret detection are in [Release 7](RELEASE_7.md#privacy). Development, tests and screenshots used fictional records only.
+
+## Phase 6B · Connected Discovery
+
+No stored data, schema or backup format changes. ZIP v20 is unchanged. The search index lives only in the open tab's memory and is never written, exported or included in backups.
+
+- Search tiers: standard records are searched by text; personal worlds (Career, Inner Circle, Life Admin, Time Capsule, Journal, personal calendar) only when *Include personal worlds* is ticked, and only by title and details; restricted records are never indexed, named or counted.
+- Restricted: every MoneyOS store, health measurements and goals, sealed and draft letters, hidden or private people, moments and heritage, confidential Career records (opportunities, decisions, reviews, résumés, career journal), sensitive Life Admin records, unpublished editions, hidden photographs and photographs in hidden albums.
+- Snippets, highlights, facet counts, Connection Map labels and backlink previews come from the same tiered documents, so they cannot reveal restricted records. Panels never say that something was hidden.
+- No search history is kept, and the command palette never searches records.
+- Nothing is transmitted.
+
+See [Connected Discovery](CONNECTED_DISCOVERY.md#privacy).

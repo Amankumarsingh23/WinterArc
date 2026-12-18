@@ -41,7 +41,7 @@ type Source =
   | 'interviews'
   | 'pressEditions'
   | 'hobbies' | 'creativeProjects' | 'experiments' | 'hobbySessions'
-  | 'circlePeople' | 'circleOccasions' | 'circleMoments'
+  | 'circlePeople' | 'circleOccasions' | 'circleMoments' | 'circleShared'
   | 'adminAppointments' | 'adminInbox' | 'adminCases' | 'adminDocuments' | 'adminWarranties' | 'adminMemberships' | 'adminResidences' | 'adminPossessions' | 'adminRuns'
   | 'careerCredentials' | 'careerOpportunities' | 'careerReviews' | 'careerAchievements' | 'careerExperiences' | 'careerJournal'
   | 'moneyRecurring' | 'moneyJournal' | 'moneyPolicies' | 'moneyTransactions'
@@ -229,6 +229,44 @@ export async function project({
       favorite,
       ...extras,
     })
+  /**
+   * Shared experiences (Phase 6B): a record from another world that the owner shared with people in
+   * Inner Circle. Placed on the source record's current date, read live, so editing the original
+   * moves it; the sort date Inner Circle stores is only an index and may lag until it is reconciled.
+   * Generic label only, never names; sealed letters, private photographs and financial records are
+   * never placed. Each source appears once, however many people it is shared with.
+   */
+  const sharedExperiences = async () => {
+    const { sourceDate, refHref } = await import('../circle/repository')
+    const links = await db.rows('circleShared').toArray()
+    const targets = new Map<string, { table: string; id: string }>()
+    for (const l of links) if (l.table !== 'moneyTransactions') targets.set(l.table + ':' + l.target, { table: l.table, id: l.target })
+    const byTable = new Map<string, string[]>()
+    for (const t of targets.values()) byTable.set(t.table, [...(byTable.get(t.table) ?? []), t.id])
+    const found: Event[] = []
+    for (const [table, ids] of byTable) {
+      const rows = (await db.table(table).bulkGet(ids)) as (Record<string, unknown> | undefined)[]
+      for (const row of rows) {
+        if (!row || row.hidden === true || row.private === true) continue
+        if (table === 'envelopes' && row.state !== 'Opened') continue
+        const date = sourceDate(table as never, row)
+        if (date.length !== 10 || date < range.from || date > range.to) continue
+        const id = table + ':' + String(row.id)
+        found.push(event(['circleShared', 'Inner Circle', refHref(table as never, String(row.id))], { id }, date, 'Shared experience'))
+      }
+    }
+    return found
+  }
+  /** Life chapter boundaries: when a chapter began and ended, with the precision the owner gave. */
+  const chapterBoundaries = async () => {
+    const [began, ended] = await Promise.all([read('lifeEntries', 'beginDay'), read('lifeEntries', 'endDay')])
+    const route: Route = ['lifeEntries', 'Life in Chapters', '/atlas/chapters/entry/{id}']
+    const chapter = (row: Row<'lifeEntries'>) => row.kind === 'Chapter' && (!incidental || row.favorite)
+    return [
+      ...began.filter((row) => chapter(row) && row.start).map((row) => event(route, row, row.start!, 'Chapter began', row.id, { favorite: row.favorite, detail: explore ? row.title : undefined })),
+      ...ended.filter((row) => chapter(row) && row.end && !row.ongoing).map((row) => event(route, row, row.end!, 'Chapter ended', row.id, { favorite: row.favorite, detail: explore ? row.title : undefined })),
+    ]
+  }
   const providers: Record<WorldName, () => Promise<Event[]>> = {
     // Privacy-safe financial dates: generic titles only, never amounts, payees or account names.
     // Inner Circle: birthdays and occasions as generic labels ("Birthday", "Anniversary"). A name
@@ -251,6 +289,7 @@ export async function project({
       const moments = await db.rows('circleMoments').where('start').between(range.from.slice(0, 4), range.to + '\uffff', true, true)
         .filter((m) => !m.private && !m.archived && !!m.start).toArray()
       for (const m of moments) events.push(event(['circleMoments', 'Inner Circle', '/atlas/circle/moments/{id}'], m, m.start, 'Shared moment'))
+      events.push(...(await sharedExperiences()))
       return events
     },
     // Career dates use generic categories only: never titles, organizations or outcomes.
@@ -715,8 +754,9 @@ export async function project({
           ),
       ]
     },
-    'Life in Chapters': async () =>
-      (await read('lifeEntries', 'beginDay')).flatMap((row) => {
+    'Life in Chapters': async () => [
+      ...(await chapterBoundaries()),
+      ...(await read('lifeEntries', 'beginDay')).flatMap((row) => {
         if (
           !row.start ||
           !['Milestone', 'Story'].includes(row.kind) ||
@@ -738,6 +778,7 @@ export async function project({
           ),
         ]
       }),
+    ],
     // Correspondence events never carry titles, text, attachments or opening conditions.
     'Time Capsule': async () => {
       if (incidental) return []

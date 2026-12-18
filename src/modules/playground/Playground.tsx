@@ -1,4 +1,5 @@
-﻿import {lazy,Suspense,useEffect,useState,type ReactNode} from 'react'
+﻿import { ConnectionsPanel } from '../../core/ConnectionsPanel'
+import {lazy,Suspense,useEffect,useState,type ReactNode} from 'react'
 import {Link,NavLink,useParams} from 'react-router-dom'
 import {useLiveQuery} from 'dexie-react-hooks'
 import {useWorld,type World} from '../../core/practice-ui'
@@ -110,7 +111,7 @@ const v=(r as Record<string,unknown>)[key]
 if(!v||String(v)==='')return null
 return <div key={key}><h3>{label}</h3><p>{['discovered','date','start','end'].includes(key)?day(String(v)):key==='resources'?String(v).split('\n').slice(0,100).map((s,i)=><span key={i}>{/^https?:\/\//i.test(s)?<a href={s} rel="noreferrer" target="_blank">{s}</a>:s}<br/></span>):String(v)}</p></div>
 })}
-<Connections world={world} r={r}/></section>
+<Connections world={world} r={r}/><ConnectionsPanel table={r.table} id={r.id} title="Connected across Atlas"/></section>
 {'entries' in r&&!!r.entries.length&&<Pages items={[...r.entries].reverse()} render={e=><article key={e.id}><small>{e.kind} · {day(e.date)}</small><p>{e.text}</p></article>}/>}
 {!!related.length&&<><h2>Connected work</h2><Pages items={related.sort((a,b)=>(when(b)||'').localeCompare(when(a)||''))} render={card}/></>}</>
 }

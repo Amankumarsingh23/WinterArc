@@ -179,3 +179,7 @@ The cumulative rehearsal rebuilt the Release 6 baseline from `a637b25` with `PAG
 2. A redeploy of `a637b25` cannot open an upgraded v22 database, and IndexedDB does not downgrade. Do not use an older build as a rollback. Fix forward from `atlas-release-7` with a v22-compatible build on the same origin.
 3. To inspect the pre-upgrade state, run the `atlas-release-6` build on an isolated origin or in a fresh browser profile and restore the owner's ZIP v16 there with **Replace**. Compare counts, photographs and sealed letters.
 4. Records entered after the upgrade exist only in the v22 workspace and in ZIP v20 exports. Release 6 rejects ZIP v20 before reading any record, so keep both archives until Release 7 is accepted.
+
+## Phase 6B · Connected Discovery
+
+No schema, store, index or backup-format change: schema v22 and ZIP v20 remain current. The search index and relationship adjacency are rebuilt in memory from existing stores in each tab, so there is nothing to migrate, back up or roll back. Inner Circle's `reconcileShared()` rewrites only the derived sort `date` of `circleShared` rows whose source date changed; it keeps `updated`, and the value is recomputed again on every open. A Release 7 build ignores the change. Development and tests used fictional workspaces only; the owner's production workspace was not opened.

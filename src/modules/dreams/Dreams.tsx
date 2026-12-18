@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { lazy, useState } from 'react'
 import { Link, NavLink, Routes, Route, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -104,12 +105,15 @@ function Room({
   if (room === 'edit' && !current) return <p>Dream unavailable.</p>
   if (room === 'new' || room === 'edit')
     return (
-      <Editor
-        key={id || 'new'}
-        initial={current}
-        world={world}
-        categories={categories}
-      />
+      <>
+        <Editor
+          key={id || 'new'}
+          initial={current}
+          world={world}
+          categories={categories}
+        />
+        {current && <ConnectionsPanel table="dreams" id={current.id} />}
+      </>
     )
   const done = rows
     .filter((d) => d.status === 'Fulfilled')

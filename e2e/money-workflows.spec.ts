@@ -433,15 +433,18 @@ test('integrations: commands, Treasury Desk, Day Machine and Home stay value-fre
   await page.keyboard.press('Control+k')
   const palette = page.getByRole('dialog', { name: 'Command palette' })
   await palette.getByRole('combobox').fill('Fictional Bookshop')
-  await expect(palette).not.toContainText('Fictional Bookshop')
+  // Only the typed text is echoed, in the Discovery search command; no ledger record is listed.
+  const echoed = palette.getByRole('option').filter({ hasText: 'Fictional Bookshop' })
+  await expect(echoed).toHaveCount(1)
+  await expect(echoed).toContainText('Search Atlas for “Fictional Bookshop”')
   await expect(palette).not.toContainText('1,234')
   await palette.getByRole('combobox').fill('Record a transaction')
-  await palette.getByRole('option', { name: 'Record a transaction' }).click()
+  await palette.getByRole('option', { name: 'Record a transaction', exact: true }).click()
   await expect(page).toHaveURL(/atlas\/money\/ledger\/new/)
   for (const [command, url] of [['Financial Time Machine', /money\/machine/], ['Open the Dream Fund', /money\/goals/], ['Reconcile an account', /money\/accounts/], ['Import a bank statement', /money\/import/]] as const) {
     await page.keyboard.press('Control+k')
     await palette.getByRole('combobox').fill(command)
-    await palette.getByRole('option', { name: command }).click()
+    await palette.getByRole('option', { name: command, exact: true }).click()
     await expect(page).toHaveURL(url)
   }
 

@@ -1,4 +1,5 @@
-﻿import {
+﻿import { ConnectionsPanel } from '../../core/ConnectionsPanel'
+import {
   lazy,
   Suspense,
   useState,
@@ -263,6 +264,7 @@ export default function Explorer() {
             )}
           </div>
           <Connections row={row} />
+          <ConnectionsPanel table={isTrip ? 'journeys' : 'places'} id={row.id} title="Connected across Atlas" />
           <Gallery ids={row.photoIds} pics={pics} />
           {'stops' in row ? (
             <>

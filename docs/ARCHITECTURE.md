@@ -289,3 +289,16 @@ Connected Atlas begins by refining, not replacing, the Life Calendar projection.
 - `src/core/DayLink.tsx` links records to their day.
 
 End-to-end offline checks share `e2e/offline-ready.ts`, which waits for a controlling worker and cached assets. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).
+
+## Phase 6B · Connected Discovery
+
+Connected Discovery adds one lazy route, `/atlas/discover`, and a lazy Connections panel inside existing record pages. Everything else is a read model over existing stores.
+
+- `src/core/text-search.ts` is the shared normaliser. It keeps Devanagari combining marks, folds only Latin, Greek and Cyrillic accents, and supports quoted phrases and highlight ranges. `matchesSearch` delegates to it, so world-local searches change behaviour only for scripts the old diacritic stripping damaged.
+- `src/modules/discover/records.ts` is the single description of each table: world, type, canonical route, safe title, privacy tier and searchable fields. `resolveRefs()` is the central resolver: available, archived, merged (Inner Circle aliases), restricted, unavailable or invalid. It holds no rows and is not a second catalogue.
+- The search index and the relationship adjacency are derived in memory, per table and per open database (`derived.ts`). Dexie's `storagemutated` event (same tab and other tabs) drops the parts of the tables that changed. Nothing is persisted, so there is no schema change, no backup change and nothing to migrate or restore.
+- Relationships come only from fields the owner filled in. MoneyOS references are not indexed.
+- `contract.ts` is the versioned, read-only retrieval contract for later intelligence phases.
+- The Day Machine projection gains shared experiences (dated by the source's current date) and chapter boundaries.
+
+See [Connected Discovery](CONNECTED_DISCOVERY.md).

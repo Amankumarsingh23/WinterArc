@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -357,6 +358,7 @@ export function ConceptView({ db, today }: Context) {
             </li>
           ))}
         </ul>
+        <ConnectionsPanel table="skills" id={row.id} />
       </>
     )
   return (

@@ -71,15 +71,23 @@ test('captures, autosaves and connects local notes, and reads them offline', asy
   await page
     .getByRole('button', { name: 'Link A fictional reading observation' })
     .click()
+  // The note's own source list and, since Phase 6B, its Connections panel both name the link.
+  await page.locator('.cx-panel').scrollIntoViewIfNeeded()
+  await expect(
+    page
+      .locator('.cx-panel')
+      .getByRole('link', { name: 'A fictional reading observation' }),
+  ).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'A fictional reading observation' }),
-  ).toBeVisible()
+  ).toHaveCount(2)
   await page.goto(first)
   await expect(
     page.getByRole('heading', { name: 'Referenced by' }),
   ).toBeVisible()
+  // "Referenced by" lists the backlink; the Connections panel may list it as well.
   await expect(
-    page.getByRole('link', { name: 'Fictional connected note' }),
+    page.getByRole('link', { name: 'Fictional connected note' }).first(),
   ).toBeVisible()
   await page.goto(root + '/archive')
   await page.getByLabel('Search entries').fill('Markdown')

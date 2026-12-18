@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { DayLink } from '../../core/DayLink'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -937,6 +938,7 @@ function DetailPage({ db, row }: { db: World['db']; row: Life }) {
           <Markdown text={row.closing} />
         </section>
       )}
+      {!editing && <ConnectionsPanel table="lifeEntries" id={row.id} editable />}
       <details className="life-no-print">
         <summary>Manage entry</summary>
         <Form

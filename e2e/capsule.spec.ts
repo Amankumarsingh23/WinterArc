@@ -162,7 +162,7 @@ test('draft persistence, intentional sealing, replies, printable privacy and off
   await page
     .getByRole('combobox', { name: 'Search commands' })
     .fill('Write a letter')
-  await page.getByRole('option', { name: 'Write a letter' }).click()
+  await page.getByRole('option', { name: 'Write a letter', exact: true }).click()
   await page
     .getByLabel('Title', { exact: true })
     .fill('Open When fictional return')

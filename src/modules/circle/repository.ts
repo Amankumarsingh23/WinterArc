@@ -138,6 +138,33 @@ export function sourceDate(table: CircleRefTable, row: Record<string, unknown>) 
   return String(row.date ?? row.start ?? row.discovered ?? row.completed ?? row.target ?? '').slice(0, 10)
 }
 
+/**
+ * Shared experiences store a sort date read from the source when linked, for indexed paging. When the
+ * original record's date is later corrected, this re-reads it and updates the stored sort date (and
+ * nothing else), so Our Story and period views place it where the source now says. Displays already
+ * read the source live; the Day Machine never relies on the stored date. Returns how many moved.
+ */
+export async function reconcileShared(db: WinterDB, rows?: Shared[]) {
+  const list = rows ?? (await db.rows('circleShared').toArray())
+  const byTable = new Map<string, Shared[]>()
+  for (const s of list) byTable.set(s.table, [...(byTable.get(s.table) ?? []), s])
+  const moved: Shared[] = []
+  for (const [table, links] of byTable) {
+    const sources = (await db.table(table).bulkGet(links.map((l) => l.target))) as (Record<string, unknown> | undefined)[]
+    links.forEach((l, i) => {
+      const source = sources[i]
+      if (!source) return
+      const date = sourceDate(l.table, source)
+      if (date !== l.date) moved.push({ ...l, date })
+    })
+  }
+  if (moved.length)
+    await db.transaction('rw', db.rows('circleShared'), async () => {
+      for (const m of moved) await db.rows('circleShared').update(m.id, { date: m.date })
+    })
+  return moved.length
+}
+
 /** Links one record from another world to several people. The source is never copied. */
 export async function link(db: WinterDB, people: string[], table: CircleRefTable, target: string, note = '') {
   return db.transaction('rw', [db.rows('circleShared'), db.rows('circlePeople'), db.table(table)], async () => {

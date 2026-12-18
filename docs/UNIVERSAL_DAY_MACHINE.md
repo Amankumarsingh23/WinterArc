@@ -294,8 +294,14 @@ About 900 ms of every full-page figure is the shared cost of a cold load: route 
   - MoneyOS valuations and budgets.
   - Life Admin case updates and possession lifecycle events (dated sub-records inside a record).
   - Playground hobby journal entries.
-  - Inner Circle gratitude and heritage, and the shared-experience join table (Phase 6B relationship work).
-  - Life chapter boundaries as events: chapters currently appear as day context.
+  - Inner Circle gratitude and heritage.
 - Previous and next documented day use the incidental scope, so they respect On This Day's switches and skip personal worlds.
 - Daily figures reuse Press reporting. Its practice report reads every attempt to identify first solves, so very large practice archives cost more than other departments.
 - Inner Circle birthdays reuse the occasion projection; per-person filtering beyond its existing visibility rules is unchanged.
+
+## Phase 6B additions
+
+- **Shared experiences.** Inner Circle's `circleShared` links are projected as *Shared experience* events (actual occurrence, personal tier) on the source record's **current** date, so editing the source moves them. Money transactions, private or hidden sources and unopened letters are skipped. Inner Circle also corrects stale stored sort dates when it opens (`reconcileShared`).
+- **Chapter boundaries.** Life chapters produce *Chapter began* and *Chapter ended* events through the `beginDay` and `endDay` indexes, keeping the chapter's date precision. Chapters still appear as day context.
+
+The 37-event fixture is unchanged. See [Connected Discovery](CONNECTED_DISCOVERY.md#historical-corrections).

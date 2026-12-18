@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -118,6 +119,7 @@ export function Profile({ id }: { id: string }) {
         <ShareFinder people={[person.id]} />
       </Section>
       {person.notes && <details className="ic-private-notes"><summary>Private notes</summary><p>{person.notes}</p></details>}
+      <ConnectionsPanel table="circlePeople" id={person.id} />
     </div>
   )
 }

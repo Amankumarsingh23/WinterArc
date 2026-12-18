@@ -33,6 +33,13 @@ const actions: readonly AtlasCommand[] = [
     icon: Plus,
   },
   {
+    id: 'discover',
+    title: 'Connected Discovery · search everything',
+    keywords: 'search find connections backlinks map knowledge graph related',
+    href: '/atlas/discover',
+    icon: Search,
+  },
+  {
     id: 'atlas-home',
     title: 'Atlas home',
     keywords: 'observatory dashboard',
@@ -224,7 +231,15 @@ export function commandResults(
         icon: CalendarDays,
       }]
     : []
-  return [...travelTo, ...[...actions,...admin,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
+  // A typed query can open Connected Discovery. The palette itself never searches records: it stays
+  // a fast navigator, and the comprehensive search runs on the Discovery page.
+  const term = query.trim()
+  const discover: AtlasCommand[] = term && !date
+    ? [{ id: 'discover-query', title: 'Search Atlas for “' + (term.length > 40 ? term.slice(0, 39) + '…' : term) + '”', keywords: '', href: '/atlas/discover?q=' + encodeURIComponent(term), icon: Search }]
+    : []
+  const matches = [...actions,...admin,...circle,...career,...money,...play,...travel, ...available, ...libraryActions, ...cinemaActions, ...memoryActions, ...vitalityActions, ...skillActions, ...capsuleActions, ...arcActions, ...workshopActions, ...contributions]
     .filter((item) => matchesSearch(query, [item.title, item.keywords]))
-    .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))]
+    .sort((a, b) => Number(Boolean(b.favourite)) - Number(Boolean(a.favourite)))
+  // Destination matches stay first; the full-search command follows them.
+  return [...travelTo, ...matches, ...discover]
 }

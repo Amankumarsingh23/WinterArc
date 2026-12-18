@@ -29,14 +29,15 @@ test('record and revisit, archive a diary and manage destinations offline', asyn
     await page.getByLabel('Journey name').fill('Return ' + date)
     await page.getByLabel('Start date').fill(date)
     await page.getByRole('button', { name: 'Save journey' }).click()
-    await page.getByRole('link', { name: 'Courtyard' }).click()
+    await page.getByRole('link', { name: 'Courtyard' }).first().click()
   }
   await expect(page.getByText('Compare visits · 2')).toBeVisible()
-  await page.getByRole('link', { name: 'Return 2010-06' }).click()
+  // The place's visit list and its Connections panel (Phase 6B) both link the journey.
+  await page.getByRole('link', { name: 'Return 2010-06' }).first().click()
   await page.getByText('Edit journey').click()
   await page.getByLabel('Archived').check()
   await page.getByRole('button', { name: 'Save journey' }).click()
-  await page.getByRole('link', { name: 'Courtyard' }).click()
+  await page.getByRole('link', { name: 'Courtyard' }).first().click()
   await expect(page.getByText('Compare visits · 1')).toBeVisible()
   await page.getByText('Edit place').click()
   await page.getByLabel('Archived').check()

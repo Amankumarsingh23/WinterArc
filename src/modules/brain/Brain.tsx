@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Markdown } from '../../core/Markdown'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -983,6 +984,7 @@ function NoteDesk({
           <Entries rows={backlinks} />
         </section>
       )}
+      <ConnectionsPanel table="brainEntries" id={row.id} />
       <details>
         <summary>Manage entry</summary>
         <button

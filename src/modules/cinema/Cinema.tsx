@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import {
   lazy,
   Suspense,
@@ -868,6 +869,7 @@ function Detail(props: CinemaProps) {
           <Ticket key={ticket.id} ticket={ticket} />
         ))}
       </Section>
+      <ConnectionsPanel table="media" id={id} />
     </>
   )
 }

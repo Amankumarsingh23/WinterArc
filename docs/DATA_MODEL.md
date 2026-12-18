@@ -202,3 +202,7 @@ Schema v22 adds fifteen stores. Rows have `id`, `created`, `updated`, `refs` (`{
 | `adminReminders` | Reminder preference for a dated record: `key` (`table|id`, unique), lead days, chosen date, muted. | `&key`, `remindOn` |
 
 `brainTargets` gain `adminHandbook` and `adminPossessions`; the calendar world list gains *Life Admin*.
+
+## Phase 6B · Connected Discovery
+
+No new stores or fields. `src/modules/discover/records.ts` describes, for every existing table, its world, record type, canonical route, safe title, privacy tier and searchable fields; `graph.ts` lists which existing fields are relationships. Canonical references remain `{table, id}`. A reference to a merged Inner Circle person resolves through `circlePeople.aliases`. `circleShared.date` is a derived sort value that follows the source record's date.

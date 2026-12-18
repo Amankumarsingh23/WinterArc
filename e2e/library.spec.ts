@@ -242,7 +242,7 @@ test('creates a standalone chapter-based book, writes a passage and adds a readi
   const entry = page.getByRole('dialog', { name: 'Add to Commonplace Book' })
   await entry.getByLabel('Entry', { exact: true }).fill('A fictional passage.')
   await entry.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('A fictional passage.')).toBeVisible()
+  await expect(page.getByRole('blockquote').getByText('A fictional passage.')).toBeVisible()
   await page
     .getByRole('navigation', { name: 'Library navigation' })
     .getByRole('link', { name: 'Goals' })

@@ -1,3 +1,4 @@
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -82,6 +83,8 @@ export function Collection({ slug }: { slug: Slug }) {
   )
 }
 
+/** Records that show the cross-world Connections panel (Phase 6B). */
+const connected = new Set<string>(['careerProjects', 'careerAchievements', 'careerExperiences', 'careerCredentials', 'careerGoals', 'careerStories'])
 export function Record({ slug, id }: { slug: Slug; id: string }) {
   const { db } = useCareer()
   const key = collections[slug].key
@@ -90,7 +93,12 @@ export function Record({ slug, id }: { slug: Slug; id: string }) {
   const stored = result?.id === id ? result.row : undefined
   if (stored === undefined) return <p role="status">Opening…</p>
   if (stored === false) return <><h1>Record unavailable</h1><Link to={href(slug)}>Back to {collections[slug].label}</Link></>
-  return <Editor key={slug + id} slug={slug} row={stored ?? undefined} />
+  return (
+    <>
+      <Editor key={slug + id} slug={slug} row={stored ?? undefined} />
+      {stored && connected.has(key) && <ConnectionsPanel table={key} id={(stored as { id: string }).id} />}
+    </>
+  )
 }
 
 function Editor({ slug, row: opened }: { slug: Slug; row?: Career }) {

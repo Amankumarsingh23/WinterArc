@@ -92,11 +92,11 @@ Phase 3C adds [Life Calendar](LIFE_CALENDAR.md), Day Machine and Parallel Lives.
 Phase 6 connects the individual worlds. It needs no LLM, cloud or paid services.
 
 - **6A · Universal Day Machine** (branch `atlas-day-machine`): comprehensive, privacy-aware historical exploration of any day across every world. It also provides a versioned temporal evidence contract. See [Universal Day Machine](UNIVERSAL_DAY_MACHINE.md).
-- **6B · Connected Discovery**: unified search, backlinks and cross-world relationships.
+- **6B · Connected Discovery** (branch `atlas-connected-discovery`): unified, privacy-tiered search across every world, central canonical resolution, backlinks and documented relationships, Connected Record panels and a bounded Connection Map. See [Connected Discovery](CONNECTED_DISCOVERY.md).
 - **6C · Universal Capture**: one structured capture experience with validated action contracts.
 - **6D · Atlas Evidence Layer**: shared reporting, the People and Practical Life newspaper departments, and authorized evidence packets built on the 6A contract.
 - **Release 8 · Connected Atlas**: the cumulative production deployment.
 
 ### Future intelligence integration
 
-Atlas Intelligence (Phase 9) and Atlas Agents (Phase 10) should read history only through `src/modules/calendar/contract.ts` and its successors. That contract returns canonical references, date semantics, privacy scope and metric provenance. It never runs arbitrary queries and never exposes sensitive values. Any later widening needs its own explicit, per-request authorization and must not inherit an on-screen reveal.
+Atlas Intelligence (Phase 9) and Atlas Agents (Phase 10) should read history only through `src/modules/calendar/contract.ts`, and records and relationships only through `src/modules/discover/contract.ts`, and their successors. That contract returns canonical references, date semantics, privacy scope and metric provenance. It never runs arbitrary queries and never exposes sensitive values. Any later widening needs its own explicit, per-request authorization and must not inherit an on-screen reveal.

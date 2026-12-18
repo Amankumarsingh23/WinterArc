@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import { useWorld } from '../../core/practice-ui'
 import { openCommandPalette } from '../../atlas/command-trigger'
-import { collections, type Slug } from './repository'
+import { collections, reconcileShared, type Slug } from './repository'
 import { CircleContext, href, layouts, useStored, type Layout } from './ui'
 import './circle.css'
 
@@ -32,6 +32,8 @@ export default function Circle() {
   const value = useMemo(() => ({ ...world, layout }), [world, layout])
   const entry = rest[0]
   useEffect(() => { window.scrollTo(0, 0) }, [room, entry])
+  // Shared experiences follow corrections made to their original records (Phase 6B).
+  useEffect(() => { void reconcileShared(world.db).catch(() => undefined) }, [world.db])
   const body = (() => {
     if (room === 'print') return <Print doc={rest[0]} id={rest[1]} />
     if (room === '') return <Views.Living />

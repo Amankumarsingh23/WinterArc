@@ -150,7 +150,7 @@ test('keyboard Galaxy, expeditions, journal, evidence and revision stay private 
     .getByRole('dialog')
     .getByRole('combobox')
     .fill('Open Knowledge Galaxy')
-  await page.getByRole('option', { name: 'Open Knowledge Galaxy' }).click()
+  await page.getByRole('option', { name: 'Open Knowledge Galaxy', exact: true }).click()
   await page.getByLabel('Search concepts').fill('Available light')
   await page.locator('.sku-results').getByRole('link', { name: title }).focus()
   await page.keyboard.press('Enter')
