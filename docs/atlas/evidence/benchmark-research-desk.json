@@ -1,0 +1,101 @@
+{
+  "records": 129800,
+  "processorProbeMs": 125,
+  "processorProbeMsSamples": [
+    125
+  ],
+  "deskStartupMs": 483,
+  "deskStartupMsSamples": [
+    451,
+    491,
+    483
+  ],
+  "dayColdMs": 95,
+  "dayColdMsSamples": [
+    136,
+    95,
+    78
+  ],
+  "dayWarmMs": 158,
+  "dayWarmMsSamples": [
+    231,
+    158,
+    131
+  ],
+  "monthColdMs": 392,
+  "monthColdMsSamples": [
+    392,
+    402,
+    390
+  ],
+  "monthWarmMs": 514,
+  "monthWarmMsSamples": [
+    514,
+    521,
+    475
+  ],
+  "yearColdMs": 3024,
+  "yearColdMsSamples": [
+    3088,
+    3021,
+    3024
+  ],
+  "yearWarmMs": 3114,
+  "yearWarmMsSamples": [
+    3114,
+    3161,
+    3063
+  ],
+  "lifetimeColdMs": 9797,
+  "lifetimeColdMsSamples": [
+    9827,
+    9797,
+    9639
+  ],
+  "lifetimeWarmMs": 9950,
+  "lifetimeWarmMsSamples": [
+    10035,
+    9925,
+    9950
+  ],
+  "drillLifetimeMs": 1071,
+  "drillLifetimeMsSamples": [
+    1143,
+    1044,
+    1071
+  ],
+  "lifetimeAdjustMs": 202,
+  "lifetimeAdjustMsSamples": [
+    216,
+    200,
+    202
+  ],
+  "exportJsonMs": 75,
+  "exportJsonMsSamples": [
+    61,
+    102,
+    75
+  ],
+  "exportMarkdownMs": 16,
+  "exportMarkdownMsSamples": [
+    14,
+    16,
+    22
+  ],
+  "lifetimeExportBytes": 21122,
+  "lifetimeEveryWorldMs": 16512,
+  "lifetimeEveryWorldMsSamples": [
+    16512
+  ],
+  "jsHeapBytes": 109000000,
+  "compareYearsMs": 5361,
+  "compareYearsMsSamples": [
+    5361,
+    5284,
+    5369
+  ],
+  "processorProbeAfterMs": 691,
+  "processorProbeAfterMsSamples": [
+    691
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "before": {
+    "records": 129800,
+    "processorProbeMs": 683,
+    "processorProbeMsSamples": [
+      683,
+      687,
+      683
+    ],
+    "homeStartupMs": 442,
+    "homeStartupMsSamples": [
+      477,
+      442,
+      432
+    ],
+    "dsaMonthMs": 2081,
+    "dsaMonthMsSamples": [
+      2063,
+      2124,
+      2081
+    ],
+    "dsaLifetimeMs": 2062,
+    "dsaLifetimeMsSamples": [
+      2062,
+      2038,
+      2064
+    ],
+    "pressRefreshMs": 4227,
+    "pressRefreshMsSamples": [
+      4192,
+      4227,
+      4268
+    ],
+    "initialJsBytes": 423527,
+    "initialJsGzipBytes": 137998,
+    "evidenceCodeOnHome": false
+  },
+  "after": {
+    "records": 129800,
+    "processorProbeMs": 689,
+    "processorProbeMsSamples": [
+      689,
+      676,
+      703
+    ],
+    "homeStartupMs": 442,
+    "homeStartupMsSamples": [
+      453,
+      442,
+      431
+    ],
+    "dsaMonthMs": 136,
+    "dsaMonthMsSamples": [
+      128,
+      179,
+      136
+    ],
+    "dsaLifetimeMs": 2292,
+    "dsaLifetimeMsSamples": [
+      2269,
+      2344,
+      2292
+    ],
+    "pressRefreshMs": 495,
+    "pressRefreshMsSamples": [
+      495,
+      524,
+      438
+    ],
+    "initialJsBytes": 424630,
+    "initialJsGzipBytes": 138508,
+    "evidenceCodeOnHome": false
+  }
+}

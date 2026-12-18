@@ -20,7 +20,7 @@ import { comparePackets, namedPeriods, previous, yearEarlier } from './compare'
 import type { EvidencePacket, EvidenceRequest } from './contract'
 import { drill } from './drill'
 import { toJson, toMarkdown, toPrompt, toReport } from './export'
-import { buildPacket } from './packet'
+import { buildPacket, type Reuse } from './packet'
 import { allowedWorlds, standardWorlds, type Authorization } from './scopes'
 import { excerptChoices, jpegSize, photoChoices } from './selection'
 import { earliest } from './values'
@@ -496,6 +496,25 @@ describe('reproducibility and integrity', () => {
     expect((await make(request, everything)).packet.fingerprint).toBe(first.fingerprint)
     await db.rows('reading').update('r1', { pages: 41 })
     expect((await make(request, everything)).packet.fingerprint).not.toBe(first.fingerprint)
+  })
+
+  it('reuses a reading only for the same request, scope and records', async () => {
+    const reuse: Reuse = { version: 1 }
+    const build = (request: Partial<EvidenceRequest>, auth: Authorization) => buildPacket(db, { purpose: '', period: june, worlds: ['Library', 'Vitality'], events: 'all', ...request }, auth, { zone, today, reuse })
+    const local: Authorization = { scope: 'local' }, health: Authorization = { scope: 'local-sensitive', grants: ['Health'] }
+    const first = await build({}, local)
+    const reading = reuse.reading
+    const trimmed = await build({ removed: [first.keys[0]] }, local)
+    expect(reuse.reading).toBe(reading)
+    expect(trimmed.packet.events).toHaveLength(first.packet.events.length - 1)
+    expect(trimmed.packet.metrics).toEqual(first.packet.metrics)
+    expect(valueOf((await build({}, health)).packet, 'vitality.weight-latest')?.value).toBe(71.5)
+    const outward = (await build({}, { scope: 'external' })).packet
+    expect(JSON.stringify(outward)).not.toContain('71.5')
+    expect(outward.metrics.some((m) => m.metric.startsWith('vitality.weight'))).toBe(false)
+    await db.rows('reading').update('r1', { pages: 41 })
+    reuse.version++
+    expect(valueOf((await build({}, local)).packet, 'library.pages')?.value).toBe(51)
   })
 
   it('keeps the demo workspace apart', async () => {

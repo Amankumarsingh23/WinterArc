@@ -11,7 +11,7 @@ import { ComparePage } from './ComparePage'
 import { limits, type EventSelection, type Pick } from './contract'
 import { Notice, PeriodPicker, ScopePicker, WorldPicker, deskRoot as root, ready, scopeText, worldsAfter, type PeriodChoice, type ScopeChoice } from './controls'
 import { ExportReview } from './ExportReview'
-import { buildPacket, type Built } from './packet'
+import { buildPacket, type Built, type Reuse } from './packet'
 import { periodOf, presets } from './presets'
 import { Additions, ChartSection, Events, Figures, Missing, Published, Relationships, same } from './Report'
 import { leavesDevice, type Authorization } from './scopes'
@@ -69,6 +69,7 @@ function ReportPage() {
   const latest = useRef(changes)
   latest.current = changes
   const result = useRef<HTMLElement>(null)
+  const reuse = useRef<Reuse>({ version: 0 })
   const jump = useRef(false)
 
   useEffect(() => {
@@ -76,8 +77,9 @@ function ReportPage() {
     let live = true
     setStatus({ busy: true })
     const seen = latest.current
+    reuse.current.version = seen
     const { auth: authorization, ...request } = prepared
-    buildPacket(db, request, authorization, { zone, today }).then((built) => {
+    buildPacket(db, request, authorization, { zone, today, reuse: reuse.current }).then((built) => {
       if (!live) return
       setReport({ built, of: prepared, seen })
       setStatus({})
@@ -99,6 +101,7 @@ function ReportPage() {
   function changeAudience(next: Authorization) {
     setWorlds(worldsAfter(next, auth, worlds))
     setAuth(next)
+    reuse.current = { version: 0 }
     setPrepared(undefined)
     setReport(undefined)
     setStatus({})
@@ -108,6 +111,7 @@ function ReportPage() {
     const range = period.kind === 'lifetime' ? { from: first && first < today ? first : today, to: today } : period.period
     if (!ready(range)) return
     jump.current = true
+    reuse.current = { version: 0 }
     setReport(undefined)
     setPrepared({ purpose, period: range, worlds, events, plans, relationships, auth, removed: [], excerpts: [], photos: [], records: [] })
   }

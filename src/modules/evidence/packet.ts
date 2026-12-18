@@ -65,11 +65,18 @@ export type Built = {
   /** For the owner only: titles and excerpts left out because they named a private person, an employer or an identifier. */
   withheld: number
 }
+type Reading = [Awaited<ReturnType<typeof figures>>, Event[]]
+/**
+ * What one open report has already read, so that leaving out an event does not read a lifetime again.
+ * The page that shows the report owns it and drops it on leaving. `version` must change whenever a
+ * record does; the key also holds the full scope, so a reading never serves another audience.
+ */
+export type Reuse = { version: number; key?: string; reading?: Promise<Reading> }
 /**
  * Builds one packet. The authorization is checked first and decides what is read; nothing is written.
  * `today` bounds what can have happened: a period that is not over is counted up to today.
  */
-export async function buildPacket(db: WinterDB, request: EvidenceRequest, auth: Authorization, { zone, today, now = new Date() }: { zone: string; today: string; now?: Date }): Promise<Built> {
+export async function buildPacket(db: WinterDB, request: EvidenceRequest, auth: Authorization, { zone, today, now = new Date(), reuse }: { zone: string; today: string; now?: Date; reuse?: Reuse }): Promise<Built> {
   checkPeriod(request.period)
   const scope = auth.scope
   const outward = leavesDevice(scope)
@@ -91,10 +98,19 @@ export async function buildPacket(db: WinterDB, request: EvidenceRequest, auth: 
 
   const granted = { health: scope === 'local-sensitive' && !!auth.grants?.includes('Health') }
   const plans = !!request.plans
-  const [figure, projected] = await Promise.all([
+  const read = (): Promise<Reading> => Promise.all([
     begun ? figures(db, elapsed, zone, auth, worlds) : { metrics: [], unavailable: [], hidden: false },
     worlds.length && (begun || plans) ? project({ db, range: plans ? period : elapsed, zone, scope: 'explore', worlds, evidence: granted }) : [],
   ])
+  const key = JSON.stringify([reuse?.version, scope, auth.grants ?? [], worlds, period, plans, zone, today])
+  if (reuse && reuse.key !== key) Object.assign(reuse, { key, reading: undefined })
+  const reading = reuse?.reading ?? read()
+  if (reuse) reuse.reading = reading
+  const [figure, projected] = await reading.catch((error: unknown) => {
+    // A failed reading is never kept.
+    if (reuse?.reading === reading) reuse.reading = undefined
+    throw error
+  })
   const permitted = projected.filter((e) => eventAllowed(e, auth) && (e.occurrence === 'actual' ? e.date <= today.slice(0, e.date.length) : plans))
   const actual = permitted.filter((e) => e.occurrence === 'actual')
   const by = bucketSize(period)

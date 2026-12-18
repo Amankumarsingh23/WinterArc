@@ -24,8 +24,10 @@ function buckets(packet: EvidencePacket) {
   }
   return out
 }
+const monthLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', month: 'short', year: '2-digit' })
+const dayLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', month: 'short', day: 'numeric' })
 const short = (bucket: string) =>
-  bucket.length === 4 ? bucket : new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', month: 'short', ...(bucket.length === 7 ? { year: '2-digit' } : { day: 'numeric' }) }).format(new Date(historicalBounds(bucket).from + 'T12:00:00Z'))
+  bucket.length === 4 ? bucket : (bucket.length === 7 ? monthLabel : dayLabel).format(new Date(historicalBounds(bucket).from + 'T12:00:00Z'))
 
 type Point = { bucket: string; value: number }
 function Bars({ points, name, height = 220, max }: { points: Point[]; name: string; height?: number; max?: number }) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useWorld } from '../../core/practice-ui'
-import { WorldMark, when } from '../discover/ui'
+import { WorldMark, useChanges, when } from '../discover/ui'
 import type { World } from './catalogue'
 import { comparePackets, namedPeriods, previous, yearEarlier, type Comparison } from './compare'
 import type { Period } from './contract'
@@ -22,7 +22,8 @@ export function ComparePage() {
   const named = useLiveQuery(() => namedPeriods(db, today), [db, today]) ?? []
   const b = second.period
   const a = !ready(b) ? undefined : first.kind === 'previous' ? previous(b) : first.kind === 'year-earlier' ? yearEarlier(b) : first.period
-  const key = JSON.stringify([a, b, auth, worlds])
+  // Changed records take the table away too, so it never shows figures that are no longer true.
+  const key = JSON.stringify([a, b, auth, worlds, useChanges(db)])
   // A table always belongs to the choices above it: changing one of them takes the table away.
   const result = done?.key === key ? done.comparison : undefined
   const extra = named.map((n) => ({ ...n, label: n.label + (n.approximate ? ' (approximate dates)' : '') }))
