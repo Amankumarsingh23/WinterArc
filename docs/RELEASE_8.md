@@ -1,6 +1,6 @@
-# Atlas Release 8 · Connected Atlas (candidate)
+# Atlas Release 8 · Connected Atlas
 
-**Status: prepared, not deployed.** Production is Release 7 (`atlas-release-7`, `17dca8c`). Promotion needs the owner's acceptance and explicit confirmation of a fresh backup.
+**Status: live since 18 December 2026.** Tag `atlas-release-8`, commit `7d4844c`. The owner confirmed a ZIP v20 backup and authorized the release.
 
 | Part | Checkpoint |
 |---|---|
@@ -74,7 +74,14 @@ Filters kept in the address and records kept in the database are separate matter
 - Long evidence reports take seconds on a slow machine.
 - Only Chromium was tested, on one laptop. Real phones and other browsers were not.
 
-## Before promotion
+## Production
+
+- The first run ([13](https://github.com/Amankumarsingh23/WinterArc/actions/runs/50310330655), `d77876c`) failed and deployed nothing. The Connected Discovery test used the Connections panel without scrolling to it, and the panel loads only near the screen. `7d4844c` corrects the test. The application is unchanged.
+- Run [14](https://github.com/Amankumarsingh23/WinterArc/actions/runs/50318915198) passed every step and deployed `7d4844c`, bundle `index-jTVqvdIw.js`.
+- A fictional workspace was made on the live Release 7 before the deployment and reopened afterwards. All 38 stores with records were identical, offline use worked, and ZIP v20 and v21 were both restored in fresh Release 8 profiles. Release 7 refused ZIP v21 and its workspace was unchanged.
+- 45 routes opened without an error. The 16 Phase 6 browser tests passed against production; two offline tests needed longer limits, because a first visit can take more than a minute to store everything for offline use.
+
+## Before promotion (done)
 
 1. Export a complete ZIP v20 from the real Release 7 workspace, check it in the import preview without applying it, and store it privately. If the preview refuses it, do not promote: the workspace may have the Replace fault described above.
 2. Confirm the backup and authorize production.
