@@ -5,11 +5,13 @@
  */
 export const chapterIds = ['opening', 'mind', 'culture', 'made', 'world', 'moments', 'motion', 'road', 'letter'] as const
 export type ChapterId = (typeof chapterIds)[number]
+/** Every place along the wall: the nine chapters, and the private drawer once the owner has opened it. */
+export type Wing = ChapterId | 'drawer'
 export type Ends = { enter: number; leave: number }
 export type Wall = { w: number; h: number }
 /** Where each chapter likes to let the line go, as a share of the wall's height. */
-const leaves: Record<ChapterId, number> = { opening: 0.74, mind: 0.66, culture: 0.3, made: 0.58, world: 0.7, moments: 0.9, motion: 0.72, road: 0.62, letter: 0.62 }
-export function endsOf(order: readonly ChapterId[]): Ends[] {
+const leaves: Record<Wing, number> = { drawer: 0.8, opening: 0.74, mind: 0.66, culture: 0.3, made: 0.58, world: 0.7, moments: 0.9, motion: 0.72, road: 0.62, letter: 0.62 }
+export function endsOf(order: readonly Wing[]): Ends[] {
   return order.map((id, i) => ({ enter: i ? leaves[order[i - 1]] : 0.74, leave: leaves[id] }))
 }
 export const n = (v: number) => (Math.round(v * 10) / 10).toString()

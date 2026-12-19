@@ -6,7 +6,7 @@ import { Scene } from '../keepsakes/Scenes'
 import type { Plates } from '../press/photos'
 import { glide, houseLine, n } from './line'
 import { quietWindows, type Moment, type Pane } from './model'
-import { Chapter, dayText, rolling, TheLine, type ChapterProps } from './parts'
+import { Chapter, dayText, Heaven, rolling, TheLine, type ChapterProps } from './parts'
 
 /** Chapter 6. One house with a window for each part of the period. A lit one holds something the owner kept. */
 type Props = ChapterProps & { /** What hangs in the windows. */ plates: Plates | undefined; /** What is seen on opening one. */ large: Plates | undefined }
@@ -18,9 +18,9 @@ const opening = ({ x, y, w, h }: Box, arch: number) => (arch ? `M${n(x)} ${n(y +
 const fit = (text: string, letters: number) => (text.length <= letters ? text : text.slice(0, Math.max(3, Math.floor(letters) - 1)).trimEnd() + '…')
 const plaster = '#f0d9b6'
 
-export function Windows({ r, t, w, h, ends, plates, large }: Props) {
+export function Windows({ r, t, w, h, ends, title, words, page, plates, large }: Props) {
   const dialog = useRef<HTMLDialogElement>(null), [open, show] = useState<Pane>()
-  const plain = t.edition === 'exhibition', total = r.panes.length, lit = r.panes.filter((p) => p.moment), quiet = quietWindows(r), wide = w > h * 1.05, unit = r.span.partName
+  const plain = t.plain, total = r.panes.length, lit = r.panes.filter((p) => p.moment), quiet = quietWindows(r), wide = w > h * 1.05, unit = r.span.partName
   const layout = quiet ? apart() : plain ? facade() : house()
   const moment = open?.moment, picture = moment && large?.get(moment.id)
 
@@ -75,15 +75,15 @@ export function Windows({ r, t, w, h, ends, plates, large }: Props) {
       <>
         <circle cx={n(x)} cy={n(y)} r={n(q)} fill={fire} />
         <path d={range(40).map((i) => { const a = (i / 40) * Math.PI * 2, c = Math.cos(a) * q, s = Math.sin(a) * q, long = i % 2 ? 1.5 : 1.85; return `M${n(x + c * 1.14)} ${n(y + s * 1.14)}L${n(x + c * long)} ${n(y + s * long)}` }).join('')} stroke={fire} strokeWidth="2.4" strokeLinecap="round" />
-        {range(rows).map((i) => { const f = i / rows; const y0 = i * 7 + 4, ragged = y0 > (wide ? h * 0.05 : 0) && y0 < clear.y; if (ragged && !wide) return null; return <path key={i} d={`M${ragged ? n(clear.x + ((i * 53) % 47) - (y0 / clear.y) * w * 0.02) : 0} ${y0}H${n(w)}` + (ragged ? `M0 ${y0}H${n(w * 0.045 - ((i * 31) % 29))}` : '')} stroke={mix('#6d3247', t.faint, Math.min(1, f * 1.3))} strokeWidth={n(0.35 + 3.1 * (1 - f) ** 2.2)} strokeDasharray={i % 3 === 1 ? `${170 + ((i * 47) % 160)} 5 ${60 + ((i * 31) % 90)} 7` : undefined} opacity="0.8" /> })}
+        <Heaven t={t} w={w} h={horizon} seed={r.seed} sun={{ x, y }} ruled={range(rows).map((i) => { const f = i / rows; const y0 = i * 7 + 4, ragged = y0 > (wide ? h * 0.05 : 0) && y0 < clear.y; if (ragged && !wide) return null; return <path key={i} d={`M${ragged ? n(clear.x + ((i * 53) % 47) - (y0 / clear.y) * w * 0.02) : 0} ${y0}H${n(w)}` + (ragged ? `M0 ${y0}H${n(w * 0.045 - ((i * 31) % 29))}` : '')} stroke={mix(t.ruled, t.faint, Math.min(1, f * 1.3))} strokeWidth={n(0.35 + 3.1 * (1 - f) ** 2.2)} strokeDasharray={i % 3 === 1 ? `${170 + ((i * 47) % 160)} 5 ${60 + ((i * 31) % 90)} 7` : undefined} opacity="0.8" /> })} />
       </>
     )
   }
   function land(y: number) {
-    const phase = numbers(r.seed + 3)() * 6, earth = '#4a2f35'
+    const phase = numbers(r.seed + 3)() * 6, earth = t.earth
     return (
       <>
-        {([[0.72, 0.05, 210, phase, '#8d5560'], [0.78, 0.035, 150, phase + 2, '#6c4350']] as const).map(([b, high, wave, q, c]) => (
+        {([[0.72, 0.05, 210, phase, t.far], [0.78, 0.035, 150, phase + 2, t.near]] as const).map(([b, high, wave, q, c]) => (
           <g key={c}><path d={rolling(w, b * h, high * h, wave, q) + `V${n(h)}H0Z`} fill={c} /><path d={range(9).map((i) => rolling(w, b * h + 7 + i * 7, high * h, wave, q)).join('')} fill="none" stroke={t.ink} strokeWidth="0.8" opacity="0.35" /></g>
         ))}
         <rect y={n(y)} width={w} height={n(h - y)} fill={earth} />
@@ -146,7 +146,7 @@ export function Windows({ r, t, w, h, ends, plates, large }: Props) {
           <path d={`M${n(door.x)} ${n(ground)}V${n(bottom + plinth * 0.3)}q${n(door.w / 2)} ${n(-plinth * 0.36)} ${n(door.w)} 0V${n(ground)}Z`} fill={wood} strokeWidth="1.5" /><path d={`M${n(door.x + door.w / 2)} ${n(ground)}V${n(bottom + plinth * 0.13)}M${n(door.x + door.w * 0.42)} ${n(ground - plinth * 0.4)}v${n(plinth * 0.12)}`} strokeWidth="1.5" />
         </g>
         {r.panes.map((p, i) => windowAt(p, boxes[i], s, wood, !!far))}
-        {!far && r.panes.map((p, i) => <text key={p.part.key} x={n(boxes[i].x + boxes[i].w / 2)} y={n(sills[Math.floor(i / cols)] + ch * 0.125)} textAnchor="middle" fontSize={n(Math.max(9.5, Math.min(15, ch * 0.075)))} letterSpacing="0.08em" className="wr-engraved" fill={t.ink}>{p.part.short}</text>)}
+        {!far && r.panes.map((p, i) => <text key={p.part.key} x={n(boxes[i].x + boxes[i].w / 2)} y={n(sills[Math.floor(i / cols)] + ch * 0.125)} textAnchor="middle" fontSize={n(Math.max(wide ? 11.5 : 12, Math.min(15, ch * 0.075)))} letterSpacing="0.08em" className="wr-engraved" fill={t.ink}>{p.part.short}</text>)}
         {!far && wide && tree(left - cw * 0.45, ground, s * 1.05, true)}{!far && wide && tree(Math.min(w - 24, right + cw * 0.3), ground, s * 0.8, false)}
         <TheLine t={t} d={houseLine({ w, h }, ends, { left: left - 5 * s, right: right + 5 * s, sills, ground: ground - 1, bend: Math.max(3, 9 * s) })} />
       </svg>
@@ -170,8 +170,8 @@ export function Windows({ r, t, w, h, ends, plates, large }: Props) {
               {p.moment ? inside(p, b, 0) : <path d={frame} fill={p.state === 'closed' ? t.sheet : 'none'} />}
               {p.state === 'closed' && <path d={range(Math.floor(b.h / 8) - 1).map((k) => `M${n(b.x + 6)} ${n(b.y + 8 * (k + 1))}H${n(b.x + b.w - 6)}`).join('') + `M${n(b.x + b.w / 2)} ${n(b.y)}v${n(b.h)}`} stroke={mix(t.ground, t.ink, 0.34)} strokeWidth="0.8" />}
               <path d={frame} fill="none" stroke={t.ink} strokeWidth="1.1" strokeDasharray={p.state === 'ahead' ? '3 5' : undefined} />
-              <text x={n(b.x)} y={n(y + (wide ? 18 : 13))} fontSize={wide ? 12.5 : 10.5} fontWeight="600" fill={t.ink}>{p.part.short}</text>
-              {wide && p.moment?.caption && <text x={n(b.x)} y={n(y + 34)} fontSize="11.5" fill={t.quiet}>{fit(p.moment.caption, b.w / 5.9)}</text>}
+              <text x={n(b.x)} y={n(y + (wide ? 18 : 13))} fontSize={wide ? 12.5 : 11.5} fontWeight="600" fill={t.ink}>{p.part.short}</text>
+              {wide && p.moment?.caption && <text x={n(b.x)} y={n(y + 34)} fontSize="12" fill={t.quiet}>{fit(p.moment.caption, b.w / 5.9)}</text>}
             </g>
           )
         })}
@@ -199,7 +199,7 @@ export function Windows({ r, t, w, h, ends, plates, large }: Props) {
           {frames.map(({ pane, b }) => (
             <g key={pane.part.key}>
               <path d={opening({ x: b.x - 9, y: b.y - 9, w: b.w + 18, h: b.h + 18 }, arch)} fill={plain ? t.sheet : t.lamp} stroke={t.ink} strokeWidth={plain ? 1 : 2} />{inside(pane, b, arch)}<path d={opening(b, arch)} fill="none" stroke={t.ink} strokeWidth={plain ? 1 : 1.6} />
-              <text x={n(b.x + (plain ? 0 : b.w / 2))} y={n(b.y + b.h + 29)} textAnchor={plain ? 'start' : 'middle'} fontSize={wide ? 16 : 12} fill={wide && !plain ? '#f8ead0' : t.ink} className={plain ? undefined : 'wr-hand'}>{pane.part.label.replace(/ \d{4}$/, '')}</text>
+              <text x={n(b.x + (plain ? 0 : b.w / 2))} y={n(b.y + b.h + 29)} textAnchor={plain ? 'start' : 'middle'} fontSize={wide ? 16 : 12} fill={wide && !plain ? t.onEarth : t.ink} className={plain ? undefined : 'wr-hand'}>{pane.part.label.replace(/ \d{4}$/, '')}</text>
             </g>
           ))}
         </svg>
@@ -211,7 +211,7 @@ export function Windows({ r, t, w, h, ends, plates, large }: Props) {
   const some = lit.length === total ? 'All of them are' : (numberWords[lit.length] ?? String(lit.length)) + (lit.length === 1 ? ' is' : ' are')
   return (
     <Chapter
-      id="moments" t={t} width={w} className={(quiet ? 'wr-sparse ' : '') + (wide ? '' : 'wr-tall')} title="The Moments I Kept"
+      id="moments" t={t} width={w} view={w} page={page} words={words} height={h} grain={false} seed={r.seed + 1} className={(quiet ? 'wr-sparse ' : '') + (wide ? '' : 'wr-tall')} title={title || 'The Moments I Kept'} drawn="The house, the sky and the trees are drawn, not recorded."
       lead={<p>One house, with a window for each {unit}. {lit.length ? some + ' lit. Open one to look inside.' : 'Nothing was chosen this time, and the house is quiet.'}</p>}
       legend={<>
         <p>A lit window holds one photograph or keepsake from that {unit}. Atlas suggests favourites first, then pictures you gave a caption, then the earliest. It does not suggest hidden photographs or those connected to somebody.</p>
@@ -221,7 +221,7 @@ export function Windows({ r, t, w, h, ends, plates, large }: Props) {
       art={layout.art}
     >
       <div className="wr-panes">
-        {r.panes.map((p, i) => p.moment && <button key={p.part.key} type="button" style={{ left: layout.boxes[i].x, top: layout.boxes[i].y, width: layout.boxes[i].w, height: layout.boxes[i].h }} onClick={() => { show(p); dialog.current?.showModal() }} aria-label={`${p.part.label}: ${nameOf(p.moment)}. Open it`} />)}
+        {!page && r.panes.map((p, i) => p.moment && <button key={p.part.key} type="button" style={{ left: layout.boxes[i].x, top: layout.boxes[i].y, width: layout.boxes[i].w, height: layout.boxes[i].h }} onClick={() => { show(p); dialog.current?.showModal() }} aria-label={`${p.part.label}: ${nameOf(p.moment)}. Open it`} />)}
       </div>
       <dialog ref={dialog} className="wr-inside" aria-label={open?.part.label} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
         {open && moment && (

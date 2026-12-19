@@ -4,11 +4,13 @@ import { historicalBounds } from '../../core/life-schema'
 import { shift } from '../../core/dates'
 import type { Event } from '../calendar/projection'
 import type { World } from '../evidence/catalogue'
-import type { Definition, MetricResult, Missing } from '../evidence/contract'
+import type { Definition, EvidencePacket, MetricResult, Missing } from '../evidence/contract'
 import { buildPacket, type Reuse } from '../evidence/packet'
 import { eventAllowed, standardWorlds, type Authorization } from '../evidence/scopes'
 import { photoChoices } from '../keepsakes/material'
+import type { ChapterId } from './line'
 import type { Part, Span } from './period'
+import { noRooms, readRooms, type Rooms } from './rooms'
 
 /**
  * The one retrospective behind the Journey, the Almanac and the Yearbook. Figures come from an Evidence Packet,
@@ -17,12 +19,12 @@ import type { Part, Span } from './period'
  */
 export type Day = { date: string; worlds: World[] }
 /** A photograph or keepsake suggested for one part of the period, with the recorded reason it was chosen. */
-export type Moment = { id: string; date: string; caption: string; reason: string } & ({ type: 'photograph' } | { type: 'keepsake'; kind: Composition['kind']; scene: Composition['scene']; art?: Composition['art'] })
+export type Moment = { id: string; date: string; caption: string; reason: string } & ({ type: 'photograph'; /** Set only in a yearbook that was kept. */ print?: string; bytes?: number } | { type: 'keepsake'; kind: Composition['kind']; scene: Composition['scene']; art?: Composition['art'] })
 /** open: something to show. closed: nothing chosen. ahead: that part of the period has not come yet. */
 export type Pane = { part: Part; state: 'open' | 'closed' | 'ahead'; moment?: Moment; others: number }
 export const landmarkKinds = ['arc-began', 'arc-ended', 'arc-milestone', 'milestone', 'first', 'dream', 'chapter-began', 'chapter-ended'] as const
 export type LandmarkKind = (typeof landmarkKinds)[number]
-export type Landmark = { key: string; kind: LandmarkKind; date: string; title: string; href: string; /** Linked to the arc this period is about. */ belongs: boolean }
+export type Landmark = { key: string; /** `table:id` */ record: string; kind: LandmarkKind; date: string; title: string; href: string; /** Linked to the arc this period is about. */ belongs: boolean }
 export type Stretch = { part: Part; landmarks: Landmark[] }
 export type Retrospective = {
   span: Span
@@ -37,6 +39,10 @@ export type Retrospective = {
   stretches: Stretch[]
   /** Known only to a span that crosses several parts, such as "2031". Listed beside the road, never placed on it. */
   undated: Landmark[]
+  /** The records behind the pictures of the other chapters. */
+  rooms: Rooms
+  /** Chapters the owner wants airy. A choice and not evidence. */
+  few?: readonly ChapterId[]
 }
 
 const kindOf: Partial<Record<string, LandmarkKind>> = {
@@ -59,7 +65,7 @@ export function daysOf(events: readonly Event[]): Day[] {
 export function landmarksOf(events: readonly Event[], arcId?: string): Landmark[] {
   return events.flatMap((e): Landmark[] => {
     const kind = kindOf[e.world + '|' + e.category]
-    return kind ? [{ key: e.key, kind, date: e.date, title: e.detail ?? e.category, href: e.href, belongs: !arcId || e.arc === arcId }] : []
+    return kind ? [{ key: e.key, record: e.source.table + ':' + e.source.id, kind, date: e.date, title: e.detail ?? e.category, href: e.href, belongs: !arcId || e.arc === arcId }] : []
   }).sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key))
 }
 /** Each landmark stands in the part its date falls inside. One that could be in several parts stands in none. */
@@ -95,23 +101,34 @@ async function panesOf(db: WinterDB, span: Span, worlds: readonly World[]): Prom
   })
 }
 
-export type Reading = { zone: string; today: string; worlds?: readonly World[]; auth?: Authorization }
+export type Reading = {
+  zone: string; today: string; worlds?: readonly World[]; auth?: Authorization
+  /** Private worlds the owner added by hand. Only their figures are read. They never reach the wheel or any other picture. */
+  drawer?: readonly World[]
+}
 /** Reads each world once. Nothing is written. A future period reads nothing at all. */
-export async function readRetrospective(db: WinterDB, span: Span, { zone, today, worlds = standardWorlds, auth = { scope: 'local' } }: Reading): Promise<Retrospective> {
+export const readRetrospective = async (db: WinterDB, span: Span, reading: Reading): Promise<Retrospective> => (await readEvidence(db, span, reading)).r
+/** The same, with the packet behind it for the Almanac's comparisons. */
+export async function readEvidence(db: WinterDB, span: Span, { zone, today, worlds = standardWorlds, auth = { scope: 'local' }, drawer = [] }: Reading): Promise<{ r: Retrospective; packet?: EvidencePacket }> {
   const base = { span, worlds: [...worlds], seed: seedOf(span.kind + ' ' + span.from + ' ' + span.to) }
-  if (!span.through) return { ...base, figures: [], definitions: [], missing: [], limitations: [], days: [], panes: span.parts.map((part) => ({ part, state: 'ahead', others: 0 })), ...place(span.parts, []) }
+  if (!span.through) return { r: { ...base, figures: [], definitions: [], missing: [], limitations: [], days: [], panes: span.parts.map((part) => ({ part, state: 'ahead', others: 0 })), ...place(span.parts, []), rooms: noRooms() } }
   const reuse: Reuse = { version: 0 }
-  const [{ packet }, panes] = await Promise.all([
+  const closed = drawer.length ? buildPacket(db, { purpose: 'The private drawer', period: { from: span.from, to: span.to }, worlds: drawer, events: 'none' }, drawer.includes('MoneyOS') ? { scope: 'local-sensitive', grants: ['MoneyOS'] } : { scope: 'local' }, { zone, today }) : undefined
+  const [{ packet }, panes, kept] = await Promise.all([
     buildPacket(db, { purpose: 'A retrospective', period: { from: span.from, to: span.to }, worlds, events: 'none' }, auth, { zone, today, reuse }),
-    panesOf(db, span, worlds),
+    panesOf(db, span, worlds), closed,
   ])
   // The packet's own reading, used again. These are the rules the packet applies to its events.
   const events = (await reuse.reading!)[1].filter((e) => eventAllowed(e, auth) && e.occurrence === 'actual' && historicalBounds(e.date).from <= span.through!)
-  return {
-    ...base, figures: packet.metrics, definitions: packet.definitions, missing: packet.missing, limitations: packet.limitations,
-    days: daysOf(events), panes, ...place(span.parts, landmarksOf(events, span.arcId)),
+  const r: Retrospective = {
+    ...base, figures: [...packet.metrics, ...(kept?.packet.metrics ?? [])], definitions: [...packet.definitions, ...(kept?.packet.definitions ?? [])], missing: packet.missing, limitations: packet.limitations,
+    days: daysOf(events), panes, ...place(span.parts, landmarksOf(events, span.arcId)), rooms: await readRooms(db, span, worlds, events),
   }
+  return { r, packet }
 }
+
+/** The figure with this catalogue id, when it was recorded. Every sentence in a chapter takes its number from here. */
+export const figureOf = (r: Pick<Retrospective, 'figures'>, id: string) => r.figures.find((f) => f.metric.split('@')[0] === id && f.value !== null && f.state !== 'none')?.value ?? undefined
 
 /** Quiet periods have compositions of their own. These only choose a layout. They are never shown or called a score. */
 export const quietWindows = (r: Retrospective) => r.panes.length > 4 && r.panes.filter((p) => p.moment).length <= 3

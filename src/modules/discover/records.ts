@@ -212,6 +212,10 @@ export const specs: Partial<Record<Table, Spec>> = {
     world: 'Memory Lane', type: (r) => s(r.kind) || 'Keepsake', path: at('/atlas/keepsakes/item/'), title: (r) => (r.state === 'Kept' ? join(s(r.kind), s(r.date)) : 'Unfinished keepsake'),
     tier: (r) => (r.state === 'Kept' ? 'personal' : 'restricted'), search: (r) => ({ date: s(r.date), dated: 'About' }),
   },
+  yearbooks: {
+    world: 'Memory Lane', type: fixed('Yearbook'), path: (r) => (r.state === 'Kept' ? '/atlas/wrapped/book/' : '/atlas/wrapped/draft/') + encodeURIComponent(s(r.id)), title: (r) => (r.state === 'Kept' ? 'Yearbook from ' + s(r.from) : 'Unfinished yearbook'),
+    tier: (r) => (r.state === 'Kept' ? 'personal' : 'restricted'), search: (r) => ({ date: s(r.from), dated: 'From' }),
+  },
   vitalityLibrary: {
     world: 'Vitality', type: (r) => ({ exercise: 'Exercise', routine: 'Routine', meal: 'Meal', recipe: 'Recipe', sport: 'Sport', goal: 'Goal' })[s(r.kind)] ?? 'Library item',
     path: () => '/atlas/vitality/library', title: (r) => s(r.title),

@@ -3,7 +3,7 @@ import { mix, numbers, range } from '../keepsakes/lines'
 import { seasonOf } from '../keepsakes/subjects'
 import { n, wheelLine } from './line'
 import { moonsOf, quietWheel, raysOf, type Ray, type Retrospective } from './model'
-import { at, Chapter, dayText, Moon, Paper, polar, SeasonMark, TheLine, type ChapterProps } from './parts'
+import { at, Chapter, dayText, Moon, polar, SeasonMark, TheLine, type ChapterProps } from './parts'
 import type { Season } from './style'
 
 /** Chapter 1. An astronomical instrument: one ray for each day, the moon as it was, and the five seasons. */
@@ -19,8 +19,8 @@ export function runs({ span }: Pick<Retrospective, 'span'>) {
   return out
 }
 
-export function Opening({ r, t, w, h, ends }: ChapterProps) {
-  const { span } = r, { unit, rays } = raysOf(r), wide = w > h * 1.05, plain = t.edition === 'exhibition', quiet = quietWheel(r)
+export function Opening({ r, t, w, h, ends, title, words, page }: ChapterProps) {
+  const { span } = r, { unit, rays } = raysOf(r), wide = w > h * 1.05, plain = t.plain, quiet = quietWheel(r)
   const R = plain ? Math.min(h * 0.375, w * (wide ? 0.3 : 0.41)) : Math.min(h * 0.435, w * (wide ? 0.31 : 0.46))
   const x = wide ? (plain ? w * 0.56 : w - R - w * 0.065) : w / 2, y = wide ? h * 0.475 : plain ? h * 0.52 : h * 0.57
   const one = 1 / span.days, turn = (date: string) => distance(span.from, date) * one
@@ -39,7 +39,7 @@ export function Opening({ r, t, w, h, ends }: ChapterProps) {
   const moons = short ? moonsOf(span.from, span.to) : []
   // With few recorded days there is room to name them.
   const named = quiet && unit === 'day' ? rays.filter((v) => v.worlds).reduce<Ray[]>((list, v) => (!list.length || turn(v.from) - turn(list.at(-1)!.from) > 0.017 ? [...list, v] : list), []) : []
-  const year = /^\d{4}$/.test(span.title)
+  const year = /^\d{4}$/.test(title || span.title)
 
   /** Almanac: an engraved dial with a scale of days, the months, the moons and a band for each season. */
   const instrument = () => {
@@ -58,7 +58,7 @@ export function Opening({ r, t, w, h, ends }: ChapterProps) {
           return (
             <g key={p.key}>
               <path d={`M${at(polar(x, y, R * 0.94, a))}L${at(polar(x, y, R * 0.865, a))}`} stroke={t.ink} />
-              <text transform={`translate(${at(polar(x, y, R * 0.902, mid))}) rotate(${n(mid * 360 + (under ? 180 : 0))})`} dy="0.35em" textAnchor="middle" fontSize={n(R * (tiny ? 0.062 : 0.04))} letterSpacing={tiny ? 0 : n(R * 0.006)} fill={t.ink} className="wr-engraved">{text}</text>
+              <text transform={`translate(${at(polar(x, y, R * 0.902, mid))}) rotate(${n(mid * 360 + (under ? 180 : 0))})`} dy="0.35em" textAnchor="middle" fontSize={n(R * (tiny ? 0.072 : 0.042))} letterSpacing={tiny ? 0 : n(R * 0.006)} fill={t.ink} className="wr-engraved">{text}</text>
             </g>
           )
         })}
@@ -79,7 +79,7 @@ export function Opening({ r, t, w, h, ends }: ChapterProps) {
   /** Exhibition: nothing but the days, around an empty centre. */
   const halo = () => (
     <g>
-      {span.parts.length <= 16 && span.parts.map((p) => { const [px, py] = polar(x, y, inner * 0.87, (turn(p.from) + turn(p.to) + one) / 2); return <text key={p.key} x={n(px)} y={n(py)} dy="0.35em" textAnchor="middle" fontSize={n(Math.max(9, R * 0.036))} fill={t.quiet}>{span.partName === 'month' && span.parts.length === 12 ? p.short.slice(0, 1) : p.short}</text> })}
+      {span.parts.length <= 16 && span.parts.map((p) => { const [px, py] = polar(x, y, inner * 0.87, (turn(p.from) + turn(p.to) + one) / 2); return <text key={p.key} x={n(px)} y={n(py)} dy="0.35em" textAnchor="middle" fontSize={n(Math.max(11, R * 0.036))} fill={t.quiet}>{span.partName === 'month' && span.parts.length === 12 ? p.short.slice(0, 1) : p.short}</text> })}
       {moons.filter((m) => m.phase === 4).map((m) => { const [mx, my] = polar(x, y, R * 1.075, turn(m.date) + one / 2); return <circle key={m.date} cx={n(mx)} cy={n(my)} r={n(Math.max(3, R * 0.016))} fill="none" stroke={t.ink} strokeWidth="1.2" /> })}
     </g>
   )
@@ -91,7 +91,7 @@ export function Opening({ r, t, w, h, ends }: ChapterProps) {
 
   return (
     <Chapter
-      id="opening" t={t} width={w} className={(wide ? '' : 'wr-tall ') + (year ? 'wr-figured' : '')} title={span.title}
+      id="opening" t={t} width={w} view={w} page={page} words={words} height={h} seed={r.seed + 1} className={(wide ? '' : 'wr-tall ') + (year ? 'wr-figured' : '')} title={title || span.title}
       lead={<>
         {span.kind !== 'custom' && <p>{year ? span.dates.replace(/ \d{4}$/, '') : span.dates}</p>}
         {span.state === 'unfinished' && <p>Not over yet. Drawn up to {dayText(span.through!, 'long', false)}.</p>}
@@ -105,7 +105,6 @@ export function Opening({ r, t, w, h, ends }: ChapterProps) {
       </>}
       art={
         <svg className="wr-art" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-          {!plain && <Paper w={w} h={h} colour={t.faint} />}
           {plain ? halo() : instrument()}
           <g className="wr-rays" fill="none" strokeLinecap="round">
             <path d={still} stroke={mix(t.ground, t.ink, 0.42)} strokeWidth={Math.min(plain ? 1.2 : 0.8, pen)} /><path d={coming} stroke={t.faint} strokeWidth={Math.min(1.2, pen)} />
