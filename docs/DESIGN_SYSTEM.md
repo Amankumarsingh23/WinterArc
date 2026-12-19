@@ -280,7 +280,7 @@ The two directions drawn first are in [`atlas/editorial/explorations/`](atlas/ed
 
 The sheets share Fraunces, DM Sans, a warm paper tone on screen and white in print. **Editorial** has one large picture and moments beside figures, **Minimal** is mostly white space, and **Scrapbook** mounts photographs with paper tape. Postcards have a **Photograph**, **Engraving** or **Lettering** front, and a back with a message, postmark, stamp and address lines.
 
-The four engravings (hills, sea, window, night) are drawn in code with flat colour and ruled lines. They are decoration and never stand for a real place. A quiet day is set larger instead of being filled. The smallest type is fixed, so a full page asks for a choice and does not shrink.
+The engravings are drawn in code with flat colour, dark outlines and ruled lines: six landscapes, five rooms and roads that suit a subject, and a woven pattern, each in five seasons and four lights. They share one palette, so a shelf of them belongs together. They are decoration and never stand for a real place. Important things stand between y 230 and 590 of the 1440 × 820 canvas, which is what a full page still shows. A quiet day is set larger instead of being filled. The smallest type is fixed, so a full page asks for a choice and does not shrink.
 
 The rooms use a blue-green ground with brass in the dark theme and paper with oxblood in the light one. On a phone the forms come first and **See the page** jumps to the sheet.
 

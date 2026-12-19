@@ -1,106 +1,106 @@
 {
   "records": 129800,
-  "processorProbeMs": 534,
+  "processorProbeMs": 579,
   "processorProbeMsSamples": [
-    534
+    579
   ],
-  "firstPortraitMs": 1051,
+  "firstPortraitMs": 1036,
   "firstPortraitMsSamples": [
-    1055,
-    1051,
-    1540,
-    1025,
-    1031
+    1038,
+    1036,
+    1021,
+    1039,
+    1020
   ],
-  "dateSwitchMs": 925,
+  "dateSwitchMs": 904,
   "dateSwitchMsSamples": [
-    913,
-    892,
-    917,
-    928,
-    974,
+    934,
+    937,
+    904,
     925,
-    907,
-    932
+    904,
+    904,
+    891,
+    893
   ],
-  "photoSelectionMs": 140,
+  "photoSelectionMs": 137,
   "photoSelectionMsSamples": [
-    124,
-    160,
-    121,
-    140,
-    127,
-    151
+    105,
+    109,
+    106,
+    200,
+    137,
+    166
   ],
-  "keystrokeMs": 9,
+  "keystrokeMs": 6,
   "keystrokeMsSamples": [
+    4,
     3,
+    4,
+    6,
+    6,
+    6,
+    4,
+    4,
+    4,
     7,
-    8,
-    9,
-    7,
-    7,
-    8,
-    11,
-    9,
-    9,
     11,
     9
   ],
-  "keepMs": 137,
+  "keepMs": 191,
   "keepMsSamples": [
-    137
+    191
   ],
-  "storedRowBytes": 2493,
-  "cabinetStartupMs": 512,
+  "storedRowBytes": 2492,
+  "cabinetStartupMs": 515,
   "cabinetStartupMsSamples": [
-    530,
-    507,
-    512,
-    510,
-    514
+    515,
+    500,
+    540,
+    1008,
+    512
   ],
   "reopenMs": 548,
   "reopenMsSamples": [
-    553,
-    542,
-    529,
-    558,
+    641,
+    532,
+    528,
+    551,
     548
   ],
-  "shareReviewMs": 1019,
+  "shareReviewMs": 1017,
   "shareReviewMsSamples": [
-    1036,
-    1010,
-    1127,
+    1006,
     1018,
-    1019
+    1017,
+    1023,
+    1016
   ],
-  "imageExportMs": 94,
+  "imageExportMs": 86,
   "imageExportMsSamples": [
-    125,
-    89,
-    101,
-    94,
+    123,
+    83,
+    83,
+    86,
     86
   ],
-  "thenAndNowMs": 2562,
+  "thenAndNowMs": 2569,
   "thenAndNowMsSamples": [
-    2522,
-    2566,
-    2562
+    2588,
+    2556,
+    2569
   ],
-  "rememberMs": 1584,
+  "rememberMs": 1536,
   "rememberMsSamples": [
-    1596,
-    1555,
-    1584
+    1536,
+    1558,
+    1535
   ],
   "pdfBytes": 697321,
-  "pdfMs": 25,
+  "pdfMs": 84,
   "pdfMsSamples": [
-    140,
-    25,
-    23
+    139,
+    84,
+    18
   ]
 }

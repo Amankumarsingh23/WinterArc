@@ -71,7 +71,7 @@ function Portrait({ c, shown }: { c: Composition; shown: Shown }) {
       <Title text={c.title} />
       {c.subtitle && <p className="ka-subtitle" lang={lang(c.subtitle)}>{c.subtitle}</p>}
       <Gallery photos={leaf.photos} shown={shown} tall={tall} wide={scrap ? wide - 14 : wide} tape={scrap} />
-      {!leaf.photos.length && c.scene !== 'None' && <div className="ka-engraving"><Scene name={c.scene} /></div>}
+      {!leaf.photos.length && c.scene !== 'None' && <div className="ka-engraving"><Scene name={c.scene} art={c.art} figures={leaf.figures} /></div>}
       <div className={'ka-body' + (leaf.figures.length && leaf.items.length ? ' ka-two' : '')}><Items leaf={leaf} /><Figures leaf={leaf} /></div>
       <Quote c={c} />
       <Words c={c} />
@@ -104,7 +104,7 @@ function Front({ c, shown }: { c: Composition; shown: Shown }) {
   const leaf = c.leaves[0], photo = leaf.photos[0], when = periodText(leaf)
   const label = <div className="ka-strip"><Title text={c.title} />{c.subtitle && <p className="ka-subtitle" lang={lang(c.subtitle)}>{c.subtitle}</p>}{(c.place || when) && <p className="ka-date" lang={lang(c.place)}>{[c.place, when].filter(Boolean).join(' · ')}</p>}</div>
   if (c.design === 'Lettering') return <><Frame /><div className="ka-lettering">{label}</div></>
-  if (c.design === 'Engraving' || !photo) return <div className="ka-front"><div className="ka-plate"><Scene name={c.scene} /></div>{label}</div>
+  if (c.design === 'Engraving' || !photo) return <div className="ka-front"><div className="ka-plate"><Scene name={c.scene} art={c.art} /></div>{label}</div>
   const state = shown.states.get(photo.id), plate = shown.plates.get(photo.id)
   return (
     <div className={'ka-front' + (ratioOf(plate) < 1.12 ? ' ka-upright' : '')}>

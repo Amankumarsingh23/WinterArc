@@ -247,6 +247,8 @@ Schema v23 adds one store and changes no other record. Index: `id, date, state, 
 | `keepsakes` field | Holds |
 |---|---|
 | `kind`, `design`, `size`, `renderer`, `long`, `scene` | What it is and how it is drawn |
+| `art` (optional) | How the engraving is drawn: `season`, `light`, `moon` (0 to 7) and `seed`. Absent on the earliest pages. |
+| `inked` (optional) | Photographs are printed in Atlas ink |
 | `title`, `subtitle`, `reflection`, `message`, `place` | The owner's words |
 | `quote` | A verbatim part of a record, its credit and its reference |
 | `source` | What a postcard was made from |

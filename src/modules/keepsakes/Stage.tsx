@@ -5,6 +5,7 @@ import type { WinterDB } from '../../core/database'
 import type { Composition } from '../../core/keepsake-schema'
 import { usePlates } from '../press/photos'
 import { papers } from './compose'
+import { useInkedPlates } from './ink'
 import { photoStates } from './repository'
 import { sheetClass, sheetSize, sides, type Shown } from './Artifact'
 
@@ -15,7 +16,8 @@ export function useShown(db: WinterDB, c: Composition | undefined): Shown | unde
   const states = checked?.key === key ? checked.states : undefined
   // Only photographs that may be shown are opened. The others never reach the page.
   const plates = usePlates(db, states ? [...states].filter(([, s]) => s === 'ready').map(([id]) => id) : [])
-  return states && plates && [...states].every(([id, s]) => s !== 'ready' || plates.has(id)) ? { states, plates } : undefined
+  const inked = useInkedPlates(plates, !!c?.inked)
+  return states && plates && inked && [...states].every(([id, s]) => s !== 'ready' || plates.has(id)) ? { states, plates: inked } : undefined
 }
 
 const pixels = 96 / 25.4

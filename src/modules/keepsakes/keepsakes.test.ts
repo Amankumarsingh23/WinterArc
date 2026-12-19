@@ -6,9 +6,9 @@ import { schemas, WinterDB, type Key } from '../../core/database'
 import { keepsake, type Composition } from '../../core/keepsake-schema'
 import { summarize } from '../calendar/summary'
 import { resolveRefs } from '../discover/records'
-import { blank, compositionOf, dateText, follow, move, neutralTitle, plainTitle, sceneFor, suggested, toggle, verbatim } from './compose'
+import { blank, compositionOf, dateText, follow, move, neutralTitle, plainTitle, suggested, toggle, verbatim } from './compose'
 import { findSources, quoteAt, quotesOn, readMaterial, readOffer, readSource, rediscover, sameDate, titlesFor } from './material'
-import { browse, drafts, keep, photoStates, removeKeepsake, saveDraft, setFavorite } from './repository'
+import { alike, browse, drafts, keep, photoStates, removeKeepsake, saveDraft, setFavorite } from './repository'
 import { firstTicks, review, shareable } from './share'
 
 // Every person, title and figure here is fictional, and the expected values were counted by hand.
@@ -58,15 +58,6 @@ const portrait = async (patch: Partial<Composition> = {}): Promise<Composition> 
   return { ...c, title: 'A long afternoon', leaves: [suggested(c.leaves[0], await material())], ...patch }
 }
 const at = (id = 'k1') => ({ id })
-
-it('gives each date its own engraving: the same every time, and different from the day before', () => {
-  const days = ['1969-12-30', '1969-12-31', '1970-01-01', '1970-01-02', '1970-01-03']
-  const found = days.map(sceneFor)
-  expect(new Set(found.slice(0, 4))).toEqual(new Set(['Window', 'Hills', 'Sea', 'Night']))
-  expect(found[4]).toBe(found[0])
-  expect(days.map(sceneFor)).toEqual(found)
-  expect([sceneFor('1998-03'), sceneFor('')]).toEqual(['Hills', 'Hills'])
-})
 
 describe('what a day offers', () => {
   it('takes its figures from the Day Machine summary and nothing else', async () => {
@@ -342,6 +333,19 @@ describe('the store and backups', () => {
     expect(await other.rows('keepsakes').get('k1')).toEqual(row)
     expect((await drafts(other)).map((r) => r.title)).toEqual(['Unfinished'])
     expect((await photoStates(other, row.leaves[0].photos)).get('ph1')).toBe('deleted')
+    await other.delete()
+  })
+  it('keeps as many pages of one day as the owner likes, and a backup carries how each was drawn', async () => {
+    const art = { season: 'Monsoon', light: 'Dusk', moon: 3, seed: 41 } as const
+    const one = await keep(db, await portrait({ art, scene: 'Village' }), at('k1')), two = await keep(db, await portrait({ art: { ...art, seed: 42 }, scene: 'Village', inked: true }), at('k2'))
+    expect([one.existing, two.existing]).toEqual([false, false])
+    await saveDraft(db, await portrait({ title: 'Unfinished' }), at('k3'))
+    await keep(db, { ...(await portrait()), leaves: [{ date: '2031-01-02', items: [], figures: [], photos: [] }] }, at('k4'))
+    expect((await alike(db, await portrait())).map((r) => r.id)).toEqual(['k1', 'k2'])
+    const other = new WinterDB(true)
+    await restore(other, await readBackup(await makeBackup(db, '2031-06-20T06:00:00.000Z')), 'replace')
+    expect(await other.rows('keepsakes').toArray()).toEqual(await db.rows('keepsakes').toArray())
+    expect(compositionOf((await other.rows('keepsakes').get('k2'))!)).toMatchObject({ art: { ...art, seed: 42 }, inked: true })
     await other.delete()
   })
   it('reads a Phase 7A archive, which has no keepsakes, and merging it removes none', async () => {

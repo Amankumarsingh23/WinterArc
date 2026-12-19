@@ -5,6 +5,7 @@ import { resolveRefs, type Resolved } from '../discover/records'
 import { metricById } from '../evidence/catalogue'
 import { defaultWorlds, privateTable, standardWorlds, textGuard } from '../evidence/scopes'
 import { neutralTitle, verbatim } from './compose'
+import { drawingFor, tells } from './subjects'
 import { quoteAt } from './material'
 import { photoStates } from './repository'
 
@@ -74,7 +75,7 @@ export const firstTicks = (parts: readonly Part[]) => new Set(parts.filter((p) =
 export function shareable(row: Composition, parts: readonly Part[], ticks: ReadonlySet<string>): Composition {
   const may = new Set(parts.filter((p) => p.state !== 'withheld' && ticks.has(p.id)).map((p) => p.id))
   const text = (id: string, value: string) => (may.has(id) ? value : '')
-  return {
+  const copy: Composition = {
     ...row,
     title: text('title', row.title) || neutralTitle(row),
     subtitle: text('subtitle', row.subtitle), place: text('place', row.place), message: text('message', row.message), reflection: text('reflection', row.reflection),
@@ -87,4 +88,6 @@ export function shareable(row: Composition, parts: readonly Part[], ticks: Reado
       photos: l.photos.filter((p) => may.has('photo:' + n + ':' + p.id)).map((p) => ({ ...p, caption: text('caption:' + n + ':' + p.id, p.caption) })),
     })),
   }
+  // A cinema drawn on the page would tell what the owner left out, so it needs something in the copy that says the same.
+  return tells(row, copy, may.has('title')) ? copy : { ...copy, scene: drawingFor(copy, 0).scene }
 }

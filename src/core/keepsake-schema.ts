@@ -21,7 +21,12 @@ export const portraitDesigns = ['Editorial', 'Minimal', 'Scrapbook'] as const
 export const postcardDesigns = ['Photograph', 'Engraving', 'Lettering'] as const
 export const keepsakeSizes = ['Page', 'Compact', 'Card', 'Large card'] as const
 /** Decorative engravings. A portrait draws one only when it has no photograph; `None` leaves it out. */
-export const scenes = ['Hills', 'Sea', 'Window', 'Night', 'None'] as const
+export const scenes = ['Hills', 'Sea', 'Window', 'Night', 'Summit', 'Village', 'Road', 'Reading', 'Cinema', 'Study', 'Making', 'Pattern', 'None'] as const
+export const seasons = ['Winter', 'Spring', 'Summer', 'Monsoon', 'Autumn'] as const
+export const lights = ['Dawn', 'Day', 'Dusk', 'Night'] as const
+/** How an engraving is drawn: the same values always give the same picture. It records nothing about the day. */
+const art = z.object({ season: z.enum(seasons), light: z.enum(lights), moon: z.number().int().min(0).max(7), seed: z.number().int().min(0).max(999999) })
+export type Art = z.infer<typeof art>
 export const sourceTypes = ['day', 'photograph', 'journey', 'experience', 'milestone', 'book', 'film', 'arc', 'chapter', 'custom'] as const
 /** The most one day may hold. The Studio says so when a limit is reached; nothing is dropped silently. */
 export const keepsakeLimits = { items: 24, figures: 8, photos: 12 } as const
@@ -61,6 +66,10 @@ export const composition = z.object({
   quote: z.object({ text: z.string().min(1).max(6000), nature: z.enum(['quotation', 'reflection']), credit: z.string().max(600), table: z.string().min(1).max(60), id }).optional(),
   source: z.object({ type: z.enum(sourceTypes), table: z.string().min(1).max(60).optional(), id: id.optional() }),
   leaves: z.array(leaf).min(1).max(2),
+  /** Absent on a page kept before drawings varied, which keeps its first drawing. */
+  art: art.optional(),
+  /** Photographs are printed in the colours of the engravings. The pictures themselves are not changed. */
+  inked: z.literal(true).optional(),
 })
 export const keepsake = composition.extend({
   id: z.string().min(1).max(200),

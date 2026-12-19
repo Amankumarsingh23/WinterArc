@@ -1,6 +1,5 @@
 import { keepsakeLimits, type Composition, type Keepsake, type Leaf } from '../../core/keepsake-schema'
 import { formatDay } from '../../core/date-label'
-import { fullDate } from '../calendar/dates'
 import type { Material } from './material'
 
 /** Pure rules for composing a keepsake. Nothing here reads or writes the database. */
@@ -19,6 +18,12 @@ export function dateText(value: string, weekday = false) {
 }
 export const periodText = (leaf: Pick<Leaf, 'date' | 'through'>) =>
   leaf.through && leaf.through !== leaf.date ? [dateText(leaf.date), dateText(leaf.through)].filter(Boolean).join(' to ') : dateText(leaf.date)
+/** The studio, ready for another page of the same day or another card from the same thing. */
+export function anotherPath({ kind, source, leaves }: Composition) {
+  if (kind === 'Portrait') return portraitPath(leaves[0].date)
+  if (kind === 'Then & Now') return keepsakeRoot + `/comparison?then=${leaves[0].date}&now=${leaves[1].date}`
+  return keepsakeRoot + '/postcard?' + (source.type === 'day' ? 'date=' + leaves[0].date : 'from=' + source.type + (source.id ? '&id=' + encodeURIComponent(source.id) : ''))
+}
 /** "A Saturday in December". It states the calendar and nothing about the day. */
 export function plainTitle(value: string) {
   if (value.length !== 10) return value ? dateText(value) : 'A postcard'
@@ -29,15 +34,11 @@ export const neutralTitle = (row: Composition) =>
   row.kind === 'Then & Now' ? row.leaves.map((l) => l.date.slice(0, 4)).join(' and ') : plainTitle(row.leaves[0].date)
 export const isHindi = (text: string) => /[\u0900-\u097f]/.test(text)
 
-const drawings = ['Window', 'Hills', 'Sea', 'Night'] as const
-/** The engraving a date begins with: always the same for one date, and never the same as the day before. */
-export const sceneFor = (date: string): Composition['scene'] => (fullDate(date) ? drawings[(((Date.parse(date) / 864e5) % 4) + 4) % 4] : 'Hills')
-
 export const blank = (kind: Composition['kind'], source: Composition['source'], dates: string[]): Composition => ({
   kind, renderer: 1,
   design: kind === 'Postcard' ? 'Photograph' : 'Editorial',
   size: kind === 'Postcard' ? 'Card' : 'Page',
-  long: false, title: '', subtitle: '', reflection: '', message: '', place: '', scene: sceneFor(dates[0]), source,
+  long: false, title: '', subtitle: '', reflection: '', message: '', place: '', scene: 'Hills', source,
   leaves: dates.map((date) => ({ date, items: [], figures: [], photos: [] })),
 })
 
@@ -90,7 +91,7 @@ export const verbatim = (part: string, whole: string) => !!flat(part) && flat(wh
 
 export const compositionOf = (row: Keepsake): Composition => ({
   kind: row.kind, renderer: row.renderer, design: row.design, size: row.size, long: row.long, title: row.title, subtitle: row.subtitle, reflection: row.reflection,
-  message: row.message, place: row.place, scene: row.scene, quote: row.quote, source: row.source, leaves: row.leaves,
+  message: row.message, place: row.place, scene: row.scene, quote: row.quote, source: row.source, leaves: row.leaves, art: row.art, inked: row.inked,
 })
 /** Paper sizes in millimetres. */
 export const papers: Record<Composition['size'], { width: number; height: number; label: string; page: string }> = {

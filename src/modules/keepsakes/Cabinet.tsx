@@ -7,18 +7,19 @@ import { keepsakeKinds, type Keepsake } from '../../core/keepsake-schema'
 import type { World } from '../../core/practice-ui'
 import { attachmentKey } from '../memories/repository'
 import { dateText, draftPath, isHindi, keepsakePath, keepsakeRoot, periodText } from './compose'
+import { useInked } from './ink'
 import { browse, drafts, keptYears, pageSize, type Filters, type PhotoState } from './repository'
 import { Scene } from './Scenes'
 
 /** A small cover: the photograph when it may be shown, the engraving, or the date in large type. */
 function Cover({ db, row, states }: { db: WinterDB; row: Keepsake; states: ReadonlyMap<string, PhotoState> }) {
   const photo = row.design === 'Engraving' || row.design === 'Lettering' ? undefined : row.leaves.flatMap((l) => l.photos)[0]
-  const url = usePicture(db, photo && states.get(photo.id) === 'ready' ? attachmentKey(photo.id) : undefined, true)
+  const url = useInked(usePicture(db, photo && states.get(photo.id) === 'ready' ? attachmentKey(photo.id) : undefined, true), !!row.inked)
   const card = row.kind === 'Postcard', years = row.leaves.map((l) => l.date.slice(0, 4))
   return (
     <Link to={keepsakePath(row.id)} className={'ks-cover ks-cover-' + (card ? 'card' : 'page') + ' ks-cover-' + row.design.toLowerCase()}>
       <span className="ks-cover-art">
-        {url ? <img src={url} alt="" /> : row.design === 'Engraving' || (row.kind === 'Portrait' && !photo && row.scene !== 'None') ? <Scene name={row.scene} /> : <span className="ks-cover-year" aria-hidden="true">{row.kind === 'Then & Now' ? years.join('\n') : row.date.length === 10 ? String(Number(row.date.slice(8))) : row.date.slice(0, 4) || '✉'}</span>}
+        {url ? <img src={url} alt="" /> : row.design === 'Engraving' || (row.kind === 'Portrait' && !photo && row.scene !== 'None') ? <Scene name={row.scene} art={row.art} figures={row.leaves[0].figures} /> : <span className="ks-cover-year" aria-hidden="true">{row.kind === 'Then & Now' ? years.join('\n') : row.date.length === 10 ? String(Number(row.date.slice(8))) : row.date.slice(0, 4) || '✉'}</span>}
       </span>
       <strong lang={isHindi(row.title) ? 'hi' : undefined}>{row.title}</strong>
       <small>{[row.kind, row.kind === 'Then & Now' ? years.join(' and ') : periodText(row.leaves[0])].filter(Boolean).join(' · ')}{row.favorite && <span role="img" aria-label="Favourite"> ★</span>}</small>

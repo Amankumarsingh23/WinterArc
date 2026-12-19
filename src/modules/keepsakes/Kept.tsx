@@ -7,7 +7,7 @@ import type { Keepsake } from '../../core/keepsake-schema'
 import type { World } from '../../core/practice-ui'
 import { dayLink } from '../calendar/parts'
 import { resolveRefs } from '../discover/records'
-import { compositionOf, dateText, draftPath, follow, keepsakePath, keepsakeRoot, periodText, verbatim } from './compose'
+import { anotherPath, compositionOf, dateText, draftPath, follow, keepsakePath, keepsakeRoot, periodText, verbatim } from './compose'
 import { quoteAt, readMaterial, readSource } from './material'
 import { photoStates, removeKeepsake, saveDraft, setFavorite } from './repository'
 import { firstTicks, review, shareable, type Part } from './share'
@@ -79,6 +79,7 @@ export function Kept({ world }: { world: World }) {
               <button type="button" className="ks-primary" disabled={!shown} onClick={() => void printSheets(page.current!)}>Print or save as PDF</button>
               <Link className="ks-button" to={keepsakeRoot + '/share/' + encodeURIComponent(row.id)}>Prepare a copy to share</Link>
               <button type="button" aria-pressed={row.favorite} onClick={run(() => setFavorite(db, row.id, !row.favorite))}>{row.favorite ? '★ Favourite' : '☆ Favourite'}</button>
+              <Link className="ks-button" to={anotherPath(row)}>{row.kind === 'Portrait' ? 'Make another of this day' : 'Make another like this'}</Link>
               <button type="button" disabled={busy} onClick={run(async () => { const made = await saveDraft(db, compositionOf(row), { id: newId() }, row.id); go(draftPath(made.id)) })}>Make a revised copy</button>
             </div>
             <p>Printing here includes everything on the page. Keep that print for yourself.</p>

@@ -91,6 +91,12 @@ export async function removeKeepsake(db: WinterDB, at: Version) {
   })
 }
 
+/** Pages already kept of the same day, or cards made from the same thing. There may be as many as the owner likes. */
+export async function alike(db: WinterDB, { kind, source, leaves }: Pick<Composition, 'kind' | 'source' | 'leaves'>) {
+  const same = (r: Keepsake) => r.kind === kind && r.state === 'Kept' && (source.id ? r.source.id === source.id : r.source.type === source.type && r.leaves.every((l, i) => l.date === leaves[i]?.date))
+  return (await db.rows('keepsakes').where('state').equals('Kept').filter(same).toArray()).sort((a, b) => a.kept!.localeCompare(b.kept!)).map(({ id, title }) => ({ id, title }))
+}
+
 export const pageSize = 24
 export type Filters = { kind?: string; year?: string; query?: string; favorite?: boolean; order?: string }
 /** The cabinet looks at titles, places and dates. What is written inside a keepsake is never searched. */
