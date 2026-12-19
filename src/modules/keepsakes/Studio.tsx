@@ -176,7 +176,7 @@ export function Studio({ world, opening }: { world: World; opening: Opening }) {
   const checked: Composition = !shown ? draft : { ...draft, leaves: leaves.map((l) => ({ ...l, photos: l.photos.filter((p) => shown.states.get(p.id) === 'ready' || (gone.push(p.caption || 'A photograph'), false)) })) }
   // The engraving follows the day until the owner picks one. It is stored only on a page that shows it.
   const engraved = card ? checked.design === 'Engraving' : c.kind === 'Portrait' && !checked.leaves[0].photos.length
-  const own = drawingFor(checked, before.length), pictured = checked.leaves.some((l) => l.photos.length)
+  const own = drawingFor(checked, before.map((r) => r.drawn)), pictured = checked.leaves.some((l) => l.photos.length)
   const final: Composition = { ...checked, scene: drawn ? c.scene : own.scene, art: !engraved ? undefined : drawn ? c.art : own.art }
   const source = c.quote && offer?.quotes.find((q) => q.key.table === c.quote!.table && q.key.id === c.quote!.id)
   if (c.quote && offer && !source) { gone.push('The recorded words'); final.quote = undefined }
@@ -200,7 +200,7 @@ export function Studio({ world, opening }: { world: World; opening: Opening }) {
   const edit: Edit = (patch) => { set((now) => ({ ...now, ...patch })); say('') }
   const change = (i: number, leaf: Leaf) => { touch(true); edit({ leaves: final.leaves.map((l, n) => (n === i ? leaf : l)) }) }
   const restart = (source: Composition['source'], next: string[], note: string) => {
-    const leaves = blank(c.kind, source, next).leaves, { season, moon } = drawingFor({ kind: c.kind, source, leaves }, 0).art
+    const leaves = blank(c.kind, source, next).leaves, { season, moon } = drawingFor({ kind: c.kind, source, leaves }).art
     touch(false)
     // A drawing the owner picked stays, under the sky of the new date.
     set({ ...c, source, quote: undefined, place: '', leaves, art: c.art && { ...c.art, season, moon } })

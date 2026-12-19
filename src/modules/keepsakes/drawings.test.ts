@@ -19,21 +19,25 @@ const markup = (name: Composition['scene'], art?: Composition['art'], shown = fi
 describe('which drawing a page begins with', () => {
   it('follows what is on the page, and otherwise the date', () => {
     expect(subjectsOf(day('2026-12-17', 'Library', 'Cinema', 'Library', 'Journal'))).toEqual(['Reading', 'Cinema'])
-    expect(drawingFor(day('2026-12-17', 'Cinema'), 0).scene).toBe('Cinema')
+    expect(drawingFor(day('2026-12-17', 'Cinema')).scene).toBe('Cinema')
     // Personal worlds suggest nothing.
     expect(subjectsOf(day('2026-12-17', 'Journal', 'Career', 'Inner Circle', 'Vitality'))).toEqual([])
-    const quiet = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'].map((d) => drawingFor(day(d), 0).scene)
+    const quiet = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'].map((d) => drawingFor(day(d)).scene)
     expect(new Set(quiet).size).toBe(6)
   })
   it('is the same every time for one day, and another one for another page of that day', () => {
-    const c = day('2026-12-17', 'Library'), turns = [0, 1, 2, 3].map((t) => drawingFor(c, t))
-    expect(drawingFor(c, 0)).toEqual(turns[0])
+    const c = day('2026-12-17', 'Library'), turns = [[], ['Reading'], ['Reading', 'Sea'], ['Reading', 'Sea', 'Night']].map((kept) => drawingFor(c, kept as Composition['scene'][]))
+    expect(drawingFor(c)).toEqual(turns[0])
     expect(new Set(turns.map((t) => JSON.stringify(t))).size).toBe(4)
     expect(turns[0].scene).toBe('Reading')
-    for (const date of ['1969-12-31', '1998-03', '1998', '']) expect(scenes).toContain(drawingFor(day(date), 0).scene)
+    expect(turns[1].scene).not.toBe('Reading')
+    // A film added after a first portrait was kept still gets its cinema, and so does a day whose first page showed a photograph.
+    for (const kept of [['Window'], ['Reading'], [undefined]] as const) expect(drawingFor(day('2026-12-17', 'Cinema'), kept).scene).toBe('Cinema')
+    expect(drawingFor(day('2026-12-17', 'Library', 'Cinema'), ['Reading']).scene).toBe('Cinema')
+    for (const date of ['1969-12-31', '1998-03', '1998', '']) expect(scenes).toContain(drawingFor(day(date)).scene)
   })
   it('knows the season by month and the real moon by date', () => {
-    expect(['2026-01-10', '2026-04-10', '2026-06-10', '2026-08-10', '2026-11-10'].map((d) => drawingFor(day(d), 0).art.season)).toEqual(['Winter', 'Spring', 'Summer', 'Monsoon', 'Autumn'])
+    expect(['2026-01-10', '2026-04-10', '2026-06-10', '2026-08-10', '2026-11-10'].map((d) => drawingFor(day(d)).art.season)).toEqual(['Winter', 'Spring', 'Summer', 'Monsoon', 'Autumn'])
     // Solar eclipses happen at a new moon and lunar eclipses at a full one.
     expect(['2009-07-22', '2017-08-21', '2024-04-08'].map(moonOn)).toEqual([0, 0, 0])
     expect(['1968-04-13', '2018-07-27', '2025-03-14'].map(moonOn)).toEqual([4, 4, 4])
@@ -91,12 +95,12 @@ it('prints a photograph in four inks: dark stays dark, light stays light, and co
 
 it('never lets the drawing on a shared copy tell what was left out of it', () => {
   const part = (id: string): Part => ({ id, group: 'Records', label: id, state: 'ready' })
-  const row: Composition = { ...day('2026-12-17', 'Library', 'Cinema'), scene: 'Cinema', art: drawingFor(day('2026-12-17'), 0).art }
+  const row: Composition = { ...day('2026-12-17', 'Library', 'Cinema'), scene: 'Cinema', art: drawingFor(day('2026-12-17')).art }
   const parts = [part('item:0:k0'), part('item:0:k1'), part('title')]
   expect(shareable(row, parts, new Set(['item:0:k0', 'item:0:k1'])).scene).toBe('Cinema')
   // The film was left out, so the cinema goes too, also when the title stays.
   expect(shareable(row, parts, new Set(['item:0:k0', 'title'])).scene).toBe('Reading')
-  expect(shareable(row, parts, new Set()).scene).toBe(drawingFor(day('2026-12-17'), 0).scene)
+  expect(shareable(row, parts, new Set()).scene).toBe(drawingFor(day('2026-12-17')).scene)
   expect(shareable({ ...row, scene: 'Pattern' }, parts, new Set()).scene).not.toBe('Pattern')
   const card: Composition = { ...blank('Postcard', { type: 'film', table: 'media', id: 'm1' }, ['2026-12-17']), title: 'A film', scene: 'Cinema', art: row.art, design: 'Engraving' }
   expect([new Set(['title']), new Set<string>()].map((ticks) => shareable(card, [part('title')], ticks).scene === 'Cinema')).toEqual([true, false])

@@ -52,6 +52,21 @@ test('a portrait made from the Day Machine is stored once, survives a reload and
   expect(without(await dump(page))).toEqual(before)
 })
 
+test('a film recorded after a first portrait was kept brings its cinema to the next one', async ({ page }) => {
+  await seedKeepsakes(page)
+  await page.goto(root + '/portrait?date=2031-06-19')
+  await settled(page)
+  await expect(page.getByRole('combobox', { name: /^Engraving/ })).not.toHaveValue('Cinema')
+  await keepIt(page)
+  await put(page, [['watch', { id: 'w-late', created: '2031-06-19T15:00:00.000Z', updated: '2031-06-19T15:00:00.000Z', mediaId: 'f9', date: '2031-06-19', outcome: 'completed', minutes: 150 }]])
+  // This write goes around the app, so the app has to read again.
+  await page.reload()
+  await page.getByRole('link', { name: 'Make another of this day' }).click()
+  await settled(page)
+  await expect(sheets(page)).toContainText('The Quiet Harbour')
+  await expect(page.getByRole('combobox', { name: /^Engraving/ })).toHaveValue('Cinema')
+})
+
 test('one day can have several portraits and one journey several postcards, each with its own drawing', async ({ page }) => {
   await seedKeepsakes(page)
   const before = without(await dump(page))

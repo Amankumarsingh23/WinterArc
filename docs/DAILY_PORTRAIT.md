@@ -37,7 +37,7 @@ A kept page says when its records have changed since. **Make a revised copy** st
 
 ### Several pages of one day
 
-A day can have as many portraits as the owner likes, and one journey, book or photograph as many postcards. **Make another of this day** on a kept page, or the same date in the studio, starts a new one with a different drawing and, where there are several, a different photograph. The studio lists the ones already kept.
+A day can have as many portraits as the owner likes, and one journey, book or photograph as many postcards. **Make another of this day** on a kept page, or the same date in the studio, starts a new one with a different drawing (a subject not drawn yet, such as a film added since, comes first) and, where there are several, a different photograph. The studio lists the ones already kept.
 
 ## Layouts
 

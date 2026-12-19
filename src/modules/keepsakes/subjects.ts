@@ -3,7 +3,8 @@ import { fullDate } from '../calendar/dates'
 
 /**
  * Which engraving a page begins with. What is on the page suggests the subject, and the date gives the season, the
- * light and the moon. `turn` is how many pages of that day are already kept, so another one begins differently.
+ * light and the moon. `kept` holds the drawings of the pages already kept for that day, so another one begins differently,
+ * and a subject that has not been drawn yet, such as a film added later, still comes first.
  */
 export type Scene = Composition['scene']
 type Subject = Pick<Composition, 'kind' | 'source' | 'leaves'>
@@ -29,17 +30,17 @@ const byMonth: Art['season'][] = ['Winter', 'Winter', 'Spring', 'Spring', 'Summe
 const daylight: Art['light'][] = ['Day', 'Dusk', 'Day', 'Dawn', 'Night']
 const round = <T>(list: readonly T[], i: number) => list[((i % list.length) + list.length) % list.length]
 
-export function drawingFor(c: Subject, turn: number): Choice {
-  const date = c.leaves[0].date, at = number(date) + turn, seed = scramble(at * 31 + turn) % 1_000_000, month = Number(date.slice(5, 7))
+export function drawingFor(c: Subject, kept: readonly (Scene | undefined)[] = []): Choice {
+  const turn = kept.length, date = c.leaves[0].date, at = number(date) + turn, seed = scramble(at * 31 + turn) % 1_000_000, month = Number(date.slice(5, 7))
   return {
-    scene: subjectsOf(c)[turn] ?? round(landscapes, at),
+    scene: subjectsOf(c).find((s) => !kept.includes(s)) ?? round(landscapes, at),
     art: { season: month ? byMonth[month - 1] : round(byMonth, seed), light: round(daylight, at), moon: fullDate(date) ? moonOn(date) : seed % 8, seed },
   }
 }
 /** A different drawing on request. The pattern of the figures comes up seldom, and only when there are figures. */
 export function surprise(c: Composition, random = Math.random): Choice {
   const own = subjectsOf(c), pool = [...own, ...own, ...landscapes, ...(c.kind === 'Portrait' && c.leaves[0].figures.length ? (['Pattern'] as const) : [])].filter((s) => s !== c.scene)
-  const start = c.art ?? drawingFor(c, 0).art
+  const start = c.art ?? drawingFor(c).art
   return { scene: pool[Math.floor(random() * pool.length)], art: { ...start, light: daylight[Math.floor(random() * daylight.length)], seed: Math.floor(random() * 1_000_000) } }
 }
 

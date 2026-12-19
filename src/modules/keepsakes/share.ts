@@ -89,5 +89,5 @@ export function shareable(row: Composition, parts: readonly Part[], ticks: Reado
     })),
   }
   // A cinema drawn on the page would tell what the owner left out, so it needs something in the copy that says the same.
-  return tells(row, copy, may.has('title')) ? copy : { ...copy, scene: drawingFor(copy, 0).scene }
+  return tells(row, copy, may.has('title')) ? copy : { ...copy, scene: drawingFor(copy).scene }
 }
