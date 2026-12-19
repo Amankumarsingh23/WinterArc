@@ -26,3 +26,12 @@ Restore the workspace only at the preview address, never in the live Atlas: the 
 Do not change the fictional records before step 5. Atlas would refuse the answer, because its evidence would be out of date.
 
 The dream "Spend a night in a lighthouse" is ticked for this newspaper and is not in the prompt. The journal, the body weight, the captions and the working headline are also absent.
+
+## Result, 19 December 2026
+
+The owner's outside assistant (ChatGPT) returned 12 articles: [answer.json](answer.json). They were run through the Studio in a temporary browser profile, accepted unedited, published and printed: [screen](edition.png), [PDF](edition.pdf).
+
+- All 12 passed. No figure, reference or quotation was flagged. Every paragraph is on the page.
+- The answer copied through a chat box gained Markdown escapes (`\`, `&#x20;`, `\@`). Atlas refused that text as damaged JSON and changed nothing. `answer.json` is the same answer without the escapes.
+- The back page does not print a headline, so "What a Record Can Keep" was dropped without a message.
+- With the dark theme and the browser's **Background graphics** on, the margins and the rest of the last page print dark. Release 8 does the same. Off, the pages are white.

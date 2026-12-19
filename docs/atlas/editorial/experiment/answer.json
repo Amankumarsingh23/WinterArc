@@ -1,0 +1,404 @@
+{
+  "contract": "atlas-editorial-response",
+  "version": 1,
+  "edition": "467cd699-9ed0-4be8-82dd-50741ded2c6f",
+  "evidence": "164856523391a50d59519005721a",
+  "articles": [
+    {
+      "id": "a1",
+      "kind": "lead",
+      "department": "editorial",
+      "headline": "A Week Between Pages and Possibilities",
+      "subheading": "Reading, discovery and the quiet craft of making things",
+      "body": "The week began with a reading session in The Lighthouse Ledger and a study of back-pressure. By Sunday, the record had widened to include cinema, algorithmic problems, linocut printing and the completion of a creative project.\n\nThe Library recorded 195 pages of reading. The Workshop recorded 3 newly solved problems. The Playground recorded 1 completed creative project. These are different kinds of accomplishment, each deserving its own place in the week's account.\n\nSaturday brought the completion of The Lighthouse Ledger. Sunday brought another reading session in Queues and Quiet Systems, a study of consistent hashing and a return to linocut printing. The newspaper closes with these entries: some things finished, others still unfolding.",
+      "references": [
+        "E1",
+        "E4",
+        "E8",
+        "E23",
+        "E25",
+        "E30",
+        "E31",
+        "E32",
+        "E35",
+        "library.pages@1",
+        "workshop.new-solves@1",
+        "playground.completed@1"
+      ],
+      "claims": [
+        {
+          "metric": "library.pages@1",
+          "value": 195
+        },
+        {
+          "metric": "workshop.new-solves@1",
+          "value": 3
+        },
+        {
+          "metric": "playground.completed@1",
+          "value": 1
+        }
+      ],
+      "quotes": [],
+      "photographs": [
+        "P1"
+      ],
+      "captions": [
+        {
+          "photograph": "P1",
+          "text": "From the photographic archive selected for this Sunday Edition."
+        }
+      ],
+      "uncertainty": "The records describe selected activities, not the entirety of the week or the personal significance of each activity.",
+      "notes": "Suggested front-page lead. P1 is proposed for its landscape orientation, not its unseen subject."
+    },
+    {
+      "id": "a2",
+      "kind": "spotlight",
+      "department": "literary",
+      "headline": "The Last Chapter, Read Slowly",
+      "subheading": "The Lighthouse Ledger reaches its recorded conclusion",
+      "body": "The Lighthouse Ledger appears repeatedly in the reading record, from Monday through Saturday. Its completion was recorded on Saturday, alongside a Commonplace reflection that preserves something the reading figures alone cannot convey.\n\n“I saved the last chapter for Saturday, and then read it slowly to make it last.”\n\nThe book also left a passage in the Commonplace archive. Together, the passage and the reflection preserve a part of the reading experience beyond the completion entry itself.",
+      "references": [
+        "E4",
+        "E6",
+        "E13",
+        "E16",
+        "E23",
+        "E24",
+        "E27",
+        "X1",
+        "X2"
+      ],
+      "claims": [],
+      "quotes": [
+        {
+          "reference": "X2",
+          "text": "I saved the last chapter for Saturday, and then read it slowly to make it last."
+        }
+      ],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The evidence does not establish the book's plot, author, genre or the reader's overall assessment of it.",
+      "notes": "The personal reflection is reproduced verbatim. No literary interpretation of the book itself has been added."
+    },
+    {
+      "id": "a3",
+      "kind": "brief",
+      "department": "literary",
+      "headline": "Elsewhere on the Reading Desk",
+      "subheading": "Queues and Quiet Systems remains in the week's reading record",
+      "body": "Queues and Quiet Systems appears in the Library on Wednesday and again on Sunday, alongside the week's reading of The Lighthouse Ledger.\n\nAcross the Library, 6 reading sessions accounted for 295 recorded minutes. The period also contains 1 recorded book completion. The reading record for Queues and Quiet Systems contains sessions rather than a completion entry.",
+      "references": [
+        "E12",
+        "E35",
+        "E23",
+        "library.sessions@1",
+        "library.minutes@1",
+        "library.books-completed@1"
+      ],
+      "claims": [
+        {
+          "metric": "library.sessions@1",
+          "value": 6
+        },
+        {
+          "metric": "library.minutes@1",
+          "value": 295
+        },
+        {
+          "metric": "library.books-completed@1",
+          "value": 1
+        }
+      ],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The evidence does not establish how much of Queues and Quiet Systems remains unread.",
+      "notes": "Suitable for a compact Literary Review column. The figures describe the entire Library period, not Queues and Quiet Systems alone."
+    },
+    {
+      "id": "a4",
+      "kind": "quote",
+      "department": "literary",
+      "headline": "From the Commonplace",
+      "subheading": "The Lighthouse Ledger",
+      "body": "The lamp does not hurry the ships. It only refuses to go out.",
+      "references": [
+        "E13",
+        "X1"
+      ],
+      "claims": [],
+      "quotes": [
+        {
+          "reference": "X1",
+          "text": "The lamp does not hurry the ships. It only refuses to go out."
+        }
+      ],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The passage is preserved without its surrounding literary context.",
+      "notes": "Set as a standalone pull quote with generous surrounding space. Do not attribute it to an author whose name is absent from the evidence."
+    },
+    {
+      "id": "a5",
+      "kind": "article",
+      "department": "intellectual",
+      "headline": "From Back-pressure to Consistent Hashing",
+      "subheading": "The week's entries in the intellectual notebook",
+      "body": "Back-pressure was the subject of recorded learning sessions on Monday and Wednesday. On Friday, its mastery entry changed to Understood, a self-assessment preserved in the Skills archive.\n\nSunday's learning session turned to consistent hashing. The week's intellectual record therefore contains both continued attention to an existing concept and the study of another.\n\nAtlas records 2 concepts studied, 3 learning sessions and 125 minutes of recorded learning. It also records 1 mastery update. The figures preserve the extent of the documented study; the mastery entry preserves the learner's own assessment.",
+      "references": [
+        "E1",
+        "E9",
+        "E21",
+        "E32",
+        "skills.concepts@1",
+        "skills.sessions@1",
+        "skills.minutes@1",
+        "skills.mastery@1"
+      ],
+      "claims": [
+        {
+          "metric": "skills.concepts@1",
+          "value": 2
+        },
+        {
+          "metric": "skills.sessions@1",
+          "value": 3
+        },
+        {
+          "metric": "skills.minutes@1",
+          "value": 125
+        },
+        {
+          "metric": "skills.mastery@1",
+          "value": 1
+        }
+      ],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "No independent assessment of understanding or technical proficiency is present. The evidence does not describe the material covered within each session.",
+      "notes": "Preserve the distinction between recorded study and self-assessed mastery."
+    },
+    {
+      "id": "a6",
+      "kind": "article",
+      "department": "coding",
+      "headline": "The Problems That Found Their Answers",
+      "subheading": "Solved attempts and unfinished questions from the Algorithm Workshop",
+      "body": "Monday's Workshop record opens with a solved attempt at Merge the Harbour Schedules. Shortest Ferry Route appears on Tuesday as an attempt and returns on Thursday with a solved result. Friday adds The Rotating Lamp to the week's solved problems.\n\nThe Workshop recorded 5 identified attempts, 3 unique identified solves and 175 minutes of practice. All 3 identified solves were newly solved problems according to Atlas's historical records.\n\nThe final Workshop entry of the week is Cargo Without Remainder, recorded on Sunday as an attempt. It belongs in the account alongside the solved problems, without requiring a conclusion the records do not provide.",
+      "references": [
+        "E3",
+        "E5",
+        "E15",
+        "E22",
+        "E34",
+        "workshop.attempts@1",
+        "workshop.solves@1",
+        "workshop.new-solves@1",
+        "workshop.minutes@1"
+      ],
+      "claims": [
+        {
+          "metric": "workshop.attempts@1",
+          "value": 5
+        },
+        {
+          "metric": "workshop.solves@1",
+          "value": 3
+        },
+        {
+          "metric": "workshop.new-solves@1",
+          "value": 3
+        },
+        {
+          "metric": "workshop.minutes@1",
+          "value": 175
+        }
+      ],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The evidence does not establish problem difficulty, solution techniques, unsuccessful submissions outside Atlas or whether Cargo Without Remainder was subsequently solved.",
+      "notes": "Do not interpret the solve count as a measure of programming ability."
+    },
+    {
+      "id": "a7",
+      "kind": "article",
+      "department": "cinema",
+      "headline": "Salt Roads and Paper Maps",
+      "subheading": "The week's screenings in the Cinema Gazette",
+      "body": "Wednesday's screening was Salt Roads, recorded as a completed documentary. Saturday's was The Paper Cartographer, recorded as a completed film.\n\nThe Cinema archive records 2 screenings and 172 minutes of viewing for the period. Both screenings carry completion entries.\n\nTheir titles now sit together in the week's cultural record. The archive establishes that they were watched and finished, while leaving their interpretation to the viewer.",
+      "references": [
+        "E8",
+        "E25",
+        "cinema.screenings@1",
+        "cinema.minutes@1",
+        "cinema.cycles@1"
+      ],
+      "claims": [
+        {
+          "metric": "cinema.screenings@1",
+          "value": 2
+        },
+        {
+          "metric": "cinema.minutes@1",
+          "value": 172
+        }
+      ],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "No reviews, ratings, plot descriptions or personal reactions were supplied. Recorded viewing minutes are not necessarily the titles' official running times.",
+      "notes": "Present as a cultural diary rather than a film review."
+    },
+    {
+      "id": "a8",
+      "kind": "milestone",
+      "department": "creativity",
+      "headline": "Twelve Small Harbours",
+      "subheading": "Linocut printing finds its place in the creative archive",
+      "body": "Twelve Small Harbours appears in the creative record on Friday and Sunday. Linocut printing sessions were recorded on both days, and Sunday also contains a creative milestone associated with the hobby.\n\nThe Playground records 2 hobby sessions, 1 creative milestone and 1 completed creative project for the week.\n\nThe entries preserve the occasions of making alongside the completion recorded in the creative archive. They offer a starting point for remembering the work without attempting to describe an artifact that is not visible here.",
+      "references": [
+        "E19",
+        "E20",
+        "E29",
+        "E30",
+        "E31",
+        "playground.sessions@1",
+        "playground.milestones@1",
+        "playground.completed@1"
+      ],
+      "claims": [
+        {
+          "metric": "playground.sessions@1",
+          "value": 2
+        },
+        {
+          "metric": "playground.milestones@1",
+          "value": 1
+        },
+        {
+          "metric": "playground.completed@1",
+          "value": 1
+        }
+      ],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The evidence does not explicitly identify which project accounts for the completion figure, describe the finished artwork or establish the relationship between the project and the printing sessions.",
+      "notes": "Do not add an image caption identifying a photograph as the artwork unless the editor verifies it."
+    },
+    {
+      "id": "a9",
+      "kind": "brief",
+      "department": "vitality",
+      "headline": "The Week in Movement",
+      "subheading": "Entries from the Vitality journal",
+      "body": "An evening run was recorded on Tuesday, a strength session on Thursday and a long walk by the canal on Saturday.\n\nThe Vitality journal contains 3 workouts and 147 recorded activity minutes for the period. The entries preserve the kinds of movement recorded during the week, without drawing conclusions about health or fitness.",
+      "references": [
+        "E7",
+        "E17",
+        "E28",
+        "vitality.workouts@1",
+        "vitality.minutes@1"
+      ],
+      "claims": [
+        {
+          "metric": "vitality.workouts@1",
+          "value": 3
+        },
+        {
+          "metric": "vitality.minutes@1",
+          "value": 147
+        }
+      ],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The records do not establish exercise intensity, physical condition, health outcomes or unrecorded activity.",
+      "notes": "Keep this department compact and descriptive."
+    },
+    {
+      "id": "a10",
+      "kind": "milestone",
+      "department": "arcs",
+      "headline": "A Morning Milestone",
+      "subheading": "An entry selected for the Arc Report",
+      "body": "Friday brought an arc milestone recorded under the title Ten mornings in a row. It is the milestone selected for this week's newspaper.\n\nThe title is preserved as entered, a small piece of the arc's history. The record gives it a place in the chronology without explaining the routine or circumstances behind it.",
+      "references": [
+        "E18",
+        "arcs.milestones@1"
+      ],
+      "claims": [],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "The milestone title does not establish what occurred on those mornings, the underlying routine or the conditions of its completion.",
+      "notes": "Ten mornings in a row is the recorded milestone title, not an independently calculated streak."
+    },
+    {
+      "id": "a11",
+      "kind": "photo",
+      "department": "photographs",
+      "headline": "The Week in Photographs",
+      "subheading": "A selection from Memory Lane",
+      "body": "Photograph entries appear on Monday, Wednesday, Thursday, Saturday and Sunday. Wednesday also carries a photo story titled A Week of Fog.\n\nThe Memory Lane archive contains 5 eligible photographs across 5 photographed days during the period. These photographs accompany the written record, offering the editor another way to preserve the week.\n\nTheir arrangement and individual captions remain matters for editorial selection.",
+      "references": [
+        "E2",
+        "E10",
+        "E11",
+        "E14",
+        "E26",
+        "E33",
+        "memories.photos@1",
+        "memories.days@1"
+      ],
+      "claims": [
+        {
+          "metric": "memories.photos@1",
+          "value": 5
+        },
+        {
+          "metric": "memories.days@1",
+          "value": 5
+        }
+      ],
+      "quotes": [],
+      "photographs": [
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "captions": [],
+      "uncertainty": "The photographs themselves are not visible to the writer. Their subjects, locations, dates and associations with particular events cannot be established from the supplied photograph identifiers.",
+      "notes": "Consider alternating landscape and portrait frames. Leave individual captions for the editor after visual inspection. The photo story title is not evidence of actual weather."
+    },
+    {
+      "id": "a12",
+      "kind": "back",
+      "department": "editorial",
+      "headline": "What a Record Can Keep",
+      "subheading": "A closing note for the Sunday Edition",
+      "body": "There is a difference between recording that a book was finished and preserving a sentence about how its last chapter was read. The Library contains both this week: a completion entry and a reflection written on Saturday.\n\nElsewhere, the archive preserves a solved programming problem, a self-assessment of understanding, a creative milestone and a collection of photographs. Each belongs to a different part of the record, and none needs to stand for the whole of the life being documented.\n\nA newspaper can bring these entries together without pretending to know everything between them. Its purpose is not to account for every hour, but to preserve what has been recorded and leave room for what has not.",
+      "references": [
+        "E22",
+        "E23",
+        "E24",
+        "E21",
+        "E29",
+        "X2",
+        "memories.photos@1"
+      ],
+      "claims": [],
+      "quotes": [],
+      "photographs": [],
+      "captions": [],
+      "uncertainty": "This closing article is an editorial reflection on the supplied archive, not a factual account of the owner's unrecorded experiences, intentions or feelings.",
+      "notes": "Suggested back-page editorial. Keep the distinction between interpretation of the archive and interpretation of the person."
+    }
+  ],
+  "notes": "This edition contains 12 proposed editorial blocks grounded in the supplied evidence. The suggested sequence begins with the front-page overview, continues through literature, intellectual study, coding, cinema, creativity, vitality, arc history and photographs, and closes with an editorial reflection. The editor should review all prose, private titles, source references and photograph placements before publication. No photograph subjects have been inferred, no figures have been recalculated, and no external information has been used."
+}
