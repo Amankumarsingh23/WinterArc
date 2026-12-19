@@ -71,6 +71,10 @@ Writing can be marked as a recorded fact, a personal reflection, an interpretati
 - Pictures print from the resized copies Atlas keeps, not from camera originals.
 - Hidden photographs are not suggested and are never shown on an archive cover. They can be chosen deliberately.
 
+## Printing
+
+Press **Print or Save as PDF** in the print preview. In the browser's dialog, turn **Headers and footers** off, because Atlas prints its own. **Background graphics** may be on or off. The paper is white whatever theme Atlas wears; photographs and the accent colour print as they are. For a PDF that can be searched, choose **Save as PDF** and not a virtual printer such as **Microsoft Print to PDF**, which stores no text.
+
 ## Privacy
 
 Three things are kept apart: publishing on this device, a shareable copy, and text for an outside assistant.
@@ -125,6 +129,18 @@ Before an eventual promotion, export and keep a Release 8 ZIP v21. It is the onl
 - Hindi uses the fonts of the device. Atlas ships none for Devanagari.
 - An edition holds at most 60 photographs and 50 pieces.
 
+## Left for later
+
+The first real edition showed what could be better. None of this is built, and none of it blocked acceptance.
+
+- Pagination and column balance: a list of figures can split across two pages, and some columns and pages end half empty.
+- Photo essays with more expression.
+- Figures that are not repeated: a number can appear in an article, in the department's sentence and in its table.
+- Writing that reads more naturally and still rests on the evidence.
+- Searchable text in PDFs made by virtual printers, where that is possible at all. **Save as PDF** already gives it.
+
+The line that says how many pieces began with an outside assistant stays.
+
 ## Verification
 
 Fictional records only. The owner's workspace was not opened.
@@ -133,16 +149,23 @@ Fictional records only. The owner's workspace was not opened.
 |---|---|
 | Saving, reload, two tabs, refresh without overwriting, frames, drill-down, corrections, archive, offline, backup, demo, keyboard, phone | `e2e/editorial.spec.ts`, reading the stored rows back |
 | Private titles in print, sharing, search, archive and prompt | `src/modules/press/private-titles.test.ts` |
-| Prompt privacy, confirmation, refused answers, accept, replace, stale evidence | `e2e/editorial-bridge.spec.ts` |
+| Prompt privacy, confirmation, refused answers, accept, replace, back page headline, stale evidence | `e2e/editorial-bridge.spec.ts` |
 | Release 8 papers, drafts and backups | `e2e/editorial-upgrade.spec.ts`, against the Release 8 production build |
+| White paper in both themes, with and without background graphics, in the new and the original layouts; the back page headline in all four designs | `e2e/editorial-print.spec.ts`, comparing what the PDFs draw |
 | Eight printed specimens | `e2e/editorial-print.spec.ts`; the PDFs were then read page by page |
 | Rules and limits | `src/modules/press/editorial.test.ts` |
 
 [Printed specimens](atlas/editorial/print/) and [screens](atlas/editorial/screens/) come from the same tests.
 
+Phase 7A was accepted on 19 December 2026 with two repairs: the back page headline and white paper in print.
+
+**Final run on `1c21cfb`, 19 December 2026:** type check and lint clean; 303 unit tests passed; production Pages build passed. The complete serial Chromium suite has 168 tests: 161 passed, none failed and 7 opt-in benchmarks were skipped, without retries.
+
+The run before it, on `9b76938`, had one failure. The test that compares Release 8 papers byte for byte found a photograph that differed by up to 4 of 255 levels. Release 8 differs from itself in the same way, because Chromium does not always scale a picture to the same pixels. The test now requires every pixel outside the photographs to be equal and allows only that rounding inside them. It passed 16 repeats, and still fails when the masthead changes by one shade.
+
 **Acceptance run on `e53c637`, 19 December 2026:** type check and lint clean; 302 unit tests passed; production Pages build passed. The complete serial Chromium suite has 166 tests. In one run, without retries and without the laptop sleeping, 159 passed, none failed and 7 opt-in benchmarks were skipped. It included the upgrade from Release 8 with its ZIP v21, and the refusal of a ZIP v22 by the Release 6, 7 and 8 builds. An earlier run of `8bb1a94` had six failures that passed when repeated.
 
-The [first experiment](atlas/editorial/experiment/README.md) with an outside assistant has a fictional workspace, the prompt and the steps.
+The [first experiment](atlas/editorial/experiment/README.md) with an outside assistant succeeded: a real answer was imported, checked, reviewed by the owner and published, all 12 pieces on six pages. The folder has the fictional workspace, the prompt, the answer and the printed result.
 
 ### Speed
 

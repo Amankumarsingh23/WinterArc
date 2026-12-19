@@ -78,6 +78,7 @@ An article without flags is not proven true. Atlas compares figures, references 
 - The owner reads it beside its evidence and its flags, edits it, uses it or sets it aside, one at a time.
 - A front page or article that already has writing is replaced only by an explicit choice, after both texts are shown. If that writing changes in the meantime, the replacement is refused until it is compared again.
 - Used text is stored as an ordinary piece with `origin: "External draft"`, the records it cites, and the nature *interpretation* (a pull quote is a *fact*: those are recorded words). New pieces start private.
+- An approved headline and subheading are printed, on the back page too. Publishing a back page feature without a headline prints its text alone.
 - Captions are taken only if the owner ticks them.
 - The published page states how many pieces began with an outside assistant.
 - Publishing removes the prompt, its evidence and all unused proposals from the edition.

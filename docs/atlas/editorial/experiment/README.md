@@ -29,9 +29,25 @@ The dream "Spend a night in a lighthouse" is ticked for this newspaper and is no
 
 ## Result, 19 December 2026
 
-The owner's outside assistant (ChatGPT) returned 12 articles: [answer.json](answer.json). They were run through the Studio in a temporary browser profile, accepted unedited, published and printed: [screen](edition.png), [PDF](edition.pdf).
+The experiment succeeded. The owner copied the prompt to ChatGPT, pasted its real answer into Atlas in their own browser, reviewed the drafts one by one, published the edition and saved it as a PDF of six pages.
 
-- All 12 passed. No figure, reference or quotation was flagged. Every paragraph is on the page.
+- The answer held 12 articles: [answer.json](answer.json). All 12 passed, were approved by the owner and are in the edition. No figure, reference or quotation was flagged.
+- The edition says: *12 pieces were drafted with an outside writing assistant and reviewed by the editor.* This credit is part of the page and is to stay.
 - The answer copied through a chat box gained Markdown escapes (`\`, `&#x20;`, `\@`). Atlas refused that text as damaged JSON and changed nothing. `answer.json` is the same answer without the escapes.
-- The back page does not print a headline, so "What a Record Can Keep" was dropped without a message.
-- With the dark theme and the browser's **Background graphics** on, the margins and the rest of the last page print dark. Release 8 does the same. Off, the pages are white.
+
+The experiment showed two faults, both repaired since:
+
+| Fault | Now |
+|---|---|
+| The back page lost its approved headline, "What a Record Can Keep", without a message | The headline and subheading are shown in the review, kept and printed |
+| With the dark theme and **Background graphics** on, the margins and the rest of the last page printed dark | The paper is white in both themes, with background graphics on or off |
+
+The same answer was then run again through the Studio, in a temporary profile with the dark theme: [screen](edition.png), [PDF with background graphics](edition.pdf), [PDF without](edition-background-off.pdf). Each has six white pages and all 12 pieces.
+
+An edition published before the repair did not keep the headline. To add it, open the edition, press **Create corrected revision**, fill in **Back page headline** and **Back page standfirst** under **Writing**, and publish the revision. The text, the credit and the first publication date stay. The page then says that it was corrected.
+
+### Printing it
+
+- **Background graphics**: on or off.
+- **Headers and footers**: off. Atlas prints its own page numbers.
+- **Destination**: the browser's own **Save as PDF**. The owner's PDF was made with **Microsoft Print to PDF**, which stored no text, so nothing in it can be searched or selected. The PDFs here, made by Chromium itself, have selectable text.

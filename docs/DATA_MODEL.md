@@ -234,6 +234,7 @@ No new stores or indexes. Schema v22 is unchanged. `pressEditions` gains optiona
 | `layout` | Style, columns, spacing, cover placement, photograph size and page breaks. Required when `layoutVersion` is 2. |
 | `crops` | For each photograph: frame and focal point in per cent. Never a picture. |
 | `credits` | Nature, origin and evidence of the front and back page |
+| `backTitle`, `backDeck` | Headline and standfirst of the back page. Only `layoutVersion` 2 may have them. |
 | `articles[]` | `kind`, `department`, `deck`, `byline`, `attribution`, `photos` (ids), `arrangement`, `entries`, `figures` (metric keys), `nature`, `origin`, `evidence` |
 | `bridge` | The last prompt's choices, fingerprint and evidence, and the proposals read from answers. Removed on publishing. |
 
