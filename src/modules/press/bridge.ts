@@ -92,7 +92,7 @@ function evidenceOf({ packet, origins }: Built): Bridge['evidence'] {
     ...packet.excerpts.map((x) => ({ ref: x.ref, label: clip([x.date, x.world, x.kind, x.title].filter(Boolean).join(' · ')), text: clip(x.text), ...origins[x.ref] })),
   ]
 }
-const writing = (row: Edition) => fingerprint([row.headline, row.subtitle, row.coverStory, row.back, row.articles])
+const writing = (row: Edition) => fingerprint([row.headline, row.subtitle, row.coverStory, row.back, row.articles, ...(row.backTitle || row.backDeck ? [row.backTitle ?? '', row.backDeck ?? ''] : [])])
 export type Prepared = { bridge: Bridge; prompt: string; packet: EvidencePacket; keys: string[]; withheld: number }
 
 /** Prepares a prompt. Nothing is stored until the owner has read it and copied it. */
@@ -305,7 +305,7 @@ export type Text = { headline: string; deck: string; body: string }
 export type Target = { at: 'new' } | { at: 'replace'; what: string; seen: string }
 export const currentText = (row: Edition, what: string): Text | undefined => {
   if (what === 'front') return { headline: row.headline, deck: row.subtitle, body: row.coverStory }
-  if (what === 'back') return { headline: '', deck: '', body: row.back }
+  if (what === 'back') return { headline: row.backTitle ?? '', deck: row.backDeck ?? '', body: row.back }
   const a = row.articles.find((x) => x.id === what)
   return a && { headline: a.title, deck: a.deck ?? '', body: a.body }
 }
@@ -353,7 +353,7 @@ export function accept(row: Edition, id: string, text: Text, target: Target, opt
     const current = currentText(row, target.what)
     if (!current || seenOf(current) !== target.seen) throw new BridgeError('The writing you chose to replace has changed since you compared it. Compare it again. Nothing was replaced.')
     if (target.what === 'front') return { ...next, headline: headline || row.headline, subtitle: deck, coverStory: body, credits: { ...row.credits, front: credit } }
-    if (target.what === 'back') return { ...next, back: body, credits: { ...row.credits, back: credit } }
+    if (target.what === 'back') return { ...next, backTitle: headline || undefined, backDeck: deck || undefined, back: body, credits: { ...row.credits, back: credit } }
     return { ...next, articles: row.articles.map((a) => (a.id === target.what ? { ...a, title: headline || a.title, deck: deck || undefined, body, ...credit, photos: photos.length ? photos : a.photos } : a)) }
   }
   if (row.articles.length >= 50) throw new BridgeError('This edition already holds 50 pieces.')

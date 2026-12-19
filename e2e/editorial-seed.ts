@@ -109,15 +109,16 @@ export async function publishDraft(page: Page, id: string) {
   await expect(page).toHaveURL(new RegExp('/issue/' + id + '$'))
   await expect(page.locator('.press-newspaper[data-ready]')).toBeVisible()
 }
-export async function printed(page: Page, id: string, paper = 'A4', path?: string) {
+export async function printed(page: Page, id: string, paper = 'A4', path?: string, printBackground = true) {
   await page.goto('./#/atlas/press/issue/' + id + '/print')
   await page.getByLabel('Paper size').selectOption(paper)
-  await expect(page.locator('.press-newspaper[data-ready]')).toBeVisible()
+  // Only the new layouts say when their photographs have arrived.
+  await expect(page.locator('.press-newspaper:is([data-ready], :not(.tat))')).toBeVisible()
   await page.evaluate(async () => {
     await document.fonts.ready
     await Promise.all(Array.from(document.images, (i) => i.decode()))
   })
-  return page.pdf({ path, preferCSSPageSize: true, printBackground: true, tagged: true })
+  return page.pdf({ path, preferCSSPageSize: true, printBackground, tagged: true })
 }
 
 export const studio = './#/atlas/press/studio/'

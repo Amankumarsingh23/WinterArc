@@ -176,7 +176,11 @@ export default function Paper({ db, row, share, print = false, paper = 'A4' }: P
     const own = written.filter((p) => homeOf(p, row.sections) === id && !briefs.includes(p))
     const wide = own.filter((p) => ['article', 'essay', 'photo', 'letter', 'reflection', 'timeline', 'figures', undefined].includes(p.kind)), narrow = own.filter((p) => !wide.includes(p))
     const quotes = passages(id)
-    if (id === 'back') return row.back.trim() && !share ? { key: id, body: <><Body text={row.back} most={1} /><Behind evidence={row.credits?.back?.evidence} /></> } : null
+    if (id === 'back') {
+      if (share || !row.back.trim()) return null
+      const title = row.backTitle?.trim(), deck = row.backDeck?.trim(), text = <><Body text={row.back} most={1} /><Behind evidence={row.credits?.back?.evidence} /></>
+      return { key: id, body: title || deck ? <article className="tat-piece"><header>{title && <Line as="h3" text={title} />}{deck && <Line as="p" className="tat-deck" text={deck} />}</header>{text}</article> : text }
+    }
     const edited = !share && report ? row.edits[id]?.trim() : ''
     // Photographs speak for themselves. Their count is printed only when the page shows none.
     const shows = id === 'photographs' && (loose.length > 0 || own.some((p) => !share && p.photos?.length))

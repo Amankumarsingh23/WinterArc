@@ -268,6 +268,8 @@ export async function saveEdition(
         cover: undefined,
         coverStory: '',
         back: '',
+        backTitle: undefined,
+        backDeck: undefined,
         edits: {},
         photoOrder: [],
         captions: {},

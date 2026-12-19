@@ -574,6 +574,11 @@
   }
 }
 @media print {
+  /* The sheet is paper, whatever theme the app wears: its margins and the rest of the last page stay white. */
+  :root:has(.press) {
+    color-scheme: light;
+    background: #fff;
+  }
   .press {
     background: #fff;
     color: #211e19;

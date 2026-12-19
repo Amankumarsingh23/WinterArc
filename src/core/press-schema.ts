@@ -236,6 +236,9 @@ export const editionSchema = z
     cover: id.optional(),
     captions: z.record(id, text),
     back: text,
+    /** Headline and standfirst of the back page. Only the new layouts print them. */
+    backTitle: z.string().max(240).optional(),
+    backDeck: z.string().max(600).optional(),
     articles: z.array(articleSchema).max(50),
     sections: z
       .array(z.enum(departmentIds))
@@ -267,5 +270,6 @@ export const editionSchema = z
   .refine((row) => row.state !== 'Published' || !!row.published)
   .refine((row) => (row.layoutVersion === 2) === !!row.layout, 'This edition has no layout.')
   .refine((row) => row.layoutVersion === 2 || !row.articles.some((a) => a.kind), 'The original layouts cannot hold this piece.')
+  .refine((row) => row.layoutVersion === 2 || (row.backTitle === undefined && row.backDeck === undefined), 'The original layouts print no back page headline.')
   .refine((row) => !row.published || !row.bridge, 'A published edition keeps no external drafts.')
 export const pressSchemas = { pressEditions: editionSchema }

@@ -130,6 +130,7 @@ describe('typed pieces', () => {
     expect(editionSchema.safeParse(release8({ articles: [blankPiece('article', { title: 'T' })] })).success).toBe(false)
     expect(editionSchema.safeParse(release8({ layout: layoutFor('journal') })).success).toBe(false)
     expect(editionSchema.safeParse(release8({ layoutVersion: 2 })).success).toBe(false)
+    expect(editionSchema.safeParse(release8({ backTitle: 'A headline' })).success).toBe(false)
   })
   it('keeps markup as characters', () => {
     const body = '<img src=x onerror=alert(1)><b>bold</b>'
@@ -314,6 +315,25 @@ describe('reviewing a draft', () => {
     expect(() => accept(later, only(later).id, text(only(later)), target)).toThrow('has changed since you compared it')
     expect(later.coverStory).toBe('My own words, and one more.')
   })
+  it('keeps the headline and standfirst approved for the back page', async () => {
+    const lines = (e: Edition) => [e.backTitle, e.backDeck, e.back]
+    const row = await proposed([article({ kind: 'back', headline: 'What a Record Can Keep', subheading: 'A closing note' }), article({ id: 'a2', kind: 'back', headline: '', body: 'Another note.' })])
+    const [first, second] = row.bridge!.proposals
+    expect(defaultTarget(row, first)).toMatchObject({ at: 'replace', what: 'back' })
+    const next = accept(row, first.id, text(first), defaultTarget(row, first))
+    expect(lines(next)).toEqual(['What a Record Can Keep', 'A closing note', 'I read 35 pages this week.'])
+    expect([next.headline, next.subtitle, next.credits!.back!.origin]).toEqual([row.headline, row.subtitle, 'External draft'])
+    // Replacing compares the headline too, and a note without one does not stand under the old one.
+    const target = { at: 'replace' as const, what: 'back', seen: seenOf(currentText(next, 'back')) }
+    expect(() => accept({ ...next, backTitle: 'Retitled' }, second.id, text(second), target)).toThrow('has changed since you compared it')
+    expect(lines(accept(next, second.id, text(second), target))).toEqual([undefined, undefined, 'Another note.'])
+    // It is published and corrected with the page, and leaves with it.
+    const issue = await saveEdition(db, next, 'publish')
+    expect(lines(issue)).toEqual(lines(next))
+    const corrected = await saveEdition(db, { ...issue, backTitle: 'What a Record Keeps' }, 'correct')
+    expect(corrected).toMatchObject({ backTitle: 'What a Record Keeps', back: next.back, credits: issue.credits, published: issue.published, revision: 1 })
+    expect(lines(await saveEdition(db, corrected, 'redact'))).toEqual([undefined, undefined, ''])
+  })
   it('keeps a pull quote word for word and takes captions only when asked', async () => {
     const row = await proposed([article({ kind: 'quote', headline: '', body: 'a promise about order' }), article({ id: 'p', kind: 'photo', department: 'literary', photographs: ['P1'], captions: [{ photograph: 'P1', text: 'A proposed caption' }] })])
     const [quote, photo] = row.bridge!.proposals
@@ -370,7 +390,7 @@ describe('the archive', () => {
 
 describe('backup', () => {
   it('restores every part of an edition, drafts with their external drafts included', async () => {
-    const draft = await saveEdition(db, { ...(await proposed()), layout: layoutFor('collector', ['literary']), crops: { m1: { shape: 'Wide', x: 1, y: 2 } }, byline: 'Me', credits: { front: { nature: 'Reflection' } }, articles: [blankPiece('timeline', { title: 'T', entries: [{ label: '1', text: 'x' }] })] })
+    const draft = await saveEdition(db, { ...(await proposed()), layout: layoutFor('collector', ['literary']), crops: { m1: { shape: 'Wide', x: 1, y: 2 } }, byline: 'Me', back: 'A note.', backTitle: 'A closing headline', backDeck: 'And its standfirst', credits: { front: { nature: 'Reflection' } }, articles: [blankPiece('timeline', { title: 'T', entries: [{ label: '1', text: 'x' }] })] })
     const zip = await makeBackup(db, '2031-06-20T06:00:00.000Z')
     const other = new WinterDB(true)
     try {

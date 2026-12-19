@@ -191,6 +191,12 @@ export default function Writing(props: StudioProps) {
           <button type="button" disabled={!row.edits[r.id]} onClick={() => edit((x) => ({ ...x, edits: Object.fromEntries(Object.entries(x.edits).filter(([k]) => k !== r.id)) }))}>Reset to generated</button>
         </details>
       ))}
+      {modern && (
+        <>
+          <label>Back page headline (optional)<input maxLength={240} value={row.backTitle ?? ''} onChange={(e) => edit({ backTitle: e.target.value || undefined })} /></label>
+          <label>Back page standfirst (optional)<input maxLength={600} value={row.backDeck ?? ''} onChange={(e) => edit({ backDeck: e.target.value || undefined })} /></label>
+        </>
+      )}
       <label>Back page · Looking ahead or a personal note<textarea rows={5} maxLength={20000} value={row.back} onChange={(e) => edit({ back: e.target.value })} /></label>
       {row.back.trim() && !row.sections.includes('back') && <p className="st-note">The back page is not in this edition. Include it under Departments to print it.</p>}
     </>

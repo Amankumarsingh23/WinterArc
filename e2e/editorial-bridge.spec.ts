@@ -16,7 +16,7 @@ async function askFor(page: Page) {
   await stage(page, 'Writing')
   await page.getByRole('button', { name: 'Work with an outside writing assistant' }).click()
   const a = assistant(page)
-  await a.getByLabel('Pull quote').check()
+  for (const kind of ['Pull quote', 'Back page feature']) await a.getByLabel(kind).check()
   await a.locator('summary').filter({ hasText: 'Add your own words' }).click()
   await a.getByRole('listitem').filter({ hasText: 'A queue is a promise about order.' }).getByRole('checkbox').check()
   await a.getByRole('button', { name: 'Prepare the prompt' }).click()
@@ -162,6 +162,19 @@ test('answers are checked, refused with a reason, and used one at a time by the 
   await saved(page)
   expect(((await editionRow(page, 'ask')).articles as { id: string; body: string }[]).find((p) => p.id === 'mine')!.body).toBe('It was counted: 320 pages.')
 
+  // The headline of a back page feature can be read and edited before it is used, and is kept with its text.
+  await read(page, answer(bridge, [{ id: 'k1', kind: 'back', department: 'editorial', headline: 'What a Record Keeps', subheading: 'A closing note', body: 'It kept 320 pages.', claims: [{ metric: pages.ref, value: 320 }] }]))
+  const closing = proposal(page, 'What a Record Keeps')
+  await closing.getByLabel('Draft headline').fill('What a Record Can Keep')
+  await expect(closing.getByLabel('Draft standfirst')).toHaveValue('A closing note')
+  await closing.getByRole('combobox').selectOption({ label: 'Replace the back page' })
+  await expect(closing).toContainText('My back page.')
+  await closing.getByRole('button', { name: 'Replace with this draft' }).click()
+  await saved(page)
+  const kept = await editionRow(page, 'ask')
+  expect([kept.backTitle, kept.backDeck, kept.back, kept.headline]).toEqual(['What a Record Can Keep', 'A closing note', 'It kept 320 pages.', 'Sixteen evenings'])
+  await expect(page.getByLabel('Back page headline (optional)')).toHaveValue('What a Record Can Keep')
+
   // When a record changes afterwards, an answer to the old prompt is refused.
   await changeFirstOfMay(page, 70)
   const old = JSON.stringify(await editionRow(page, 'ask'))
@@ -171,5 +184,6 @@ test('answers are checked, refused with a reason, and used one at a time by the 
   // The published page says where the words came from.
   await stage(page, 'Review and publish')
   await page.getByRole('button', { name: 'Publish locally' }).click()
-  await expect(page.locator('.press-newspaper')).toContainText('3 pieces were drafted with an outside writing assistant and reviewed by the editor.')
+  await expect(page.locator('.press-newspaper')).toContainText('4 pieces were drafted with an outside writing assistant and reviewed by the editor.')
+  await expect(page.locator('.tat-desk-back').getByRole('heading', { name: 'What a Record Can Keep' })).toBeVisible()
 })

@@ -186,7 +186,7 @@ function ProposalReview({ row, edit, proposal: p }: StudioProps & { proposal: Pr
       <p className="press-label">{proposalLabels[p.kind]} · {titleOf(row, p.department)} · external draft</p>
       <div className="st-sides">
         <div>
-          {p.kind !== 'quote' && p.kind !== 'back' && (
+          {p.kind !== 'quote' && (
             <>
               <label>Draft headline<input maxLength={240} value={text.headline} onChange={(e) => set({ ...text, headline: e.target.value })} /></label>
               <label>Draft standfirst<input maxLength={600} value={text.deck} onChange={(e) => set({ ...text, deck: e.target.value })} /></label>
@@ -217,7 +217,7 @@ function ProposalReview({ row, edit, proposal: p }: StudioProps & { proposal: Pr
           {p.kind !== 'quote' && row.articles.filter((a) => !a.kind || ['article', 'brief', 'spotlight', 'milestone', 'photo', 'reflection', 'letter'].includes(a.kind)).map((a) => <option key={a.id} value={a.id}>Replace “{a.title || 'untitled'}”</option>)}
         </select>
       </label>
-      {now && (now.body.trim() || what === 'front') && (
+      {now && (now.body.trim() || now.headline || now.deck || what === 'front') && (
         <details open>
           <summary>What is there now</summary>
           {now.headline && <p><strong>{now.headline}</strong></p>}
