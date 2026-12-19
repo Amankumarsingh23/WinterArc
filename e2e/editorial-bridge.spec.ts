@@ -37,6 +37,10 @@ test('the prompt leaves only as the exact text that was read and confirmed, with
   await stage(page, 'Writing')
   await page.getByRole('button', { name: 'Work with an outside writing assistant' }).click()
   const a = assistant(page)
+  // Departments whose titles the Studio marks private are offered, never ticked in advance.
+  await expect(a.getByRole('checkbox', { name: 'The Literary Review' })).toBeChecked()
+  await expect(a.getByRole('checkbox', { name: 'A Month in Photographs' })).not.toBeChecked()
+  await expect(a.getByText('Choosing a title for the newspaper does not.')).toBeVisible()
   await a.locator('summary').filter({ hasText: 'Add your own words' }).click()
   // Both notes are ticked. The second names a person of the Inner Circle, so it is withheld all the same.
   for (const note of ['A queue is a promise about order.', 'over tea']) await a.getByRole('listitem').filter({ hasText: note }).getByRole('checkbox').check()

@@ -7,7 +7,7 @@ Code: `src/modules/press/bridge.ts`. Stored form: `bridge` in `src/core/press-sc
 ## The way out
 
 1. The prompt rests on an `external` [evidence packet](EVIDENCE_CONTRACT.md), built fresh. It inherits every Phase 6D restriction.
-2. The owner chooses departments, kinds of article, excerpts (one at a time) and photographs. Life, travel and dreams are offered but never preselected. Money, people, practical life, career, letters and the journal cannot be chosen.
+2. The owner chooses departments, kinds of article, excerpts (one at a time) and photographs. Life, travel, dreams, creative work and photographs are offered but never preselected, because the Studio marks their titles private. Ticking a title for the newspaper does not tick its department here. Money, people, practical life, career, letters and the journal cannot be chosen.
 3. The complete text is shown as it would be copied. Single records can be left out.
 4. The owner ticks **I have read this text and want to share it**. This confirms one exact text. Any change withdraws it, and changing back does not restore it.
 5. Only then can the text be copied. Only then does the draft remember what was sent.

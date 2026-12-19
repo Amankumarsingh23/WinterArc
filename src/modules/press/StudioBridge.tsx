@@ -6,7 +6,7 @@ import { limits, type Pick as RecordPick } from '../evidence/contract'
 import { excerptChoices } from '../evidence/selection'
 import { PhotoThumb } from './images'
 import {
-  accept, currentText, defaultTarget, firstDepartments, importResponse, offeredDepartments, outgoingWorlds, prepare, proposalLabels, reconsider, reject, review, seenOf, unavailable,
+  accept, askFirst, currentText, defaultTarget, firstDepartments, importResponse, offeredDepartments, outgoingWorlds, prepare, proposalLabels, reconsider, reject, review, seenOf, unavailable,
   type Order, type Prepared, type Proposal, type ProposalKind, type Reading, type Target, type Text,
 } from './bridge'
 import { evidenceHref } from './evidence-links'
@@ -64,7 +64,8 @@ function Ask({ db, row, edit }: StudioProps) {
         <legend>What the assistant may know</legend>
         {offered.map((id) => <label key={id} className="pw-check"><input type="checkbox" checked={order.departments.includes(id)} onChange={(e) => change({ departments: flip(order.departments, id, e.target.checked) })} />{titleOf(row, id)}</label>)}
         {!offered.length && <p>No department of this edition may leave this device.</p>}
-        <p className="st-note">Money, people, practical life, career, letters, your journal and anything marked private are never included, whatever this edition prints.</p>
+        {offered.some((id) => askFirst.includes(id)) && <p className="st-note">{offered.filter((id) => askFirst.includes(id)).map((id) => titleOf(row, id)).join(', ')}: not ticked for you. Ticking one here sends its titles, such as a dream, a journey, a creative project or a photo story. Choosing a title for the newspaper does not.</p>}
+        <p className="st-note">Money, people, practical life, career, letters and your journal are never included, whatever this edition prints.</p>
       </fieldset>
       <fieldset>
         <legend>What to ask for</legend>

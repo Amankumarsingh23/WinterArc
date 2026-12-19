@@ -37,8 +37,8 @@ export const outgoingWorlds: Partial<Record<Department, World>> = {
   literary: 'Library', cinema: 'Cinema', coding: 'Workshop', intellectual: 'Skills', vitality: 'Vitality', photographs: 'Memory Lane', arcs: 'Arcs',
   life: 'Life in Chapters', creativity: 'Playground', travel: 'Explorer', dreams: 'Before 30',
 }
-/** Offered, never preselected: these hold the most personal titles. */
-const askFirst: readonly Department[] = ['life', 'travel', 'dreams']
+/** Offered, never preselected: the Studio marks titles from these departments private, so sending them is a choice of its own. */
+export const askFirst: readonly Department[] = ['life', 'travel', 'dreams', 'creativity', 'photographs']
 export const offeredDepartments = (row: Edition) => row.sections.filter((id) => outgoingWorlds[id])
 export const firstDepartments = (row: Edition) => offeredDepartments(row).filter((id) => !askFirst.includes(id))
 
