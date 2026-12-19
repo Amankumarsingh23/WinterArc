@@ -1,5 +1,6 @@
 import { keepsakeLimits, type Composition, type Keepsake, type Leaf } from '../../core/keepsake-schema'
 import { formatDay } from '../../core/date-label'
+import { fullDate } from '../calendar/dates'
 import type { Material } from './material'
 
 /** Pure rules for composing a keepsake. Nothing here reads or writes the database. */
@@ -28,11 +29,15 @@ export const neutralTitle = (row: Composition) =>
   row.kind === 'Then & Now' ? row.leaves.map((l) => l.date.slice(0, 4)).join(' and ') : plainTitle(row.leaves[0].date)
 export const isHindi = (text: string) => /[\u0900-\u097f]/.test(text)
 
+const drawings = ['Window', 'Hills', 'Sea', 'Night'] as const
+/** The engraving a date begins with: always the same for one date, and never the same as the day before. */
+export const sceneFor = (date: string): Composition['scene'] => (fullDate(date) ? drawings[(((Date.parse(date) / 864e5) % 4) + 4) % 4] : 'Hills')
+
 export const blank = (kind: Composition['kind'], source: Composition['source'], dates: string[]): Composition => ({
   kind, renderer: 1,
   design: kind === 'Postcard' ? 'Photograph' : 'Editorial',
   size: kind === 'Postcard' ? 'Card' : 'Page',
-  long: false, title: '', subtitle: '', reflection: '', message: '', place: '', scene: kind === 'Portrait' ? 'Window' : 'Hills', source,
+  long: false, title: '', subtitle: '', reflection: '', message: '', place: '', scene: sceneFor(dates[0]), source,
   leaves: dates.map((date) => ({ date, items: [], figures: [], photos: [] })),
 })
 

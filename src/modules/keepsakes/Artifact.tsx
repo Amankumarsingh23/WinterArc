@@ -129,11 +129,13 @@ function Back({ c }: { c: Composition }) {
   )
 }
 
+/** Whether the page shows anything from the records. The owner's own words and a decoration do not count. */
+const recorded = (c: Composition) => !!c.quote || c.leaves.some((l) => l.items.length || l.figures.length || l.photos.length)
 export type Side = { name: string; node: ReactNode }
 /** The sheets of one keepsake: one page, or the two sides of a card. */
 export function sides(c: Composition, shown: Shown): Side[] {
   if (c.kind === 'Postcard') return [{ name: 'Front', node: <Front c={c} shown={shown} /> }, { name: 'Back', node: <Back c={c} /> }]
-  return [{ name: 'Page', node: <>{c.kind === 'Portrait' ? <Portrait c={c} shown={shown} /> : <Comparison c={c} shown={shown} />}<footer className="ka-foot">A selection from what was recorded.</footer></> }]
+  return [{ name: 'Page', node: <>{c.kind === 'Portrait' ? <Portrait c={c} shown={shown} /> : <Comparison c={c} shown={shown} />}{recorded(c) && <footer className="ka-foot">A selection from what was recorded.</footer>}</> }]
 }
 /** A quiet day is set larger, so that a short page still looks composed. */
 const calm = (c: Composition) => c.kind === 'Portrait' && c.leaves[0].items.length <= 4 && c.leaves[0].photos.length < 3 && c.reflection.length + (c.quote?.text.length ?? 0) < 400

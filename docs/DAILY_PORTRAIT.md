@@ -49,7 +49,7 @@ A kept page says when its records have changed since. **Make a revised copy** st
 | Engraving | One of four drawn scenes: hills, sea, window, night |
 | Lettering | The place or title in large letters |
 
-Engravings are decoration drawn in code. They are not a picture of the day, and they can be left out. Sizes: A4 and A5 portraits and comparisons, A6 (148 × 105 mm) and A5 landscape (210 × 148 mm) postcards.
+Engravings are decoration drawn in code. They are not a picture of the day. Each date begins with one of the four in turn, always the same one, so neighbouring days differ. The owner can pick another or leave it out, and a photograph takes its place. Sizes: A4 and A5 portraits and comparisons, A6 (148 × 105 mm) and A5 landscape (210 × 148 mm) postcards.
 
 **Nothing is cut.** If the content does not fit, the Studio says so and the owner chooses less text, a larger sheet, or more than one page. A postcard that does not fit cannot be kept until it does. One day can hold 24 moments, 8 figures and 12 photographs; the Studio says when a limit is reached.
 

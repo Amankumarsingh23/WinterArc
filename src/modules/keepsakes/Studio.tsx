@@ -8,7 +8,7 @@ import { newId } from '../../core/identity'
 import { keepsakeLimits, portraitDesigns, postcardDesigns, scenes, type Composition, type Leaf } from '../../core/keepsake-schema'
 import type { World } from '../../core/practice-ui'
 import { attachmentKey } from '../memories/repository'
-import { blank, dateText, draftPath, follow, full, keepsakePath, move, papers, plainTitle, suggested, toggle, verbatim } from './compose'
+import { blank, dateText, draftPath, follow, full, keepsakePath, move, papers, plainTitle, sceneFor, suggested, toggle, verbatim } from './compose'
 import { findPhotos, findSources, readOffer, sourceKinds, type Material, type PhotoChoice, type Quote } from './material'
 import { keep, saveDraft, type Version } from './repository'
 import { Stage, useShown } from './Stage'
@@ -137,7 +137,7 @@ export function Studio({ world, opening }: { world: World; opening: Opening }) {
   const { db, zone, today } = world, go = useNavigate()
   const [c, set] = useState(opening.c)
   // Until the owner chooses something, the page follows Atlas's own first selection.
-  const [touched, touch] = useState(opening.touched), [styled, style] = useState(opening.touched)
+  const [touched, touch] = useState(opening.touched), [styled, style] = useState(opening.touched), [drawn, draw] = useState(opening.touched)
   const [at, version] = useState<Version>(() => opening.at ?? { id: newId() })
   const [personal, reveal] = useState(opening.touched), [over, setOver] = useState<string[]>([])
   const [status, say] = useState(''), [busy, work] = useState(false)
@@ -162,7 +162,7 @@ export function Studio({ world, opening }: { world: World; opening: Opening }) {
     return { ...now.leaf, photos: now.leaf.photos.filter((p) => offer.materials[i].photos.some((x) => x.id === p.id) || (gone.push(p.caption || 'A photograph'), false)) }
   })
   const fallback = c.kind === 'Then & Now' ? formatDay(dates[0], { day: 'numeric', month: 'long' }) + ', ' + dates.map((d) => d.slice(0, 4)).join(' and ') : (card && offer?.source?.title) || plainTitle(leaves[0].date)
-  const draft: Composition = { ...c, title: c.title.trim() || fallback.slice(0, 240), leaves, design: card && !styled ? (leaves[0].photos.length ? 'Photograph' : 'Engraving') : c.design }
+  const draft: Composition = { ...c, title: c.title.trim() || fallback.slice(0, 240), leaves, design: card && !styled ? (leaves[0].photos.length ? 'Photograph' : 'Engraving') : c.design, scene: drawn ? c.scene : sceneFor(leaves[0].date) }
   const shown = useShown(db, draft)
   const final: Composition = !shown ? draft : { ...draft, leaves: leaves.map((l) => ({ ...l, photos: l.photos.filter((p) => shown.states.get(p.id) === 'ready' || (gone.push(p.caption || 'A photograph'), false)) })) }
   const source = c.quote && offer?.quotes.find((q) => q.key.table === c.quote!.table && q.key.id === c.quote!.id)
@@ -250,7 +250,7 @@ export function Studio({ world, opening }: { world: World; opening: Opening }) {
           {offer && <Panel title="Recorded words"><Quotes c={c} quotes={offer.quotes} personal={personal} edit={edit} /></Panel>}
           <Panel title="Layout">
             <fieldset><legend>Design</legend>{designs.map((d) => <label key={d} className="ks-check"><input type="radio" name="design" checked={final.design === d} disabled={d === 'Photograph' && !final.leaves[0].photos.length} onChange={() => { style(true); edit({ design: d }) }} /> {d}</label>)}</fieldset>
-            {(final.design === 'Engraving' || (c.kind === 'Portrait' && !final.leaves[0].photos.length)) && <label>{card ? 'Scene' : 'Engraving'}<select value={c.scene} onChange={(e) => edit({ scene: e.target.value as Composition['scene'] })}>{scenes.filter((s) => !card || s !== 'None').map((s) => <option key={s}>{s}</option>)}</select><small>A decoration. It describes nothing that happened.</small></label>}
+            {(final.design === 'Engraving' || (c.kind === 'Portrait' && !final.leaves[0].photos.length)) && <label>{card ? 'Scene' : 'Engraving'}<select value={final.scene} onChange={(e) => { draw(true); edit({ scene: e.target.value as Composition['scene'] }) }}>{scenes.filter((s) => !card || s !== 'None').map((s) => <option key={s}>{s}</option>)}</select><small>A decoration. It describes nothing that happened.</small></label>}
             <label>Size<select value={c.size} onChange={(e) => edit({ size: e.target.value as Composition['size'] })}>{(card ? (['Card', 'Large card'] as const) : (['Page', 'Compact'] as const)).map((s) => <option key={s} value={s}>{papers[s].label}</option>)}</select></label>
             {!card && <label className="ks-check"><input type="checkbox" checked={c.long} onChange={(e) => edit({ long: e.target.checked })} /> Allow more than one page</label>}
           </Panel>
@@ -263,7 +263,7 @@ export function Studio({ world, opening }: { world: World; opening: Opening }) {
               <p>{card ? 'The ' + over.join(' and ').toLowerCase() + ' of this card holds more than fits.' : 'This is more than one page holds.'} Nothing has been cut. Choose less, or:</p>
               {c.size === 'Compact' && <button type="button" onClick={() => edit({ size: 'Page' })}>Use a full page</button>}
               {c.size === 'Card' && <button type="button" onClick={() => edit({ size: 'Large card' })}>Use the large card</button>}
-              {c.kind === 'Portrait' && !final.leaves[0].photos.length && c.scene !== 'None' && <button type="button" onClick={() => edit({ scene: 'None' })}>Leave out the engraving</button>}
+              {c.kind === 'Portrait' && !final.leaves[0].photos.length && final.scene !== 'None' && <button type="button" onClick={() => { draw(true); edit({ scene: 'None' }) }}>Leave out the engraving</button>}
               {!card && <button type="button" onClick={() => edit({ long: true })}>Let it run to more pages</button>}
               {c.size === 'Large card' && <p>Shorten the message or the quotation.</p>}
             </div>

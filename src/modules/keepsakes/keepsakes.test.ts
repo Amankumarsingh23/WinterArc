@@ -6,7 +6,7 @@ import { schemas, WinterDB, type Key } from '../../core/database'
 import { keepsake, type Composition } from '../../core/keepsake-schema'
 import { summarize } from '../calendar/summary'
 import { resolveRefs } from '../discover/records'
-import { blank, compositionOf, dateText, follow, move, neutralTitle, plainTitle, suggested, toggle, verbatim } from './compose'
+import { blank, compositionOf, dateText, follow, move, neutralTitle, plainTitle, sceneFor, suggested, toggle, verbatim } from './compose'
 import { findSources, quoteAt, quotesOn, readMaterial, readOffer, readSource, rediscover, sameDate, titlesFor } from './material'
 import { browse, drafts, keep, photoStates, removeKeepsake, saveDraft, setFavorite } from './repository'
 import { firstTicks, review, shareable } from './share'
@@ -58,6 +58,15 @@ const portrait = async (patch: Partial<Composition> = {}): Promise<Composition> 
   return { ...c, title: 'A long afternoon', leaves: [suggested(c.leaves[0], await material())], ...patch }
 }
 const at = (id = 'k1') => ({ id })
+
+it('gives each date its own engraving: the same every time, and different from the day before', () => {
+  const days = ['1969-12-30', '1969-12-31', '1970-01-01', '1970-01-02', '1970-01-03']
+  const found = days.map(sceneFor)
+  expect(new Set(found.slice(0, 4))).toEqual(new Set(['Window', 'Hills', 'Sea', 'Night']))
+  expect(found[4]).toBe(found[0])
+  expect(days.map(sceneFor)).toEqual(found)
+  expect([sceneFor('1998-03'), sceneFor('')]).toEqual(['Hills', 'Hills'])
+})
 
 describe('what a day offers', () => {
   it('takes its figures from the Day Machine summary and nothing else', async () => {
