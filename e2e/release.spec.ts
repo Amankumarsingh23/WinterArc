@@ -9,6 +9,8 @@ import { strFromU8, unzipSync } from 'fflate'
 const base = '/WinterArc/'
 const baseline = process.env.ATLAS_BASELINE_DIST
 const baselineVersion = Number(process.env.ATLAS_BASELINE_VERSION ?? '3') * 10
+// Releases 7 and 8 share schema 22 but write ZIP v20 and v21, so Release 8 needs ATLAS_BASELINE_ZIP=21.
+const baselineZip = Number(process.env.ATLAS_BASELINE_ZIP ?? (baselineVersion >= 160 ? baselineVersion / 10 - 2 : baselineVersion / 10 - 1))
 
 function database(page: Page, seed = false) {
   return page.evaluate(async (seed) => {
@@ -580,7 +582,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     expect(
       JSON.parse(strFromU8(unzipSync(await readFile(backup))['manifest.json']))
         .version,
-    ).toBe(baselineVersion >= 160 ? baselineVersion / 10 - 2 : baselineVersion / 10 - 1)
+    ).toBe(baselineZip)
     await page.evaluate(() =>
       navigator.serviceWorker
         .register('/WinterArc/sw.js', { scope: '/WinterArc/' })
@@ -697,7 +699,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(21)
+    ).toBe(22)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

@@ -124,3 +124,43 @@ Before an eventual promotion, export and keep a Release 8 ZIP v21. It is the onl
 - A career edition can hold confidential work. Atlas warns about it and cannot judge it.
 - Hindi uses the fonts of the device. Atlas ships none for Devanagari.
 - An edition holds at most 60 photographs and 50 pieces.
+
+## Verification
+
+Fictional records only. The owner's workspace was not opened.
+
+| Checked | How |
+|---|---|
+| Saving, reload, two tabs, refresh without overwriting, frames, drill-down, corrections, archive, offline, backup, demo, keyboard, phone | `e2e/editorial.spec.ts`, reading the stored rows back |
+| Prompt privacy, confirmation, refused answers, accept, replace, stale evidence | `e2e/editorial-bridge.spec.ts` |
+| Release 8 papers, drafts and backups | `e2e/editorial-upgrade.spec.ts`, against the Release 8 production build |
+| Eight printed specimens | `e2e/editorial-print.spec.ts`; the PDFs were then read page by page |
+| Rules and limits | `src/modules/press/editorial.test.ts` |
+
+[Printed specimens](atlas/editorial/print/) and [screens](atlas/editorial/screens/) come from the same tests.
+
+**Final run on the candidate build:** type check and lint clean; 298 unit tests passed; production Pages build passed. The complete serial Chromium suite has 166 tests: 153 passed in the full run and 7 opt-in benchmarks were skipped. Six failed and passed when run again on the same build. Five of them were 5-second waits for a screen outside The Aman Times, on a laptop that also went to sleep during the run. The sixth was `release.spec.ts`, which still expected the earlier backup versions; the test was corrected and passes from Release 7 and from Release 8.
+
+### Speed
+
+Release 8 and this build took turns on a workspace of 129,800 fictional records. The laptop was on battery and short of memory, so compare the two columns and not the times with earlier releases. Values are medians.
+
+| | Release 8 | Phase 7A |
+|---|---|---|
+| Atlas Home, 14 starts each | 1,554 ms | 1,492 ms |
+| First JavaScript | 424,718 bytes (138,564 gzip) | 424,919 bytes (138,655 gzip) |
+| Studio opens | 1,940 ms | 2,001 ms |
+| Records gathered again | 2,652 ms | 1,409 ms |
+| One key press in the cover story | 4 ms | 4 ms |
+
+| Phase 7A only | |
+|---|---|
+| Choose a photograph | 594 ms |
+| Prepare a prompt | 1,883 ms |
+| Check an answer of 12 long articles, evidence counted again | 1,859 ms |
+| One key press in an edition of 20 articles and 60 photographs | 57 ms |
+| Open that edition, every picture decoded | 4,978 ms |
+| Open its print preview | 5,223 ms |
+| Make its PDF | 1,891 ms |
+
+Two of 25 key presses in the first run took 1.5 and 1.9 s. Six further runs of the same steps showed no frame longer than 150 ms, so this was put down to the laptop. Raw results: [comparison](atlas/editorial/benchmark-before-after.json), [Studio](atlas/editorial/benchmark-studio.json).
