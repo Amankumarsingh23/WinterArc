@@ -275,3 +275,13 @@ Four print layouts share one ink, one paper tone and one oxblood accent, Fraunce
 The Studio is a working desk, not a newspaper: a row of stages that scrolls sideways on a phone, one subject at a time, the save state always visible. Archive covers are typographic and show a photograph only when the edition has a visible one.
 
 The two directions drawn first are in [`atlas/editorial/explorations/`](atlas/editorial/explorations/), the screens in [`atlas/editorial/screens/`](atlas/editorial/screens/) and the printed specimens in [`atlas/editorial/print/`](atlas/editorial/print/).
+
+## Phase 7B · Keepsakes
+
+The sheets share Fraunces, DM Sans, a warm paper tone on screen and white in print. **Editorial** has one large picture and moments beside figures, **Minimal** is mostly white space, and **Scrapbook** mounts photographs with paper tape. Postcards have a **Photograph**, **Engraving** or **Lettering** front, and a back with a message, postmark, stamp and address lines.
+
+The four engravings (hills, sea, window, night) are drawn in code with flat colour and ruled lines. They are decoration and never stand for a real place. A quiet day is set larger instead of being filled. The smallest type is fixed, so a full page asks for a choice and does not shrink.
+
+The rooms use a blue-green ground with brass in the dark theme and paper with oxblood in the light one. On a phone the forms come first and **See the page** jumps to the sheet.
+
+Printed specimens are in [`atlas/keepsakes/print/`](atlas/keepsakes/print/), images in [`atlas/keepsakes/images/`](atlas/keepsakes/images/) and screens in [`atlas/keepsakes/screens/`](atlas/keepsakes/screens/).

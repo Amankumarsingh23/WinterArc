@@ -207,6 +207,11 @@ export const specs: Partial<Record<Table, Spec>> = {
     tier: (r) => (r.published && r.state !== 'Draft' ? 'standard' : 'restricted'),
     search: (r) => ({ text: s(r.subtitle), date: day(r.published), dated: 'Published' }),
   },
+  // What a keepsake says is private to it. Only its existence and date can be found, and only among personal records.
+  keepsakes: {
+    world: 'Memory Lane', type: (r) => s(r.kind) || 'Keepsake', path: at('/atlas/keepsakes/item/'), title: (r) => (r.state === 'Kept' ? join(s(r.kind), s(r.date)) : 'Unfinished keepsake'),
+    tier: (r) => (r.state === 'Kept' ? 'personal' : 'restricted'), search: (r) => ({ date: s(r.date), dated: 'About' }),
+  },
   vitalityLibrary: {
     world: 'Vitality', type: (r) => ({ exercise: 'Exercise', routine: 'Routine', meal: 'Meal', recipe: 'Recipe', sport: 'Sport', goal: 'Goal' })[s(r.kind)] ?? 'Library item',
     path: () => '/atlas/vitality/library', title: (r) => s(r.title),

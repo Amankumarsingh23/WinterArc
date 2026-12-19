@@ -251,6 +251,16 @@ export default function Explorer() {
             <Link className="primary" to="?edit">
               Edit {section}
             </Link>
+            {isTrip && row.status === 'Completed' && !row.archived && (
+              <Link
+                to={
+                  '/atlas/keepsakes/postcard?from=journey&id=' +
+                  encodeURIComponent(row.id)
+                }
+              >
+                Make a postcard
+              </Link>
+            )}
             {!isTrip && (
               <Link
                 to={

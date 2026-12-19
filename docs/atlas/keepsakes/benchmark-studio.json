@@ -1,0 +1,106 @@
+{
+  "records": 129800,
+  "processorProbeMs": 534,
+  "processorProbeMsSamples": [
+    534
+  ],
+  "firstPortraitMs": 1051,
+  "firstPortraitMsSamples": [
+    1055,
+    1051,
+    1540,
+    1025,
+    1031
+  ],
+  "dateSwitchMs": 925,
+  "dateSwitchMsSamples": [
+    913,
+    892,
+    917,
+    928,
+    974,
+    925,
+    907,
+    932
+  ],
+  "photoSelectionMs": 140,
+  "photoSelectionMsSamples": [
+    124,
+    160,
+    121,
+    140,
+    127,
+    151
+  ],
+  "keystrokeMs": 9,
+  "keystrokeMsSamples": [
+    3,
+    7,
+    8,
+    9,
+    7,
+    7,
+    8,
+    11,
+    9,
+    9,
+    11,
+    9
+  ],
+  "keepMs": 137,
+  "keepMsSamples": [
+    137
+  ],
+  "storedRowBytes": 2493,
+  "cabinetStartupMs": 512,
+  "cabinetStartupMsSamples": [
+    530,
+    507,
+    512,
+    510,
+    514
+  ],
+  "reopenMs": 548,
+  "reopenMsSamples": [
+    553,
+    542,
+    529,
+    558,
+    548
+  ],
+  "shareReviewMs": 1019,
+  "shareReviewMsSamples": [
+    1036,
+    1010,
+    1127,
+    1018,
+    1019
+  ],
+  "imageExportMs": 94,
+  "imageExportMsSamples": [
+    125,
+    89,
+    101,
+    94,
+    86
+  ],
+  "thenAndNowMs": 2562,
+  "thenAndNowMsSamples": [
+    2522,
+    2566,
+    2562
+  ],
+  "rememberMs": 1584,
+  "rememberMsSamples": [
+    1596,
+    1555,
+    1584
+  ],
+  "pdfBytes": 697321,
+  "pdfMs": 25,
+  "pdfMsSamples": [
+    140,
+    25,
+    23
+  ]
+}

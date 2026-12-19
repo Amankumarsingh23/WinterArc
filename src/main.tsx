@@ -35,6 +35,7 @@ const SkillUniverse = lazy(() => import('./modules/skills/SkillUniverse'))
 const Vitality = lazy(() => import('./modules/vitality/Vitality'))
 const Discover = lazy(() => import('./modules/discover/Discover'))
 const ResearchDesk = lazy(() => import('./modules/evidence/ResearchDesk'))
+const Keepsakes = lazy(() => import('./modules/keepsakes/Keepsakes'))
 const Capture = lazy(() => import('./modules/capture/Capture'))
 
 function UpgradeNotice() {
@@ -94,6 +95,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/atlas/vitality/*" element={<Vitality />} />
           <Route path="/atlas/discover/*" element={<Discover />} />
           <Route path="/atlas/research/*" element={<ResearchDesk />} />
+          <Route path="/atlas/keepsakes/*" element={<Keepsakes />} />
           <Route path="/atlas/capture/*" element={<Capture />} />
           <Route path="/atlas/*" element={<Atlas />} />
           <Route path="/*" element={<WinterArc />} />

@@ -681,6 +681,16 @@ function Detail(props: MemoryContext) {
         </Link>
       )}
       {!viewer && <DayLink date={photo.date} />}
+      {!viewer && !photo.hidden && (
+        <Link
+          to={
+            '/atlas/keepsakes/postcard?from=photograph&id=' +
+            encodeURIComponent(photo.id)
+          }
+        >
+          Make a postcard
+        </Link>
+      )}
       {viewer && (
         <button disabled={!after} onClick={() => setPlaying(!playing)}>
           {playing ? 'Pause slideshow' : 'Play slideshow'}

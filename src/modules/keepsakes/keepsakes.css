@@ -1,0 +1,137 @@
+/* The room around the keepsakes follows the theme of the app. The keepsakes themselves do not: see artifact.css. */
+.ks {
+  --wall: #1c2426;
+  --panel: #263133;
+  --field: #18201f;
+  --text: #f2ead9;
+  --quiet: #bfb9a8;
+  --rule: #4a5654;
+  --brass: #e0b569;
+  --on-brass: #1d1a12;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  background: var(--wall);
+  color: var(--text);
+  color-scheme: dark;
+  font: 1rem/1.55 'DM Sans Variable', system-ui, 'Nirmala UI', sans-serif;
+}
+.ks[data-theme='light'] {
+  --wall: #e8e2d4;
+  --panel: #f8f4ea;
+  --field: #fffdf7;
+  --text: #24302f;
+  --quiet: #575b52;
+  --rule: #a89b7e;
+  --brass: #7c3c25;
+  --on-brass: #fff8ea;
+  color-scheme: light;
+}
+.ks * { box-sizing: border-box; }
+.ks :where(h1, h2, h3) { font-family: Fraunces, Georgia, 'Nirmala UI', serif; font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
+.ks :where(h1) { font-size: clamp(1.9rem, 4.4vw, 2.9rem); margin: 0.5rem 0 0.8rem; }
+.ks :where(h2) { font-size: 1.3rem; margin: 0 0 0.6rem; }
+.ks :where(h3) { font-size: 1.05rem; margin: 1rem 0 0.4rem; }
+.ks :where(a) { color: var(--brass); text-underline-offset: 0.18em; }
+.ks small { color: var(--quiet); font-size: 0.86rem; }
+.ks :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.ks-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; padding: 0.8rem max(1rem, calc((100vw - 78rem) / 2)); border-bottom: 1px solid var(--rule); }
+.ks-bar nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+.ks-bar a { display: inline-flex; align-items: center; min-height: 2.4rem; }
+.ks-bar [aria-current='page'] { text-decoration-thickness: 2px; font-weight: 650; }
+.ks-bar button { margin-left: auto; }
+.ks main { max-width: 80rem; margin: auto; padding: 0.6rem 1rem 4rem; }
+.ks button, .ks .ks-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: 0.4rem 0.9rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--panel); color: var(--text); font: inherit; text-decoration: none; cursor: pointer; }
+.ks button[aria-pressed='true'] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.ks button:disabled { opacity: 0.5; cursor: default; }
+.ks button.ks-primary, .ks .ks-button.ks-primary { background: var(--brass); border-color: var(--brass); color: var(--on-brass); font-weight: 650; }
+.ks label { display: grid; gap: 0.25rem; margin: 0 0 0.8rem; }
+.ks input:not([type='checkbox'], [type='radio']), .ks select, .ks textarea { width: 100%; min-width: 0; min-height: 2.6rem; padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--field); color: var(--text); font: inherit; }
+.ks input[type='checkbox'], .ks input[type='radio'] { width: 1.15rem; height: 1.15rem; margin: 0.2rem 0 0; flex: none; accent-color: var(--brass); }
+.ks ::placeholder { color: var(--quiet); opacity: 1; }
+.ks .ks-check { display: flex; gap: 0.6rem; align-items: flex-start; }
+.ks fieldset { border: 0; margin: 0 0 0.8rem; padding: 0; }
+.ks legend { padding: 0 0 0.3rem; }
+.ks-panel { margin: 0 0 1rem; padding: 1rem; background: var(--panel); border: 1px solid var(--rule); }
+.ks-panel > :last-child { margin-bottom: 0; }
+.ks-panel p { margin: 0 0 0.7rem; }
+.ks-studio, .ks-kept { display: grid; gap: 1.6rem; align-items: start; }
+.ks-controls, .ks-preview, .ks-stage { min-width: 0; }
+@media screen and (min-width: 62rem) {
+  .ks-studio { grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr); }
+  .ks-kept { grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem); }
+  .ks .ks-jump { display: none; }
+  .ks-preview { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; }
+}
+.ks-stage > button { margin-bottom: 0.7rem; }
+.ks-sheets { display: grid; gap: 1.4rem; justify-items: center; }
+.ks-scale { max-width: 100%; }
+.ks-scale > .ka { box-shadow: 0 3px 16px rgb(0 0 0 / 0.35); }
+.ks-scale:has(.ka-fluid) { width: 100%; }
+.ks-notice { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--brass); border-left-width: 4px; background: var(--panel); }
+.ks-notice p { margin: 0 0 0.6rem; }
+.ks-private { color: var(--quiet); }
+.ks-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.8rem 0; }
+.ks-actions p { margin: 0; }
+.ks-picks, .ks-links, .ks-sources, .ks-photos, .ks-years, .ks-shelf ul, .ks-year ul { list-style: none; margin: 0; padding: 0; }
+.ks-picks li { display: flex; justify-content: space-between; gap: 0.6rem; border-bottom: 1px solid var(--rule); }
+.ks-picks li:last-child { border-bottom: 0; }
+.ks .ks-picks label { display: flex; flex: 1; min-width: 0; gap: 0.6rem; margin: 0; padding: 0.5rem 0; }
+.ks-picks span { min-width: 0; overflow-wrap: anywhere; }
+.ks-picks small, .ks-sources small, .ks-year small { display: block; }
+.ks-order { display: flex; flex: none; gap: 0.3rem; align-items: center; }
+.ks .ks-order button { min-width: 2.6rem; padding: 0; }
+.ks-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: -0.3rem 0 0.9rem; }
+.ks .ks-chips button { text-align: left; font-size: 0.92rem; }
+.ks-sources { max-height: 19rem; overflow: auto; }
+.ks .ks-sources button { display: block; width: 100%; text-align: left; margin-bottom: 0.3rem; }
+.ks-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.6rem; margin-bottom: 0.8rem; }
+.ks .ks-photos button { flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; padding: 0.35rem; font-size: 0.88rem; overflow-wrap: anywhere; }
+.ks-photos img, .ks-blank { display: block; width: 100%; height: 6rem; object-fit: contain; background: var(--field); margin-bottom: 0.35rem; }
+.ks-caption { display: flex; gap: 0.6rem; align-items: end; }
+.ks-caption label { flex: 1; min-width: 0; }
+.ks-caption .ks-order { margin-bottom: 0.8rem; }
+.ks-links li { margin-bottom: 0.45rem; overflow-wrap: anywhere; }
+.ks-filters { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: end; margin: 1rem 0; }
+.ks-filters label { flex: 1 1 9rem; }
+.ks-filters label:first-child { flex: 2 1 15rem; }
+.ks .ks-filters .ks-check { flex: 0 0 auto; align-items: center; min-height: 2.6rem; }
+.ks-shelf { margin: 1.6rem 0; }
+.ks-shelf > ul { display: flex; flex-wrap: wrap; gap: 1.6rem 1.8rem; align-items: flex-end; padding-bottom: 1.1rem; border-bottom: 5px double var(--rule); }
+.ks-shelf li { width: 10rem; }
+/* Room for two lines of title and date, so the pages stand on one shelf. */
+.ks-cover > small { display: block; min-height: 2.6rem; }
+.ks-shelf li:has(.ks-cover-card) { width: 14rem; }
+.ks .ks-cover { display: block; color: var(--text); text-decoration: none; }
+.ks-jump { margin-bottom: 1rem; }
+.ks-cover strong { min-height: 2.6em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 0.6rem; font: 400 1.08rem/1.3 Fraunces, Georgia, 'Nirmala UI', serif; overflow-wrap: anywhere; }
+.ks-cover:hover strong { text-decoration: underline; }
+.ks-cover-art { display: grid; place-items: center; padding: 0.6rem; background: #fbf6ea; color: #22302f; box-shadow: 0 2px 9px rgb(0 0 0 / 0.35); }
+.ks-cover-page .ks-cover-art { aspect-ratio: 210 / 297; }
+.ks-cover-card .ks-cover-art { aspect-ratio: 148 / 105; }
+.ks-cover-minimal .ks-cover-art { background: #fffdf8; }
+.ks-cover-scrapbook .ks-cover-art { background: #f3e7cd; }
+.ks-cover-art img, .ks-cover-art svg { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.ks-cover-year { font: 600 3rem/1.05 Fraunces, Georgia, serif; color: #9a4527; white-space: pre-line; text-align: center; }
+.ks-empty { max-width: 38rem; font-size: 1.1rem; }
+.ks-inline { max-width: 14rem; }
+.ks-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.ks-year { padding: 1rem; background: var(--panel); border: 1px solid var(--rule); min-width: 0; overflow-wrap: anywhere; }
+.ks-year h2 { font-size: 2rem; margin: 0; }
+.ks-year > p { margin: 0 0 0.6rem; }
+.ks-year img { width: 100%; max-height: 11rem; object-fit: contain; background: var(--field); }
+.ks-year li { padding: 0.35rem 0; border-bottom: 1px solid var(--rule); }
+.ks-remember { max-width: 42rem; margin: clamp(1rem, 8vh, 5rem) auto; text-align: center; }
+.ks-remember .ks-actions { justify-content: center; }
+.ks-remember-date { font: 400 clamp(1.6rem, 5vw, 2.6rem)/1.2 Fraunces, Georgia, serif; }
+@media (max-width: 40rem) {
+  .ks-shelf li { width: calc(50% - 0.9rem); }
+  .ks-shelf li:has(.ks-cover-card) { width: 100%; }
+}
+@media print {
+  :root:has(.ks) { color-scheme: light; background: #fff; }
+  .ks, .ks main { display: block; min-height: 0; max-width: none; margin: 0; padding: 0; background: #fff; }
+  .ks-bar, .ks h1, .ks main > p, .ks main > div > p, .ks-controls, .ks .ks-no-print, .ks-notice, .ks-private, .ks-preview > .ks-actions { display: none !important; }
+  .ks-studio, .ks-kept, .ks-sheets, .ks-stage, .ks-preview { display: block !important; position: static !important; max-height: none !important; overflow: visible !important; }
+  .ks-scale { display: contents; }
+  .ks-scale > .ka { transform: none !important; }
+}

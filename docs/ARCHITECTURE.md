@@ -336,3 +336,14 @@ See [Atlas Evidence Layer](ATLAS_EVIDENCE_LAYER.md) and [Evidence Contract](EVID
 - Studio, Paper, Bridge, Archive and the drill-down are separate chunks. Atlas Home loads none of them.
 
 See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md) and [Editorial Response Contract](EDITORIAL_RESPONSE_CONTRACT.md).
+
+## Phase 7B · Keepsakes
+
+- `src/modules/keepsakes/` composes pages and calculates nothing. Events come from the Day Machine's projection, figures from its daily summary, excerpts from the Evidence Layer, and photographs through Memory Lane's visibility rules.
+- A keepsake is an output. No projection, metric, report or award reads the `keepsakes` store.
+- A draft reads its records again (`follow` in `compose.ts`). A kept row is frozen: `repository.ts` refuses to edit it.
+- `Artifact.tsx` draws only what its composition holds. `share.ts` makes a new composition without the parts that were left out, so a shared page cannot contain them.
+- `renderer: 1` fixes the look of kept pages. A change that would move them needs a new number.
+- Everything loads only below `/atlas/keepsakes`. Connected Discovery knows a keepsake by kind and date.
+
+See [The Daily Portrait & Postcards](DAILY_PORTRAIT.md).

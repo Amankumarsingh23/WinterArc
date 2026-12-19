@@ -78,6 +78,16 @@ function Cards({
               Make a postcard →
             </Link>
           )}
+          {passport && (
+            <Link
+              to={
+                '/atlas/keepsakes/postcard?from=experience&id=' +
+                encodeURIComponent(d.id)
+              }
+            >
+              Open in the studio →
+            </Link>
+          )}
         </article>
       ))}
     </div>

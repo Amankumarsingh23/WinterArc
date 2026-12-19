@@ -239,3 +239,20 @@ No new stores or indexes. Schema v22 is unchanged. `pressEditions` gains optiona
 | `bridge` | The last prompt's choices, fingerprint and evidence, and the proposals read from answers. Removed on publishing. |
 
 `issueCards` (derived) gains `purpose`, `subtitle`, `cover` (an id) and `favorite`. The backup format is ZIP v22; see [Editorial Renaissance](EDITORIAL_RENAISSANCE.md#storage-and-backups).
+
+## Phase 7B · Keepsakes
+
+Schema v23 adds one store and changes no other record. Index: `id, date, state, mark, updated, *photoIds`.
+
+| `keepsakes` field | Holds |
+|---|---|
+| `kind`, `design`, `size`, `renderer`, `long`, `scene` | What it is and how it is drawn |
+| `title`, `subtitle`, `reflection`, `message`, `place` | The owner's words |
+| `quote` | A verbatim part of a record, its credit and its reference |
+| `source` | What a postcard was made from |
+| `leaves[]` | One day, or two for Then & Now: `date` at its recorded precision, `through`, `items` (reference, category, text), `figures` (metric, label, value), `photos` (reference, caption, SHA-256 fingerprint, size) |
+| `state`, `kept`, `mark` | Draft or Kept, when, and a hash that stops the same page being kept twice |
+| `revises`, `favorite` | The page this one is a revised copy of; a favourite |
+| `date`, `photoIds` | Copied from `leaves` for the index, and checked against them |
+
+The text and figures are copies made on the day of keeping. The references may point to records that no longer exist, and such a row stays valid. **Photographs are never copied into this store.**

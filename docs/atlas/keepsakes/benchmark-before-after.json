@@ -1,0 +1,86 @@
+{
+  "before": {
+    "records": 129800,
+    "processorProbeMs": 523,
+    "processorProbeMsSamples": [
+      534,
+      527,
+      553,
+      520,
+      515,
+      523,
+      523,
+      517,
+      530
+    ],
+    "homeStartupMs": 414,
+    "homeStartupMsSamples": [
+      495,
+      412,
+      408,
+      418,
+      421,
+      403,
+      414,
+      401,
+      423
+    ],
+    "dayMachineMs": 521,
+    "dayMachineMsSamples": [
+      566,
+      439,
+      530,
+      518,
+      529,
+      521,
+      515,
+      515,
+      531
+    ],
+    "initialJsBytes": 424919,
+    "initialJsGzipBytes": 138646,
+    "keepsakeCodeOnHome": false
+  },
+  "after": {
+    "records": 129800,
+    "processorProbeMs": 524,
+    "processorProbeMsSamples": [
+      514,
+      532,
+      523,
+      533,
+      524,
+      529,
+      517,
+      540,
+      523
+    ],
+    "homeStartupMs": 419,
+    "homeStartupMsSamples": [
+      432,
+      432,
+      407,
+      416,
+      461,
+      474,
+      410,
+      412,
+      419
+    ],
+    "dayMachineMs": 528,
+    "dayMachineMsSamples": [
+      552,
+      526,
+      528,
+      528,
+      512,
+      528,
+      531,
+      542,
+      540
+    ],
+    "initialJsBytes": 425712,
+    "initialJsGzipBytes": 138929,
+    "keepsakeCodeOnHome": false
+  }
+}

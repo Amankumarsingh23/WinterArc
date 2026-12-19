@@ -299,7 +299,7 @@ describe('paging, privacy and durability', () => {
     await post('2027-01-02', compose.expense('bank', 'INR', [{ categoryId: 'cat-food', amount: rupees(10) }]))
     await saveRecord(db, 'moneyJournal', { ...stamp('first'), kind: 'First salary', date: '2027-07-31', title: 'Fictional first salary', body: 'Private reflection' })
     const backup = await readBackup(await makeBackup(db, time))
-    expect(backup.version).toBe(22)
+    expect(backup.version).toBe(23)
     await restore(demo, backup, 'replace')
     expect(await verifyRollups(demo)).toBe(true)
     expect(await bookOf(demo, 'bank', 'INR', '2027-12-31')).toBe(rupees(990))

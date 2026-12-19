@@ -398,6 +398,7 @@ export function DayMachine({ db, today, zone, arcs }: World) {
         <button disabled={busy} onClick={() => void documented(1)}>
           Next documented day
         </button>
+        <Link to={'/atlas/keepsakes/portrait?date=' + day}>Daily Portrait</Link>
         <Link to={root + '/postcard?date=' + day}>Create a postcard</Link>
         <Link to={root + '/on-this-day?date=' + day}>On This Day</Link>
         <p role="status">

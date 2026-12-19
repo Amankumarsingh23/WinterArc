@@ -252,3 +252,23 @@ Starts from Release 8 (`7d4844c`, documentation `e71719a`, schema 22, ZIP v21). 
 `e2e/editorial-upgrade.spec.ts` checks all four against the production build of `atlas-release-8` on fictional records.
 
 **Not deployed.** Before an eventual promotion: export a ZIP v21 from Release 8, check it in the import preview, keep it, and close every Atlas tab. If something goes wrong, fix forward with a v22-compatible build. Opening the workspace with Release 8 afterwards is not supported.
+
+## Phase 7B · Keepsakes
+
+Starts from Phase 7A (`ad79f0c`, schema 22, ZIP v22). Schema v23 adds the `keepsakes` store. No existing record is rewritten.
+
+**This upgrade goes one way.** IndexedDB does not downgrade, so Release 8 and Phase 7A cannot open a workspace that this build has opened.
+
+**Older tabs.** Unlike 7A, this upgrade waits while an older Atlas tab is open. Atlas asks the owner to close it and then continues.
+
+**Why ZIP v23.** An older build would accept the archive and drop the new store silently. Only the version number is refused before any record is read.
+
+| Case | Result |
+|---|---|
+| A Release 8 or Phase 7A workspace opened in place | Every record is the same, and the Cabinet is empty |
+| A Release 8 ZIP v21 or Phase 7A ZIP v22 in this build | Restores record for record |
+| A ZIP v23 in Release 8 or Phase 7A | Refused. Nothing changes. |
+
+`e2e/keepsakes-upgrade.spec.ts` checks these against production builds of both, on fictional records.
+
+**Not deployed.** Before an eventual promotion: export a ZIP v21 from Release 8, check it in the import preview, keep it, and close every Atlas tab. If something goes wrong, stop editing, do not clear site data, and fix forward with a v23-compatible build. To go back, restore the kept ZIP v21 into Release 8 in a separate browser profile. Anything entered after the upgrade is not in it.

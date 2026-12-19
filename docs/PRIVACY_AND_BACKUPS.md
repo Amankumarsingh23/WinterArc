@@ -190,3 +190,15 @@ Release 8 writes ZIP v21 and reads JSON v1 and ZIP v2 to v21.
 - Draft editions keep the last prompt's evidence and unused proposals, so they are in a full backup until the edition is published or you press **Forget the prompt**.
 
 **ZIP v22.** Phase 7A writes ZIP v22 and reads JSON v1 and ZIP v2 to v22. Release 8 and earlier refuse v22 and change nothing. Keep a ZIP v21 exported from Release 8 before any upgrade.
+
+## Phase 7B · Keepsakes
+
+- A kept page is as private as the workspace. Printing it from its own page includes everything on it.
+- **Choosing something for a page does not allow it to be shared.** *Prepare a copy to share* checks each part again and starts with ordinary records and figures only. Writing and photographs need a tick for each copy, and the choices are not stored.
+- Money, health measurements and sealed letters are never offered. Journal, people, career and practical-life records cannot enter a copy to share.
+- The check cannot judge what the owner wrote or what a photograph shows. **Look at the page before sharing it.**
+- Deleting a record does not erase its text from a page that was already kept. Delete the keepsake as well if the text should go.
+- Hiding or deleting a photograph in Memory Lane removes it from every kept page. PDFs and images saved earlier are not affected.
+- Nothing is sent by Atlas.
+
+**ZIP v23.** Phase 7B writes ZIP v23, with drafts and kept pages, and reads JSON v1 and ZIP v2 to v23. Phase 7A and earlier refuse v23 and change nothing.

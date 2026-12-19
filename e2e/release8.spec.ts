@@ -263,7 +263,9 @@ test('a full Release 7 workspace becomes Release 8 unchanged, works offline and 
     expect(await paper()).toBe(before.paper)
     const upgraded = await dump(page)
     expect(counts(upgraded)).toEqual(counts(before.data))
-    expect(upgraded).toEqual(before.data)
+    // Schema v23 (Phase 7B) adds one empty store. Every record of Release 7 is the same.
+    const carried: Dump = { ...before.data, keepsakes: [] }
+    expect(upgraded).toEqual(carried)
     console.log('RELEASE8_UPGRADE ' + JSON.stringify(counts(upgraded)))
     await page.goto('./#/atlas/time-capsule/letter/sealed')
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
@@ -287,7 +289,7 @@ test('a full Release 7 workspace becomes Release 8 unchanged, works offline and 
     const latest = await exportBackup(page, info.outputPath('release-8.zip'))
     const now8 = await dump(page)
     const without = (d: Dump) => ({ ...d, settings: d.settings.map((r) => ({ ...(r as object), lastBackup: undefined })) })
-    for (const [root, zip, expected] of [[candidate, old, before.data], [candidate, latest, now8], [release7!, old, before.data]] as const) {
+    for (const [root, zip, expected] of [[candidate, old, carried], [candidate, latest, now8], [release7!, old, before.data]] as const) {
       web.serve(root)
       const recovery = await open(browser, web.url)
       await onboard(recovery.page, 'Fictional recovery arc')

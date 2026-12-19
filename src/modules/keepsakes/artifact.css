@@ -1,0 +1,198 @@
+/*
+ * Keepsakes on paper. Their colours are their own: they do not follow the theme of the app, because paper does
+ * not. Every rule starts with .ka, since the image export carries exactly these rules with it.
+ */
+.ka {
+  --ka-ink: #22302f;
+  --ka-soft: #5c5a50;
+  --ka-accent: #9a4527;
+  --ka-line: #b59f78;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18mm;
+  background: #fbf6ea;
+  color: var(--ka-ink);
+  color-scheme: light;
+  font-family: Fraunces, 'Nirmala UI', 'Noto Serif Devanagari', 'Noto Sans Devanagari', Mangal, Georgia, serif;
+  font-size: 11pt;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ka * { box-sizing: border-box; }
+.ka :where(h2, h3, p, ul, li, dl, dt, dd, figure, figcaption, blockquote, footer, header, div) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; max-width: none; }
+.ka ul { list-style: none; }
+.ka :lang(hi) { line-height: 1.65; letter-spacing: 0; font-style: normal !important; }
+.ka-compact { padding: 13mm; font-size: 9.5pt; }
+.ka-card { padding: 6mm; font-size: 9pt; line-height: 1.42; }
+.ka-large-card { padding: 9mm; font-size: 10.5pt; line-height: 1.45; }
+
+.ka .ka-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; padding-bottom: 3mm; border-bottom: 1.2mm double var(--ka-line); }
+.ka .ka-kicker, .ka .ka-date, .ka .ka-kind, .ka .ka-foot, .ka .ka-figures dt { font-family: 'DM Sans Variable', system-ui, 'Nirmala UI', sans-serif; font-size: 0.8em; line-height: 1.4; }
+.ka .ka-kicker { color: var(--ka-accent); font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; }
+.ka .ka-date { color: var(--ka-soft); }
+.ka .ka-title { margin: 7mm 0 0; font-weight: 600; font-size: 3.3em; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+.ka .ka-title-m { font-size: 2.35em; line-height: 1.14; }
+.ka .ka-title-s { font-size: 1.7em; line-height: 1.22; letter-spacing: -0.01em; }
+.ka .ka-title:lang(hi) { line-height: 1.35; letter-spacing: 0; }
+.ka .ka-subtitle { margin-top: 2.5mm; font-style: italic; font-size: 1.25em; line-height: 1.35; color: var(--ka-soft); }
+.ka .ka-row { display: flex; gap: 4mm; width: 100%; margin: 6mm auto 0; }
+.ka .ka-photo { position: relative; min-width: 0; break-inside: avoid; }
+.ka .ka-photo img { display: block; width: 100%; height: auto; }
+.ka .ka-photo figcaption { margin-top: 1.6mm; font-style: italic; font-size: 0.88em; line-height: 1.4; color: var(--ka-soft); }
+.ka .ka-gone { display: grid; place-content: center; min-height: 30mm; height: 100%; padding: 5mm; border: 0.3mm dashed var(--ka-line); color: var(--ka-soft); font-style: italic; text-align: center; }
+/* An engraving keeps its whole width and shows the middle of its height. */
+.ka .ka-engraving { margin-top: 7mm; height: 46mm; }
+.ka-calm .ka-engraving { height: 82mm; }
+.ka-compact .ka-engraving { height: 34mm; }
+.ka-calm.ka-compact .ka-engraving { height: 56mm; }
+.ka .ka-engraving .ka-scene { display: block; width: 100%; height: 100%; }
+.ka-portrait.ka-minimal .ka-engraving { width: 100%; max-width: 104mm; height: 60mm; margin: 10mm auto 2mm; }
+.ka-portrait.ka-minimal.ka-compact .ka-engraving { max-width: 74mm; height: 42mm; }
+.ka-portrait.ka-minimal:not(.ka-calm) .ka-engraving { height: 34mm; margin-top: 7mm; }
+.ka .ka-body { margin-top: 7mm; }
+.ka .ka-two { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 9mm; }
+.ka .ka-items li { padding: 2.2mm 0; border-top: 0.2mm solid var(--ka-line); break-inside: avoid; }
+.ka .ka-items li:first-child { border-top: 0; padding-top: 0; }
+.ka .ka-kind { display: block; color: var(--ka-accent); }
+.ka .ka-text { display: block; font-size: 1.08em; line-height: 1.4; }
+.ka .ka-items-many { columns: 2; column-gap: 7mm; }
+.ka .ka-items-many li { border-top: 0; border-bottom: 0.2mm solid var(--ka-line); padding: 1.7mm 0; }
+.ka .ka-items-many .ka-text { font-size: 1em; }
+.ka .ka-figures { display: grid; gap: 4mm; align-content: start; }
+.ka .ka-figures div { display: flex; flex-direction: column-reverse; padding-left: 4mm; border-left: 0.6mm solid var(--ka-accent); break-inside: avoid; }
+.ka .ka-figures dd { font-size: 2.1em; line-height: 1.1; font-weight: 600; font-variant-numeric: lining-nums; }
+.ka .ka-figures dt { color: var(--ka-soft); }
+.ka .ka-body:not(.ka-two) .ka-figures { grid-template-columns: repeat(auto-fit, minmax(32mm, 1fr)); }
+.ka .ka-quote { margin-top: 7mm; padding: 1mm 0 1mm 6mm; border-left: 0.9mm solid var(--ka-line); break-inside: avoid; }
+.ka .ka-quote-text { font-style: italic; font-size: 1.22em; line-height: 1.45; }
+.ka .ka-quote footer { margin-top: 1.5mm; font-size: 0.9em; color: var(--ka-soft); }
+.ka .ka-words { margin-top: 6mm; font-size: 1.08em; line-height: 1.6; white-space: pre-line; }
+.ka .ka-quote-text { white-space: pre-line; }
+.ka .ka-words p + p, .ka .ka-quote-text p + p { margin-top: 0.7em; }
+.ka .ka-foot { margin-top: auto; padding-top: 8mm; color: var(--ka-soft); }
+
+/* A day with little on it is set larger. */
+.ka-calm { font-size: 12.5pt; }
+.ka-calm.ka-compact { font-size: 10.5pt; }
+.ka-calm .ka-text { font-size: 1.3em; }
+.ka-calm .ka-figures dd { font-size: 2.6em; }
+.ka-calm .ka-items li { padding: 3.2mm 0; }
+.ka-calm .ka-body, .ka-calm .ka-quote, .ka-calm .ka-words { margin-top: 10mm; }
+
+/* Minimal: one column, centred, with room around it. */
+.ka-minimal { background: #fffdf8; --ka-accent: #55635d; --ka-line: #c9c4b4; }
+.ka-portrait.ka-minimal { text-align: center; padding: 24mm 30mm; }
+.ka-portrait.ka-minimal.ka-compact { padding: 17mm 18mm; }
+.ka-minimal .ka-head { border-bottom: 0; }
+.ka-portrait.ka-minimal .ka-head { display: block; }
+.ka-portrait.ka-minimal .ka-kicker { display: none; }
+.ka-minimal .ka-title { font-weight: 400; font-size: 2.9em; }
+.ka-minimal .ka-title-m { font-size: 2.1em; }
+.ka-minimal .ka-title-s { font-size: 1.6em; }
+.ka-portrait.ka-minimal .ka-two { display: block; }
+.ka-portrait.ka-minimal .ka-items { columns: 1; }
+.ka-minimal .ka-items li { border: 0; padding: 1.8mm 0; }
+.ka-portrait.ka-minimal .ka-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 4mm 10mm; margin-top: 7mm; }
+.ka-portrait.ka-minimal .ka-figures div { border: 0; padding: 0; }
+.ka-minimal .ka-figures dd { font-weight: 400; }
+.ka-portrait.ka-minimal .ka-quote { border: 0; padding: 0; }
+
+/* Scrapbook: prints held with tape, notes and round tokens. */
+.ka-scrapbook { background: #f3e7cd; --ka-accent: #8a3f2a; --ka-line: #a98b58; }
+.ka-scrapbook .ka-head { border-bottom: 0.5mm dashed var(--ka-line); }
+.ka-scrapbook .ka-title { font-weight: 400; font-style: italic; }
+.ka-scrapbook .ka-title:lang(hi) { font-style: normal; }
+.ka-scrapbook .ka-row { gap: 8mm; margin-top: 10mm; }
+.ka-scrapbook .ka-photo { padding: 2.6mm 2.6mm 3.4mm; background: #fffefa; border: 0.2mm solid #cdbd98; transform: rotate(-1.1deg); }
+.ka-scrapbook .ka-photo:nth-child(even) { transform: rotate(1.2deg); }
+.ka .ka-tape { position: absolute; z-index: 1; top: -4mm; left: 50%; width: 28mm; height: 8mm; }
+.ka-scrapbook .ka-items li { border-top-style: dashed; }
+.ka-portrait.ka-scrapbook .ka-body { padding: 5mm 6mm; border: 0.3mm solid #cdbd98; background: #fffaf0; }
+.ka-portrait.ka-scrapbook .ka-body:not(:has(li, dd)) { display: none; }
+.ka-scrapbook .ka-figures div { gap: 1.5mm; border: 0.5mm solid var(--ka-accent); border-radius: 4mm; padding: 2mm 4mm; transform: rotate(-0.8deg); }
+.ka-scrapbook .ka-figures div:nth-child(even) { transform: rotate(0.9deg); }
+
+/* Two days side by side. Neither is measured against the other. */
+.ka .ka-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12mm; margin-top: 7mm; }
+.ka .ka-pair > section + section { border-left: 0.2mm solid var(--ka-line); padding-left: 6mm; margin-left: -6mm; }
+.ka .ka-year { font-weight: 600; font-size: 2.6em; line-height: 1.1; color: var(--ka-accent); }
+.ka .ka-pair .ka-items { columns: 1; margin-top: 5mm; }
+.ka .ka-pair .ka-figures { margin-top: 5mm; }
+.ka .ka-pair .ka-row { margin-left: 0; }
+.ka .ka-none { margin-top: 5mm; font-style: italic; color: var(--ka-soft); }
+
+/* Postcards */
+.ka-postcard { --ka-line: #8f8368; }
+.ka .ka-front { flex: 1; display: flex; flex-direction: column; gap: 3mm; min-height: 0; }
+.ka .ka-plate { position: relative; flex: 1 1 0; min-height: 46mm; }
+.ka-large-card .ka-plate { min-height: 62mm; }
+.ka .ka-plate img, .ka .ka-plate .ka-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ka .ka-front:not(.ka-upright) .ka-strip { text-align: center; }
+.ka .ka-strip .ka-title { margin: 0; font-size: 2em; line-height: 1.12; }
+.ka .ka-strip .ka-title-m { font-size: 1.5em; line-height: 1.18; }
+.ka .ka-strip .ka-title-s { font-size: 1.15em; line-height: 1.28; }
+.ka .ka-strip .ka-subtitle { margin-top: 0.8mm; font-size: 1.05em; }
+.ka .ka-strip .ka-date { margin-top: 1mm; font-size: 0.9em; }
+.ka .ka-upright { flex-direction: row; gap: 6mm; }
+.ka .ka-upright .ka-plate { flex: 1.25 1 0; }
+.ka .ka-upright .ka-strip { flex: 1 1 0; min-width: 0; align-self: center; }
+.ka .ka-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ka .ka-lettering { flex: 1; display: grid; place-content: center; padding: 12mm 14mm; text-align: center; position: relative; }
+.ka .ka-lettering .ka-title { font-size: 3em; }
+.ka .ka-lettering .ka-title-m { font-size: 2.05em; }
+.ka .ka-lettering .ka-title-s { font-size: 1.4em; }
+.ka .ka-lettering .ka-date { margin-top: 3mm; }
+.ka .ka-back { flex: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.ka .ka-message { display: flex; flex-direction: column; padding-right: 5mm; border-right: 0.25mm solid var(--ka-line); }
+.ka .ka-message .ka-words { margin-top: 0; font-size: 1.06em; line-height: 1.5; }
+.ka .ka-message .ka-aside { margin-top: 2.5mm; font-style: italic; }
+.ka .ka-message .ka-aside :lang(hi) { font-style: normal; }
+.ka .ka-message .ka-quote { margin: 2.5mm 0 0; padding-left: 3mm; }
+.ka .ka-message .ka-quote-text { font-size: 1em; }
+.ka .ka-credit { margin-top: auto; padding-top: 2.5mm; font-size: 0.92em; color: var(--ka-soft); }
+.ka .ka-address { display: flex; flex-direction: column; justify-content: space-between; padding-left: 5mm; }
+.ka .ka-post { display: flex; justify-content: flex-end; align-items: flex-start; }
+.ka .ka-stamp { width: 20mm; height: 24mm; flex: none; }
+.ka .ka-postmark { width: 31mm; height: 15mm; margin: 5mm -8mm 0 0; position: relative; z-index: 1; opacity: 0.8; flex: none; }
+.ka-large-card .ka-stamp { width: 27mm; height: 32mm; }
+.ka-large-card .ka-postmark { width: 44mm; height: 21mm; }
+.ka .ka-lines { display: grid; gap: 7.5mm; padding-bottom: 3mm; }
+.ka-large-card .ka-lines { gap: 11mm; }
+.ka .ka-lines i { display: block; border-bottom: 0.25mm solid var(--ka-line); }
+
+/* Read on a narrow screen: the same keepsake, reflowed. */
+.ka.ka-fluid { width: 100% !important; min-height: 0 !important; padding: 1.2rem; font-size: 1rem; }
+.ka-fluid .ka-title { font-size: 2rem; margin-top: 1rem; }
+.ka-fluid .ka-title-m { font-size: 1.6rem; }
+.ka-fluid .ka-title-s { font-size: 1.3rem; }
+.ka-fluid .ka-head { flex-wrap: wrap; gap: 0.3rem 1rem; }
+.ka-fluid .ka-kicker, .ka-fluid .ka-date, .ka-fluid .ka-kind, .ka-fluid .ka-figures dt, .ka-fluid .ka-foot { font-size: 0.85rem; }
+.ka-fluid .ka-two, .ka-fluid .ka-pair, .ka-fluid .ka-back { display: block; }
+.ka-fluid .ka-items-many { columns: 1; }
+.ka-fluid .ka-engraving { height: auto !important; max-width: none !important; aspect-ratio: 1.75; }
+.ka-fluid .ka-figures { margin-top: 1rem; }
+.ka-fluid .ka-row { flex-wrap: wrap; }
+.ka-fluid .ka-row .ka-photo { flex: 1 1 14rem !important; }
+.ka-fluid .ka-pair > section + section { margin: 1.5rem 0 0; padding: 1.5rem 0 0; border-left: 0; border-top: 1px solid var(--ka-line); }
+.ka-fluid .ka-plate { flex: none; min-height: 0 !important; }
+.ka-fluid .ka-plate img, .ka-fluid .ka-plate .ka-scene { position: static; height: auto; }
+.ka-fluid .ka-upright { flex-direction: column; }
+.ka-fluid .ka-upright .ka-strip { align-self: stretch; }
+.ka-fluid .ka-upright .ka-plate, .ka-fluid .ka-upright .ka-strip { flex: none; }
+.ka-fluid .ka-lettering { padding: 4rem 1.5rem; }
+.ka-fluid .ka-message { border: 0; padding: 0; }
+.ka-fluid .ka-address { display: none; }
+
+@media print {
+  .ka { background: none; box-shadow: none !important; break-after: page; }
+  .ka:last-child { break-after: auto; }
+  .ka-long { padding-top: 0; padding-bottom: 0; min-height: 0 !important; display: block; }
+  .ka-portrait.ka-long.ka-minimal { padding-top: 0; padding-bottom: 0; }
+  .ka :where(.ka-title, .ka-year, .ka-head, .ka-subtitle) { break-after: avoid; }
+}

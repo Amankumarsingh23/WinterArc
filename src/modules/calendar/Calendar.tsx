@@ -1029,6 +1029,9 @@ function Postcard({ db, today, zone }: World) {
           >
             Print or save postcard
           </button>
+          <Link to={'/atlas/keepsakes/postcard?date=' + day}>
+            Open the Postcard studio to keep one
+          </Link>
         </div>
       </div>
       <article className="cal-postcard cal-print">

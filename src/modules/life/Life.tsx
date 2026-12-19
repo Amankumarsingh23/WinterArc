@@ -851,6 +851,16 @@ function DetailPage({ db, row }: { db: World['db']; row: Life }) {
             Edit {row.kind.toLowerCase()}
           </button>
           {row.kind !== 'Chapter' && <DayLink date={row.start} />}
+          <Link
+            to={
+              '/atlas/keepsakes/postcard?from=' +
+              (row.kind === 'Chapter' ? 'chapter' : 'milestone') +
+              '&id=' +
+              encodeURIComponent(row.id)
+            }
+          >
+            Make a keepsake
+          </Link>
           {row.first && (
             <Link to={lifePath(row.id) + '?postcard=1'}>
               Commemorative postcard

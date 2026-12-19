@@ -107,7 +107,8 @@ For reports, comparisons and figures they should use the [Evidence Contract](EVI
 
 ## Phase 7 · Signature Experiences
 
-- **7A · The Aman Times: Editorial Renaissance** (branch `atlas-editorial-renaissance`): purposes, a staged Studio with automatic saving, four layouts, typed pieces, photograph frames, evidence beside the writing, an optional bridge to an outside assistant, and an archive of covers. Built, not deployed, awaiting the owner's acceptance. See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md).
-- **7B to 7F**: not started. Each needs its own go-ahead.
+- **7A · The Aman Times: Editorial Renaissance** (branch `atlas-editorial-renaissance`): purposes, a staged Studio with automatic saving, four layouts, typed pieces, photograph frames, evidence beside the writing, an optional bridge to an outside assistant, and an archive of covers. Accepted at `ad79f0c`. Not deployed. See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md).
+- **7B · The Daily Portrait & Postcards** (branch `atlas-daily-portrait`): one-page portraits, postcards, Then & Now, a day worth remembering and the Keepsake Cabinet, with a separate, stricter copy to share. Schema v23, ZIP v23. Built, not deployed, awaiting the owner's acceptance. See [Daily Portrait](DAILY_PORTRAIT.md).
+- **7C to 7F**: not started. Each needs its own go-ahead.
 
 An assistant inside Atlas (Phase 9) may later produce the same [editorial response](EDITORIAL_RESPONSE_CONTRACT.md). It would pass through the same checks and the same review, and could not publish.

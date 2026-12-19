@@ -25,6 +25,7 @@ export const backupSchema = z.object({
     watch: z.array(schemas.watch),
     weight: z.array(schemas.weight),
     lifeEntries: z.array(schemas.lifeEntries).default([]),
+    keepsakes: z.array(schemas.keepsakes).default([]),
     ...adminData,
     circlePeople: z.array(schemas.circlePeople).default([]),
     circleGroups: z.array(schemas.circleGroups).default([]),
@@ -114,12 +115,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(22), z.literal(23),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23
   exported: string
   data: Data
   pictures?: Picture[]
@@ -131,8 +132,9 @@ export type Backup = {
  * v21 (Release 8): the People & Relationships and Practical Life newspaper departments, and Atlas Inbox processing.
  * v22 (Phase 7A): newspaper layouts, typed pieces, crops and external drafts. Release 8 refuses the new layout
  *   version with a technical message at best, and would drop a crop or a purpose without saying so.
+ * v23 (Phase 7B): saved keepsakes. Phase 7A would accept the archive and drop every one of them without a word.
  */
-export const backupVersion = 22
+export const backupVersion = 23
 const maxArchive = 1_000_000_000
 /**
  * Awards are worked out from an arc's records. Builds before Release 8 noted awards for the arc that a Replace
@@ -230,7 +232,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   backup.data = withoutStrayAwards(backup.data)
