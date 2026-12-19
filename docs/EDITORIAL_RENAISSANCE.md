@@ -81,7 +81,7 @@ Three things are kept apart: publishing on this device, a shareable copy, and te
 | Shareable view | Headline, subtitle, figures, named records and articles not marked private. No photographs, private excerpts, front page story or back page. |
 | Prompt | Only `external` evidence from the departments ticked, after every Phase 6D rule. Never the owner's own writing, captions or pictures. |
 
-Choosing private material for the newspaper does not let it into a prompt. New pieces and accepted external drafts start private. The **redact** action also removes pictures from pieces, credits, frames and any prompt.
+Titles of dreams, journeys, places, life entries, creative projects, photo stories and career records are offered in the Studio and marked private. They print only when ticked and never appear in the shareable view. Choosing them for the newspaper does not let them into a prompt. Career titles can never be sent. The others need their department ticked again in the prompt, where it is never ticked in advance. New pieces and accepted external drafts start private. The **redact** action also removes pictures from pieces, credits, frames and any prompt.
 
 ## How it is built
 
@@ -132,6 +132,7 @@ Fictional records only. The owner's workspace was not opened.
 | Checked | How |
 |---|---|
 | Saving, reload, two tabs, refresh without overwriting, frames, drill-down, corrections, archive, offline, backup, demo, keyboard, phone | `e2e/editorial.spec.ts`, reading the stored rows back |
+| Private titles in print, sharing, search, archive and prompt | `src/modules/press/private-titles.test.ts` |
 | Prompt privacy, confirmation, refused answers, accept, replace, stale evidence | `e2e/editorial-bridge.spec.ts` |
 | Release 8 papers, drafts and backups | `e2e/editorial-upgrade.spec.ts`, against the Release 8 production build |
 | Eight printed specimens | `e2e/editorial-print.spec.ts`; the PDFs were then read page by page |
@@ -139,7 +140,9 @@ Fictional records only. The owner's workspace was not opened.
 
 [Printed specimens](atlas/editorial/print/) and [screens](atlas/editorial/screens/) come from the same tests.
 
-**Final run on the candidate build:** type check and lint clean; 298 unit tests passed; production Pages build passed. The complete serial Chromium suite has 166 tests: 153 passed in the full run and 7 opt-in benchmarks were skipped. Six failed and passed when run again on the same build. Five of them were 5-second waits for a screen outside The Aman Times, on a laptop that also went to sleep during the run. The sixth was `release.spec.ts`, which still expected the earlier backup versions; the test was corrected and passes from Release 7 and from Release 8.
+**Acceptance run on `e53c637`, 19 December 2026:** type check and lint clean; 302 unit tests passed; production Pages build passed. The complete serial Chromium suite has 166 tests. In one run, without retries and without the laptop sleeping, 159 passed, none failed and 7 opt-in benchmarks were skipped. It included the upgrade from Release 8 with its ZIP v21, and the refusal of a ZIP v22 by the Release 6, 7 and 8 builds. An earlier run of `8bb1a94` had six failures that passed when repeated.
+
+The [first experiment](atlas/editorial/experiment/README.md) with an outside assistant has a fictional workspace, the prompt and the steps.
 
 ### Speed
 
