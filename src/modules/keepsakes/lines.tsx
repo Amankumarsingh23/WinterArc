@@ -2,6 +2,18 @@
 export const W = 1440, H = 820
 export const ink = '#233642', rust = '#b1542f', gold = '#d9a03f', cream = '#f6ecd6', sea = '#2f6672', leaf = '#58734f', night = '#1d2b3a'
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i)
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+export const mix = (a: string, b: string, t: number) => { const to = channels(b); return '#' + channels(a).map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('') }
+/** Numbers that look random and are always the same for one seed. */
+export function numbers(seed: number) {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 /** A rolling line, and the same line closed along the bottom. */
 export const ridge = (base: number, high: number, wave: number, phase: number) => (x: number) => base - high * (Math.sin(x / wave + phase) * 0.6 + Math.sin(x / (wave * 0.43) + phase * 2) * 0.4)
 export const trace = (y: (x: number) => number, from = 0, to = W, step = 24) => range(Math.floor((to - from) / step) + 1).map((i) => (i ? 'L' : 'M') + (from + i * step) + ' ' + y(from + i * step).toFixed(1)).join('')

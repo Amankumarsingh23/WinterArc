@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Art, Leaf } from '../../core/keepsake-schema'
-import { cream, gold, H, Hill, ink, leaf, night, range, ridge, rust, sea, Sky, Sun, trace, W } from './lines'
+import { cream, gold, H, Hill, ink, leaf, mix, night, numbers, range, ridge, rust, sea, Sky, Sun, trace, W } from './lines'
 
 /**
  * Engravings that vary. A subject is drawn from a season, a light, a phase of the moon and a number, so the same
@@ -9,18 +9,6 @@ import { cream, gold, H, Hill, ink, leaf, night, range, ridge, rust, sea, Sky, S
  *
  * The middle band of the canvas (y 230 to 590) is what a full page still shows, so each subject stands there.
  */
-const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const mix = (a: string, b: string, t: number) => { const to = channels(b); return '#' + channels(a).map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('') }
-/** Numbers that look random and are always the same for one seed. */
-function numbers(seed: number) {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 type Pair = { fill: string; line: string }
 type Look = {
   art: Art

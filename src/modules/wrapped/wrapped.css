@@ -1,0 +1,125 @@
+/* Atlas Life Wrapped. Loaded only on its own route. */
+.wr { --serif: Fraunces, 'Noto Serif Devanagari', 'Nirmala UI', Georgia, serif; --sans: 'DM Sans Variable', 'DM Sans', 'Noto Sans Devanagari', 'Nirmala UI', sans-serif; min-height: 100dvh; background: #f5e4cf; color: #2b2622; font-family: var(--sans); }
+.wr :focus-visible { outline: 3px solid var(--line, #a8391f); outline-offset: 3px; }
+.wr-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.wr-threshold { max-width: 560px; margin: 0 auto; padding: 14vh 24px 60px; }
+.wr-threshold h1 { margin: 18px 0 8px; font: 400 clamp(44px, 9vw, 76px) / 1 var(--serif); letter-spacing: -0.02em; }
+.wr-threshold a { color: inherit; text-underline-offset: 4px; }
+.wr-threshold ul { margin: 34px 0 0; padding: 0; list-style: none; }
+.wr-threshold li { border-top: 1px solid #d3b893; }
+.wr-threshold li a { display: block; padding: 13px 0; text-decoration: none; }
+.wr-main a { display: inline-block; margin-top: 18px; font: 400 28px var(--serif); color: #a8391f; }
+
+/* The wall */
+.wr-journey { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.wr-wall { position: relative; flex: 1; display: flex; min-height: 0; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.wr-wall::-webkit-scrollbar { display: none; }
+@media (pointer: coarse) { .wr-wall { scroll-snap-type: x proximity; } .wr-chapter { scroll-snap-align: start; } }
+.wr-chapter { position: relative; flex: none; height: 100%; overflow: hidden; view-timeline: --chapter inline; }
+.wr-art { position: absolute; inset: 0; display: block; }
+.wr-engraved { font-family: var(--serif); font-variant-caps: all-small-caps; }
+.wr-hand { font-family: var(--serif); font-style: italic; }
+.wr-exhibition .wr-hand { font-family: var(--sans); font-style: normal; }
+
+.wr-words { position: absolute; left: 6.5%; top: 11%; width: min(27%, 400px); z-index: 1; }
+.wr-words h2 { margin: 0; font: 400 clamp(38px, 4.6vw, 76px) / 1 var(--serif); letter-spacing: -0.025em; text-wrap: balance; }
+.wr-lead { margin-top: 18px; font-size: 16px; line-height: 1.5; color: var(--quiet); }
+.wr-lead p { margin: 0 0 6px; }
+.wr-legend { position: absolute; left: 6.5%; bottom: 22px; z-index: 3; max-width: min(400px, calc(100% - 40px)); font-size: 13px; line-height: 1.5; }
+.wr-legend summary { display: inline-block; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; list-style: none; }
+.wr-legend summary::-webkit-details-marker { display: none; }
+.wr-legend > div { max-height: min(50vh, 380px); overflow: auto; padding: 14px 18px; background: var(--ground); border: 1px solid var(--ink); }
+.wr-legend p { margin: 0 0 10px; }
+.wr-legend ul { margin: 0; padding-left: 18px; }
+.wr-legend[open] { display: flex; flex-direction: column-reverse; }
+
+/* The Opening */
+.wr-opening.wr-figured h2 { font-size: clamp(120px, 15.5vw, 270px); line-height: 0.8; letter-spacing: -0.05em; }
+.wr-opening .wr-words { top: 24%; }
+.wr-opening .wr-lead { font: italic 400 20px/1.45 var(--serif); margin-top: 34px; }
+
+/* Exhibition: everything written is as small as a label on a wall. */
+.wr-exhibition h2 { font-family: var(--sans); font-weight: 600; font-size: 21px; line-height: 1.25; letter-spacing: -0.01em; }
+.wr-exhibition .wr-lead { margin-top: 4px; font: 400 14.5px/1.5 var(--sans); }
+.wr-exhibition .wr-words { width: min(60%, 420px); top: 5.5%; left: 6%; }
+.wr-exhibition .wr-legend { left: 6%; bottom: 14px; }
+.wr-exhibition.wr-opening .wr-words { top: auto; bottom: 13%; width: 250px; }
+.wr-exhibition.wr-opening.wr-figured h2 { font-size: 64px; font-weight: 300; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: lining-nums; }
+.wr-exhibition.wr-opening .wr-lead { font: 400 14.5px/1.5 var(--sans); margin-top: 8px; }
+
+/* Moments */
+.wr-moments.wr-almanac .wr-words { top: 9%; width: min(23%, 330px); }
+.wr-almanac.wr-moments .wr-words p { color: var(--ink); }
+.wr-moments.wr-sparse.wr-almanac .wr-words { width: min(60%, 620px); }
+.wr-moments.wr-almanac .wr-legend summary { color: #f6ead2; }
+.wr-panes button { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; z-index: 2; }
+.wr-panes button:hover { box-shadow: inset 0 0 0 3px var(--line); }
+.wr-inside { width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; color: var(--ink); background: var(--ground); border: 1px solid var(--ink); }
+.wr-inside::backdrop { background: rgb(20 12 14 / 0.72); }
+.wr-inside > div { padding: 20px 22px 18px; }
+.wr-inside img, .wr-kept svg { display: block; width: 100%; max-height: 62dvh; object-fit: contain; }
+.wr-inside h3 { margin: 16px 0 2px; font: 400 25px/1.2 var(--serif); }
+.wr-exhibition .wr-inside h3 { font: 600 18px/1.3 var(--sans); }
+.wr-inside p { margin: 0 0 4px; }
+.wr-why { color: var(--quiet); }
+.wr-inside-links { display: flex; justify-content: space-between; align-items: center; margin-top: 14px !important; }
+.wr-inside a { color: inherit; }
+.wr-inside button { min-height: 40px; padding: 0 18px; font: inherit; color: var(--ground); background: var(--ink); border: 0; cursor: pointer; }
+
+/* The Road */
+.wr-road .wr-words { left: 92px; top: 10%; width: 400px; }
+.wr-road .wr-legend { left: 92px; }
+.wr-road.wr-almanac .wr-legend { bottom: 30px; }
+.wr-marks { margin: 0; padding: 0; list-style: none; }
+.wr-marks li { position: absolute; width: 190px; margin-left: -95px; }
+.wr-marks a { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; text-align: center; }
+.wr-marks a:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.wr-marks small { font: italic 400 14px var(--serif); color: var(--quiet); }
+.wr-marks strong { font: 400 19px/1.2 var(--serif); overflow-wrap: anywhere; text-wrap: balance; }
+.wr-journey .wr-marks strong:lang(hi) { line-height: 1.5; }
+.wr-marks em { font: 400 12px var(--sans); color: var(--quiet); }
+.wr-almanac .wr-marks li[data-high]::after { content: ''; position: absolute; top: calc(100% + 7px); left: 50%; width: 1px; height: calc(var(--stem) - 8px); background: var(--quiet); opacity: 0.7; }
+.wr-exhibition .wr-marks li { width: 160px; margin-left: -24px; }
+.wr-exhibition .wr-marks a { text-align: left; }
+.wr-exhibition .wr-marks small { font: 400 12.5px var(--sans); }
+.wr-exhibition .wr-marks strong { font: 600 14.5px/1.3 var(--sans); }
+
+/* The rail under the wall */
+.wr-bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 48px; padding: 0 22px; font-size: 14px; border-top: 1px solid; }
+.wr-bar a { color: inherit; }
+.wr-bar ol { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wr-bar button { min-height: 40px; padding: 0 11px; font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent; border-top: 2px solid transparent; cursor: pointer; }
+.wr-bar button[aria-current], .wr-bar button[aria-pressed='true'] { border-bottom-color: currentColor; }
+.wr-editions { display: flex; margin: 0; padding: 0; border: 0; }
+.wr-editions legend { position: absolute; clip-path: inset(50%); }
+
+/* Phones and tall windows */
+.wr-tall .wr-words, .wr-exhibition.wr-tall .wr-words { left: 22px; top: 22px; width: calc(100% - 44px); bottom: auto; }
+.wr-tall .wr-words h2 { font-size: 36px; }
+.wr-tall .wr-lead { margin-top: 8px; font-size: 14.5px; }
+.wr-tall.wr-opening.wr-figured h2 { font-size: 118px; }
+.wr-tall.wr-opening .wr-lead { margin-top: 16px; font-size: 16px; }
+.wr-tall .wr-legend, .wr-exhibition.wr-tall .wr-legend { left: 22px; bottom: 8px; }
+.wr-tall.wr-almanac.wr-moments .wr-words, .wr-tall.wr-sparse.wr-almanac.wr-moments .wr-words { width: calc(100% - 44px); top: 18px; }
+.wr-exhibition.wr-tall h2 { font-size: 19px !important; }
+.wr-exhibition.wr-tall.wr-opening.wr-figured h2 { font-size: 56px !important; }
+.wr-road.wr-tall .wr-words, .wr-exhibition.wr-road.wr-tall .wr-words { width: 310px; }
+.wr-road.wr-tall .wr-marks strong { font-size: 17px; }
+.wr-exhibition.wr-road.wr-tall .wr-marks strong { font-size: 14px; }
+@media (max-width: 640px) { .wr-bar { padding: 0 10px; gap: 4px; font-size: 12.5px; } .wr-bar > a { display: none; } .wr-bar button { padding: 0 7px; } }
+
+/*
+ * The reader moves and the page answers. Where a browser cannot follow the reader, and wherever motion is not
+ * wanted, every chapter is a finished picture.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wr-journey:not([data-still]) .wr-line { stroke-dasharray: 1; animation: wr-draw linear both; animation-timeline: --chapter; animation-range: entry-crossing 0% entry-crossing 93%; }
+    .wr-journey:not([data-still]) .wr-shutter { animation: wr-open ease-out both; animation-timeline: --chapter; animation-range: entry-crossing 62% entry-crossing 99%; }
+    .wr-journey:not([data-still]) .wr-marks li { animation: wr-appear ease-out both; animation-timeline: view(inline); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes wr-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes wr-open { from { transform: scaleX(-1.35); } to { transform: none; } }
+@keyframes wr-appear { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }

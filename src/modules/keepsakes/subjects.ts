@@ -27,6 +27,7 @@ export function moonOn(date: string): number {
 }
 /** The seasons of the Indian year, by month. */
 const byMonth: Art['season'][] = ['Winter', 'Winter', 'Spring', 'Spring', 'Summer', 'Summer', 'Monsoon', 'Monsoon', 'Monsoon', 'Autumn', 'Autumn', 'Winter']
+export const seasonOf = (date: string) => byMonth[Number(date.slice(5, 7)) - 1]
 const daylight: Art['light'][] = ['Day', 'Dusk', 'Day', 'Dawn', 'Night']
 const round = <T>(list: readonly T[], i: number) => list[((i % list.length) + list.length) % list.length]
 
