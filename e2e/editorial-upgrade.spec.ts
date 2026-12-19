@@ -28,6 +28,30 @@ async function old(page: Page, title: string, from: string, format: string, them
   await page.getByLabel('Theme').selectOption(theme)
   await page.getByLabel('Cover story').fill('A cover story written in Release 8.\n\nWith a second paragraph.')
 }
+type Box = { x: number; y: number; right: number; bottom: number }
+const photographs = (page: Page) => page.locator('.press-newspaper').evaluate((paper) => {
+  const at = paper.getBoundingClientRect()
+  return [...paper.querySelectorAll('img')].map((i) => i.getBoundingClientRect()).map((r) => ({ x: Math.floor(r.x - at.x) - 1, y: Math.floor(r.y - at.y) - 1, right: Math.ceil(r.right - at.x) + 1, bottom: Math.ceil(r.bottom - at.y) + 1 }))
+})
+/**
+ * Chromium does not always scale a photograph to the same pixels: Release 8 differs from itself by up to 5 of 255 levels.
+ * So everything outside the photographs must be equal, and inside them only that rounding is allowed.
+ */
+const compare = (page: Page, before: Buffer, after: Buffer, photos: Box[]) => page.evaluate(async ({ shots, photos }) => {
+  const [a, b] = await Promise.all(shots.map(async (data) => {
+    const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob()), canvas = new OffscreenCanvas(image.width, image.height), c = canvas.getContext('2d')!
+    c.drawImage(image, 0, 0)
+    return c.getImageData(0, 0, image.width, image.height)
+  }))
+  let outside = 0, inside = 0
+  for (let i = 0; i < a.data.length; i++) {
+    const d = Math.abs(a.data[i] - b.data[i]), x = (i >> 2) % a.width, y = Math.floor((i >> 2) / a.width)
+    if (!d) continue
+    if (photos.some((p) => x >= p.x && x < p.right && y >= p.y && y < p.bottom)) inside = Math.max(inside, d)
+    else outside++
+  }
+  return { size: [b.width - a.width, b.height - a.height], outside, rounding: inside <= 6 }
+}, { shots: [before.toString('base64'), after.toString('base64')], photos })
 /** The page as it looks: its text and a picture of it, on screen and as it would be printed. */
 async function look(page: Page, id: string) {
   await page.goto('./#/atlas/press/issue/' + id)
@@ -42,7 +66,7 @@ async function look(page: Page, id: string) {
   await paper.evaluate((node) => {
     for (let at: Element = node; at.parentElement && at !== document.body; at = at.parentElement) for (const other of at.parentElement.children) if (other !== at && !/^(HEAD|STYLE|LINK|SCRIPT)$/.test(other.tagName)) (other as HTMLElement).style.display = 'none'
   })
-  const screen = await paper.screenshot({ animations: 'disabled' })
+  const screen = await paper.screenshot({ animations: 'disabled' }), screenPhotos = await photographs(page)
   await page.reload()
   await expect(paper).toBeVisible()
   await page.goto('./#/atlas/press/issue/' + id + '/print')
@@ -52,9 +76,9 @@ async function look(page: Page, id: string) {
     await Promise.all(Array.from(document.images, (i) => i.decode()))
   })
   await page.emulateMedia({ media: 'print' })
-  const printed = await paper.screenshot({ animations: 'disabled' })
+  const printed = await paper.screenshot({ animations: 'disabled' }), printedPhotos = await photographs(page)
   await page.emulateMedia({ media: null })
-  return { text, screen, printed }
+  return { text, screen, printed, screenPhotos, printedPhotos }
 }
 
 test('papers from Release 8 keep their exact page, and a Release 8 draft changes its look only when asked', async ({ browser }, info) => {
@@ -86,8 +110,8 @@ test('papers from Release 8 keep their exact page, and a Release 8 draft changes
       expect(after.text).toBe(before[i].text)
       // Kept beside the report, so that a difference can be looked at.
       for (const [name, shot] of Object.entries({ before: before[i], after })) for (const media of ['screen', 'printed'] as const) await writeFile(info.outputPath(i + '-' + media + '-' + name + '.png'), shot[media])
-      expect(after.screen.equals(before[i].screen), 'on screen: ' + id).toBe(true)
-      expect(after.printed.equals(before[i].printed), 'in print: ' + id).toBe(true)
+      expect([after.screenPhotos, after.printedPhotos]).toEqual([before[i].screenPhotos, before[i].printedPhotos])
+      for (const media of ['screen', 'printed'] as const) expect(await compare(page, before[i][media], after[media], after[`${media}Photos`]), media + ': ' + id).toEqual({ size: [0, 0], outside: 0, rounding: true })
     }
     expect(await dump(page)).toEqual(stored)
 
