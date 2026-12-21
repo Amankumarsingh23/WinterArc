@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { lazy, useState } from 'react'
 import { Link, NavLink, Routes, Route, useParams } from 'react-router-dom'
@@ -150,7 +151,7 @@ function Room({
               ＋ Capture a dream
             </Link>
           </div>
-          <Art />
+          <WorldMural world="before-30"><Art /></WorldMural>
         </section>
         {sections.every(([, list]) => !list.length) && (
           <>

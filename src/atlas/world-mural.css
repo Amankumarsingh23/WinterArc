@@ -1,0 +1,169 @@
+﻿.world-mural {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  align-self: center;
+  isolation: isolate;
+}
+.world-mural[data-wide='true'] {
+  max-width: 650px;
+  margin: 10px auto 18px;
+}
+.world-mural[data-wide='true'] .mural-frame {
+  aspect-ratio: 2.4;
+}
+.mural-frame {
+  aspect-ratio: 2;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 10px;
+  background: #252421;
+}
+.mural-frame svg.atlas-print {
+  display: block;
+  position: static;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform: none;
+}
+.world-mural button.mural-trigger,
+.mural-dialog button,
+.mural-dialog select {
+  background: #201f20;
+  color: #ffe6b8;
+  border: 1px solid #b59b71;
+  padding: 7px 12px;
+  border-radius: 24px;
+  font: 500 13px/1.25 system-ui;
+  cursor: pointer;
+  min-height: 32px;
+  width: auto;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: none;
+}
+.world-mural[data-world] button.mural-trigger {
+  display: block;
+  margin: 6px 0 0 auto;
+}
+.world-mural[data-original='true'] {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.mural-dialog {
+  background: #211f20;
+  color: #fff1d6;
+  border: 1px solid #97784e;
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  padding: 22px;
+  margin: auto;
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+.mural-dialog::backdrop {
+  background: #120f13c9;
+}
+.mural-dialog h2 {
+  font:
+    30px Georgia,
+    serif;
+  margin: 0 0 16px;
+}
+.mural-dialog p {
+  margin: 9px 0 18px;
+  color: #edce9a;
+}
+.mural-dialog label,
+.mural-dialog > div:last-of-type {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.mural-dialog button:last-child {
+  background: #f4d6a3;
+  color: #211f20;
+}
+.mural-dialog button:focus-visible,
+.world-mural button.mural-trigger:focus-visible {
+  outline: 3px solid #e8ab57;
+  outline-offset: 3px;
+}
+@media print {
+  .world-mural button.mural-trigger,
+  .mural-dialog {
+    display: none;
+  }
+}
+
+.hero > .world-mural[data-world='winter'] {
+  position: static;
+  isolation: auto;
+  width: 0;
+}
+.hero .world-mural[data-world='winter'] .mural-frame {
+  position: absolute;
+  inset: 0 0 0 33%;
+  height: 100%;
+  width: auto;
+  aspect-ratio: auto;
+  z-index: -2;
+}
+.hero .world-mural[data-world='winter'] button {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  z-index: 2;
+}
+.dream .hero .world-mural,
+.dream .hero .mural-frame {
+  padding: 0;
+}
+.cal-hero .world-mural {
+  max-width: 480px;
+  margin-inline: auto;
+}
+@media (max-width: 700px) {
+  .hero .world-mural[data-world='winter'] .mural-frame {
+    inset: 0;
+    width: 100%;
+  }
+  .hero:has(.world-mural[data-world='winter']) .hero-content {
+    padding-top: 60px;
+  }
+}
+
+.mural-frame {
+  position: relative;
+}
+.mural-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(123deg, #fff5c414, transparent 44%, #0002);
+}
+.mural-frame[data-light='2']::after {
+  background: linear-gradient(135deg, #ffb24852, transparent 62%, #51163144);
+}
+.mural-frame[data-light='3']::after {
+  background:
+    linear-gradient(155deg, #1216435e, transparent 78%),
+    linear-gradient(20deg, #080e3644, transparent 50%);
+}
+
+.mural-frame > .cabin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lib-room .lib-room-copy > a {
+  color: #e9c891;
+}

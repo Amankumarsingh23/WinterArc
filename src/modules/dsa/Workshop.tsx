@@ -1,4 +1,5 @@
-﻿import { lazy, Suspense } from 'react'
+﻿import { WorldMural } from '../../atlas/WorldMural'
+import { lazy, Suspense } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, Route, Routes } from 'react-router-dom'
 import {
@@ -69,7 +70,7 @@ function Home({ db }: World) {
             <Link to={dsaRoot + '/problem/new'}>Add a problem</Link>
           </div>
         </div>
-        <Artwork workshop />
+        <WorldMural world="dsa"><Artwork workshop /></WorldMural>
       </header>
       <div className="pw-grid">
         <section className="pw-card">

@@ -1,4 +1,5 @@
-﻿import { ConnectionsPanel } from '../../core/ConnectionsPanel'
+﻿import { WorldMural } from '../../atlas/WorldMural'
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import {
   lazy,
   Suspense,
@@ -516,7 +517,7 @@ export default function Explorer() {
           {design === 'Journal' && cover ? (
             <Photo id={cover} />
           ) : (
-            <div className="xp-scene" />
+            <WorldMural world="explorer"><div className="xp-scene" /></WorldMural>
           )}
         </div>
         <h2>Last passage</h2>

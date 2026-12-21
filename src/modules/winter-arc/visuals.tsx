@@ -1,7 +1,7 @@
 import { lazy, Suspense, useId } from 'react'
 import { formatDay, shift } from './model'
 
-export function Cabin({ days = 0 }: { days?: number }) {
+export function Cabin({ days = 0, foreground = false }: { days?: number; foreground?: boolean }) {
   const id = useId()
   return (
     <svg
@@ -16,6 +16,7 @@ export function Cabin({ days = 0 }: { days?: number }) {
           <stop offset="1" stopColor="#304d60" />
         </linearGradient>
       </defs>
+      {!foreground && <>
       <rect width="740" height="330" fill={'url(#' + id + ')'} />
       <circle cx="541" cy="68" r="35" fill="#e5e3cb" />
       <circle cx="553" cy="56" r="33" fill="#16223a" />
@@ -29,6 +30,7 @@ export function Cabin({ days = 0 }: { days?: number }) {
           opacity={0.27 + (i % 5) * 0.12}
         />
       ))}
+      </>}
       {days >= 50 && (
         <path
           d="M0 89C215 4 305 160 740 47M0 106C215 18 305 174 740 61"
@@ -38,6 +40,7 @@ export function Cabin({ days = 0 }: { days?: number }) {
           fill="none"
         />
       )}
+      {!foreground && <>
       <path
         d="m0 218 120-105 64 46 95-111 103 119 49-49 63 52 89-81 157 127v114H0Z"
         fill="#284056"
@@ -46,6 +49,7 @@ export function Cabin({ days = 0 }: { days?: number }) {
         d="m184 159 95-111 85 98-68-52-17 20-15-26-32 30m262 52 89-81 74 64-64-33-11 18-15-17z"
         fill="#567085"
       />
+      </>}
       <path d="M0 239Q129 174 271 231T740 204v126H0Z" fill="#496779" />
       <path d="M0 273q151-50 281-15t459-21v93H0Z" fill="#7895a4" />
       <path d="M0 301q125-23 267-5t473-17v51H0Z" fill="#a6bcc3" />

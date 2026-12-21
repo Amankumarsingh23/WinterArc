@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { DayLink } from '../../core/DayLink'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -180,7 +181,7 @@ function Room({ db, today, active }: MemoryContext) {
             </Link>
           </div>
         </div>
-        <AlbumIllustration />
+        <WorldMural world="memories"><AlbumIllustration /></WorldMural>
       </div>
       {!contact && recent}
       <div className="ml-paired">

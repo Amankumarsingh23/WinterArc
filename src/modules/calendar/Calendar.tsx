@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -185,7 +186,7 @@ function Browser({ db, today, zone, arcs }: World) {
             </button>
           </div>
         </div>
-        {observatory && <Illustration />}
+        <WorldMural world="life-calendar">{observatory && <Illustration />}</WorldMural>
       </header>
       <section className="cal-panel">
         <h2>Browse recorded history</h2>

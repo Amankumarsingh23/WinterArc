@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { importPlan } from './reading-plan'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
@@ -343,7 +344,7 @@ function ReadingRoom({
             </Link>
           </div>
         </div>
-        <ReadingLamp />
+        <WorldMural world="library"><ReadingLamp /></WorldMural>
       </header>
       <div className="lib-room-grid">
         <Section

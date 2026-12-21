@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { lazy, Suspense } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
@@ -141,7 +142,7 @@ function Home({ db, prefs }: Context) {
             )}
           </div>
         </div>
-        <HeroMap className="sku-hero-map" />
+        <WorldMural world="skills"><HeroMap className="sku-hero-map" /></WorldMural>
       </header>
       <div className="sku-layout-links">
         <Link to={root + (journal ? '?layout=galaxy' : '?layout=journal')}>

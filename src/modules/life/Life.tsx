@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { DayLink } from '../../core/DayLink'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -148,7 +149,7 @@ function Home({ db }: World) {
           </div>
         </div>
         {!chronicle && (
-          <svg viewBox="0 0 390 245" aria-hidden="true">
+          <WorldMural world="life"><svg viewBox="0 0 390 245" aria-hidden="true">
             <rect
               x="35"
               y="32"
@@ -175,7 +176,7 @@ function Home({ db }: World) {
               stroke="#a28b69"
               strokeWidth="2"
             />
-          </svg>
+          </svg></WorldMural>
         )}
       </header>
       <h2>{chronicle ? 'Chronicle entries' : 'The story so far'}</h2>

@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useState } from 'react'
 import { privatePhotoIds } from '../../core/relationships'
 import {
@@ -206,9 +207,9 @@ export function Today({
         </button>
       </div>
       <section className="hero">
-        <div className="hero-art">
-          <Cabin days={dayCount} />
-        </div>
+        <WorldMural world="winter" foreground={<Cabin days={dayCount} foreground />}>
+          <div className="hero-art"><Cabin days={dayCount} /></div>
+        </WorldMural>
         <div className="hero-content">
           <span className="arc-badge">
             <Snowflake size={14} /> {arc.name} <b>·</b> Day {arcDay}
@@ -1105,6 +1106,7 @@ export function Timeline(props: ScreenProps) {
           Add entry
         </Add>
       </PageHead>
+<WorldMural world="timeline" wide />
       <section className="panel dashboard-panel">
         <div className="tabs">
           <button aria-pressed={!calendar} onClick={() => setCalendar(false)}>

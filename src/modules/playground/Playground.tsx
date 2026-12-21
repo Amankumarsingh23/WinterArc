@@ -1,4 +1,5 @@
-﻿import { ConnectionsPanel } from '../../core/ConnectionsPanel'
+﻿import { WorldMural } from '../../atlas/WorldMural'
+import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import {lazy,Suspense,useEffect,useState,type ReactNode} from 'react'
 import {Link,NavLink,useParams} from 'react-router-dom'
 import {useLiveQuery} from 'dexie-react-hooks'
@@ -46,7 +47,7 @@ const section=path.split('/')[0] as keyof typeof sections
 return <div className={'pg '+layout}>
 <header className="pg-bar"><Link to="/atlas">← Atlas</Link><Link to={root}>✳ Playground</Link>{demo&&'Demo'}<select aria-label="Layout" value={layout} onChange={e=>{choose(e.target.value);try{localStorage.setItem(key,e.target.value)}catch{/* session only */}}}>{styles.map(t=><option key={t}>{t}</option>)}</select><button onClick={()=>openCommandPalette()}>Commands</button></header>
 <main><nav className="pg-bar">{Object.keys(sections).map((k,i)=><NavLink key={k} end={!i} to={i?url(k):root}>{captions[i]}</NavLink>)}</nav>
-{section==='home'?<div className="pg-hero"><div><small>ATLAS / THE ART OF LIVING</small><h1>{layout==='Workshop'?'The Workshop':'Playground'}</h1><p>What would you make just for the joy of it?</p></div><Art/></div>:<h1>{sections[section]}</h1>}
+{section==='home'?<div className="pg-hero"><div><small>ATLAS / THE ART OF LIVING</small><h1>{layout==='Workshop'?'The Workshop':'Playground'}</h1><p>What would you make just for the joy of it?</p></div><WorldMural world="playground"><Art/></WorldMural></div>:<h1>{sections[section]}</h1>}
 <Room key={path} {...{world,path,rows,pics}}/>
 </main></div>
 }

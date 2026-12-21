@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import {
   lazy,
@@ -191,7 +192,7 @@ function Lobby({ db }: CinemaProps) {
           )}
         </div>
       </div>
-      <Marquee />
+      <WorldMural world="cinema"><Marquee /></WorldMural>
     </section>
   )
   const recentSection = (

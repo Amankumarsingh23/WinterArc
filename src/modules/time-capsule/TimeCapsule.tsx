@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -173,7 +174,7 @@ function Home({ db, today, readiness }: Context & { readiness: boolean }) {
             </Link>
           )}
         </div>
-        <PostOffice desk={desk} />
+        <WorldMural world="letters"><PostOffice desk={desk} /></WorldMural>
       </header>
       <p className="tc-layout">
         <Link to={desk ? root : root + '?layout=desk'}>

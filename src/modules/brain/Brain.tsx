@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Markdown } from '../../core/Markdown'
@@ -195,7 +196,7 @@ function Study({ db, today }: World) {
           </div>
         </div>
         {!compact && (
-          <svg viewBox="0 0 360 201" aria-hidden="true">
+          <WorldMural world="brain"><svg viewBox="0 0 360 201" aria-hidden="true">
             <rect
               x="15"
               y="26"
@@ -218,7 +219,7 @@ function Study({ db, today }: World) {
               strokeWidth="2"
             />
             <circle cx="90" cy="162" r="4" fill="#bc9a62" />
-          </svg>
+          </svg></WorldMural>
         )}
       </header>
       <div className="brain-grid">

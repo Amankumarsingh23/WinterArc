@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -78,7 +79,7 @@ export default function Treasury() {
           <h1>{layout === 'Garden' ? 'The Wealth Garden' : 'The Treasury'}</h1>
           <p>Your documented position on {today}. Figures come only from records you have entered.</p>
         </div>
-        <Art garden={layout === 'Garden'} />
+        <WorldMural world="money"><Art garden={layout === 'Garden'} /></WorldMural>
       </section>
       {!hasAccounts ? (
         <Empty action={<div className="mo-row"><Link className="mo-primary" to={href('accounts/new')}>Add your first account</Link><Link to={href('import')}>Import a statement</Link></div>}>

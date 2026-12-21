@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { lazy, Suspense, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
@@ -198,7 +199,7 @@ function Home({ db, prefs }: Context) {
             </Link>
           )}
         </div>
-        <Botanical />
+        <WorldMural world="body"><Botanical /></WorldMural>
       </div>
       <section className="vit-section">
         <h2>Quick capture</h2>

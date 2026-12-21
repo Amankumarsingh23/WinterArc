@@ -57,9 +57,15 @@ function DestinationCard({
   const Icon = item.icon
   return (
     <Link to={item.href} className={'atlas-destination atlas-' + item.tone}>
-      <span className="atlas-destination-icon">
-        <Icon size={21} />
-      </span>
+      {favourite ? (
+        <span className="study-world">
+          <WorldArtwork id={item.id} />
+        </span>
+      ) : (
+        <span className="atlas-destination-icon">
+          <Icon size={21} />
+        </span>
+      )}
       <span className="atlas-destination-label">
         <strong>{item.title}</strong>
         <small>{item.description}</small>

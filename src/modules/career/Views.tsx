@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -58,6 +59,7 @@ export function Study() {
   return (
     <div className="cc-study">
       <header className="cc-desk"><p className="cc-kicker">Private professional archive{demo ? ' · demo workspace' : ''}</p><h1>The Career Study</h1><p className="cc-now"><strong>Current chapter:</strong> {chapter}</p></header>
+<WorldMural world="career" wide />
       {capture}
       <div className="cc-columns">{cards.roles}{cards.recent}{cards.goals}{cards.upcoming}{cards.projects}{cards.reflections}{cards.credentials}</div>
     </div>
