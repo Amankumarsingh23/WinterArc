@@ -232,7 +232,7 @@ export function DeskLinks({
       <button
         className="study-hit"
         style={align(218 + [0, 33, -17][study.variant], 142)}
-        aria-label="Open notebook for quick capture"
+        aria-label="Capture from notebook"
         title="Quick capture"
         onClick={() => openCapture()}
       />

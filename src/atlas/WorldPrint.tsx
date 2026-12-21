@@ -243,7 +243,7 @@ export default function WorldPrint({
           <>
             {row(6, (i) => (
               <g
-                transform={`translate(${-53 + i * 76} ${i % 2 ? 38 : 76}) rotate(${vary(i, 35) - 17})`}
+                transform={`translate(${14 + i * 51} ${i % 2 ? 36 : 82}) rotate(${vary(i, 27) - 13} 59 38)`}
               >
                 {box(0, 0, 118, 77, paint(i), 3)}
                 {line('M0 0L59 43L118 0M0 77L43 32M118 77L75 32', a, 2)}
