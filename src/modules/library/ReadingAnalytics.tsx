@@ -4,7 +4,7 @@ import { monday } from './rhythm'
 import { formatDay, shift } from '../../core/dates'
 import type { Row } from '../../core/database'
 import type { Book, Session } from './repository'
-import { readingReport, type ReadingPeriod } from './reading-model'
+import { inPeriod, readingReport, type ReadingPeriod } from './reading-model'
 
 function ActivityBars({
   values,
@@ -188,7 +188,24 @@ export default function ReadingAnalytics({
   const favourite = [...report.completed]
     .filter((book) => book.rating !== undefined)
     .sort((a, b) => b.rating! - a.rating! || a.title.localeCompare(b.title))[0]
+  const finishedJourneys = selected
+    .flatMap((b) => b.journeys ?? [])
+    .filter(
+      (j) =>
+        j.completed &&
+        inPeriod(j.completed, datePeriod) &&
+        (!arc || (arc === 'outside' ? !j.arcId : j.arcId === arc)),
+    )
   const facts = [
+    ...(selected.some((b) => b.journeys?.length)
+      ? [
+          ['Journeys finished', format(finishedJourneys.length)],
+          [
+            'Rereads finished',
+            format(finishedJourneys.filter((j) => j.kind === 'Reread').length),
+          ],
+        ]
+      : []),
     ['Books completed', format(report.completed.length)],
     [
       'Pages read',

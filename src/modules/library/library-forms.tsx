@@ -19,9 +19,9 @@ import {
   type Goal,
   type Session,
 } from './repository'
-import { position } from './reading-model'
+import { activeJourney, position } from './reading-model'
 
-function Editor({
+export function Editor({
   title,
   close,
   save,
@@ -104,7 +104,7 @@ const optional = (data: FormData, name: string) =>
 const numeric = (data: FormData, name: string) =>
   value(data, name) === '' ? undefined : Number(data.get(name))
 
-async function coverData(file: File, id: string) {
+export async function coverData(file: File, id: string) {
   const { thumbnail } = await processPhoto(file, 'book/' + id)
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -357,7 +357,21 @@ export function SessionEditor({
     prior?.position ?? 'advance',
   )
   const selected = books.find((row) => row.id === book)
-  const base = selected ? position(selected, sessions) : 0
+  const [choice, setChoice] = useState<string>()
+  const journeyId = timer
+    ? timer.journeyId
+    : choice !== undefined
+      ? choice || undefined
+      : prior?.bookId === book
+        ? prior.journeyId
+        : selected
+          ? activeJourney(selected)?.id
+          : undefined
+  const journey = selected?.journeys?.find((j) => j.id === journeyId)
+  const total = journey?.editionId
+    ? selected?.editions?.find((e) => e.id === journey.editionId)?.total
+    : selected?.total
+  const base = selected ? position(selected, sessions, journey) : 0
   return (
     <Editor
       title={
@@ -399,6 +413,7 @@ export function SessionEditor({
           {
             ...prior,
             ...stampRow(timer?.id ?? prior?.id, prior?.created),
+            journeyId,
             timing:
               timer && timer.end !== undefined
                 ? {
@@ -441,7 +456,8 @@ export function SessionEditor({
       {compact && (
         <p>
           {selected?.title} &middot; {today} &middot; From page {base} &middot;
-          Outside any arc
+          {journey?.kind}{' '}
+          {arcs.find((a) => a.id === journey?.arcId)?.name ?? 'Outside any arc'}
         </p>
       )}
       <div className="lib-log-details" hidden={compact}>
@@ -452,6 +468,7 @@ export function SessionEditor({
             required
             value={book}
             onChange={(e) => {
+              setChoice(undefined)
               setBook(e.target.value)
               loadChapters(e.target.value)
             }}
@@ -466,6 +483,23 @@ export function SessionEditor({
             ))}
           </select>
         </label>
+        {Boolean(selected?.journeys?.length) && (
+          <label>
+            Reading journey
+            <select
+              disabled={Boolean(timer)}
+              value={journeyId ?? ''}
+              onChange={(e) => setChoice(e.target.value)}
+            >
+              <option value="">Unassigned history</option>
+              {selected?.journeys?.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.kind} - {j.start} - {j.status}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="lib-form-row">
           <label>
             Date
@@ -486,7 +520,10 @@ export function SessionEditor({
             <select
               name="arc"
               aria-label="Arc"
-              defaultValue={prior?.arcId ?? ''}
+              key={book + (journeyId ?? '')}
+              defaultValue={
+                prior ? (prior.arcId ?? '') : (journey?.arcId ?? '')
+              }
             >
               <option value="">Outside any arc</option>
               {arcs.map((arc) => (
@@ -510,14 +547,14 @@ export function SessionEditor({
           </select>
         </label>
       </div>
-      <div className="lib-form-row" key={book}>
+      <div className="lib-form-row" key={book + (journeyId ?? '')}>
         <label style={compact ? { display: 'none' } : undefined}>
           Starting page
           <input
             name="from"
             type="number"
             min={0}
-            max={selected?.total || undefined}
+            max={total || undefined}
             defaultValue={
               timer?.from ?? (prior?.bookId === book ? prior.from : base)
             }
@@ -529,7 +566,7 @@ export function SessionEditor({
             name="to"
             type="number"
             min={0}
-            max={selected?.total || undefined}
+            max={total || undefined}
             defaultValue={
               timer?.from ?? (prior?.bookId === book ? prior.to : base)
             }
@@ -693,6 +730,7 @@ export function PassageEditor({
         await saveCommonplace(db, {
           ...stampRow(entry?.id, entry?.created),
           bookId: book.id,
+          journeyId: optional(data, 'journey'),
           chapterId: optional(data, 'chapter'),
           page: numeric(data, 'page'),
           date: entry?.date ?? today,
@@ -701,6 +739,24 @@ export function PassageEditor({
         })
       }}
     >
+      {Boolean(book.journeys?.length) && (
+        <label>
+          Reading journey
+          <select
+            name="journey"
+            defaultValue={
+              (entry ? entry.journeyId : activeJourney(book)?.id) ?? ''
+            }
+          >
+            <option value="">Unassigned history</option>
+            {book.journeys?.map((j) => (
+              <option value={j.id} key={j.id}>
+                {j.kind} - {j.start}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         Entry type
         <select name="kind" defaultValue={entry?.kind}>

@@ -952,3 +952,17 @@
 .lib-speed-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 4px 8px; margin-top: 16px; font-size: 14px; overflow-wrap: anywhere; }
 .lib-speed-row :is(meter,small) { grid-column: 1/-1; width: 100%; }
 .lib-speed-row meter { accent-color: var(--lib-forest); }
+
+.lib-journeys article {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--lib-line);
+  overflow-wrap: anywhere;
+}
+.lib-journeys small { display: block; margin: 5px 0; }
+.lib-journeys summary { cursor: pointer; margin-top: 8px; color: var(--lib-walnut); }
+.lib-journeys blockquote { margin: 10px 0; padding-left: 12px; border-left: 2px solid var(--lib-brass); white-space: pre-wrap; }

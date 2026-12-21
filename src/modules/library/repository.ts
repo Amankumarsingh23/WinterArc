@@ -1,3 +1,6 @@
+import { validReadingRange } from '../../core/reading-range'
+import type { Journey } from './reading-model'
+export type Edition = NonNullable<Book['editions']>[number]
 import { schemas, type Row, type WinterDB } from '../../core/database'
 
 export type Book = Row<'books'>
@@ -68,6 +71,12 @@ export async function saveBook(db: WinterDB, input: Book) {
     ],
     async () => {
       const old = await db.rows('books').get(book.id)
+      if (
+        old &&
+        (JSON.stringify(old.journeys) !== JSON.stringify(book.journeys) ||
+          JSON.stringify(old.editions) !== JSON.stringify(book.editions))
+      )
+        throw Error('Reading history changed. Reopen the book before editing.')
       if (old && old.arcId !== book.arcId)
         throw Error('Keep the original arc association for this book.')
       if (book.arcId && !(await db.rows('arcs').get(book.arcId)))
@@ -78,7 +87,7 @@ export async function saveBook(db: WinterDB, input: Book) {
           db.rows('chapters').where('bookId').equals(book.id).toArray(),
         ])
         if (
-          sessions.some((row) => Math.max(row.from, row.to) > book.total) ||
+          sessions.some((row) => !validReadingRange(book, row)) ||
           chapters.some((row) => row.last > book.total)
         )
           throw Error(
@@ -113,6 +122,7 @@ export async function saveSession(
           !timer ||
           timer.id !== row.id ||
           timer.bookId !== row.bookId ||
+          timer.journeyId !== row.journeyId ||
           timer.revision !== revision ||
           timer.end === undefined ||
           (await db.rows('reading').get(row.id))
@@ -131,10 +141,12 @@ export async function saveSession(
       const chapters = await db.rows('chapters').bulkGet(row.chapters)
       if (
         !book ||
-        (book.total > 0 && Math.max(row.from, row.to) > book.total) ||
+        !validReadingRange(book, row) ||
         chapters.some((chapter) => chapter?.bookId !== row.bookId)
       )
-        throw Error('Choose a book and valid pages or chapters.')
+        throw Error(
+          'Choose a book and valid pages or chapters. Check the journey dates and edition.',
+        )
       await db.rows('reading').put(row)
     },
   )
@@ -189,14 +201,125 @@ export async function saveCommonplace(db: WinterDB, input: Commonplace) {
     [db.rows('books'), db.rows('chapters'), db.rows('commonplace')],
     async () => {
       const book = await db.rows('books').get(item.bookId)
+      const journey = book?.journeys?.find((j) => j.id === item.journeyId)
+      const total = journey?.editionId
+        ? book?.editions?.find((e) => e.id === journey.editionId)?.total
+        : book?.total
       if (
         !book ||
-        (item.page && book.total && item.page > book.total) ||
+        (item.journeyId && !journey) ||
+        (item.page && total && item.page > total) ||
         (item.chapterId &&
           (await db.rows('chapters').get(item.chapterId))?.bookId !== book.id)
       )
         throw Error('Choose a source in this book.')
       await db.rows('commonplace').put(item)
+    },
+  )
+}
+
+export async function saveJourney(
+  db: WinterDB,
+  book: Book,
+  journey: Journey,
+  edition?: Edition,
+) {
+  const table = db.rows('books')
+  await db.transaction(
+    'rw',
+    [table, db.rows('reading'), db.rows('arcs'), db.rows('settings')],
+    async () => {
+      const current = await table.get(book.id)
+      if (
+        !current ||
+        current.updated !== book.updated ||
+        JSON.stringify(current.journeys) !== JSON.stringify(book.journeys)
+      )
+        throw Error(
+          'The book changed. Reopen the journey to see its latest state.',
+        )
+      const list = current.journeys ?? []
+      const old = list.find((j) => j.id === journey.id)
+      const timer = (await db.rows('settings').get('preferences'))?.readingTimer
+      if (
+        timer?.bookId === book.id &&
+        ((timer.journeyId === journey.id && journey.status !== 'Reading') ||
+          (timer.journeyId !== journey.id && journey.status === 'Reading'))
+      )
+        throw Error(
+          'Save or discard this journey’s timer before changing its status.',
+        )
+      if (
+        journey.status === 'Reading' &&
+        list.some((j) => j.id !== journey.id && j.status === 'Reading')
+      )
+        throw Error('Pause or finish the active journey first.')
+      if (journey.arcId && !(await db.rows('arcs').get(journey.arcId)))
+        throw Error('Choose an existing arc.')
+      if (
+        old &&
+        (old.kind !== journey.kind ||
+          old.editionId !== journey.editionId ||
+          old.start !== journey.start)
+      )
+        throw Error('Keep the original journey and edition.')
+      if (
+        !old &&
+        journey.kind === 'First reading' &&
+        (current.status === 'Completed' ||
+          current.completed ||
+          list.some((j) => j.kind === 'First reading'))
+      )
+        throw Error(
+          'This book already has a first reading or completion. Choose a reread or revisit.',
+        )
+      if (old?.status === 'Finished' && journey.status !== 'Finished')
+        throw Error('Start a new journey to revisit a finished reading.')
+      const first = journey.kind === 'First reading'
+      const done = journey.status === 'Finished'
+      const next = schemas.books.parse({
+        ...current,
+        updated: new Date().toISOString(),
+        editions: edition
+          ? [...(current.editions ?? []), edition]
+          : current.editions,
+        journeys: old
+          ? list.map((j) => (j.id === journey.id ? journey : j))
+          : [...list, journey],
+        ...(first && done
+          ? {
+              status: 'Completed',
+              completed: journey.completed,
+              rating:
+                old?.rating === current.rating
+                  ? journey.rating
+                  : (current.rating ?? journey.rating),
+              reflection:
+                old?.reflection === current.reflection
+                  ? journey.reflection
+                  : (current.reflection ?? journey.reflection),
+            }
+          : first && current.status !== 'Completed'
+            ? {
+                status:
+                  journey.status === 'Reading'
+                    ? 'Reading'
+                    : journey.status === 'Did not finish'
+                      ? 'Abandoned'
+                      : 'Paused',
+              }
+            : {}),
+      })
+      const sessions = await db
+        .rows('reading')
+        .where('bookId')
+        .equals(book.id)
+        .toArray()
+      if (sessions.some((r) => !validReadingRange(next, r)))
+        throw Error(
+          'The completion date must include all sessions in this journey.',
+        )
+      await table.put(next)
     },
   )
 }

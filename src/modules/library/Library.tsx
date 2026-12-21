@@ -1,3 +1,4 @@
+import { JourneyHistory } from './JourneyHistory'
 import { ReadingTimer } from './ReadingTimer'
 import {
   startTimer,
@@ -56,6 +57,7 @@ import {
   type Session,
 } from './repository'
 import {
+  activeJourney,
   chronological,
   forecast,
   goalValue,
@@ -206,6 +208,9 @@ function Cover({
   book: Book
   horizontal?: boolean
 }) {
+  const editionId = activeJourney(book)?.editionId
+  const image =
+    book.editions?.find((e) => e.id === editionId)?.image ?? book.image
   const hash = Array.from(book.id).reduce(
     (sum, letter) => sum + letter.charCodeAt(0),
     0,
@@ -219,8 +224,8 @@ function Cover({
       }
       aria-hidden="true"
     >
-      {book.image ? (
-        <img src={book.image} loading="lazy" decoding="async" alt="" />
+      {image ? (
+        <img src={image} loading="lazy" decoding="async" alt="" />
       ) : (
         <>
           <Bookmark size={17} />
@@ -233,26 +238,29 @@ function Cover({
 }
 
 function PagePosition({ book, reads }: { book: Book; reads: Session[] }) {
-  if (book.status === 'Completed')
+  const journey = activeJourney(book)
+  const total =
+    book.editions?.find((e) => e.id === journey?.editionId)?.total ?? book.total
+  if (!journey && book.status === 'Completed')
     return (
       <div className="lib-position">
-        {book.total ? book.total + '-page edition' : 'Page total unknown'}
+        {total ? total + '-page edition' : 'Page total unknown'}
       </div>
     )
-  const page = position(book, reads)
+  const page = position(book, reads, journey)
   return (
     <div className="lib-position">
       <span>
-        {book.total
-          ? 'Page ' + page + ' of ' + book.total
+        {total
+          ? 'Page ' + page + ' of ' + total
           : page
             ? 'Page ' + page + ' · total unknown'
             : 'Page total unknown'}
       </span>
-      {book.total > 0 && (
+      {total > 0 && (
         <progress
-          max={book.total}
-          value={Math.min(page, book.total)}
+          max={total}
+          value={Math.min(page, total)}
           aria-label={'Progress for ' + book.title}
         />
       )}
@@ -267,7 +275,11 @@ function BookRow({ book, reads }: { book: Book; reads: Session[] }) {
       <span>
         <strong>{book.title}</strong>
         <small>
-          {[book.author, book.edition, statusName(book.status)]
+          {[
+            book.author,
+            book.edition,
+            activeJourney(book)?.kind ?? statusName(book.status),
+          ]
             .filter(Boolean)
             .join(' · ')}
         </small>
@@ -308,7 +320,7 @@ function ReadingRoom({
   edit: (item: Edit) => void
 }) {
   const current = data.books
-    .filter((book) => book.status === 'Reading')
+    .filter((book) => book.status === 'Reading' || Boolean(activeJourney(book)))
     .sort((a, b) =>
       (groups.get(b.id)?.at(-1)?.date ?? b.start).localeCompare(
         groups.get(a.id)?.at(-1)?.date ?? a.start,
@@ -487,7 +499,8 @@ function Bookshelf({
             (!status ||
               (status === 'archive'
                 ? ['Completed', 'Abandoned', 'Paused'].includes(book.status)
-                : book.status === status)) &&
+                : book.status === status ||
+                  (status === 'Reading' && Boolean(activeJourney(book))))) &&
             (!category || book.category === category) &&
             matchesSearch(search, [
               book.title,
@@ -636,7 +649,9 @@ function Bookshelf({
             >
               <Cover book={book} />
               <strong>{book.title}</strong>
-              <small>{statusName(book.status)}</small>
+              <small>
+                {activeJourney(book)?.kind ?? statusName(book.status)}
+              </small>
             </Link>
           ),
         )}
@@ -695,6 +710,15 @@ function SessionRows({
                   : row.minutes + ' min'}{' '}
                 · {row.arcId ? arcs.get(row.arcId) : 'Outside any arc'}
               </span>
+              {row.journeyId && (
+                <small>
+                  {
+                    books
+                      .get(row.bookId)
+                      ?.journeys?.find((j) => j.id === row.journeyId)?.kind
+                  }
+                </small>
+              )}
               {row.timing && (
                 <small>
                   {timeRange(row.timing)} &middot;{' '}
@@ -902,11 +926,13 @@ function Details({
     )
   const sessions = groups.get(book.id) ?? []
   const chapters = detail?.chapters ?? []
-  const finished = new Set(sessions.flatMap((row) => row.chapters))
+  const journey = activeJourney(book)
+  const relevant = sessions.filter((s) => s.journeyId === journey?.id)
+  const finished = new Set(relevant.flatMap((row) => row.chapters))
   const associations = new Set(
     [book.arcId, ...sessions.map((row) => row.arcId)].filter(Boolean),
   )
-  const estimate = forecast(book, sessions, today)
+  const estimate = journey ? undefined : forecast(book, sessions, today)
   return (
     <>
       <article className="lib-book-detail">
@@ -923,17 +949,24 @@ function Details({
             Capture a connected note
           </Link>
           <p>
-            {[book.author, book.edition, book.category, book.genre]
+            {[
+              book.author,
+              book.editions?.find((e) => e.id === journey?.editionId)?.label ??
+                book.edition,
+              book.category,
+              book.genre,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
           <p>
             {[
-              statusName(book.status),
-              book.completed &&
+              activeJourney(book)?.kind ?? statusName(book.status),
+              !journey &&
+                book.completed &&
                 'Finished ' +
                   formatDay(book.completed, { dateStyle: 'medium' }),
-              book.rating !== undefined && book.rating + ' / 10',
+              !journey && book.rating !== undefined && book.rating + ' / 10',
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -974,6 +1007,13 @@ function Details({
           </div>
         </div>
       </article>
+      <JourneyHistory
+        book={book}
+        db={db}
+        sessions={sessions}
+        arcs={data.arcs}
+        today={today}
+      />
       <div className="lib-room-grid">
         <Section
           title="Chapters"
@@ -1041,7 +1081,20 @@ function Details({
           {sessions.some((row) => !row.arcId) && (
             <p>Includes reading outside an arc.</p>
           )}
-          <ProgressCurve book={book} rows={sessions} />
+          <ProgressCurve
+            book={
+              journey
+                ? {
+                    ...book,
+                    current: journey.initial,
+                    total:
+                      book.editions?.find((e) => e.id === journey.editionId)
+                        ?.total ?? book.total,
+                  }
+                : book
+            }
+            rows={relevant}
+          />
         </Section>
       </div>
       <Section
@@ -1059,6 +1112,7 @@ function Details({
                 <small>
                   {[
                     entry.kind,
+                    book.journeys?.find((j) => j.id === entry.journeyId)?.kind,
                     chapters.find((chapter) => chapter.id === entry.chapterId)
                       ?.title,
                     entry.page && 'Page ' + entry.page,
@@ -1138,7 +1192,9 @@ export default function Library() {
   const quick =
     routeAction === 'log' || routeAction === 'resume'
       ? data?.books
-          .filter((book) => book.status === 'Reading')
+          .filter(
+            (book) => book.status === 'Reading' || Boolean(activeJourney(book)),
+          )
           .sort((a, b) =>
             (groups.get(b.id)?.at(-1)?.date ?? b.start).localeCompare(
               groups.get(a.id)?.at(-1)?.date ?? a.start,
@@ -1173,7 +1229,13 @@ export default function Library() {
       const book = data?.books.find((b) => b.id === value.id)
       if (book) {
         setWriteError('')
-        void startTimer(db, book.id, position(book, groups.get(book.id) ?? []))
+        const journey = activeJourney(book)
+        void startTimer(
+          db,
+          book.id,
+          position(book, groups.get(book.id) ?? [], journey),
+          journey?.id,
+        )
           .then(() => window.scrollTo(0, 0))
           .catch((e) => setWriteError(String(e)))
       }

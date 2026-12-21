@@ -12,6 +12,7 @@ import { scope } from '../../core/relationships'
 import {
   removeSession,
   saveBook,
+  saveJourney,
   saveChapter,
   saveCommonplace,
   saveGoal,
@@ -314,4 +315,112 @@ it('keeps seconds and respects corrections without inventing dates for manual lo
   expect(durationMinutes(row)).toBe(1.25)
   expect(durationMinutes({ ...row, minutes: 2 })).toBe(2)
   expect(durationMinutes(session('manual', '2026-12-10'))).toBeUndefined()
+})
+
+it('keeps legacy sessions independent and restores a reread with its own edition', async () => {
+  const db = await workspace()
+  const isolated = new WinterDB(true)
+  dbs.push(isolated)
+  const original: Book = {
+    ...book,
+    status: 'Completed',
+    completed: '2025-01-31',
+    rating: 9,
+    reflection: 'Original',
+  }
+  await saveBook(db, original)
+  await saveSession(db, session('legacy', '2025-01-15', 'first'))
+  const journey = {
+    id: 'again',
+    start: '2026-01-01',
+    initial: 0,
+    kind: 'Reread',
+    status: 'Reading',
+    editionId: 'translation',
+    arcId: 'second',
+  } as const
+  await saveJourney(db, original, journey, {
+    id: 'translation',
+    label: 'Translated',
+    total: 610,
+    translator: 'Fictional',
+  })
+  const active = (await db.rows('books').get(book.id))!
+  await expect(saveBook(db, original)).rejects.toThrow('history changed')
+  await expect(
+    saveJourney(db, active, { ...journey, id: 'another' }),
+  ).rejects.toThrow('active journey')
+  const row = {
+    ...session('later', '2026-01-12', 'second'),
+    journeyId: 'again',
+    from: 400,
+    to: 420,
+  }
+  await expect(
+    saveSession(db, { ...row, journeyId: 'missing' }),
+  ).rejects.toThrow()
+  await expect(saveSession(db, { ...row, to: 620 })).rejects.toThrow()
+  await saveSession(db, row)
+  const done = {
+    ...journey,
+    status: 'Finished',
+    completed: '2026-01-15',
+    rating: 7,
+    reflection: 'Second',
+  } as const
+  await expect(
+    saveJourney(db, active, { ...done, completed: '2026-01-05' }),
+  ).rejects.toThrow('completion date')
+  await saveJourney(db, active, done)
+  const parsed = await readBackup(await makeBackup(db, stamp.created))
+  expect(parsed.version).toBe(26)
+  await restore(isolated, parsed, 'replace')
+  const restored = await isolated.snapshot()
+  const saved = restored.books[0]
+  expect(saved).toMatchObject({
+    rating: 9,
+    reflection: 'Original',
+    completed: '2025-01-31',
+    journeys: [done],
+  })
+  expect(position(saved, restored.reading)).toBe(22)
+  expect(position(saved, restored.reading, done)).toBe(420)
+  expect(
+    restored.reading.find((r) => r.id === 'legacy')?.journeyId,
+  ).toBeUndefined()
+  const report = readingReport(
+    [saved],
+    restored.reading,
+    { start: '', end: '', arc: '' },
+    '2026-02-01',
+  )
+  expect(report.pages).toBe(40)
+  expect(report.completed).toHaveLength(1)
+})
+it('finishes the first journey without a questionnaire and protects pending timers', async () => {
+  const db = await workspace()
+  await saveBook(db, book)
+  const first = {
+    id: 'first-read',
+    kind: 'First reading',
+    initial: 0,
+    start: '2025-01-01',
+    status: 'Reading',
+  } as const
+  await saveJourney(db, book, first)
+  const saved = (await db.rows('books').get(book.id))!
+  await startTimer(db, book.id, 0, first.id)
+  const done = {
+    ...first,
+    status: 'Finished',
+    completed: '2026-01-01',
+  } as const
+  await expect(saveJourney(db, saved, done)).rejects.toThrow('timer')
+  const timer = (await db.rows('settings').get('preferences'))!.readingTimer!
+  await changeTimer(db, timer, 'discard')
+  await saveJourney(db, saved, done)
+  expect(await db.rows('books').get(book.id)).toMatchObject({
+    status: 'Completed',
+    completed: done.completed,
+  })
 })

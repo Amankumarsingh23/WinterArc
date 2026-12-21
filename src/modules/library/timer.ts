@@ -44,29 +44,49 @@ export function durationMinutes(row: Row<'reading'>) {
   return row.minutes === Math.round(measured) ? measured : row.minutes
 }
 
-export async function startTimer(db: WinterDB, bookId: string, from: number) {
+export async function startTimer(
+  db: WinterDB,
+  bookId: string,
+  from: number,
+  journeyId?: string,
+) {
   const start = Date.now()
   const defaults = preferences()
   defaults.zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  await updatePreferences(
-    db,
-    (stored) => {
-      if (stored.readingTimer)
-        throw Error('Finish or discard the existing timer first.')
-      return {
-        readingTimer: {
-          id: newId(),
-          bookId,
-          from,
-          start,
-          running: start,
-          zone: stored.zone,
-          intervals: [],
-          revision: 0,
+  await db.transaction(
+    'rw',
+    [db.rows('books'), db.rows('settings')],
+    async () => {
+      const book = await db.rows('books').get(bookId)
+      if (
+        !book ||
+        book.journeys?.find((j) => j.status === 'Reading')?.id !== journeyId
+      )
+        throw Error(
+          'The active reading journey changed. Reopen the book to start the timer.',
+        )
+      await updatePreferences(
+        db,
+        (stored) => {
+          if (stored.readingTimer)
+            throw Error('Finish or discard the existing timer first.')
+          return {
+            readingTimer: {
+              id: newId(),
+              bookId,
+              journeyId,
+              from,
+              start,
+              running: start,
+              zone: stored.zone,
+              intervals: [],
+              revision: 0,
+            },
+          }
         },
-      }
+        defaults,
+      )
     },
-    defaults,
   )
 }
 

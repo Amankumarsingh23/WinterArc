@@ -1,12 +1,12 @@
 ﻿# Lifetime Library 2A | Reading Engine plan
 
-Development checkpoint, 21 December 2026. Stage 2A.1 is implemented on atlas-library-engine. The later sections describe the wider plan.
+Development checkpoint, 21 December 2026. Stages 2A.1 through 2A.3 are implemented on atlas-library-engine. The later sections describe the wider plan.
 
 ## Stage 2A.1 | Implemented
 
 Start from the featured book or any book detail. The timer strip follows Library navigation. Capture thought opens the existing Commonplace editor. Its saved entries survive timer discard. Finish opens a review, and closing that dialog leaves the finished timer available. Save writes one canonical session. Only the timer state survives a reload, not unsubmitted review or annotation fields.
 
-Log reading on the featured book opens a shorter form for today outside any arc. Expand it to change the book, date, arc or progress mode. The full book and journal forms remain available. Pages read and bookmark movement are independent. Session history shows clock range, measured active time and pace. Analytics adds minutes per page. The weekly time grid and book comparisons belong to 2A.2.
+Log reading on the featured book opens a shorter form for today outside any arc. Expand it to change the book, date, arc or progress mode. The full book and journal forms remain available. Pages read and bookmark movement are independent. Session history shows clock range, measured active time and pace. Analytics adds minutes per page. Stage 2A.2 adds the weekly time grid and book comparisons.
 
 ### Persistence and precision
 
@@ -84,3 +84,19 @@ The pace lists show up to eight recent weeks with recorded time and the eight bo
 The first browser fixture incorrectly expected two hourly cells from a session entirely within one hour. The revised fictional session runs 19:30 to 20:15 with a ten-minute pause. Expected active minutes are 20 and 15. Browser filter tests use the accessible combobox names.
 
 Verification passed for 281 unit and integration tests, TypeScript, lint, the Pages build and eight serial Library Chromium scenarios. The final punctuation fix was rebuilt and the offline timer-to-analytics workflow passed again. Inspected [desktop](../output/rhythm-desktop.png) and [mobile](../output/rhythm-mobile.png) views with fictional records. The full cross-world browser suite remains pending.
+
+## Stage 2A.3 | Reading journeys and editions
+
+Open a book and choose Start journey. First reading, Reread and Selective revisit each have their own initial bookmark, dated sessions, reading intention and optional arc. Manage journey allows pausing, setting aside with a reason, marking did not finish and resuming. Finish journey requires only a completion date, which defaults to today. A rating, reflection, takeaway and willingness to reread are optional.
+
+One canonical book owns its editions and journeys as optional arrays with stable IDs. The original edition remains on the book. A separate edition can be reused and may include page count, language, translator, ISBN, publisher, publication date, format and locally processed cover. A journey without an edition ID uses the original edition. Edition metadata is entered when adding an edition. Editing existing edition metadata is not yet supported.
+
+At most one journey per book can be reading. The timer retains the ID it started with. Save or discard it before changing the active journey. Library session forms and Commonplace entries default to the active journey. Global session capture uses its bookmark. Chapter records remain shared by the book, with completion derived from the relevant sessions. Use Library to log journey-specific sessions. Standalone Winter Arc logging continues to use unassigned history.
+
+Existing sessions and notes remain unassigned unless explicitly linked in Library. No dates, completed journeys or historical editions are inferred. The original bookmark is calculated independently. Page totals include each session once. A first-reading completion updates the book completion. Rereads and selective revisits keep the previous book completion, rating and reflection intact. Analytics distinguishes dated journey completions and rereads from canonical books completed. Filters use the journey's own arc for journey counts and each session's own arc for activity.
+
+Full ZIP backups containing editions or journeys use version 26. Workspaces without them retain the earlier format selection. There are no new Dexie stores or database versions. The restore validator checks journey and edition IDs, parent books, dates, page bounds, arc references and linked timers and Commonplace records. Data Studio templates do not round-trip these new relationships. Use a full workspace backup for that. Integration with pending Life Wrapped backup formats still needs review before release.
+
+Fictional examples show [journey history](../output/journey-history.png), [completion](../output/journey-finish.png) and [mobile history](../output/journey-mobile.png).
+
+Stage 2A.3 verification passed TypeScript, ESLint, 283 tests across 36 files, the Pages build and nine serial Chromium Library scenarios. A changed validation message broke one existing test on the first run. The original diagnostic was restored with extra journey guidance. The rerun passed. The browser workflow used a 510-page translation alongside a 300-page original, saved a note on page 349, paused and resumed the journey, checked both reflections after reload, then reused the edition. The backup test restored a separate reread with original history into an isolated fictional database. Edition-specific image upload, a complete Atlas browser run and a 5000-book benchmark remain unverified.
