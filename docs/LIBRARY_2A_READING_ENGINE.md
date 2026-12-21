@@ -70,3 +70,17 @@ All eight serial Chromium Library scenarios passed, including running and paused
 | 12 | 144 | 7 | 1334 | 957 | 77 |
 | 100 | 1200 | 38 | 1491 | 209 | 70 |
 | 1000 | 12000 | 406 | 2711 | 442 | 84 |
+
+## Stage 2A.2 | Reading rhythm
+
+Analytics now filters by canonical book, arc and period. This week compares Monday through today with the same weekdays last week, including the entire matching weekday last week. Custom dates can select a historical week. The filters select sessions by actual start date. Time of day uses the zone captured by the timer. No new records, migration or backup changes.
+
+The grid sums active minutes for each local weekday and hour. It splits active intervals at hour boundaries, counts repeated daylight-saving hours and skips gaps. The optional 4 AM view moves early hours to the preceding weekday in this grid only. Changing filters resets this view. The peak is the first busiest hour in a tie. Select a filled cell or expand the text list for exact totals.
+
+Manual logs with minutes contribute to overall duration, median session length, book pace and weekly pace. They never acquire invented hours. Timer duration corrections count in totals and pace by start time. Corrected sessions and sessions over seven active days are omitted from the hourly grid and longest uninterrupted interval. An unpaused interval describes the timer state, not a measurement of attention.
+
+The pace lists show up to eight recent weeks with recorded time and the eight books with most recorded time. Each group uses total eligible pages divided by total eligible hours. Morning starts at 06:00, afternoon at 12:00, evening at 17:00 and night at 21:00. Start-time rankings require at least three eligible sessions in at least two groups and a unique winner. The full session belongs to its start group because page counts are recorded per session.
+
+The first browser fixture incorrectly expected two hourly cells from a session entirely within one hour. The revised fictional session runs 19:30 to 20:15 with a ten-minute pause. Expected active minutes are 20 and 15. Browser filter tests use the accessible combobox names.
+
+Verification passed for 281 unit and integration tests, TypeScript, lint, the Pages build and eight serial Library Chromium scenarios. The final punctuation fix was rebuilt and the offline timer-to-analytics workflow passed again. Inspected [desktop](../output/rhythm-desktop.png) and [mobile](../output/rhythm-mobile.png) views with fictional records. The full cross-world browser suite remains pending.

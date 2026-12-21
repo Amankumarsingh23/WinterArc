@@ -320,14 +320,15 @@ test('reading timer recovers, saves measured intervals and discards without logg
     page.getByRole('button', { name, exact: true })
   const at = (time: string) =>
     page.clock.setFixedTime(new Date('2026-12-10T' + time + ':00Z'))
+  await at('14:00')
   await button('Start timer').click()
   await expect(button('Pause')).toBeVisible()
   await offlineReady(page)
   await page.context().setOffline(true)
-  await at('13:35')
+  await at('14:05')
   await page.reload()
   await expect(page.getByRole('timer')).toHaveText('00:05:00')
-  await at('13:40')
+  await at('14:10')
   await button('Pause').click()
   await expect(page.getByRole('timer')).toHaveText('00:10:00')
   await page.reload()
@@ -337,7 +338,7 @@ test('reading timer recovers, saves measured intervals and discards without logg
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBe(320)
   await page.screenshot({ path: 'output/timer-mobile.png' })
-  await at('13:50')
+  await at('14:20')
   await button('Resume timer').click()
   await button('Capture thought').click()
   await page
@@ -346,7 +347,7 @@ test('reading timer recovers, saves measured intervals and discards without logg
   await button('Save').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.setViewportSize({ width: 1280, height: 850 })
-  await at('14:15')
+  await at('14:45')
   await expect(page.getByRole('timer')).toHaveText('00:35:00')
   await page.screenshot({ path: 'output/timer-desktop.png' })
   await button('Finish reading').click()
@@ -361,9 +362,38 @@ test('reading timer recovers, saves measured intervals and discards without logg
   await button('Discard').click()
   await expect(button('Start timer')).toBeVisible()
   await page.reload()
+  await page.locator('.lib-rail').getByText('Analytics').click()
+  const rhythm = page.getByRole('region', { name: 'Reading rhythm' })
+  await expect(
+    rhythm.getByRole('button', { name: /Thu 19:00.*20m/ }),
+  ).toBeVisible()
+  await expect(
+    rhythm.getByRole('button', { name: /Thu 20:00.*15m/ }),
+  ).toBeVisible()
+  await page
+    .getByRole('combobox', { name: 'Period', exact: true })
+    .selectOption('week')
+  await page
+    .getByRole('combobox', { name: 'Book', exact: true })
+    .selectOption('book-0')
+  await expect(rhythm).toContainText('Monday through Thursday')
+  await rhythm.getByRole('button', { name: /Thu 20:00/ }).click()
+  await expect(rhythm).toContainText('Selected hour')
+  await rhythm.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'output/rhythm-desktop.png' })
+  await page.setViewportSize({ width: 320, height: 760 })
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320)
+  await rhythm.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'output/rhythm-mobile.png' })
+  await page
+    .getByRole('combobox', { name: 'Book', exact: true })
+    .selectOption('book-1')
+  await expect(rhythm).toContainText('Start a timer')
   await page.locator('.lib-rail').getByText('Journal').click()
   await expect(page.getByText(/24.0 pages\/h/)).toHaveCount(1)
-  await expect(page.getByText(/00:35:00 active/)).toContainText('7:00:00')
+  await expect(page.getByText(/00:35:00 active/)).toContainText('7:30:00')
 })
 
 test('quick log saves date-only reading and expands for rereads', async ({

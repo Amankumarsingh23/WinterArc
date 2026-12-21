@@ -927,3 +927,28 @@
 .lib-clock .lib-actions { margin: 0; flex-wrap: wrap; }
 
 .lib-log-details:not([hidden]) { display: contents; }
+
+.lib-filters label { min-width: 0; max-width: 100%; }
+.lib-filters select { max-width: 100%; }
+.lib-rhythm .lib-facts { margin: 12px 0; }
+.lib-rhythm .lib-facts div { border: 0; background: var(--lib-paper); }
+.lib-rhythm > small { display:block; margin-top: 12px; }
+.lib-rhythm details { margin-top: 12px; }
+.lib-rhythm summary { cursor: pointer; }
+.lib-hour-scroll { overflow-x: auto; padding: 6px 3px; }
+.lib-hour-grid {
+  display: grid;
+  grid-template-columns: 38px repeat(24,minmax(23px,1fr));
+  min-width: 686px;
+  gap: 4px;
+  text-align: center;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.lib-hour-day { display: contents; }
+.lib-hour-corner, .lib-hour-day small { position: sticky; left: 0; align-self: stretch; display: grid; place-items: center; box-shadow: 0 0 0 3px var(--lib-page); background: var(--lib-page); z-index: 1; }
+.lib-hour-day :is(button,span) { background: var(--lib-paper); border-radius: 4px; height: 26px; padding: 0; }
+.lib-hour-day button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--lib-walnut); }
+.lib-speed-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 4px 8px; margin-top: 16px; font-size: 14px; overflow-wrap: anywhere; }
+.lib-speed-row :is(meter,small) { grid-column: 1/-1; width: 100%; }
+.lib-speed-row meter { accent-color: var(--lib-forest); }

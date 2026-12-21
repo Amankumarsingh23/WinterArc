@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { formatDay } from '../../core/dates'
+import { ReadingRhythm } from './ReadingRhythm'
+import { monday } from './rhythm'
+import { formatDay, shift } from '../../core/dates'
 import type { Row } from '../../core/database'
 import type { Book, Session } from './repository'
 import { readingReport, type ReadingPeriod } from './reading-model'
@@ -122,6 +124,15 @@ export default function ReadingAnalytics({
   today: string
 }) {
   const [filter, setFilter] = useState('lifetime')
+  const [bookId, setBookId] = useState('')
+  const selected = useMemo(
+    () => (bookId ? books.filter((b) => b.id === bookId) : books),
+    [books, bookId],
+  )
+  const logs = useMemo(
+    () => (bookId ? sessions.filter((r) => r.bookId === bookId) : sessions),
+    [sessions, bookId],
+  )
   const [arc, setArc] = useState('')
   const [start, setStart] = useState(today.slice(0, 4) + '-01-01')
   const [end, setEnd] = useState(today)
@@ -129,15 +140,17 @@ export default function ReadingAnalytics({
   const datePeriod = useMemo<ReadingPeriod>(
     () => ({
       start:
-        filter === 'year'
-          ? today.slice(0, 4) + '-01-01'
-          : filter === 'month'
-            ? today.slice(0, 7) + '-01'
-            : filter === 'custom'
-              ? start
-              : '',
+        filter === 'week'
+          ? monday(today)
+          : filter === 'year'
+            ? today.slice(0, 4) + '-01-01'
+            : filter === 'month'
+              ? today.slice(0, 7) + '-01'
+              : filter === 'custom'
+                ? start
+                : '',
       end:
-        filter === 'year' || filter === 'month'
+        filter === 'week' || filter === 'year' || filter === 'month'
           ? today
           : filter === 'custom'
             ? end
@@ -149,8 +162,24 @@ export default function ReadingAnalytics({
   const invalid =
     datePeriod.start && datePeriod.end && datePeriod.start > datePeriod.end
   const report = useMemo(
-    () => readingReport(books, sessions, datePeriod, today),
-    [books, sessions, datePeriod, today],
+    () => readingReport(selected, logs, datePeriod, today),
+    [selected, logs, datePeriod, today],
+  )
+  const comparison = useMemo(
+    () =>
+      filter === 'week'
+        ? {
+            current: report.minutes,
+            minutes: readingReport(
+              selected,
+              logs,
+              { start: shift(monday(today), -7), end: shift(today, -7), arc },
+              today,
+            ).minutes,
+            label: 'Monday through ' + formatDay(today, { weekday: 'long' }),
+          }
+        : undefined,
+    [filter, report.minutes, selected, logs, today, arc],
   )
   const format = (number?: number) =>
     number === undefined
@@ -195,9 +224,21 @@ export default function ReadingAnalytics({
           Period
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="lifetime">Lifetime</option>
+            <option value="week">This week</option>
             <option value="year">This year</option>
             <option value="month">This month</option>
             <option value="custom">Custom dates</option>
+          </select>
+        </label>
+        <label>
+          Book
+          <select value={bookId} onChange={(e) => setBookId(e.target.value)}>
+            <option value="">All books</option>
+            {books.map((b) => (
+              <option key={b.id} value={b.id}>
+                {[b.title, b.author, b.edition].filter(Boolean).join(' - ')}
+              </option>
+            ))}
           </select>
         </label>
         {filter === 'custom' && (
@@ -248,6 +289,12 @@ export default function ReadingAnalytics({
               </div>
             ))}
           </dl>
+          <ReadingRhythm
+            key={filter + arc + bookId + start + end}
+            rows={report.rows}
+            books={selected}
+            comparison={comparison}
+          />
           <div className="lib-room-grid">
             <ActivityBars values={report.weekly} title="Weekly pages" />
             <ActivityBars values={report.monthly} title="Monthly pages" />
@@ -293,6 +340,7 @@ export default function ReadingAnalytics({
             </header>
             <article>
               <p>
+                {bookId && selected[0]?.title + ' - '}
                 {datePeriod.start || 'Lifetime'}
                 {datePeriod.end ? ' through ' + datePeriod.end : ''}
                 {arc
