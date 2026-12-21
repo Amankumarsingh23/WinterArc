@@ -1,20 +1,7 @@
-import {
-  useRef,
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
-import {
-  ArrowRight,
-  CalendarDays,
-  FileSearch,
-  Plus,
-  Search,
-  Snowflake,
-} from 'lucide-react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { ArrowRight, CalendarDays, FileSearch, Plus, Search, Snowflake } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useRef } from 'react'
 import { winterArc, type Destination } from './destinations'
 import { openCapture } from './capture-trigger'
 import { ObservatoryArtwork, DeskCompass } from './ObservatoryArtwork'

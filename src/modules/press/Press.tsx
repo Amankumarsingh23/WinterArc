@@ -1,6 +1,6 @@
-﻿import { WorldMural } from '../../atlas/WorldMural'
-import { lazy, Suspense, useState } from 'react'
+﻿import { lazy, Suspense, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { WorldMural } from '../../atlas/WorldMural'
 import {
   Link,
   NavLink,
