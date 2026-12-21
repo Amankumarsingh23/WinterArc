@@ -50,8 +50,9 @@ export function bookDetails(db: WinterDB, id: string) {
 
 // New, unlinked catalogue rows have no prior sessions or chapter bounds.
 export async function addNewBooks(db: WinterDB, rows: Book[]) {
-  const books = rows.map(row => schemas.books.parse(row))
-  if (books.some(book => book.arcId)) throw Error('Use saveBook for arc-linked records.')
+  const books = rows.map((row) => schemas.books.parse(row))
+  if (books.some((book) => book.arcId))
+    throw Error('Use saveBook for arc-linked records.')
   await db.rows('books').bulkAdd(books)
 }
 
@@ -89,7 +90,11 @@ export async function saveBook(db: WinterDB, input: Book) {
   )
 }
 
-export async function saveSession(db: WinterDB, value: Session) {
+export async function saveSession(
+  db: WinterDB,
+  value: Session,
+  revision?: number,
+) {
   const row = schemas.reading.parse(value)
   await db.transaction(
     'rw',
@@ -98,8 +103,28 @@ export async function saveSession(db: WinterDB, value: Session) {
       db.rows('books'),
       db.rows('chapters'),
       db.rows('reading'),
+      ...(revision === undefined ? [] : [db.rows('settings')]),
     ],
     async () => {
+      if (revision !== undefined) {
+        const settings = await db.rows('settings').get('preferences')
+        const timer = settings?.readingTimer
+        if (
+          !timer ||
+          timer.id !== row.id ||
+          timer.bookId !== row.bookId ||
+          timer.revision !== revision ||
+          timer.end === undefined ||
+          (await db.rows('reading').get(row.id))
+        )
+          throw Error(
+            'This timer changed. Close this review and check the Reading Room.',
+          )
+        await db.rows('settings').update('preferences', {
+          readingTimer: undefined,
+          updated: new Date().toISOString(),
+        })
+      }
       if (row.arcId && !(await db.rows('arcs').get(row.arcId)))
         throw Error('The arc no longer exists.')
       const book = await db.rows('books').get(row.bookId)

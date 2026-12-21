@@ -1,3 +1,12 @@
+import { ReadingTimer } from './ReadingTimer'
+import {
+  startTimer,
+  timeRange,
+  activeMs,
+  elapsed,
+  durationMinutes,
+  type Timer,
+} from './timer'
 import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { importPlan } from './reading-plan'
@@ -73,7 +82,14 @@ const spineColours = ['moss', 'umber', 'oxblood', 'indigo', 'olive', 'clay']
 type Context = Awaited<ReturnType<typeof readingContext>>
 type Edit =
   | { kind: 'book'; book?: Book }
-  | { kind: 'session'; id?: string; row?: Session }
+  | {
+      kind: 'session'
+      id?: string
+      row?: Session
+      timer?: Timer
+      start?: boolean
+      quick?: boolean
+    }
   | { kind: 'chapter'; book: Book; chapter?: Chapter; next: number }
   | { kind: 'passage'; book: Book; chapters: Chapter[]; entry?: Commonplace }
   | { kind: 'goal'; goal?: Goal }
@@ -324,10 +340,26 @@ function ReadingRoom({
                 Resume reading <ArrowRight size={16} />
               </Link>
             )}
+            {featured && !data.preferences?.readingTimer && (
+              <button
+                className="lib-button"
+                onClick={() =>
+                  edit({ kind: 'session', id: featured.id, start: true })
+                }
+              >
+                Start timer
+              </button>
+            )}
             {data.books.length ? (
               <button
                 className={'lib-button ' + (featured ? '' : 'lib-primary')}
-                onClick={() => edit({ kind: 'session', id: featured?.id })}
+                onClick={() =>
+                  edit({
+                    kind: 'session',
+                    id: featured?.id,
+                    quick: Boolean(featured),
+                  })
+                }
               >
                 <Plus size={16} /> Log reading
               </button>
@@ -344,7 +376,9 @@ function ReadingRoom({
             </Link>
           </div>
         </div>
-        <WorldMural world="library"><ReadingLamp /></WorldMural>
+        <WorldMural world="library">
+          <ReadingLamp />
+        </WorldMural>
       </header>
       <div className="lib-room-grid">
         <Section
@@ -661,6 +695,17 @@ function SessionRows({
                   : row.minutes + ' min'}{' '}
                 · {row.arcId ? arcs.get(row.arcId) : 'Outside any arc'}
               </span>
+              {row.timing && (
+                <small>
+                  {timeRange(row.timing)} &middot;{' '}
+                  {elapsed(activeMs(row.timing))} active
+                  {row.pages && durationMinutes(row)
+                    ? ' \u00b7 ' +
+                      ((row.pages * 60) / durationMinutes(row)!).toFixed(1) +
+                      ' pages/h'
+                    : ''}
+                </small>
+              )}
               {row.chapters.length > 0 && (
                 <small>
                   {row.chapters.length}{' '}
@@ -910,6 +955,16 @@ function Details({
             >
               <Plus size={16} /> Log reading
             </button>
+            {!data.preferences?.readingTimer && (
+              <button
+                className="lib-button"
+                onClick={() =>
+                  edit({ kind: 'session', id: book.id, start: true })
+                }
+              >
+                Start timer
+              </button>
+            )}
             <button
               className="lib-button"
               onClick={() => edit({ kind: 'book', book })}
@@ -1114,6 +1169,16 @@ export default function Library() {
   }
   function edit(value: Edit) {
     loadChapters('')
+    if (value.kind === 'session' && value.start && value.id) {
+      const book = data?.books.find((b) => b.id === value.id)
+      if (book) {
+        setWriteError('')
+        void startTimer(db, book.id, position(book, groups.get(book.id) ?? []))
+          .then(() => window.scrollTo(0, 0))
+          .catch((e) => setWriteError(String(e)))
+      }
+      return
+    }
     setLocal(value)
   }
   function open(id: string) {
@@ -1176,6 +1241,26 @@ export default function Library() {
           <p className="lib-error" role="alert">
             {writeError}
           </p>
+        )}
+        {data.preferences?.readingTimer && (
+          <ReadingTimer
+            key={data.preferences.readingTimer.id}
+            db={db}
+            timer={data.preferences.readingTimer}
+            book={data.books.find(
+              (b) => b.id === data.preferences?.readingTimer?.bookId,
+            )}
+            review={(timer) =>
+              edit({ kind: 'session', id: timer.bookId, timer })
+            }
+            capture={async (book) =>
+              edit({
+                kind: 'passage',
+                book,
+                chapters: (await bookDetails(db, book.id)).chapters,
+              })
+            }
+          />
         )}
         <Routes>
           <Route
@@ -1336,6 +1421,8 @@ export default function Library() {
           arcs={data.arcs}
           today={today}
           preferred={action.id}
+          quick={action.quick}
+          timer={action.timer}
           prior={action.row}
           chapters={chapterData?.id === chapterBook ? chapterData.chapters : []}
           loadChapters={loadChapters}

@@ -823,7 +823,7 @@
     display: none;
   }
   .lib-rail nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: auto auto 1fr 1fr 1fr;
     gap: 2px;
   }
   .lib-rail nav a {
@@ -908,3 +908,22 @@
     background: white;
   }
 }
+
+.lib-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem 1.25rem;
+  background: var(--lib-page);
+  border-block: 1px solid var(--lib-line);
+  border-left: 3px solid var(--lib-walnut);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.lib-clock > div:first-child { flex: 1 1 12rem; min-width: 0; }
+.lib-clock small { display: block; color: var(--lib-muted); }
+.lib-clock b { font-variant-numeric: tabular-nums; font-size: 1.4rem; }
+.lib-clock .lib-actions { margin: 0; flex-wrap: wrap; }
+
+.lib-log-details:not([hidden]) { display: contents; }

@@ -242,7 +242,9 @@ test('creates a standalone chapter-based book, writes a passage and adds a readi
   const entry = page.getByRole('dialog', { name: 'Add to Commonplace Book' })
   await entry.getByLabel('Entry', { exact: true }).fill('A fictional passage.')
   await entry.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('blockquote').getByText('A fictional passage.')).toBeVisible()
+  await expect(
+    page.getByRole('blockquote').getByText('A fictional passage.'),
+  ).toBeVisible()
   await page
     .getByRole('navigation', { name: 'Library navigation' })
     .getByRole('link', { name: 'Goals' })
@@ -308,4 +310,81 @@ test('Library screenshots from a fictional workspace', async ({
       })
     }
   }
+})
+
+test('reading timer recovers, saves measured intervals and discards without logging', async ({
+  page,
+}) => {
+  await fixture(page)
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true })
+  const at = (time: string) =>
+    page.clock.setFixedTime(new Date('2026-12-10T' + time + ':00Z'))
+  await button('Start timer').click()
+  await expect(button('Pause')).toBeVisible()
+  await offlineReady(page)
+  await page.context().setOffline(true)
+  await at('13:35')
+  await page.reload()
+  await expect(page.getByRole('timer')).toHaveText('00:05:00')
+  await at('13:40')
+  await button('Pause').click()
+  await expect(page.getByRole('timer')).toHaveText('00:10:00')
+  await page.reload()
+  await expect(button('Resume timer')).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 760 })
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320)
+  await page.screenshot({ path: 'output/timer-mobile.png' })
+  await at('13:50')
+  await button('Resume timer').click()
+  await button('Capture thought').click()
+  await page
+    .getByLabel('Entry', { exact: true })
+    .fill('A fictional observation')
+  await button('Save').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.setViewportSize({ width: 1280, height: 850 })
+  await at('14:15')
+  await expect(page.getByRole('timer')).toHaveText('00:35:00')
+  await page.screenshot({ path: 'output/timer-desktop.png' })
+  await button('Finish reading').click()
+  await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('35')
+  await page.reload()
+  await button('Review session').click()
+  await page.getByLabel('Pages read', { exact: true }).fill('14')
+  await button('Save session').click()
+  await expect(button('Start timer')).toBeVisible()
+  await button('Start timer').click()
+  page.once('dialog', (dialog) => dialog.accept())
+  await button('Discard').click()
+  await expect(button('Start timer')).toBeVisible()
+  await page.reload()
+  await page.locator('.lib-rail').getByText('Journal').click()
+  await expect(page.getByText(/24.0 pages\/h/)).toHaveCount(1)
+  await expect(page.getByText(/00:35:00 active/)).toContainText('7:00:00')
+})
+
+test('quick log saves date-only reading and expands for rereads', async ({
+  page,
+}) => {
+  await fixture(page)
+  const log = page.getByRole('button', { name: 'Log reading', exact: true })
+  await log.click()
+  const form = page.getByRole('dialog')
+  await expect(form.getByLabel('Starting page')).toBeHidden()
+  await form.getByLabel('Ending page').fill('82')
+  await form.getByRole('button', { name: 'Save session' }).click()
+  await expect(form).toHaveCount(0)
+  await page.reload()
+  await log.click()
+  await form.getByText('Change book, date, arc or reading progress').click()
+  await expect(form.getByLabel('Starting page')).toHaveValue('82')
+  await form.getByLabel('Reading progress').selectOption('reread')
+  await form.getByLabel('Pages read').fill('5')
+  await form.getByRole('button', { name: 'Save session' }).click()
+  await expect(form).toHaveCount(0)
+  await page.getByRole('link', { name: 'Resume reading' }).click()
+  await expect(page.getByText('Page 82 of 264', { exact: true })).toBeVisible()
 })

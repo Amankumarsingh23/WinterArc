@@ -180,6 +180,7 @@ export default function ReadingAnalytics({
     ['Pages per reading day', format(report.perReadingDay)],
     ['Pages per calendar day', format(report.perCalendarDay)],
     ['Pages per hour', format(report.pace)],
+    ['Minutes per page', format(report.pace ? 60 / report.pace : undefined)],
   ]
   return (
     <>

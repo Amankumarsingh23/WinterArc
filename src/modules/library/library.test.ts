@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import { startTimer, changeTimer, activeMs, durationMinutes } from './timer'
 import { afterEach, expect, it } from 'vitest'
 import { WinterDB } from '../../core/database'
 import {
@@ -229,6 +230,88 @@ it('imports the 2027 syllabus once and tracks distinct days and minutes', async 
   const sessions = ['2027-01-01', '2027-01-01', '2027-12-31', '2028-01-01'].map(
     (day, i) => ({ ...session(String(i), day), minutes: 20 }),
   )
-  expect(goalValue(goals.find(g => g.kind === 'days')!, [], sessions)).toBe(2)
-  expect(goalValue(goals.find(g => g.kind === 'minutes')!, [], sessions)).toBe(60)
+  expect(
+    goalValue(
+      goals.find((g) => g.kind === 'days')!,
+      [],
+      sessions,
+    ),
+  ).toBe(2)
+  expect(
+    goalValue(
+      goals.find((g) => g.kind === 'minutes')!,
+      [],
+      sessions,
+    ),
+  ).toBe(60)
+})
+
+it('serializes timer changes and restores drafts and saved sessions independently', async () => {
+  const db = await workspace()
+  const isolated = new WinterDB(true)
+  dbs.push(isolated)
+  await saveBook(db, book)
+  const results = await Promise.allSettled([
+    startTimer(db, book.id, 2),
+    startTimer(db, book.id, 2),
+  ])
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+  const draft = (await db.rows('settings').get('preferences'))!.readingTimer!
+  const paused = (await changeTimer(db, draft, 'pause'))!
+  await expect(changeTimer(db, draft, 'discard')).rejects.toThrow('another tab')
+  const backup = await readBackup(await makeBackup(db, stamp.created))
+  expect(backup.version).toBe(25)
+  await restore(isolated, backup, 'replace')
+  expect(
+    (await isolated.rows('settings').get('preferences'))?.readingTimer,
+  ).toEqual(paused)
+  const done = (await changeTimer(db, paused, 'finish'))!
+  const row = {
+    ...session(done.id, '2026-12-10'),
+    minutes: 0,
+    timing: {
+      start: done.start,
+      end: done.end!,
+      zone: done.zone,
+      intervals: done.intervals,
+    },
+  }
+  await expect(
+    saveSession(db, { ...row, to: 999 }, done.revision),
+  ).rejects.toThrow()
+  expect((await db.rows('settings').get('preferences'))?.readingTimer).toEqual(
+    done,
+  )
+  await saveSession(db, row, done.revision)
+  await expect(saveSession(db, row, done.revision)).rejects.toThrow()
+  await restore(
+    isolated,
+    await readBackup(await makeBackup(db, stamp.created)),
+    'replace',
+  )
+  expect(
+    (await isolated.rows('reading').toArray()).map((r) => r.timing),
+  ).toEqual([row.timing])
+  expect(
+    (await isolated.rows('settings').get('preferences'))?.readingTimer,
+  ).toBeUndefined()
+})
+it('keeps seconds and respects corrections without inventing dates for manual logs', () => {
+  const row = {
+    ...session('x', '2026-12-10'),
+    minutes: 1,
+    timing: {
+      start: 0,
+      end: 120000,
+      zone: 'UTC',
+      intervals: [
+        [0, 20000],
+        [65000, 120000],
+      ] as [number, number][],
+    },
+  }
+  expect(activeMs(row.timing)).toBe(75000)
+  expect(durationMinutes(row)).toBe(1.25)
+  expect(durationMinutes({ ...row, minutes: 2 })).toBe(2)
+  expect(durationMinutes(session('manual', '2026-12-10'))).toBeUndefined()
 })

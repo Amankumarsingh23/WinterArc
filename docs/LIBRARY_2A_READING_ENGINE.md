@@ -1,6 +1,28 @@
 ﻿# Lifetime Library 2A | Reading Engine plan
 
-Planning checkpoint, 21 December 2026. No product changes or migration.
+Development checkpoint, 21 December 2026. Stage 2A.1 is implemented on atlas-library-engine. The later sections describe the wider plan.
+
+## Stage 2A.1 | Implemented
+
+Start from the featured book or any book detail. The timer strip follows Library navigation. Capture thought opens the existing Commonplace editor. Its saved entries survive timer discard. Finish opens a review, and closing that dialog leaves the finished timer available. Save writes one canonical session. Only the timer state survives a reload, not unsubmitted review or annotation fields.
+
+Log reading on the featured book opens a shorter form for today outside any arc. Expand it to change the book, date, arc or progress mode. The full book and journal forms remain available. Pages read and bookmark movement are independent. Session history shows clock range, measured active time and pace. Analytics adds minutes per page. The weekly time grid and book comparisons belong to 2A.2.
+
+### Persistence and precision
+
+The optional settings.readingTimer field is scoped to the workspace. Each transition updates preferences in a transaction using the timer ID and revision. No per-second writes or new Dexie stores. The final transaction checks the revision, validates the book and chapters, writes reading.timing and clears the draft. Ordinary captures keep their existing transaction scope. No database version change.
+
+Times are Unix milliseconds with the original workspace time zone. Each closed interval covers active reading only. The session date uses the local start day. The clock continues during background time, sleep and closure unless paused. Backward jumps before the current interval block the action. Forward jumps and unattended time need review. Four or more active hours require explicit acknowledgement. Monotonic drift detection remains open.
+
+The integer minutes field continues to serve older reports and goals. Library analytics uses exact intervals unless a different rounded minute count was saved. Corrections retain original measured intervals. Pace divides total eligible pages by total eligible hours. Missing page counts and zero time do not contribute. Date-only rows stay date-only.
+
+Full ZIP backups containing timing data use version 25 to keep older readers from stripping fields. Untimed workspaces retain version 21. This branch does not import pending branch formats 22 through 24. Reconcile backup versions before integration with Life Wrapped. Data Studio historical reading templates remain unchanged and do not transfer clock intervals. Use full backups for exact recovery.
+
+### Checks
+
+Production Pages build, TypeScript, ESLint and 277 tests across 35 files passed. Initial tests exposed an extra settings table in ordinary Global Capture transactions and a test import ordering issue. Both were corrected. Fictional tests cover competing timer starts, stale writes, failed save rollback, duplicate saves, demo separation, backup restoration and duration corrections. Screenshots inspected at [1280 pixels](../output/timer-desktop.png) and [320 pixels](../output/timer-mobile.png). Narrow navigation was adjusted after review.
+
+Full Atlas serial Chromium regression, the full baseline comparison up to 5000 books, physical-device suspension and later-phase workflows remain pending. No deployment, merge or personal browser access.
 
 ## Baseline and coexistence
 
@@ -38,3 +60,13 @@ Reuse ReadingAnalytics period and arc filters. Add book and week selection. Keep
 Use fictional profiles only. Compare baseline and candidate screenshots at 320 px and desktop, inspect keyboard focus and reduced motion. Exercise reload, competing tabs, offline recovery, discard, midnight, clock changes, duplicate saves, annotation, reread and manual edits. Verify backup and restore, demo separation, Winter Arc, Day Machine, Second Brain and Times totals. Run lint, types, tests, Pages build and serial Chromium workflows. Benchmark baseline and candidate with 100/1000, 1000/12000 and 5000/50000 books/sessions. Record actual results and screenshot paths here when implemented. No deployment or merge.
 
 Keep later phases separate. 2B covers physical shelves and spreads, 2C deeper comparisons and forecasting, 2D knowledge connections and maps, 2E retrospectives and the Almanac.
+
+## Stage 2A.1 browser results
+
+All eight serial Chromium Library scenarios passed, including running and paused reloads offline, review recovery, capture, discard and quick reread. Single-run fictional stress checks recorded the following timings in milliseconds. These are candidate measurements only.
+
+| Books | Sessions | Query | Room | Navigation | Search |
+| --- | --- | --- | --- | --- | --- |
+| 12 | 144 | 7 | 1334 | 957 | 77 |
+| 100 | 1200 | 38 | 1491 | 209 | 70 |
+| 1000 | 12000 | 406 | 2711 | 442 | 84 |

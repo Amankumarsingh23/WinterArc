@@ -1,3 +1,5 @@
+import { activeMs, elapsed, timeRange, type Timer } from './timer'
+import { localDay } from '../../core/dates'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { processPhoto } from '../../core/attachments'
@@ -323,6 +325,8 @@ export function BookEditor({
 }
 
 export function SessionEditor({
+  timer,
+  quick,
   db,
   books,
   sessions,
@@ -340,11 +344,14 @@ export function SessionEditor({
   arcs: Row<'arcs'>[]
   today: string
   preferred?: string
+  quick?: boolean
+  timer?: Timer
   prior?: Session
   chapters: Chapter[]
   loadChapters: (id: string) => void
   close: () => void
 }) {
+  const [compact, setCompact] = useState(quick)
   const [book, setBook] = useState(prior?.bookId ?? preferred ?? '')
   const [method, setMethod] = useState<NonNullable<Session['position']>>(
     prior?.position ?? 'advance',
@@ -353,7 +360,13 @@ export function SessionEditor({
   const base = selected ? position(selected, sessions) : 0
   return (
     <Editor
-      title={prior ? 'Edit reading session' : 'Log reading'}
+      title={
+        timer
+          ? 'Review reading'
+          : prior
+            ? 'Edit reading session'
+            : 'Log reading'
+      }
       close={close}
       submit={prior ? 'Save changes' : 'Save session'}
       save={async (data) => {
@@ -373,91 +386,141 @@ export function SessionEditor({
           !pages &&
           !finished.length &&
           !minutes &&
+          !timer &&
+          !prior?.timing &&
           !optional(data, 'notes') &&
           method !== 'set'
         )
           throw Error('Enter pages, chapters, time, or a note.')
-        await saveSession(db, {
-          ...prior,
-          ...stampRow(prior?.id, prior?.created),
-          arcId: optional(data, 'arc'),
-          bookId: book,
-          date: value(data, 'date'),
-          from,
-          to,
-          pages,
-          pagesRecorded,
-          minutes,
-          position: method,
-          notes: optional(data, 'notes'),
-          concepts: optional(data, 'concepts'),
-          chapters: finished,
-        })
+        if ((timer || prior?.timing) && minutes === undefined)
+          throw Error('Enter the active minutes.')
+        await saveSession(
+          db,
+          {
+            ...prior,
+            ...stampRow(timer?.id ?? prior?.id, prior?.created),
+            timing:
+              timer && timer.end !== undefined
+                ? {
+                    start: timer.start,
+                    end: timer.end,
+                    zone: timer.zone,
+                    intervals: timer.intervals,
+                  }
+                : prior?.timing,
+            arcId: optional(data, 'arc'),
+            bookId: book,
+            date: value(data, 'date'),
+            from,
+            to,
+            pages,
+            pagesRecorded,
+            minutes,
+            position: method,
+            notes: optional(data, 'notes'),
+            concepts: optional(data, 'concepts'),
+            chapters: finished,
+          },
+          timer?.revision,
+        )
       }}
     >
-      <label>
-        Book
-        <select
-          required
-          value={book}
-          onChange={(e) => {
-            setBook(e.target.value)
-            loadChapters(e.target.value)
-          }}
-        >
-          <option value="">Choose a book</option>
-          {books.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.title}
-              {row.edition ? ' · ' + row.edition : ''}
-              {row.author ? ' · ' + row.author : ''}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="lib-form-row">
-        <label>
-          Date
-          <input
-            name="date"
-            type="date"
-            required
-            defaultValue={prior?.date ?? today}
-          />
+      {timer && (
+        <p>
+          {timeRange(timer)} &middot; {elapsed(activeMs(timer))} active &middot;{' '}
+          {elapsed((timer.end ?? timer.start) - timer.start - activeMs(timer))}{' '}
+          paused. Check time away before saving. Adjust minutes below if needed.
+        </p>
+      )}
+      {timer && activeMs(timer) >= 4 * 3600000 && (
+        <label className="lib-checkbox">
+          <input type="checkbox" required />I checked this long session for time
+          away.
         </label>
+      )}
+      {compact && (
+        <p>
+          {selected?.title} &middot; {today} &middot; From page {base} &middot;
+          Outside any arc
+        </p>
+      )}
+      <div className="lib-log-details" hidden={compact}>
         <label>
-          Arc
-          <select name="arc" aria-label="Arc" defaultValue={prior?.arcId ?? ''}>
-            <option value="">Outside any arc</option>
-            {arcs.map((arc) => (
-              <option key={arc.id} value={arc.id}>
-                {arc.name}
-                {arc.archived ? ' (archived)' : ''}
+          Book
+          <select
+            disabled={Boolean(timer || prior?.timing)}
+            required
+            value={book}
+            onChange={(e) => {
+              setBook(e.target.value)
+              loadChapters(e.target.value)
+            }}
+          >
+            <option value="">Choose a book</option>
+            {books.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.title}
+                {row.edition ? ' · ' + row.edition : ''}
+                {row.author ? ' · ' + row.author : ''}
               </option>
             ))}
           </select>
         </label>
-      </div>
-      <label>
-        Reading progress
-        <select
-          value={method}
-          onChange={(e) => setMethod(e.target.value as typeof method)}
-        >
-          <option value="advance">Continue reading</option>
-          <option value="reread">Reread without moving my bookmark</option>
-          <option value="set">Set my bookmark to a page</option>
-        </select>
-      </label>
-      <div className="lib-form-row" key={book}>
+        <div className="lib-form-row">
+          <label>
+            Date
+            <input
+              name="date"
+              type="date"
+              required
+              readOnly={Boolean(timer || prior?.timing)}
+              defaultValue={
+                timer
+                  ? localDay(timer.zone, new Date(timer.start))
+                  : (prior?.date ?? today)
+              }
+            />
+          </label>
+          <label>
+            Arc
+            <select
+              name="arc"
+              aria-label="Arc"
+              defaultValue={prior?.arcId ?? ''}
+            >
+              <option value="">Outside any arc</option>
+              {arcs.map((arc) => (
+                <option key={arc.id} value={arc.id}>
+                  {arc.name}
+                  {arc.archived ? ' (archived)' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <label>
+          Reading progress
+          <select
+            value={method}
+            onChange={(e) => setMethod(e.target.value as typeof method)}
+          >
+            <option value="advance">Continue reading</option>
+            <option value="reread">Reread without moving my bookmark</option>
+            <option value="set">Set my bookmark to a page</option>
+          </select>
+        </label>
+      </div>
+      <div className="lib-form-row" key={book}>
+        <label style={compact ? { display: 'none' } : undefined}>
           Starting page
           <input
             name="from"
             type="number"
             min={0}
             max={selected?.total || undefined}
-            defaultValue={prior?.bookId === book ? prior.from : base}
+            defaultValue={
+              timer?.from ?? (prior?.bookId === book ? prior.from : base)
+            }
           />
         </label>
         <label>
@@ -467,7 +530,9 @@ export function SessionEditor({
             type="number"
             min={0}
             max={selected?.total || undefined}
-            defaultValue={prior?.bookId === book ? prior.to : base}
+            defaultValue={
+              timer?.from ?? (prior?.bookId === book ? prior.to : base)
+            }
           />
         </label>
       </div>
@@ -492,10 +557,21 @@ export function SessionEditor({
             name="minutes"
             type="number"
             min={0}
-            defaultValue={prior?.minutes}
+            defaultValue={
+              timer ? Math.round(activeMs(timer) / 60000) : prior?.minutes
+            }
           />
         </label>
       </div>
+      {compact && (
+        <button
+          type="button"
+          className="lib-text-button"
+          onClick={() => setCompact(false)}
+        >
+          Change book, date, arc or reading progress
+        </button>
+      )}
       {chapters.length > 0 && (
         <details open={Boolean(prior?.chapters.length)}>
           <summary>Chapters finished</summary>
@@ -516,7 +592,7 @@ export function SessionEditor({
         Notes
         <textarea name="notes" rows={2} defaultValue={prior?.notes} />
       </label>
-      <label>
+      <label style={compact ? { display: 'none' } : undefined}>
         Concepts
         <textarea name="concepts" rows={2} defaultValue={prior?.concepts} />
       </label>

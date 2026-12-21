@@ -29,6 +29,24 @@ const text = z.string().max(20000)
 const int = z.number().int().nonnegative()
 const positive = int.min(1)
 const rating = z.number().min(0).max(10).optional()
+const instant = int.max(8640000000000000)
+const readingClock = z.object({
+  start: instant,
+  zone: z.string().refine(zone => {
+    try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true }
+    catch { return false }
+  }),
+  intervals: z.array(z.tuple([instant, instant])),
+})
+function validClock(clock: z.infer<typeof readingClock> & {running?:number; end?:number}) {
+  let last = clock.start
+  for (const [start,end] of clock.intervals) {
+    if (start < last || end < start) return false
+    last = end
+  }
+  return !(clock.running !== undefined && clock.end !== undefined) &&
+    (clock.running ?? clock.end ?? last) >= last
+}
 const stamp = {
   id: z.string().min(1),
   created: z.iso.datetime(),
@@ -147,6 +165,7 @@ export const schemas = {
     })
     .refine((c) => c.first <= c.last && Boolean(c.first) === Boolean(c.last)),
   reading: z.object({
+    timing: readingClock.extend({ end: instant }).refine(validClock).optional(),
     ...entry,
     arcId: owned.arcId.optional(),
     position: z.enum(['advance', 'reread', 'set']).optional(),
@@ -309,6 +328,14 @@ export const schemas = {
   }),
   activities: z.object({ ...entry, ...arcJournalFields, title: text.min(1) }),
   settings: z.object({
+    readingTimer: readingClock.extend({
+      id: z.string(),
+      bookId: z.string(),
+      from: int,
+      revision: int,
+      running: instant.optional(),
+      end: instant.optional(),
+    }).refine(validClock).optional(),
     ...stamp,
     id: z.literal('preferences'),
     name: text,
