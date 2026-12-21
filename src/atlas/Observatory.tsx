@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, CalendarDays, FileSearch, GalleryVerticalEnd, Plus, Search, Snowflake } from 'lucide-react'
+import { ArrowRight, BookImage, CalendarDays, FileSearch, GalleryVerticalEnd, Plus, Search, Snowflake } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { winterArc, type Destination } from './destinations'
 import { openCapture } from './capture-trigger'
@@ -88,6 +88,12 @@ export function Observatory({
               to="/atlas/keepsakes"
             >
               <GalleryVerticalEnd size={17} /> Keepsakes
+            </Link>
+            <Link
+              className="atlas-button atlas-button-outline"
+              to="/atlas/wrapped"
+            >
+              <BookImage size={17} /> Life Wrapped
             </Link>
             <Link
               className="atlas-button atlas-button-outline"

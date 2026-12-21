@@ -70,6 +70,7 @@ function database(page: Page, seed = false) {
     if (db.version >= 210) stores.push('circlePeople', 'circleGroups', 'circleBonds', 'circleMoments', 'circleShared', 'circleOccasions', 'circleGifts', 'circleIntentions', 'circleGratitude', 'circleHeritage')
     if (db.version >= 220) stores.push('adminInbox', 'adminDocuments', 'adminCases', 'adminAppointments', 'adminPossessions', 'adminWarranties', 'adminService', 'adminResidences', 'adminMemberships', 'adminTemplates', 'adminRuns', 'adminHandbook', 'adminEmergency', 'adminAudits', 'adminReminders')
     if (db.version >= 230) stores.push('keepsakes')
+    if (db.version >= 240) stores.push('yearbooks', 'yearbookStyles')
     const tx = db.transaction(
       seed && db.version >= 90 ? [...stores, 'envelopes'] : stores,
       seed ? 'readwrite' : 'readonly',
@@ -454,7 +455,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     'Build the production baseline and set ATLAS_BASELINE_DIST',
   )
   test.setTimeout(180_000)
-  const candidate = resolve('dist')
+  const candidate = resolve(process.env.ATLAS_CANDIDATE_DIST ?? 'dist')
   const index = await readFile(resolve(candidate, 'index.html'), 'utf8')
   const entry = index.match(/assets\/index-[^"]+\.js/)![0]
   let root = baseline!
@@ -550,9 +551,10 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       ...(baselineVersion >= 210 ? [1, ...Array(9).fill(0)] : []),
       ...(baselineVersion >= 220 ? Array(15).fill(0) : []),
       ...(baselineVersion >= 230 ? [0] : []),
+      ...(baselineVersion >= 240 ? [0, 0] : []),
     ])
     const upgraded = {
-      version: 230,
+      version: 240,
       rows: [
         ...before.rows,
         ...(baselineVersion < 40 ? [[], []] : []),
@@ -575,6 +577,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
         ...(baselineVersion < 210 ? Array.from({ length: 10 }, () => []) : []),
         ...(baselineVersion < 220 ? Array.from({ length: 15 }, () => []) : []),
         ...(baselineVersion < 230 ? [[]] : []),
+        ...(baselineVersion < 240 ? [[], []] : []),
       ],
     }
     await page.goto(url + '#/settings')
@@ -667,7 +670,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
     )
     await page.goto(url + '?release=1#/atlas/library')
     const opened = page.getByRole('heading', { name: 'Reading Room' })
-    if (baselineVersion < 230) {
+    if (baselineVersion < 240) {
       await expect(blocker).toHaveTitle('Upgrade waiting')
       await expect(page.getByRole('alert')).toContainText(
         'close other Winter Arc or Atlas tabs',
@@ -702,7 +705,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(23)
+    ).toBe(24)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

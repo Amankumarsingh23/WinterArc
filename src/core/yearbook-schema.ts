@@ -81,7 +81,8 @@ export const snapshot = z.object({
   }),
 })
 export type Snapshot = z.infer<typeof snapshot>
-export const photosOf = (s: Pick<Snapshot, 'panes'>) => [...new Set(s.panes.flatMap((p) => (p.moment?.type === 'photograph' ? [p.moment.id] : [])))]
+/** Every photograph a book refers to: those in its windows, and the one on its cover. */
+export const photosOf = ({ snapshot: s, coverPhoto }: { snapshot: Pick<Snapshot, 'panes'>; coverPhoto?: string }) => [...new Set([...s.panes.flatMap((p) => (p.moment?.type === 'photograph' ? [p.moment.id] : [])), ...(coverPhoto ? [coverPhoto] : [])])]
 
 export const captionLimit = 280
 export const yearbookContent = z.object({
@@ -105,6 +106,8 @@ export const yearbookContent = z.object({
   few: z.array(z.enum(bookChapters)).max(bookChapters.length),
   /** The photograph on the cover, when the cover is one. */
   coverPhoto: id.optional(),
+  /** Its fingerprint, set only in a kept book. */
+  coverPrint: z.string().regex(/^[\da-f]{64}$/).optional(),
   /** Worlds from the private drawer, each added by hand. */
   drawer: z.array(z.enum(drawerWorlds)).max(drawerWorlds.length),
   style: bookStyle,
@@ -117,12 +120,14 @@ export const yearbook = yearbookContent.extend({
   /** The yearbook this one is a revised copy of. That one is never changed. */
   revises: z.string().min(1).max(200).optional(),
   mark: z.string().max(64),
+  // A revised copy can reapply exclusions and ordering without retaining any omitted text or images.
+  layout: z.object({ removed: yearbookContent.shape.removed, front: yearbookContent.shape.front, picked: z.array(day).max(400) }).optional(),
   /** Copied from the snapshot for the index. */
-  from: day, photoIds: z.array(id).max(400),
+  from: day, photoIds: z.array(id).max(401),
 })
   .refine((r) => (r.state === 'Kept') === !!r.kept && (r.state === 'Kept') === !!r.mark, 'A kept yearbook has a date and a mark.')
-  .refine((r) => r.state === 'Draft' || r.snapshot.panes.every((p) => p.moment?.type !== 'photograph' || !!p.moment.print), 'A kept photograph needs its fingerprint.')
-  .refine((r) => r.from === r.snapshot.span.from && JSON.stringify(r.photoIds) === JSON.stringify(photosOf(r.snapshot)), 'The index of this yearbook does not match its contents.')
+  .refine((r) => r.state === 'Draft' || r.snapshot.panes.every((p) => p.moment?.type !== 'photograph' || !!p.moment.print) && !r.coverPhoto === !r.coverPrint, 'A kept photograph needs its fingerprint.')
+  .refine((r) => r.from === r.snapshot.span.from && JSON.stringify(r.photoIds) === JSON.stringify(photosOf(r)), 'The index of this yearbook does not match its contents.')
 export type Yearbook = z.infer<typeof yearbook>
 /** A style the owner saved by name, for next year's book. */
 export const yearbookStyle = z.object({ id: z.string().min(1).max(200), created: z.iso.datetime(), updated: z.iso.datetime(), name: z.string().trim().min(1).max(80), style: bookStyle })

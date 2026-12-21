@@ -62,7 +62,7 @@ export function Figures({ db, built, auth }: { db: WinterDB; built: Built; auth:
 }
 
 /** The canonical records one figure counted, a page at a time. Read again from the same tables, never stored. */
-function Behind({ db, id, range, zone, auth, unit, currency }: { db: WinterDB; id: string; range: { from: string; to: string }; zone: string; auth: Authorization; unit: EvidencePacket['metrics'][number]['unit']; currency?: string }) {
+export function Behind({ db, id, range, zone, auth, unit, currency }: { db: WinterDB; id: string; range: { from: string; to: string }; zone: string; auth: Authorization; unit: EvidencePacket['metrics'][number]['unit']; currency?: string }) {
   const [page, setPage] = useState(0)
   const [evidence, setEvidence] = useState<Evidence>()
   const [error, setError] = useState('')

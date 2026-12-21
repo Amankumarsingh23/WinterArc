@@ -1,0 +1,16 @@
+/* Spines on a shelf: in the Keepsake Cabinet and at the threshold of Life Wrapped. */
+.wr-shelf h2 { margin-bottom: 4px; }
+.wr-shelf h3 { margin: 18px 0 6px; font-size: 15px; font-weight: 500; }
+.wr-shelf .wr-spines { display: flex; flex-wrap: wrap; align-items: end; gap: 0 3px; margin: 0; padding: 0; list-style: none; border: 0; border-bottom: 9px solid #6b4a36; }
+.wr-shelf .wr-spines li { margin: 14px 0 0; border: 0; }
+.wr-shelf .wr-spine { position: relative; display: flex !important; align-items: center; justify-content: center; box-sizing: border-box; padding: 26px 0 30px; text-decoration: none; box-shadow: inset 7px 0 8px -6px rgb(255 255 255 / 0.3), inset -7px 0 9px -5px rgb(0 0 0 / 0.42); }
+.wr-shelf .wr-spine::before, .wr-shelf .wr-spine::after { content: ''; position: absolute; left: 0; right: 0; height: 4px; border-top: 1.5px solid; border-bottom: 1.5px solid; opacity: 0.85; }
+.wr-shelf .wr-spine::before { top: 13px; }
+.wr-shelf .wr-spine::after { bottom: 13px; }
+.wr-shelf .wr-spine span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-height: 100%; writing-mode: vertical-rl; font: 400 17px/1.18 Fraunces, 'Noto Serif Devanagari', 'Nirmala UI', Georgia, serif; text-align: center; }
+.wr-shelf .wr-spine i { position: absolute; bottom: 20px; left: 0; right: 0; font-size: 11px; font-style: normal; text-align: center; }
+.wr-shelf .wr-spine:hover { translate: 0 -8px; }
+.wr-shelf .wr-spine:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+.wr-shelf .wr-unfinished { margin: 0; padding: 0; list-style: none; border: 0; }
+.wr-shelf .wr-unfinished li { padding: 6px 0; border: 0; }
+@media (prefers-reduced-motion: no-preference) { .wr-shelf .wr-spine { transition: translate 140ms ease-out; } }

@@ -1,6 +1,10 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { schemas, WinterDB, type Key } from '../../core/database'
+import { makeBackup, readBackup, restore } from '../../core/backup'
+import { arrange, beginning, changes } from './content'
+import { draftOf, forRevision, keep, saveDraft, saveStyle, shelf } from './repository'
+import { firstTicks, review, shareable } from './share'
 import { buildPacket } from '../evidence/packet'
 import { standardWorlds } from '../evidence/scopes'
 import { landmarkKinds, moonsOf, quietRoad, quietWindows, raysOf, readRetrospective } from './model'
@@ -176,4 +180,59 @@ describe('what the picture is made from', () => {
     expect(year.length).toBeGreaterThanOrEqual(49)
     year.slice(1).forEach((m, i) => expect(m.phase).toBe((year[i].phase + 2) % 8))
   })
+})
+
+it('keeps one frozen book, rejects stale drafts and restores its binding and words from ZIP', async () => {
+  const c = beginning(await read(await period('year', '2031')), 'almanac')
+  c.title = 'Personal title'
+  c.letter = 'Dear future reader'
+  const draft = await saveDraft(db, c, { id: 'draft' })
+  await expect(saveDraft(db, c, { id: 'draft' })).rejects.toThrow('another tab')
+  const { row } = await keep(db, c, draft)
+  expect((await keep(db, c, { id: 'second' })).existing).toBe(true)
+  expect((await shelf(db)).kept.map((s) => s.title)).toEqual(['2031'])
+  const style = await saveStyle(db, 'My binding', c.style)
+  const zip = await readBackup(await makeBackup(db, stamp('now').created))
+  await db.rows('yearbooks').clear()
+  await db.rows('yearbookStyles').clear()
+  await restore(db, zip, 'replace')
+  expect(await db.rows('yearbooks').toArray()).toEqual([row])
+  expect(await db.rows('yearbookStyles').toArray()).toEqual([style])
+})
+
+it('removes a deleted book from the shared picture, day and totals while preserving the original', async () => {
+  await put('books', { ...stamp('b1'), title: 'A Fictional Harbour', author: 'A. Author', category: 'Literature', total: 90, starting: 0, current: 90, start: '2031-01-02', status: 'Completed', completed: '2031-03-09' })
+  const c = beginning(await read(await period('year', '2031')), 'almanac')
+  c.letter = 'Private words'
+  const initial = await review(db, c, { zone, today })
+  const ticks = firstTicks(initial.parts)
+  const before = shareable(c, initial, ticks).content
+  expect(before.letter).toBe('')
+  expect(before.snapshot.rooms.books.map((x) => x.title)).toEqual(['A Fictional Harbour'])
+  await db.rows('books').delete('b1')
+  const after = shareable(c, await review(db, c, { zone, today }), ticks).content.snapshot
+  expect(after.rooms.books).toEqual([])
+  expect(after.days.flatMap((d) => d.worlds)).not.toContain('Library')
+  expect(after.figures.some((f) => f.world === 'Library')).toBe(false)
+  expect(c.snapshot.rooms.books).toHaveLength(1)
+})
+
+it('keeps a closed shutter closed through a refresh and a revised copy', async () => {
+  await photo('a', '2031-02-03')
+  const span = await period('year', '2031')
+  const c = beginning(await read(span), 'almanac')
+  c.removed = ['window:2031-02-01', 'memories:a']
+  const { row } = await keep(db, c, { id: 'closed' })
+  expect(row.photoIds).toEqual([])
+  const next = forRevision(row)
+  expect(changes(next.snapshot, arrange(await read(span), next))).toEqual([])
+  await photo('b', '2031-02-04', { favorite: true })
+  expect(arrange(await read(span), next).panes[1].moment).toBeUndefined()
+})
+
+it('does not reopen a birthday draft for another birthday in the same year', async () => {
+  const c = beginning(await read(await period('birthday', '2031', today, '2000-02-29')), 'almanac')
+  await saveDraft(db, c, { id: 'birthday' })
+  expect(await draftOf(db, 'birthday', '2031', '2000-05-17')).toBeUndefined()
+  expect((await draftOf(db, 'birthday', '2031', '2000-02-29'))?.id).toBe('birthday')
 })

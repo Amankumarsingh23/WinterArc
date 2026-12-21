@@ -263,8 +263,8 @@ test('a full Release 7 workspace becomes Release 8 unchanged, works offline and 
     expect(await paper()).toBe(before.paper)
     const upgraded = await dump(page)
     expect(counts(upgraded)).toEqual(counts(before.data))
-    // Schema v23 (Phase 7B) adds one empty store. Every record of Release 7 is the same.
-    const carried: Dump = { ...before.data, keepsakes: [] }
+    // Phases 7B and 7C add three empty stores. Every record of Release 7 is the same.
+    const carried: Dump = { ...before.data, keepsakes: [], yearbooks: [], yearbookStyles: [] }
     expect(upgraded).toEqual(carried)
     console.log('RELEASE8_UPGRADE ' + JSON.stringify(counts(upgraded)))
     await page.goto('./#/atlas/time-capsule/letter/sealed')

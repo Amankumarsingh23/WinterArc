@@ -105,26 +105,45 @@ export type Reading = {
   zone: string; today: string; worlds?: readonly World[]; auth?: Authorization
   /** Private worlds the owner added by hand. Only their figures are read. They never reach the wheel or any other picture. */
   drawer?: readonly World[]
+  /** Set for a long period: the worlds are then read one after another, so that the owner can see how far it is and stop it. */
+  steps?: Steps
 }
+export type Steps = { tell: (world: World, at: number, of: number) => void; stopped: () => boolean }
+export class Stopped extends Error {}
 /** Reads each world once. Nothing is written. A future period reads nothing at all. */
 export const readRetrospective = async (db: WinterDB, span: Span, reading: Reading): Promise<Retrospective> => (await readEvidence(db, span, reading)).r
 /** The same, with the packet behind it for the Almanac's comparisons. */
-export async function readEvidence(db: WinterDB, span: Span, { zone, today, worlds = standardWorlds, auth = { scope: 'local' }, drawer = [] }: Reading): Promise<{ r: Retrospective; packet?: EvidencePacket }> {
+export async function readEvidence(db: WinterDB, span: Span, { zone, today, worlds = standardWorlds, auth = { scope: 'local' }, drawer = [], steps }: Reading): Promise<{ r: Retrospective; packet?: EvidencePacket }> {
   const base = { span, worlds: [...worlds], seed: seedOf(span.kind + ' ' + span.from + ' ' + span.to) }
   if (!span.through) return { r: { ...base, figures: [], definitions: [], missing: [], limitations: [], days: [], panes: span.parts.map((part) => ({ part, state: 'ahead', others: 0 })), ...place(span.parts, []), rooms: noRooms() } }
   const reuse: Reuse = { version: 0 }
   const closed = drawer.length ? buildPacket(db, { purpose: 'The private drawer', period: { from: span.from, to: span.to }, worlds: drawer, events: 'none' }, drawer.includes('MoneyOS') ? { scope: 'local-sensitive', grants: ['MoneyOS'] } : { scope: 'local' }, { zone, today }) : undefined
-  const [{ packet }, panes, kept] = await Promise.all([
-    buildPacket(db, { purpose: 'A retrospective', period: { from: span.from, to: span.to }, worlds, events: 'none' }, auth, { zone, today, reuse }),
+  const ask = (own: readonly World[], reuse: Reuse) => buildPacket(db, { purpose: 'A retrospective', period: { from: span.from, to: span.to }, worlds: own, events: 'none' }, auth, { zone, today, reuse })
+  const [{ packet, found }, panes, kept] = await Promise.all([
+    steps ? inSteps(worlds, steps, ask) : ask(worlds, reuse).then(async ({ packet }) => ({ packet, found: (await reuse.reading!)[1] })),
     panesOf(db, span, worlds), closed,
   ])
   // The packet's own reading, used again. These are the rules the packet applies to its events.
-  const events = (await reuse.reading!)[1].filter((e) => eventAllowed(e, auth) && e.occurrence === 'actual' && historicalBounds(e.date).from <= span.through!)
+  const events = found.filter((e) => eventAllowed(e, auth) && e.occurrence === 'actual' && historicalBounds(e.date).from <= span.through!)
   const r: Retrospective = {
     ...base, figures: [...packet.metrics, ...(kept?.packet.metrics ?? [])], definitions: [...packet.definitions, ...(kept?.packet.definitions ?? [])], missing: packet.missing, limitations: packet.limitations,
     days: daysOf(events), panes, ...place(span.parts, landmarksOf(events, span.arcId)), rooms: await readRooms(db, span, worlds, events),
   }
   return { r, packet }
+}
+
+/** The same packet, put together from one packet for each world. A world never changes what another one counts. */
+async function inSteps(worlds: readonly World[], { tell, stopped }: Steps, ask: (own: readonly World[], reuse: Reuse) => ReturnType<typeof buildPacket>): Promise<{ packet: EvidencePacket; found: Event[] }> {
+  const packets: EvidencePacket[] = [], found: Event[] = []
+  for (const [i, world] of worlds.entries()) {
+    if (stopped()) throw new Stopped()
+    tell(world, i, worlds.length)
+    const reuse: Reuse = { version: 0 }
+    packets.push((await ask([world], reuse)).packet)
+    for (const e of (await reuse.reading!)[1]) found.push(e)
+  }
+  if (stopped()) throw new Stopped()
+  return { packet: { ...packets[0], worlds: [...worlds], metrics: packets.flatMap((p) => p.metrics), definitions: packets.flatMap((p) => p.definitions), missing: packets.flatMap((p) => p.missing), limitations: [...new Set(packets.flatMap((p) => p.limitations))] }, found }
 }
 
 /** The figure with this catalogue id, when it was recorded. Every sentence in a chapter takes its number from here. */

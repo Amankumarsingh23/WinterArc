@@ -168,7 +168,7 @@ test('demo workspace is isolated and backups restore MoneyOS records', async ({ 
   const path = info.outputPath('fictional-money.zip')
   await (await downloading).saveAs(path)
   const files = unzipSync(await readFile(path))
-  expect(JSON.parse(strFromU8(files['manifest.json'])).version).toBe(23)
+  expect(JSON.parse(strFromU8(files['manifest.json'])).version).toBe(24)
 
   const fresh = await browser.newContext({ baseURL: page.url().split('#')[0] })
   try {

@@ -322,13 +322,13 @@ describe('the store and backups', () => {
     const { row } = await keep(db, await portrait(), at())
     for (const bad of [{ design: 'Engraving' }, { size: 'Card' }, { kind: 'Then & Now' }, { mark: '' }, { kept: undefined }, { photoIds: [] }, { date: '2031-06-15' }]) expect(keepsake.safeParse({ ...row, ...bad }).success, JSON.stringify(bad)).toBe(false)
   })
-  it('travels in a version 23 archive and restores exactly, also where the photograph has gone', async () => {
+  it('travels in a version 24 archive and restores exactly, also where the photograph has gone', async () => {
     const { row } = await keep(db, await portrait(), at())
     await saveDraft(db, await portrait({ title: 'Unfinished' }), at('k2'))
     await db.rows('memories').delete('ph1')
     await db.pictures.delete('memory/ph1')
     const backup = await readBackup(await makeBackup(db, '2031-06-20T06:00:00.000Z')), other = new WinterDB(true)
-    expect(backup.version).toBe(23)
+    expect(backup.version).toBe(24)
     await restore(other, backup, 'replace')
     expect(await other.rows('keepsakes').get('k1')).toEqual(row)
     expect((await drafts(other)).map((r) => r.title)).toEqual(['Unfinished'])

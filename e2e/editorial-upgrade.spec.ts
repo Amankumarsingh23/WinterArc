@@ -113,7 +113,7 @@ test('papers from Release 8 keep their exact page, and a Release 8 draft changes
       expect([after.screenPhotos, after.printedPhotos]).toEqual([before[i].screenPhotos, before[i].printedPhotos])
       for (const media of ['screen', 'printed'] as const) expect(await compare(page, before[i][media], after[media], after[`${media}Photos`]), media + ': ' + id).toEqual({ size: [0, 0], outside: 0, rounding: true })
     }
-    expect(await dump(page)).toEqual({ ...stored, keepsakes: [] })
+    expect(await dump(page)).toEqual({ ...stored, keepsakes: [], yearbooks: [], yearbookStyles: [] })
 
     // The archive shows both, and the draft opens with its original layout and all its words.
     await page.goto('./#/atlas/press/archive')
@@ -163,14 +163,14 @@ test('a Release 8 backup restores here, and Release 8 refuses a Phase 7A backup 
     // The export time is noted after the file is made, so it is the one thing the file cannot hold.
     const { lastBackup, ...settings } = written.settings[0] as Record<string, unknown>
     expect(lastBackup).toBeTruthy()
-    expect(await dump(here.page)).toEqual({ ...written, settings: [settings], keepsakes: [] })
+    expect(await dump(here.page)).toEqual({ ...written, settings: [settings], keepsakes: [], yearbooks: [], yearbookStyles: [] })
     await here.context.close()
 
     const modern = await open(browser, web.url)
     await seedEditorial(modern.page)
     await draft(modern.page, 'new', { ...monthly, layout: layouts.journal })
     const newer = await exportBackup(modern.page, info.outputPath('phase-7a.zip'))
-    expect((await manifest(newer)).version).toBe(23)
+    expect((await manifest(newer)).version).toBe(24)
     await modern.context.close()
 
     web.serve(release8!)

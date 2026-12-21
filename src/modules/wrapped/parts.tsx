@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { isHindi } from '../keepsakes/compose'
+import { lang } from './words'
 import { mix, numbers, range } from '../keepsakes/lines'
 import { n, type Ends, type Wing } from './line'
 import type { Retrospective } from './model'
@@ -11,23 +11,7 @@ export type ChapterProps = { r: Retrospective; t: Tones; w: number; h: number; e
 /** A point on a circle. `turn` goes clockwise from the top, from 0 to 1. */
 export const polar = (x: number, y: number, r: number, turn: number) => { const a = (turn - 0.25) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r] as const }
 export const at = (p: readonly [number, number]) => n(p[0]) + ' ' + n(p[1])
-export const dayText = (d: string, month: 'long' | 'short' = 'long', year = true) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month, ...(year && { year: 'numeric' }), timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'))
-export const amountOf = (v: number, one: string, many = one + 's') => v.toLocaleString('en-IN') + ' ' + (v === 1 ? one : many)
-export const lang = (text: string) => (isHindi(text) ? 'hi' : undefined)
-/** Text for a drawn label, cut by whole letters so that a Hindi syllable is never broken. */
-const cutter = new Intl.Segmenter('hi', { granularity: 'grapheme' })
-export function fit(text: string, letters: number) {
-  const all = [...cutter.segment(text)].map((s) => s.segment)
-  return all.length <= letters ? text : all.slice(0, Math.max(2, Math.floor(letters) - 1)).join('').trimEnd() + '…'
-}
-/** Poster capitals need more room than the other letterings. */
-export const broad = (t: Pick<Tones, 'letters'>) => (t.letters === 'poster' ? 1.34 : 1)
-/** Breaks a title over at most `rows` lines. */
-export function lines(text: string, letters: number, rows: number): string[] {
-  const out: string[] = []
-  for (const word of text.split(/\s+/)) { const last = out.at(-1); if (last !== undefined && last.length + word.length < letters) out[out.length - 1] = last + ' ' + word; else out.push(word) }
-  return out.length <= rows ? out.map((l) => fit(l, letters)) : [...out.slice(0, rows - 1).map((l) => fit(l, letters)), fit(out.slice(rows - 1).join(' '), letters)]
-}
+export { amountOf, broad, dayText, fit, lang, lines } from './words'
 
 /**
  * The line of the year. It is drawn as its chapter comes into view, and is whole in a still picture. Every pen draws

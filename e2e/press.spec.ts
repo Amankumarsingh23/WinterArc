@@ -18,7 +18,7 @@ async function seed(page: Page) {
             ?.version,
       ),
     )
-    .toBe(230)
+    .toBe(240)
   await page.evaluate(async () => {
     const request = indexedDB.open('WinterArc')
     const db = await new Promise<IDBDatabase>((resolve, reject) => {

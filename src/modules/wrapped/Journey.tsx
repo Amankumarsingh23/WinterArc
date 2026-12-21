@@ -6,14 +6,13 @@ import { endsOf, type Wing } from './line'
 import type { Retrospective } from './model'
 import { lightAt } from './style'
 import { Behind, Curtain, Room, tonesFor, useHung } from './Wall'
-import { shortNames, walk } from './walls'
+import { shortNames, walk, withDrawer } from './walls'
 
 /**
  * The Journey. The chapters stand side by side along one wall and the reader walks to the right, so the line of
  * one chapter runs into the next at the edge they share. Nothing moves unless the reader does.
  */
 type Props = { db: WinterDB; r: Retrospective; choices: Choices; still: boolean; allowed?: ReadonlySet<string>; back: { to: string; name: string }; invitation?: ReactNode; children?: ReactNode }
-export const withDrawer = (list: Wing[], drawer: boolean): Wing[] => (drawer ? [...list.filter((id) => id !== 'letter'), 'drawer', ...list.filter((id) => id === 'letter')] : list)
 
 export function Journey({ db, r: read, choices, still, allowed, back, invitation, children }: Props) {
   const wall = useRef<HTMLDivElement>(null), r = useMemo(() => arrange(read, choices), [read, choices])

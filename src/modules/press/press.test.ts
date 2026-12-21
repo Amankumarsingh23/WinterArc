@@ -189,7 +189,7 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     expect(JSON.stringify(clean.snapshot)).not.toContain(selected.detail)
     await db.rows('reading').delete('later')
     const backup = await readBackup(await makeBackup(db, clock))
-    expect(backup.version).toBe(23)
+    expect(backup.version).toBe(24)
     await restore(restored, backup, 'replace')
     expect(await restored.rows('pressEditions').get(clean.id)).toEqual(clean)
     expect(await archive(restored, { state: 'Published' }, 0)).toMatchObject([

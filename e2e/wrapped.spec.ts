@@ -16,6 +16,8 @@ const starts = (page: Page) => page.locator('.wr-chapter').evaluateAll((all) => 
 /** Walks from one end to the other, so that every chapter has been near and is open. */
 async function walkThrough(page: Page) {
   await expect(page.locator('.wr-opening')).toBeAttached({ timeout: 30_000 })
+  // Suspense can leave a hidden copy in the tree during a lazy import.
+  await expect.poll(async () => (await starts(page)).every((c) => c.width > 0)).toBe(true)
   const before = await starts(page), width = page.viewportSize()!.width
   for (let x = 0; x < before.at(-1)!.left + width; x += width) { await stand(page, x); await page.waitForTimeout(60) }
   await expect(page.locator('.wr-curtain')).toHaveCount(0, { timeout: 30_000 })
@@ -68,3 +70,28 @@ for (const kind of ['full', 'sparse'] as const) for (const [size, width, height]
     }
     expect(errors).toEqual([])
   })
+
+test('keyboard and phone navigation with reduced motion, birthdays, arcs and an empty month', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await seedYear(page, 'full')
+  for (const [name, path] of [['birthday', '/birthday/2031?born=2000-02-29'], ['arc', '/arc/arc'], ['empty', '/month/2030-05']]) {
+    await page.goto(wrapped + path)
+    await expect(page.locator('.wr-opening')).toBeVisible()
+    const menu = page.locator('.wr-menu summary')
+    await menu.click()
+    await expect(page.getByRole('combobox', { name: 'Edition' })).toHaveValue('almanac')
+    await menu.click()
+    await expect(page.locator('.wr-opening .wr-line').first()).toHaveCSS('animation-name', 'none')
+    if (art) await page.screenshot({ path: resolve(art, 'phone_' + name + '.png') })
+    await wall(page).press('ArrowRight')
+    await expect.poll(() => wall(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    await wall(page).press('Home')
+    await expect.poll(() => wall(page).evaluate((el) => el.scrollLeft)).toBe(0)
+    await page.getByRole('button', { name: 'Walk on' }).click()
+    await expect.poll(() => wall(page).evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+    await page.goto(wrapped)
+    await expect(page.locator('.wr-times').first()).toBeVisible()
+  }
+})

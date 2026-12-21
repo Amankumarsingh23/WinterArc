@@ -246,7 +246,7 @@ test('demo isolation, Home and search privacy, and backup restore', async ({ pag
   const path = info.outputPath('fictional-admin.zip')
   await (await downloading).saveAs(path)
   const manifest = JSON.parse(strFromU8(unzipSync(await readFile(path))['manifest.json']))
-  expect(manifest.version).toBe(23)
+  expect(manifest.version).toBe(24)
   expect(manifest.data.adminDocuments.map((d: { name: string }) => d.name)).toEqual(['Fictional Confidential Deed'])
   const fresh = await browser.newContext({ baseURL: page.url().split('#')[0] })
   try {

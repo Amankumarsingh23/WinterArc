@@ -201,6 +201,8 @@ export function commandResults(
     { id: 'keepsake-cabinet', title: 'Open the Keepsake Cabinet', keywords: 'keepsakes portraits postcards collection', href: '/atlas/keepsakes', icon: Search },
     { id: 'keepsake-then', title: 'Then and Now', keywords: 'keepsakes same date other years compare', href: '/atlas/keepsakes/then-and-now', icon: Search },
     { id: 'keepsake-remember', title: 'A day worth remembering', keywords: 'keepsakes random past day', href: '/atlas/keepsakes/remember', icon: Search },
+    { id: 'life-wrapped', title: 'Open Life Wrapped', keywords: 'year review retrospective annual journey exhibition month birthday', href: '/atlas/wrapped', icon: Search },
+    { id: 'yearbooks', title: 'Make a yearbook', keywords: 'life wrapped studio book print keepsake annual', href: '/atlas/wrapped', icon: Plus },
     { id: 'dsa-add', title: 'Add a problem', keywords: 'algorithm workshop practice', href: '/atlas/dsa/problem/new', icon: Plus },
     { id: 'dsa-attempt', title: 'Log an attempt', keywords: 'quick capture dsa coding practice', href: '/atlas/dsa/attempt/new', icon: Plus },
     { id: 'dsa-revision', title: 'Review DSA problems', keywords: 'algorithm workshop revision', href: '/atlas/dsa/revision', icon: Search },

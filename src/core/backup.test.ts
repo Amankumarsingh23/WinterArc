@@ -23,12 +23,12 @@ async function rewritten(zip: Blob, change: (manifest: { version: number; data: 
   return new Blob([Uint8Array.from(zipSync({ ...files, 'manifest.json': strToU8(JSON.stringify(manifest)) }))])
 }
 
-it('writes a version Phase 7A does not know, still reads v20 to v22, and refuses anything newer', async () => {
+it('writes a version Phase 7B does not know, still reads v20 to v23, and refuses anything newer', async () => {
   const zip = await makeBackup(db, T)
-  expect((await readBackup(zip)).version).toBe(23)
-  expect(backupVersion).toBe(23)
-  for (const version of [20, 21, 22]) expect((await readBackup(await rewritten(zip, (m) => { m.version = version }))).data.arcs).toHaveLength(1)
-  await expect(readBackup(await rewritten(zip, (m) => { m.version = 24 }))).rejects.toThrow('This ZIP backup version is unsupported.')
+  expect((await readBackup(zip)).version).toBe(24)
+  expect(backupVersion).toBe(24)
+  for (const version of [20, 21, 22, 23]) expect((await readBackup(await rewritten(zip, (m) => { m.version = version; delete m.data.yearbooks; delete m.data.yearbookStyles }))).data.arcs).toHaveLength(1)
+  await expect(readBackup(await rewritten(zip, (m) => { m.version = 25 }))).rejects.toThrow('This ZIP backup version is unsupported.')
 })
 
 it('notes no awards for an arc that a restore has just replaced', async () => {

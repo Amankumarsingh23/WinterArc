@@ -44,7 +44,7 @@ test('older builds refuse a current backup without changing their workspace', as
   await page.getByRole('button', { name: 'Export backup' }).click()
   const zip = info.outputPath('fictional-current.zip')
   await (await downloading).saveAs(zip)
-  expect(JSON.parse(strFromU8(unzipSync(await readFile(zip))['manifest.json'])).version).toBe(23)
+  expect(JSON.parse(strFromU8(unzipSync(await readFile(zip))['manifest.json'])).version).toBe(24)
   for (const dist of dists) {
     const server = await serve(dist)
     const context = await browser.newContext()

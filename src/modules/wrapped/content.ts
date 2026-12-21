@@ -15,9 +15,9 @@ export type Choices = Omit<Content, 'snapshot'>
 export const blankChoices = (r: Retrospective, style: BookStyle): Choices => ({
   renderer: 1, title: r.span.title, introduction: '', letter: '', captions: {}, titles: {}, order: [...bookChapters], removed: [], front: [], picks: {}, few: [], drawer: [], style,
 })
-export const contentOf = (r: Retrospective, choices: Choices): Content => { const { few: _few, ...snapshot } = r; return { ...choices, snapshot } }
+export const contentOf = (r: Retrospective, choices: Choices): Content => { const snapshot = { ...r }; delete snapshot.few; return { ...choices, snapshot } }
 export const beginning = (r: Retrospective, edition: EditionId) => contentOf(r, blankChoices(r, styleOf(edition)))
-export const choicesOf = (c: Content): Choices => { const { snapshot: _snapshot, ...rest } = c; return rest }
+export const choicesOf = (c: Content): Choices => { const rest: Partial<Content> = { ...c }; delete rest.snapshot; return rest as Choices }
 /** Only the parts of a stored row that belong to the book itself. */
 export const contentFrom = (row: unknown): Content => yearbookContent.strip().parse(row)
 
@@ -30,7 +30,7 @@ export function arrange(r: Retrospective, c: Pick<Choices, 'removed' | 'front' |
     ...r, few: c.few,
     panes: r.panes.map((p) => {
       const moment = c.picks[p.part.key] ?? p.moment
-      return !moment || out.has(momentKey(moment)) ? { ...p, moment: undefined, state: p.state === 'ahead' ? 'ahead' : 'closed' } : { ...p, moment, state: 'open' }
+      return !moment || out.has('window:' + p.part.key) || out.has(momentKey(moment)) ? { ...p, moment: undefined, state: p.state === 'ahead' ? 'ahead' : 'closed' } : { ...p, moment, state: 'open' }
     }),
     stretches: r.stretches.map((s) => ({ ...s, landmarks: s.landmarks.filter((l) => !out.has(l.key)) })), undated: r.undated.filter((l) => !out.has(l.key)),
     rooms: {
@@ -71,11 +71,13 @@ export async function windowChoices(db: WinterDB, r: Retrospective, from: string
 /** What differs between the records a draft was made from and the records now, in words the owner can judge. */
 export function changes(then: Retrospective, now: Retrospective): string[] {
   const out: string[] = [], say = (n: number, one: string, many: string, what: string) => { if (n) out.push(`${n} ${n === 1 ? one : many} ${what}`) }
+  // Validating a snapshot can change property insertion order without changing the record.
+  const canonical = (item: object) => JSON.stringify(item, Object.keys(item).sort())
   const compare = (a: readonly { key: string; title: string }[], b: readonly { key: string; title: string }[], one: string, many: string) => {
     const before = new Map(a.map((x) => [x.key, x])), after = new Map(b.map((x) => [x.key, x]))
     say(b.filter((x) => !before.has(x.key)).length, one, many, 'added')
     say(a.filter((x) => !after.has(x.key)).length, one, many, 'no longer there')
-    say(b.filter((x) => before.has(x.key) && JSON.stringify(before.get(x.key)) !== JSON.stringify(x)).length, one, many, 'changed')
+    say(b.filter((x) => before.has(x.key) && canonical(before.get(x.key)!) !== canonical(x)).length, one, many, 'changed')
   }
   const { rooms: a } = then, { rooms: b } = now
   compare(a.books, b.books, 'book', 'books')

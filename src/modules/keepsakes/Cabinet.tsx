@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { usePicture } from '../../core/attachments'
@@ -10,6 +10,9 @@ import { dateText, draftPath, isHindi, keepsakePath, keepsakeRoot, periodText } 
 import { useInked } from './ink'
 import { browse, drafts, keptYears, pageSize, type Filters, type PhotoState } from './repository'
 import { Scene } from './Scenes'
+
+/** Kept yearbooks stand here too. They are read and drawn by their own part, which is loaded only with this page. */
+const Shelf = lazy(() => import('../wrapped/Shelf'))
 
 /** A small cover: the photograph when it may be shown, the engraving, or the date in large type. */
 function Cover({ db, row, states }: { db: WinterDB; row: Keepsake; states: ReadonlyMap<string, PhotoState> }) {
@@ -28,6 +31,7 @@ function Cover({ db, row, states }: { db: WinterDB; row: Keepsake; states: Reado
 }
 export default function Cabinet({ world: { db } }: { world: World }) {
   const [filters, set] = useState<Filters>({ order: 'Newest first' }), [page, at] = useState(0)
+  const books = useLiveQuery(() => db.rows('yearbooks').count(), [db])
   const found = useLiveQuery(() => browse(db, filters, page), [db, filters, page])
   const open = useLiveQuery(() => drafts(db), [db]), years = useLiveQuery(() => keptYears(db), [db])
   const filter = (patch: Filters) => { set({ ...filters, ...patch }); at(0) }
@@ -49,6 +53,7 @@ export default function Cabinet({ world: { db } }: { world: World }) {
       {!!open?.length && (
         <section className="ks-panel" aria-label="Unfinished"><h2>Unfinished</h2><ul className="ks-links">{open.map((r) => <li key={r.id}><Link to={draftPath(r.id)}>{r.title}</Link> <small>{r.kind}{r.date && ' · ' + dateText(r.date)}</small></li>)}</ul></section>
       )}
+      <Suspense fallback={null}><Shelf db={db} /></Suspense>
       {(filtered || !!found?.total) && (
         <div className="ks-filters">
           <label>Search titles and places<input type="search" value={filters.query ?? ''} onChange={(e) => filter({ query: e.target.value })} /></label>
@@ -59,7 +64,7 @@ export default function Cabinet({ world: { db } }: { world: World }) {
         </div>
       )}
       {shelves.map((s, i) => <section key={s.name + i} className="ks-shelf" aria-label={s.name || 'Keepsakes'}>{s.name && <h2>{s.name}</h2>}<ul>{s.rows.map((r) => <li key={r.id}><Cover db={db} row={r} states={found!.covers} /></li>)}</ul></section>)}
-      {found && !found.total && (filtered ? <p>Nothing in the cabinet matches.</p> : <p className="ks-empty">The cabinet is empty. Keep a day, a photograph or a journey, whenever you want to. There is no need to do it often.</p>)}
+      {found && !found.total && (filtered || books === 0) && (filtered ? <p>Nothing in the cabinet matches.</p> : <p className="ks-empty">The cabinet is empty. Keep a day, a photograph or a journey, whenever you want to. There is no need to do it often.</p>)}
       {!!found && found.total > pageSize && <div className="ks-actions"><button type="button" disabled={!page} onClick={() => at(page - 1)}>Previous</button><span>Page {page + 1} of {Math.ceil(found.total / pageSize)}</span><button type="button" disabled={(page + 1) * pageSize >= found.total} onClick={() => at(page + 1)}>Next</button></div>}
     </>
   )

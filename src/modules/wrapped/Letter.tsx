@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { mix, range } from '../keepsakes/lines'
 import { glide, n } from './line'
-import type { Retrospective } from './model'
-import { amountOf, Chapter, lang, TheLine, type ChapterProps } from './parts'
+import { Chapter, lang, TheLine, type ChapterProps } from './parts'
 import { titleOf } from './walls'
+import { ledger } from './figures'
 
 /** Chapter 9. Paper, a lamp and the owner's words. The line becomes the writing line, and ends. No figures. */
 export function Letter({ r, t, w, h, ends, rendition = 'auto', title, words, page, children, part }: ChapterProps & { /** How to begin, when nothing is written yet. */ children?: ReactNode; /** In a book a long letter goes on over several pages. */ part?: { of: number; at: number } }) {
@@ -32,7 +32,7 @@ export function Letter({ r, t, w, h, ends, rendition = 'auto', title, words, pag
             {!words && <path d={range(Math.floor((sheet.y + sheet.h * 0.94 - top) / (h * 0.048))).map((i) => `M${n(sheet.x + inset)} ${n(top + (i + 1.2) * h * 0.048)}h${n(sheet.w - inset * 2)}`).join('')} stroke={mix(paper, ink, 0.16)} strokeWidth="1" />}
           </>}
           {!later && <TheLine t={{ ...t, ground: paper }} d={`M0 ${n(ends.enter * h)}${glide(0, ends.enter * h, sheet.x + inset, rule, 0.62)}H${n(end)}`} />}
-          {!later && <g className="wr-pen" transform={`translate(${n(end + 2)} ${n(rule)}) rotate(-38) scale(${n(Math.max(0.62, h / 900))})`} stroke={ink} strokeWidth="1.6" strokeLinejoin="round"><path d="M0 0L22 -7V7Z" fill={t.lamp} /><path d="M22 -7L34 -9H150Q160 -9 160 0Q160 9 150 9H34L22 7Z" fill={t.plain ? paper : mix(t.line, '#1b1b1b', 0.25)} /><path d="M0 0L15 0M92 -9V9M98 -9V9" fill="none" /></g>}
+          {!later && <g className="wr-pen" transform={`translate(${n(end + 2)} ${n(rule)}) rotate(${page ? -15 : -38}) scale(${n(Math.max(0.62, h / 900))})`} stroke={ink} strokeWidth="1.6" strokeLinejoin="round"><path d="M0 0L22 -7V7Z" fill={t.lamp} /><path d="M22 -7L34 -9H150Q160 -9 160 0Q160 9 150 9H34L22 7Z" fill={t.plain ? paper : mix(t.line, '#1b1b1b', 0.25)} /><path d="M0 0L15 0M92 -9V9M98 -9V9" fill="none" /></g>}
         </svg>
       }
     >
@@ -68,12 +68,3 @@ export function Drawer({ r, t, w, h, ends, page }: ChapterProps) {
     </Chapter>
   )
 }
-const closed = ['Career', 'Inner Circle', 'MoneyOS', 'Life Admin']
-export const inDrawer = (world: string) => closed.includes(world)
-/** A figure in words. Money is kept in minor units, and each currency says how many it has. */
-export function amountWords(f: Retrospective['figures'][number]): string {
-  if (f.value === null || f.state === 'none' || f.state === 'unmeasured') return '–'
-  if (f.currency) { const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: f.currency }); return money.format(f.value / 10 ** (money.resolvedOptions().maximumFractionDigits ?? 2)) }
-  return f.unit === 'minutes' ? (f.value >= 60 ? amountOf(Math.round(f.value / 6) / 10, 'hour') : amountOf(f.value, 'minute')) : f.value.toLocaleString('en-IN')
-}
-export const ledger = (r: Retrospective) => r.figures.filter((f) => inDrawer(f.world) && f.state !== 'none').map((f) => ({ ...f, amount: amountWords(f) }))

@@ -10,6 +10,7 @@ import { dump, exportBackup, manifest, onboard, open, restoreBackup, site } from
  */
 const candidate = resolve(process.env.ATLAS_CANDIDATE_DIST ?? 'dist')
 const older = [
+  { name: 'Phase 7B', dist: process.env.ATLAS_PHASE7B_DIST, zip: 23 },
   { name: 'Release 8', dist: process.env.ATLAS_RELEASE8_DIST, zip: 21 },
   { name: 'Phase 7A', dist: process.env.ATLAS_PHASE7A_DIST, zip: 22 },
 ]
@@ -31,7 +32,8 @@ for (const { name, dist, zip: version } of older) {
       await restoreBackup(from.page, first)
       const zip = await exportBackup(from.page, info.outputPath('older.zip')), written = await dump(from.page)
       expect((await manifest(zip)).version).toBe(version)
-      expect(written.keepsakes).toBeUndefined()
+      if (version === 23) expect(written.keepsakes).toEqual([])
+      else expect(written.keepsakes).toBeUndefined()
 
       // The same browser profile, after the deployment.
       web.serve(candidate)
@@ -39,7 +41,7 @@ for (const { name, dist, zip: version } of older) {
       await from.page.reload()
       await from.page.goto(root)
       await expect(from.page.getByText('The cabinet is empty.')).toBeVisible()
-      expect(await dump(from.page)).toEqual({ ...written, keepsakes: [] })
+      expect(await dump(from.page)).toEqual({ ...written, keepsakes: [], yearbooks: [], yearbookStyles: [] })
       await from.context.close()
 
       const here = await open(browser, web.url)
@@ -47,12 +49,12 @@ for (const { name, dist, zip: version } of older) {
       await restoreBackup(here.page, zip)
       const { lastBackup, ...settings } = written.settings[0] as Record<string, unknown>
       expect(lastBackup).toBeTruthy()
-      expect(await dump(here.page)).toEqual({ ...written, settings: [settings], keepsakes: [] })
+      expect(await dump(here.page)).toEqual({ ...written, settings: [settings], keepsakes: [], yearbooks: [], yearbookStyles: [] })
       await here.context.close()
     } finally { web.close() }
   })
 
-  test(name + ': refuses a Phase 7B archive before it changes anything', async ({ browser }, info) => {
+  test(name + ': refuses a Phase 7C archive before it changes anything', async ({ browser }, info) => {
     test.skip(!dist, 'Build ' + name + ' and set its folder')
     test.setTimeout(150_000)
     const web = await site(candidate)
@@ -64,7 +66,7 @@ for (const { name, dist, zip: version } of older) {
       await here.page.getByLabel('Title', { exact: true }).fill('A day by the water')
       await keepIt(here.page)
       const newer = await exportBackup(here.page, info.outputPath('phase-7b.zip')), [kept] = await keepsakes(here.page)
-      expect((await manifest(newer)).version).toBe(23)
+      expect((await manifest(newer)).version).toBe(24)
       await here.context.close()
 
       // It restores here, into an empty profile, with the portrait and its photograph.

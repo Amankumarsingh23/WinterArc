@@ -75,6 +75,8 @@ export function present(id: ChapterId, r: Retrospective): boolean {
 }
 /** The chapters in the owner's order. The line ends in the letter, so the letter is always the last. */
 export const walk = (order: readonly ChapterId[], r: Retrospective): ChapterId[] => [...order.filter((id) => id !== 'letter'), ...order.filter((id) => id === 'letter')].filter((id) => present(id, r))
+/** The private drawer stands just before the letter. */
+export const withDrawer = (list: Wing[], drawer: boolean): Wing[] => (drawer ? [...list.filter((id) => id !== 'letter'), 'drawer', ...list.filter((id) => id === 'letter')] : list)
 export const chapterNames: Record<Wing, string> = {
   opening: 'Opening', mind: 'The Intellectual Life', culture: 'A Year in Culture', made: 'The Things I Made', world: 'The World I Explored', moments: 'The Moments I Kept',
   motion: 'A Life in Motion', road: 'The Chapters I Lived', letter: 'A Letter to the Year', drawer: 'The Private Drawer',

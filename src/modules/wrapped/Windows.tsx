@@ -9,7 +9,7 @@ import { quietWindows, type Moment, type Pane } from './model'
 import { Chapter, dayText, Heaven, rolling, TheLine, type ChapterProps } from './parts'
 
 /** Chapter 6. One house with a window for each part of the period. A lit one holds something the owner kept. */
-type Props = ChapterProps & { /** What hangs in the windows. */ plates: Plates | undefined; /** What is seen on opening one. */ large: Plates | undefined }
+type Props = ChapterProps & { /** What hangs in the windows. */ plates: Plates | undefined; /** What is seen on opening one. */ large: Plates | undefined; /** For a cover: every window is only a lamp, so that nothing of the contents is seen. */ lamps?: boolean }
 type Box = { x: number; y: number; w: number; h: number }
 const nameOf = (m: Moment) => (m.type === 'keepsake' ? { Portrait: 'A daily portrait you kept', Postcard: 'A postcard you kept', 'Then & Now': 'A comparison you kept' }[m.kind] : m.caption || 'A photograph')
 const numberWords = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
@@ -18,21 +18,21 @@ const opening = ({ x, y, w, h }: Box, arch: number) => (arch ? `M${n(x)} ${n(y +
 const fit = (text: string, letters: number) => (text.length <= letters ? text : text.slice(0, Math.max(3, Math.floor(letters) - 1)).trimEnd() + '…')
 const plaster = '#f0d9b6'
 
-export function Windows({ r, t, w, h, ends, title, words, page, plates, large }: Props) {
+export function Windows({ r, t, w, h, ends, title, words, page, plates, large, lamps }: Props) {
   const dialog = useRef<HTMLDialogElement>(null), [open, show] = useState<Pane>()
-  const plain = t.plain, total = r.panes.length, lit = r.panes.filter((p) => p.moment), quiet = quietWindows(r), wide = w > h * 1.05, unit = r.span.partName
+  const plain = t.plain, total = r.panes.length, lit = r.panes.filter((p) => p.moment), quiet = quietWindows(r) && !lamps, wide = w > h * 1.05, unit = r.span.partName
   const layout = quiet ? apart() : plain ? facade() : house()
   const moment = open?.moment, picture = moment && large?.get(moment.id)
 
   function inside(pane: Pane, box: Box, arch: number) {
-    const m = pane.moment!, id = 'wr-w-' + pane.part.key, place = { x: n(box.x), y: n(box.y), width: n(box.w), height: n(box.h) }, url = m.type === 'photograph' ? plates?.get(m.id)?.url : undefined
+    const m = pane.moment!, id = 'wr-w-' + pane.part.key, place = { x: n(box.x), y: n(box.y), width: n(box.w), height: n(box.h) }, url = m.type === 'photograph' && !lamps ? plates?.get(m.id)?.url : undefined
     return (
       <>
         <clipPath id={id}><path d={opening(box, arch)} /></clipPath>
         <g clipPath={`url(#${id})`}>
           <rect {...place} fill={t.lamp} />
           {url && <image href={url} {...place} preserveAspectRatio="xMidYMid slice" />}
-          {m.type === 'keepsake' && <svg {...place} viewBox="300 0 840 820" preserveAspectRatio="xMidYMid slice"><Scene name={m.scene === 'None' ? 'Hills' : m.scene} art={m.art} /></svg>}
+          {m.type === 'keepsake' && !lamps && <svg {...place} viewBox="300 0 840 820" preserveAspectRatio="xMidYMid slice"><Scene name={m.scene === 'None' ? 'Hills' : m.scene} art={m.art} /></svg>}
         </g>
       </>
     )
@@ -171,7 +171,7 @@ export function Windows({ r, t, w, h, ends, title, words, page, plates, large }:
               {p.state === 'closed' && <path d={range(Math.floor(b.h / 8) - 1).map((k) => `M${n(b.x + 6)} ${n(b.y + 8 * (k + 1))}H${n(b.x + b.w - 6)}`).join('') + `M${n(b.x + b.w / 2)} ${n(b.y)}v${n(b.h)}`} stroke={mix(t.ground, t.ink, 0.34)} strokeWidth="0.8" />}
               <path d={frame} fill="none" stroke={t.ink} strokeWidth="1.1" strokeDasharray={p.state === 'ahead' ? '3 5' : undefined} />
               <text x={n(b.x)} y={n(y + (wide ? 18 : 13))} fontSize={wide ? 12.5 : 11.5} fontWeight="600" fill={t.ink}>{p.part.short}</text>
-              {wide && p.moment?.caption && <text x={n(b.x)} y={n(y + 34)} fontSize="12" fill={t.quiet}>{fit(p.moment.caption, b.w / 5.9)}</text>}
+              {wide && !lamps && p.moment?.caption && <text x={n(b.x)} y={n(y + 34)} fontSize="12" fill={t.quiet}>{fit(p.moment.caption, b.w / 5.9)}</text>}
             </g>
           )
         })}
