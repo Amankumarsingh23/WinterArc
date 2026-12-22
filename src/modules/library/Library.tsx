@@ -34,6 +34,8 @@ import {
 } from 'react-router-dom'
 import { openCommandPalette } from '../../atlas/command-trigger'
 import { formatDay, localDay } from '../../core/dates'
+import { Collections } from './CollectionPanel'
+import type { WinterDB } from '../../core/database'
 import { matchesSearch } from '../../core/search'
 import { isDemoWorkspace } from '../../core/workspace-identity'
 import { workspace } from '../../core/workspace'
@@ -482,10 +484,12 @@ function ReadingRoom({
 }
 
 function Bookshelf({
+  db,
   data,
   groups,
   edit,
 }: {
+  db: WinterDB
   data: Context
   groups: Map<string, Session[]>
   edit: (item: Edit) => void
@@ -496,6 +500,10 @@ function Bookshelf({
   const [sort, setSort] = useState('title')
   const [list, setList] = useState(false)
   const [limit, setLimit] = useState(48)
+  const requested = params.get('collection') ?? ''
+  const collection = data.books.some((b) => b.collections?.includes(requested))
+    ? requested
+    : ''
   const status = params.get('status') ?? ''
   const rows = useMemo(
     () =>
@@ -507,12 +515,15 @@ function Bookshelf({
                 ? ['Completed', 'Abandoned', 'Paused'].includes(book.status)
                 : book.status === status ||
                   (status === 'Reading' && Boolean(activeJourney(book))))) &&
+            (!collection || book.collections?.includes(collection)) &&
             (!category || book.category === category) &&
             matchesSearch(search, [
               book.title,
               book.author,
               book.edition ?? '',
               book.isbn ?? '',
+              book.recommendedBy ?? '',
+              ...(book.collections ?? []),
               book.genre ?? '',
               ...(book.tags ?? []),
             ]),
@@ -535,7 +546,7 @@ function Bookshelf({
             a.id.localeCompare(b.id)
           )
         }),
-    [data.books, groups, status, category, search, sort],
+    [data.books, groups, status, category, search, sort, collection],
   )
   return (
     <>
@@ -554,6 +565,19 @@ function Bookshelf({
           <Plus size={16} /> Add a book
         </button>
       </header>
+      <Collections
+        sessions={groups}
+        db={db}
+        books={data.books}
+        collection={collection}
+        select={(name) => {
+          const next = new URLSearchParams(params)
+          if (name) next.set('collection', name)
+          else next.delete('collection')
+          setParams(next)
+          setLimit(48)
+        }}
+      />
       <div className="lib-filters">
         <label className="lib-search">
           <Search size={17} />
@@ -574,7 +598,10 @@ function Bookshelf({
           <select
             value={status}
             onChange={(e) => {
-              setParams(e.target.value ? { status: e.target.value } : {})
+              const next = new URLSearchParams(params)
+              if (e.target.value) next.set('status', e.target.value)
+              else next.delete('status')
+              setParams(next)
               setLimit(48)
             }}
           >
@@ -626,8 +653,24 @@ function Bookshelf({
         </div>
       </div>
       <div className="lib-shelf-links" aria-label="Collection shortcuts">
-        <Link to={root + '/shelf?status=Planned'}>Wishlist</Link>
-        <Link to={root + '/shelf?status=archive'}>Archive</Link>
+        <Link
+          to={
+            root +
+            '/shelf?status=Planned' +
+            (collection ? '&collection=' + encodeURIComponent(collection) : '')
+          }
+        >
+          Wishlist
+        </Link>
+        <Link
+          to={
+            root +
+            '/shelf?status=archive' +
+            (collection ? '&collection=' + encodeURIComponent(collection) : '')
+          }
+        >
+          Archive
+        </Link>
       </div>
       {!rows.length && (
         <div className="lib-empty">
@@ -961,7 +1004,11 @@ function Details({
         <div>
           <Link to={root + '/shelf'}>Bookshelf</Link>
           <h1>{book.title}</h1>
-          {book.isbn && <div><small>Original ISBN · {book.isbn}</small></div>}
+          {book.isbn && (
+            <div>
+              <small>Original ISBN · {book.isbn}</small>
+            </div>
+          )}
           <Link
             to={
               '/atlas/second-brain/capture?source=books&id=' +
@@ -993,6 +1040,17 @@ function Details({
               .filter(Boolean)
               .join(' · ')}
           </p>
+          {book.priority && <p>Reading priority</p>}
+          {book.recommendedBy && <p>Recommended by {book.recommendedBy}</p>}
+          {book.collections?.map((n) => (
+            <Link
+              className="lib-button"
+              key={n}
+              to={root + '/shelf?collection=' + encodeURIComponent(n)}
+            >
+              {n}
+            </Link>
+          ))}
           {book.tags?.length ? (
             <p className="lib-tags">{book.tags.join(' · ')}</p>
           ) : null}
@@ -1437,6 +1495,7 @@ export default function Library() {
             path="shelf"
             element={
               <Bookshelf
+                db={db}
                 key={location.pathname}
                 data={data}
                 groups={groups}

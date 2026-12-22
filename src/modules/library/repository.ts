@@ -77,6 +77,11 @@ export async function saveBook(db: WinterDB, input: Book) {
           JSON.stringify(old.editions) !== JSON.stringify(book.editions))
       )
         throw Error('Reading history changed. Reopen the book before editing.')
+      if (
+        old &&
+        JSON.stringify(old.collections) !== JSON.stringify(book.collections)
+      )
+        throw Error('Collections changed. Reopen this book to edit it.')
       if (old && old.arcId !== book.arcId)
         throw Error('Keep the original arc association for this book.')
       if (book.arcId && !(await db.rows('arcs').get(book.arcId)))

@@ -167,6 +167,8 @@ export function BookEditor({
           author: value(data, 'author'),
           edition: optional(data, 'edition'),
           isbn: optional(data, 'isbn'),
+          recommendedBy: optional(data, 'recommendedBy'),
+          priority: data.has('priority'),
           category: value(data, 'category') as Book['category'],
           status,
           total: numeric(data, 'total') ?? 0,
@@ -250,6 +252,25 @@ export function BookEditor({
               <option key={name}>{name}</option>
             ))}
           </select>
+        </label>
+      </div>
+      <div className="lib-form-row">
+        <label>
+          Recommended by
+          <input
+            name="recommendedBy"
+            maxLength={200}
+            defaultValue={book?.recommendedBy}
+            placeholder="Person, podcast or list"
+          />
+        </label>
+        <label className="lib-checkbox">
+          <input
+            type="checkbox"
+            name="priority"
+            defaultChecked={book?.priority}
+          />
+          Reading priority
         </label>
       </div>
       <div className="lib-form-row">

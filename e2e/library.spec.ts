@@ -433,15 +433,13 @@ test('rereads a completed book in a longer edition without replacing the origina
   await dialog.getByLabel('Edition name').fill('Field edition')
   await dialog.getByLabel('Page count').fill('510')
   await dialog.getByLabel('Translator').fill('Mira Vale')
-  await dialog
-    .locator('[name=editionCover]')
-    .setInputFiles({
-      name: 'edition.png',
-      mimeType: 'image/png',
-      buffer: await page.screenshot({
-        clip: { x: 0, y: 0, width: 120, height: 180 },
-      }),
-    })
+  await dialog.locator('[name=editionCover]').setInputFiles({
+    name: 'edition.png',
+    mimeType: 'image/png',
+    buffer: await page.screenshot({
+      clip: { x: 0, y: 0, width: 120, height: 180 },
+    }),
+  })
   await dialog.getByLabel('Reading intention').fill('Compare the translations')
   await button('Begin reading').click()
   await expect(dialog).toHaveCount(0)
@@ -477,7 +475,7 @@ test('rereads a completed book in a longer edition without replacing the origina
     .fill('A note from the longer translation.')
   await button('Save').click()
   await expect(
-    page.getByText('A note from the longer translation.'),
+    page.locator('.lib-passages').getByText('A note from the longer translation.'),
   ).toBeVisible()
   await button('Finish journey').click()
   await dialog.getByLabel('Journey rating').fill('7')
@@ -576,5 +574,41 @@ test('capture an edition and study its chapter offline', async ({ page }) => {
   await expect(page.locator('.lib-study')).toContainText('A rocky surface')
   await page.getByLabel('Find annotations').fill('geology')
   await expect(page.locator('.lib-passages')).toContainText('Impact')
-  await page.locator('.lib-chapters').screenshot({ path: 'output/chapter-study.png' })
+  await page
+    .locator('.lib-chapters')
+    .screenshot({ path: 'output/chapter-study.png' })
+})
+
+test('builds and renames a collection and recommends only unread members', async ({
+  page,
+}) => {
+  await fixture(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(root + '/shelf')
+  await page.getByText('New collection', { exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Collection name').fill('Sunday reads')
+  await dialog.getByLabel(/The Floating Library/).check()
+  await dialog.getByLabel(/Stories from the Ridge/).check()
+  await dialog.getByText('Save collection').click()
+  await expect(page.locator('.lib-shelf-book')).toHaveCount(2)
+  await page.getByText('What to read next').click()
+  await expect(page.locator('.lib-picks a')).toHaveCount(1)
+  await expect(page.locator('.lib-picks')).toContainText('The Floating Library')
+  await page
+    .locator('.lib-collections')
+    .screenshot({ path: 'output/collection-mobile.png' })
+  await page.getByText('Manage collection', { exact: true }).click()
+  await dialog.getByLabel('Collection name').fill('Saturday reads')
+  await dialog.getByText('Save collection').click()
+  await expect(page.locator('.lib-collections select')).toHaveValue(
+    'Saturday reads',
+  )
+  await page.reload()
+  await expect(page.locator('.lib-shelf-book')).toHaveCount(2)
+  await page.getByText('Manage collection', { exact: true }).click()
+  await dialog.getByText('Clear selection').click()
+  await dialog.getByLabel(/Remove this collection/).check()
+  await dialog.getByText('Save collection').click()
+  await expect(page.locator('.lib-shelf-book')).toHaveCount(9)
 })

@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto'
+import { changeCollection, suggest } from './collections'
 import { startTimer, changeTimer, activeMs, durationMinutes } from './timer'
 import { afterEach, expect, it } from 'vitest'
 import { WinterDB } from '../../core/database'
@@ -185,6 +186,9 @@ it('exports and restores new reading fields, goals and passages into the isolate
     completed: '2025-01-08',
     image: 'data:image/jpeg;base64,/9j/2Q==',
     isbn: '9780306406157',
+    collections: ['Winter'],
+    priority: true,
+    recommendedBy: 'Ria',
     tags: ['systems'],
     reflection: 'Private sample',
   })
@@ -234,6 +238,8 @@ it('exports and restores new reading fields, goals and passages into the isolate
     'Summary',
   )
   expect(restored.commonplace[0].commentary).toBe('My note')
+  expect(restored.books[0].collections).toEqual(['Winter'])
+  expect(restored.books[0].recommendedBy).toBe('Ria')
   expect(restored.books[0].isbn).toBe('9780306406157')
   expect(goalValue(goal, restored.books, restored.reading)).toBe(1)
   expect(restored.books[0].image).toEqual('data:image/jpeg;base64,/9j/2Q==')
@@ -443,4 +449,68 @@ it('finishes the first journey without a questionnaire and protects pending time
     status: 'Completed',
     completed: done.completed,
   })
+})
+
+it('renames shared collections atomically and removes membership without deleting books', async () => {
+  const db = await workspace()
+  await saveBook(db, book)
+  await saveBook(db, { ...book, id: 'other', collections: ['Keep'] })
+  const both = new Set([book.id, 'other'])
+  await changeCollection(db, '', 'Winter', new Set(), both)
+  await expect(
+    changeCollection(db, 'Winter', 'keep', both, both),
+  ).rejects.toThrow('already exists')
+  await changeCollection(db, 'Winter', 'Spring', both, new Set(['other']))
+  await expect(
+    changeCollection(db, 'Spring', 'Stale', both, both),
+  ).rejects.toThrow('changed')
+  await changeCollection(db, 'Spring', 'Spring', new Set(['other']), new Set())
+  expect((await db.rows('books').get('other'))?.collections).toEqual(['Keep'])
+  expect(await db.rows('books').count()).toBe(2)
+})
+it('explains local picks, respects priorities and excludes journeys and unknown lengths from short reads', () => {
+  const liked: Book = { ...book, status: 'Completed', rating: 9 }
+  const planned: Book = {
+    ...book,
+    status: 'Planned',
+    id: 'new',
+    current: 0,
+    total: 120,
+  }
+  const other: Book = {
+    ...planned,
+    id: 'another',
+    category: 'Literature',
+    author: 'Other',
+    total: 0,
+  }
+  const pool = [
+    other,
+    planned,
+    liked,
+    {
+      ...planned,
+      id: 'read',
+      journeys: [
+        {
+          id: 'j',
+          kind: 'First reading' as const,
+          status: 'Paused' as const,
+          start: book.start,
+          initial: 0,
+        },
+      ],
+    },
+  ]
+  expect(suggest([liked], pool, 'Personalized')[0].reasons.join()).toContain(
+    liked.title,
+  )
+  expect(suggest([liked], pool, 'Explore')[0].book).toBe(other)
+  expect(suggest([liked], pool, 'Short reads').map((p) => p.book)).toEqual([
+    planned,
+  ])
+  expect(
+    suggest([liked], [planned, { ...other, priority: true }], 'Personalized')[0]
+      .book.id,
+  ).toBe(other.id)
 })

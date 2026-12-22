@@ -1009,3 +1009,73 @@
 .lib-chapters li:has(.lib-study) {
   align-items: flex-start;
 }
+
+.lib-collections {
+  margin-bottom: 16px;
+  padding: 14px;
+  background: var(--lib-page);
+  border: 1px solid var(--lib-line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.lib-collection-tools {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lib-collection-tools label {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 180px;
+  max-width: 360px;
+  gap: 4px;
+  font-size: 13px;
+}
+.lib-collection-tools select {
+  width: 100%;
+  min-width: 0;
+}
+.lib-collections summary {
+  font-weight: 650;
+  cursor: pointer;
+  margin-top: 14px;
+}
+.lib-collections p, .lib-picks span {
+  font-size: 14px;
+  color: var(--lib-muted);
+}
+.lib-collections button[aria-pressed='true'] {
+  background: var(--lib-forest);
+  color: var(--lib-page);
+}
+.lib-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.lib-picks a {
+  display: grid;
+  align-content: start;
+  padding: 14px;
+  gap: 6px;
+  border-radius: 5px;
+  background: var(--lib-paper);
+  border-left: 4px solid var(--lib-leather);
+}
+.lib-picks strong {
+  font: 600 18px/1.25 Georgia, serif;
+}
+.lib-members {
+  overflow: auto;
+  max-height: 40vh;
+  overflow-wrap: anywhere;
+}
+.lib-members label {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--lib-line);
+}
+.lib-members small {
+  display: block;
+}
