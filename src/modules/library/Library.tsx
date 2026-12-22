@@ -93,7 +93,13 @@ type Edit =
       quick?: boolean
     }
   | { kind: 'chapter'; book: Book; chapter?: Chapter; next: number }
-  | { kind: 'passage'; book: Book; chapters: Chapter[]; entry?: Commonplace }
+  | {
+      kind: 'passage'
+      book: Book
+      chapters: Chapter[]
+      entry?: Commonplace
+      chapterId?: string
+    }
   | { kind: 'goal'; goal?: Goal }
 
 function ReadingLamp() {
@@ -506,6 +512,7 @@ function Bookshelf({
               book.title,
               book.author,
               book.edition ?? '',
+              book.isbn ?? '',
               book.genre ?? '',
               ...(book.tags ?? []),
             ]),
@@ -913,6 +920,7 @@ function Details({
 }) {
   const { id } = useParams()
   const book = data.books.find((row) => row.id === id)
+  const [annotationQuery, setAnnotationQuery] = useState('')
   const detail = useLiveQuery(
     async () => (id ? bookDetails(db, id) : undefined),
     [db, id],
@@ -928,6 +936,19 @@ function Details({
   const chapters = detail?.chapters ?? []
   const journey = activeJourney(book)
   const relevant = sessions.filter((s) => s.journeyId === journey?.id)
+  const byChapter = new Map<string, Commonplace[]>()
+  for (const item of detail?.entries ?? []) {
+    if (!item.chapterId) continue
+    const group = byChapter.get(item.chapterId) ?? []
+    group.push(item)
+    byChapter.set(item.chapterId, group)
+  }
+  const filteredEntries = (detail?.entries ?? []).filter((e) =>
+    [e.text, e.commentary, e.kind, ...(e.tags ?? [])]
+      .join(' ')
+      .toLowerCase()
+      .includes(annotationQuery.trim().toLowerCase()),
+  )
   const finished = new Set(relevant.flatMap((row) => row.chapters))
   const associations = new Set(
     [book.arcId, ...sessions.map((row) => row.arcId)].filter(Boolean),
@@ -940,6 +961,7 @@ function Details({
         <div>
           <Link to={root + '/shelf'}>Bookshelf</Link>
           <h1>{book.title}</h1>
+          {book.isbn && <div><small>Original ISBN · {book.isbn}</small></div>}
           <Link
             to={
               '/atlas/second-brain/capture?source=books&id=' +
@@ -1035,15 +1057,79 @@ function Details({
             <ol className="lib-chapters">
               {chapters.map((chapter) => (
                 <li key={chapter.id}>
-                  <span>
-                    {chapter.number}. {chapter.title}
-                    <small>
-                      {chapter.first
-                        ? 'Pages ' + chapter.first + '–' + chapter.last + ' · '
-                        : ''}
-                      {finished.has(chapter.id) ? 'Finished' : 'Unfinished'}
-                    </small>
-                  </span>
+                  <details className="lib-study">
+                    <summary>
+                      {chapter.number}. {chapter.title}
+                      <small>
+                        {chapter.first
+                          ? 'Pages ' +
+                            chapter.first +
+                            '–' +
+                            chapter.last +
+                            ' · '
+                          : ''}
+                        {finished.has(chapter.id) ? 'Finished' : 'Unfinished'}
+                        {' · '}
+                        {byChapter.get(chapter.id)?.length ?? 0} linked{' '}
+                        {byChapter.get(chapter.id)?.length === 1
+                          ? 'entry'
+                          : 'entries'}
+                      </small>
+                    </summary>
+                    {chapter.summary && (
+                      <>
+                        <strong>Summary</strong>
+                        <p>{chapter.summary}</p>
+                      </>
+                    )}
+                    {chapter.takeaway && (
+                      <>
+                        <strong>Key takeaways</strong>
+                        <p>{chapter.takeaway}</p>
+                      </>
+                    )}
+                    <button
+                      onClick={() =>
+                        edit({
+                          kind: 'passage',
+                          book,
+                          chapters,
+                          chapterId: chapter.id,
+                        })
+                      }
+                    >
+                      Add annotation
+                    </button>
+                    {byChapter.get(chapter.id)?.map((e) => (
+                      <article key={e.id}>
+                        <small>
+                          {[
+                            e.kind,
+                            e.date,
+                            e.page && 'p. ' + e.page,
+                            book.journeys?.find((j) => j.id === e.journeyId)
+                              ?.start,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                        <p>{e.text}</p>
+                        <Comment entry={e} />
+                        <button
+                          onClick={() =>
+                            edit({
+                              kind: 'passage',
+                              book,
+                              chapters,
+                              entry: e,
+                            })
+                          }
+                        >
+                          Edit annotation
+                        </button>
+                      </article>
+                    ))}
+                  </details>
                   <button
                     onClick={() =>
                       edit({
@@ -1106,31 +1192,43 @@ function Details({
         }
       >
         {detail?.entries.length ? (
-          <ul className="lib-passages">
-            {detail.entries.map((entry) => (
-              <li key={entry.id}>
-                <small>
-                  {[
-                    entry.kind,
-                    book.journeys?.find((j) => j.id === entry.journeyId)?.kind,
-                    chapters.find((chapter) => chapter.id === entry.chapterId)
-                      ?.title,
-                    entry.page && 'Page ' + entry.page,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </small>
-                <blockquote>{entry.text}</blockquote>
-                <button
-                  onClick={() =>
-                    edit({ kind: 'passage', book, chapters, entry })
-                  }
-                >
-                  Edit entry
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <input
+              type="search"
+              aria-label="Find annotations"
+              placeholder="Find text, type or tag"
+              value={annotationQuery}
+              onChange={(e) => setAnnotationQuery(e.target.value)}
+            />
+            {!filteredEntries.length && <p>No matching entries.</p>}
+            <ul className="lib-passages">
+              {filteredEntries.map((entry) => (
+                <li key={entry.id}>
+                  <small>
+                    {[
+                      entry.kind,
+                      book.journeys?.find((j) => j.id === entry.journeyId)
+                        ?.kind,
+                      chapters.find((chapter) => chapter.id === entry.chapterId)
+                        ?.title,
+                      entry.page && 'Page ' + entry.page,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                  <blockquote>{entry.text}</blockquote>
+                  <Comment entry={entry} />
+                  <button
+                    onClick={() =>
+                      edit({ kind: 'passage', book, chapters, entry })
+                    }
+                  >
+                    Edit entry
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="lib-muted">
             Save a passage, observation, or question from this book.
@@ -1506,6 +1604,7 @@ export default function Library() {
           book={action.book}
           chapters={action.chapters}
           entry={action.entry}
+          chapterId={action.chapterId}
           today={today}
           close={close}
         />
@@ -1520,5 +1619,16 @@ export default function Library() {
         />
       )}
     </div>
+  )
+}
+
+function Comment({ entry }: { entry: Commonplace }) {
+  return (
+    <>
+      {entry.commentary && (
+        <p style={{ whiteSpace: 'pre-wrap' }}>{entry.commentary}</p>
+      )}
+      <small>{entry.tags?.map((t) => '#' + t).join(' ')}</small>
+    </>
   )
 }

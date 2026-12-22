@@ -1,3 +1,4 @@
+import { Lookup, type Draft } from './Lookup'
 import { activeMs, elapsed, timeRange, type Timer } from './timer'
 import { localDay } from '../../core/dates'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -130,6 +131,21 @@ export function BookEditor({
   const [status, setStatus] = useState<Book['status']>(
     book?.status ?? 'Planned',
   )
+  const [draft, setDraft] = useState<Draft>({
+    title: book?.title ?? '',
+    author: book?.author ?? '',
+    edition: book?.edition ?? '',
+    isbn: book?.isbn ?? '',
+    total: String(book?.total || ''),
+  })
+  const [retrieved, setRetrieved] = useState<string>()
+  function field(name: keyof Omit<Draft, 'cover'>) {
+    return {
+      value: draft[name],
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+        setDraft({ ...draft, [name]: event.target.value }),
+    }
+  }
   const saved = useRef('')
   return (
     <Editor
@@ -143,13 +159,14 @@ export function BookEditor({
             ? await coverData(file, record.id)
             : data.has('removeCover')
               ? undefined
-              : book?.image
+              : (retrieved ?? book?.image)
         await saveBook(db, {
           ...book,
           ...record,
           title: value(data, 'title'),
           author: value(data, 'author'),
           edition: optional(data, 'edition'),
+          isbn: optional(data, 'isbn'),
           category: value(data, 'category') as Book['category'],
           status,
           total: numeric(data, 'total') ?? 0,
@@ -178,26 +195,40 @@ export function BookEditor({
         saved.current = record.id
       }}
     >
+      {!book && (
+        <Lookup
+          convert={(file) => coverData(file, 'preview')}
+          choose={(d, image) => {
+            setDraft(d)
+            setRetrieved(image)
+          }}
+        />
+      )}
+      {retrieved && (
+        <label className="lib-checkbox">
+          <img width={60} src={retrieved} alt="Retrieved cover" />
+          <input type="checkbox" name="removeCover" /> Skip retrieved cover
+        </label>
+      )}
       <label>
         Title
-        <input
-          name="title"
-          defaultValue={book?.title}
-          required
-          maxLength={400}
-        />
+        <input name="title" {...field('title')} required maxLength={400} />
       </label>
       <div className="lib-form-row">
         <label>
           Author
-          <input name="author" defaultValue={book?.author} />
+          <input name="author" {...field('author')} />
         </label>
         <label>
           Edition
-          <input name="edition" defaultValue={book?.edition} />
+          <input name="edition" {...field('edition')} />
         </label>
       </div>
       <div className="lib-form-row">
+        <label>
+          ISBN
+          <input name="isbn" {...field('isbn')} />
+        </label>
         <label>
           Status
           <select
@@ -242,7 +273,7 @@ export function BookEditor({
             name="total"
             type="number"
             min={1}
-            defaultValue={book?.total || ''}
+            {...field('total')}
             placeholder="Unknown"
           />
         </label>
@@ -663,6 +694,8 @@ export function ChapterEditor({
           number: numeric(data, 'number')!,
           first: numeric(data, 'first') ?? 0,
           last: numeric(data, 'last') ?? 0,
+          summary: optional(data, 'summary'),
+          takeaway: optional(data, 'takeaway'),
         })
       }}
     >
@@ -703,6 +736,14 @@ export function ChapterEditor({
       <p className="lib-muted">
         Leave both page fields blank for chapter-only tracking.
       </p>
+      <label>
+        Chapter summary
+        <textarea rows={4} name="summary" defaultValue={chapter?.summary} />
+      </label>
+      <label>
+        Key takeaways
+        <textarea rows={3} name="takeaway" defaultValue={chapter?.takeaway} />
+      </label>
     </Editor>
   )
 }
@@ -712,6 +753,7 @@ export function PassageEditor({
   book,
   chapters,
   entry,
+  chapterId,
   today,
   close,
 }: {
@@ -719,6 +761,7 @@ export function PassageEditor({
   book: Book
   chapters: Chapter[]
   entry?: Commonplace
+  chapterId?: string
   today: string
   close: () => void
 }) {
@@ -736,6 +779,15 @@ export function PassageEditor({
           date: entry?.date ?? today,
           kind: value(data, 'kind') as Commonplace['kind'],
           text: value(data, 'text'),
+          commentary: optional(data, 'commentary'),
+          tags: [
+            ...new Set(
+              value(data, 'annotationTags')
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean),
+            ),
+          ],
         })
       }}
     >
@@ -770,7 +822,10 @@ export function PassageEditor({
       <div className="lib-form-row">
         <label>
           Chapter
-          <select name="chapter" defaultValue={entry?.chapterId ?? ''}>
+          <select
+            name="chapter"
+            defaultValue={entry?.chapterId ?? chapterId ?? ''}
+          >
             <option value="">None</option>
             {chapters.map((chapter) => (
               <option key={chapter.id} value={chapter.id}>
@@ -787,6 +842,18 @@ export function PassageEditor({
       <label>
         Entry
         <textarea name="text" rows={5} defaultValue={entry?.text} required />
+      </label>
+      <label>
+        My commentary
+        <textarea name="commentary" rows={3} defaultValue={entry?.commentary} />
+      </label>
+      <label>
+        Tags
+        <input
+          name="annotationTags"
+          placeholder="Separate with commas"
+          defaultValue={entry?.tags?.join(', ')}
+        />
       </label>
     </Editor>
   )

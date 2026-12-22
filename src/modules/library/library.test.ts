@@ -184,6 +184,7 @@ it('exports and restores new reading fields, goals and passages into the isolate
     status: 'Completed',
     completed: '2025-01-08',
     image: 'data:image/jpeg;base64,/9j/2Q==',
+    isbn: '9780306406157',
     tags: ['systems'],
     reflection: 'Private sample',
   })
@@ -199,6 +200,17 @@ it('exports and restores new reading fields, goals and passages into the isolate
     end: '2025-12-31',
   }
   await saveGoal(db, goal)
+  await saveChapter(db, {
+    ...stamp,
+    id: 'study',
+    bookId: book.id,
+    number: 1,
+    title: 'Sample',
+    first: 0,
+    last: 0,
+    summary: 'Summary',
+    takeaway: 'Takeaway',
+  })
   await saveCommonplace(db, {
     ...stamp,
     id: 'passage',
@@ -206,6 +218,9 @@ it('exports and restores new reading fields, goals and passages into the isolate
     kind: 'Passage',
     date: '2025-01-07',
     text: 'Fictional passage',
+    chapterId: 'study',
+    commentary: 'My note',
+    tags: ['sample'],
     page: 122,
   })
   expect(await isolated.rows('books').count()).toBe(0)
@@ -215,6 +230,11 @@ it('exports and restores new reading fields, goals and passages into the isolate
   await restore(isolated, parsed, 'replace')
   const restored = await isolated.snapshot()
   expect(restored).toEqual(await db.snapshot())
+  expect(restored.chapters.find((c) => c.id === 'study')?.summary).toBe(
+    'Summary',
+  )
+  expect(restored.commonplace[0].commentary).toBe('My note')
+  expect(restored.books[0].isbn).toBe('9780306406157')
   expect(goalValue(goal, restored.books, restored.reading)).toBe(1)
   expect(restored.books[0].image).toEqual('data:image/jpeg;base64,/9j/2Q==')
 })

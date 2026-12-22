@@ -966,3 +966,46 @@
 .lib-journeys small { display: block; margin: 5px 0; }
 .lib-journeys summary { cursor: pointer; margin-top: 8px; color: var(--lib-walnut); }
 .lib-journeys blockquote { margin: 10px 0; padding-left: 12px; border-left: 2px solid var(--lib-brass); white-space: pre-wrap; }
+
+.lib-lookup,
+.lib-lookup > button,
+.lib-study article {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--lib-line);
+  border-radius: 9px;
+  background: var(--lib-page);
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lib-lookup > div {
+  display: flex;
+  gap: 8px;
+}
+.lib-lookup input,
+.lib-study {
+  min-width: 0;
+  flex: 1;
+}
+.lib-study summary {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.lib-study p {
+  white-space: pre-wrap;
+  margin: 4px 0 12px;
+}
+.lib-study article {
+  margin-top: 10px;
+}
+.lib-study article button {
+  justify-self: start;
+}
+.lib-study {
+  overflow-wrap: anywhere;
+}
+.lib-chapters li:has(.lib-study) {
+  align-items: flex-start;
+}

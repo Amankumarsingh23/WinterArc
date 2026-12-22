@@ -433,9 +433,22 @@ test('rereads a completed book in a longer edition without replacing the origina
   await dialog.getByLabel('Edition name').fill('Field edition')
   await dialog.getByLabel('Page count').fill('510')
   await dialog.getByLabel('Translator').fill('Mira Vale')
+  await dialog
+    .locator('[name=editionCover]')
+    .setInputFiles({
+      name: 'edition.png',
+      mimeType: 'image/png',
+      buffer: await page.screenshot({
+        clip: { x: 0, y: 0, width: 120, height: 180 },
+      }),
+    })
   await dialog.getByLabel('Reading intention').fill('Compare the translations')
   await button('Begin reading').click()
   await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.lib-book-detail img')).toHaveAttribute(
+    'src',
+    /^data:image/,
+  )
   await button('Log reading').click()
   await expect(dialog.getByLabel('Starting page')).toHaveValue('0')
   await dialog.getByLabel('Ending page').fill('340')
@@ -496,4 +509,72 @@ test('rereads a completed book in a longer edition without replacing the origina
     .selectOption({ label: 'Field edition' })
   await button('Begin reading').click()
   await expect(page.getByText('Page 0 of 510', { exact: true })).toBeVisible()
+})
+
+test('capture an edition and study its chapter offline', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('https://openlibrary.org/search.json**', (r) =>
+    r.fulfill({
+      json: { docs: [{ title: 'Moon Atlas', author_name: ['Sample Author'] }] },
+    }),
+  )
+  await page.route('https://openlibrary.org/isbn/**', (r) =>
+    r.fulfill({
+      json: {
+        title: 'Moon Atlas',
+        number_of_pages: 123,
+        publishers: ['Sample Press'],
+        covers: [99],
+      },
+    }),
+  )
+  const cover = await page.screenshot({
+    clip: { x: 0, y: 0, width: 120, height: 180 },
+  })
+  await page.route('https://covers.openlibrary.org/**', (r) =>
+    r.fulfill({
+      contentType: 'image/png',
+      body: cover,
+    }),
+  )
+  await page.goto(root)
+  await page.getByRole('button', { name: 'Command palette' }).click()
+  const box = page.getByRole('combobox')
+  await box.fill('add a book')
+  await box.press('Enter')
+  const dialog = page.getByRole('dialog')
+  const q = dialog.getByLabel('Book lookup')
+  await q.fill('Moon')
+  await q.press('Enter')
+  await expect(dialog.getByRole('button', { name: /Moon Atlas/ })).toBeVisible()
+  await q.fill('978-0-306-40615-7')
+  await q.press('Enter')
+  await dialog.getByRole('button', { name: /Moon Atlas/ }).click()
+  await expect(dialog.getByLabel('Total pages')).toHaveValue('123')
+  await expect(dialog.getByAltText('Retrieved cover')).toBeVisible()
+  await dialog.getByLabel('Title', { exact: true }).fill('Moon Atlas Revised')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Add chapter' }).click()
+  await dialog.getByLabel('Chapter title').fill('Craters')
+  await dialog.getByLabel('Chapter summary').fill('A rocky surface')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await page.locator('.lib-study summary').click()
+  await page.getByText('Add annotation').click()
+  await dialog.getByLabel('Entry', { exact: true }).fill('Impact')
+  await dialog.getByLabel('My commentary').fill('Compare the two rims')
+  await dialog.getByLabel('Tags').fill('geology')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('.lib-study')).toContainText('Compare the two rims')
+  await offlineReady(page)
+  await page.context().setOffline(true)
+  await page.reload()
+  await expect(page.locator('.lib-book-detail img')).toHaveAttribute(
+    'src',
+    /^data:image/,
+  )
+  await page.locator('.lib-study summary').click()
+  await expect(page.locator('.lib-study')).toContainText('A rocky surface')
+  await page.getByLabel('Find annotations').fill('geology')
+  await expect(page.locator('.lib-passages')).toContainText('Impact')
+  await page.locator('.lib-chapters').screenshot({ path: 'output/chapter-study.png' })
 })

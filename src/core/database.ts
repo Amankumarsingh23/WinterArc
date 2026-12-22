@@ -146,6 +146,7 @@ export const schemas = {
         'Writing',
       ]),
       edition: text.optional(),
+      isbn: text.optional(),
       total: int,
       starting: int,
       current: int,
@@ -187,6 +188,8 @@ export const schemas = {
       bookId: z.string(),
       title: text.min(1),
       number: positive,
+      summary: text.optional(),
+      takeaway: text.optional(),
       first: int,
       last: int,
     })
@@ -226,6 +229,8 @@ export const schemas = {
     ...stamp,
     bookId: z.string().min(1),
     chapterId: z.string().optional(),
+    commentary: text.optional(),
+    tags: z.array(text).max(30).optional(),
     page: positive.optional(),
     kind: z.enum([
       'Passage',
