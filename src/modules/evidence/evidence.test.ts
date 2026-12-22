@@ -366,7 +366,8 @@ describe('privacy scopes', () => {
     const { packet } = await make({ worlds: worlds.filter((w) => w !== 'MoneyOS'), events: 'all' })
     expect(packet.metrics.some((m) => /money|sleep|water|weight/.test(m.metric))).toBe(false)
     expect(packet.events.some((e) => /Sleep|Nap|Weight|Hydration|Financial/.test(e.kind))).toBe(false)
-    expect(JSON.stringify(packet)).not.toMatch(/71\.5|54321|750/)
+    // The packet's random ID and creation time can contain 750 by chance, so they are blanked first.
+    expect(JSON.stringify(packet).replace(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}|\d{4}-\d\d-\d\dT[\d:.]+Z/g, 'x')).not.toMatch(/71\.5|54321|750/)
     const { packet: granted } = await make({ worlds: ['Vitality'], events: 'all' }, { scope: 'local-sensitive', grants: ['Health'] })
     expect(granted.events.filter((e) => e.kind === 'Sleep recorded')).toHaveLength(2)
     expect(granted.metrics.some((m) => m.unit === 'money')).toBe(false)

@@ -216,7 +216,8 @@ describe('Universal Day Machine', () => {
   it('never exposes hidden photographs, sealed letters, private notes, decisions or health values', async () => {
     for (const scope of ['direct', 'explore', 'incidental'] as const) {
       const rows = await project({ db, range: day, zone, scope })
-      const text = JSON.stringify(rows)
+      // A random record ID (the newspaper's) can contain digits such as 543 by chance, so IDs are blanked first.
+      const text = JSON.stringify(rows).replace(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/g, 'id')
       expect(text).not.toMatch(/PRIVATE|Secret|71\.5|750|543|999|Caption hidden|Caption in-album|₹/)
       expect(rows.some((row) => ['hidden', 'in-album', 'decision', 'draft', 'secret-moment'].includes(row.source.id))).toBe(false)
       expect(rows.filter((row) => row.privacy !== 'standard').every((row) => row.detail === undefined)).toBe(true)
@@ -265,7 +266,7 @@ describe('Universal Day Machine', () => {
     expect(value('creative-sessions')).toBe(1)
     expect(summary.figures.every((row) => row.provenance.startsWith('press:'))).toBe(true)
     // Health values and money never enter the summary.
-    expect(JSON.stringify(summary)).not.toMatch(/71\.5|750|kg/)
+    expect(JSON.stringify(summary).replace(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/g, 'id')).not.toMatch(/71\.5|750|kg/)
     // An undocumented measurement is "not recorded", not zero.
     await db.rows('reading').update('session', { pagesRecorded: false })
     expect((await summarize(db, day, zone)).figures.find((row) => row.key === 'pages')?.value).toBeNull()
