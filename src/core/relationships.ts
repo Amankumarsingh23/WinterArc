@@ -4,7 +4,7 @@ export function scope(data: Data, arcId: string): Data {
   const reading = data.reading.filter((row) => row.arcId === arcId)
   const bookIds = new Set(reading.map((row) => row.bookId))
   const books = data.books.filter(
-    (book) => book.arcId === arcId || bookIds.has(book.id),
+    (book) => book.arcId === arcId || bookIds.has(book.id) || book.journeys?.some(j => j.arcId === arcId),
   )
   for (const book of books) bookIds.add(book.id)
   const watch = data.watch.filter((row) => row.arcId === arcId)

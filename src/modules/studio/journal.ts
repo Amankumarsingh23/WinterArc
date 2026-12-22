@@ -39,7 +39,7 @@ export async function history(db: WinterDB) {
     }),
   )
 }
-async function save(db: WinterDB, k: Kind, r: Item) {
+async function save(db: WinterDB, k: Kind, r: Item, previous?: Item) {
   switch (k) {
     case 'hobbies':
     case 'creativeProjects': return db.rows(k).put(r as Row<'hobbies'|'creativeProjects'>)
@@ -65,7 +65,7 @@ async function save(db: WinterDB, k: Kind, r: Item) {
     case 'adminTemplates': return db.rows(k).put(r as never)
     case 'places': return savePlace(db,r as Row<'places'>)
     case 'books':
-      return saveBook(db, r as Row<'books'>)
+      return saveBook(db, r as Row<'books'>, previous as Row<'books'> | undefined)
     case 'readingGoals':
       return saveGoal(db, r as Row<'readingGoals'>)
     case 'reading':
@@ -122,7 +122,7 @@ export function commit(db: WinterDB, k: Kind, plan: Decision[]) {
       )
         videos.push(after as Row<'media'>)
       else if (k === 'moneyTransactions') ledger.push(after as Row<'moneyTransactions'>)
-      else await save(db, k, after)
+      else await save(db, k, after, next.before)
     }
     if (!changes.length) throw Error('Select at least one record.')
     if (books.length) await addNewBooks(db, books)
@@ -192,7 +192,7 @@ export function undo(db: WinterDB, id: string) {
       if (restored.length) await saveTransactions(db, restored)
     } else {
       await db.rows(k).bulkDelete([...removed])
-      for (const { before } of changes) if (before) await save(db, k, before)
+      for (const { before, after } of changes) if (before) await save(db, k, before, after)
     }
     await journal(db).delete(id)
   })

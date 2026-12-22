@@ -575,6 +575,8 @@ function Editor({
 }
 function New({ db }: World) {
   const [params] = useSearchParams()
+  const bookId = params.get('book')
+  const book = useLiveQuery(async () => bookId ? (await db.rows('books').get(bookId)) ?? null : null,[db,bookId])
   const kind =
     lifeKinds.find((kind) => kind === params.get('kind')) ?? 'Chapter'
   const [initial] = useState(() => ({
@@ -585,11 +587,13 @@ function New({ db }: World) {
   return (
     <>
       <h1>Add {kind.toLowerCase()}</h1>
-      <Editor
+      {book && <p>Linked Library source: {book.title}</p>}
+      {bookId && book===null && <p>Book unavailable. This draft has no Library link.</p>}
+      {(!bookId || book!==undefined) && <Editor
         db={db}
-        initial={initial}
+        initial={book ? {...initial,refs:[{table:'books',id:book.id}]} : initial}
         chapter={params.get('chapter') || undefined}
-      />
+      />}
     </>
   )
 }

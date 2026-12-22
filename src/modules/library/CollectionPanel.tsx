@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { WinterDB } from '../../core/database'
 import { matchesSearch } from '../../core/search'
 import type { Book } from './repository'
@@ -137,7 +137,8 @@ export function Collections(props: Props) {
   const [editing, setEditing] = useState<string>()
   const [mode, setMode] = useState<Mode>('Personalized')
   const [offset, setOffset] = useState(0)
-  const [expanded, setExpanded] = useState(false)
+  const [params] = useSearchParams()
+  const [expanded, setExpanded] = useState(params.has('picks'))
   const picks = useMemo(
     () =>
       expanded
@@ -189,7 +190,10 @@ export function Collections(props: Props) {
           close={() => setEditing(undefined)}
         />
       )}
-      <details onToggle={(e) => setExpanded(e.currentTarget.open)}>
+      <details
+        open={expanded}
+        onToggle={(e) => setExpanded(e.currentTarget.open)}
+      >
         <summary>What to read next</summary>
         <p>
           From {collection || 'your whole shelf'} · unread wishlist books only.

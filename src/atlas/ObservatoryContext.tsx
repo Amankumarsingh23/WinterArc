@@ -200,6 +200,15 @@ export function DeskLinks({
   const [demo] = useState(isDemoWorkspace)
   const db = workspaces[Number(demo)]
   const allowed = items.map((item) => item.id)
+  const libraryVisible = allowed.includes('library')
+  const hasTimer = useLiveQuery(async () => {
+    if (!libraryVisible) return false
+    try {
+      if (!db.isOpen()) await db.open()
+      if (!db.tables.some(t=>t.name==='settings')) return false
+      return Boolean((await db.table<Row<'settings'>,string>('settings').get('preferences'))?.readingTimer)
+    } catch { return false }
+  }, [db,libraryVisible])
   const day = windowLight(now).day
   const change = (patch: Partial<Choices>) => updateStudy({ ...c, ...patch })
   const recent = useLiveQuery(
@@ -247,9 +256,9 @@ export function DeskLinks({
         <Link
           className="study-hit"
           style={align(10, 106)}
-          to="/atlas/library"
-          aria-label="Open Library"
-          title="Library"
+          to={hasTimer ? '/atlas/library?action=resume' : '/atlas/library'}
+          aria-label={hasTimer ? 'Return to reading timer' : 'Open Library'}
+          title={hasTimer ? 'Return to reading timer' : 'Library'}
         />
       )}
       {allowed.includes('life-calendar') &&

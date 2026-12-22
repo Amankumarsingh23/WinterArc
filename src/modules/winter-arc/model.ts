@@ -1,7 +1,7 @@
 import { saveSession } from '../library/repository'
 import { saveScreening } from '../cinema/repository'
 import { saveWeight } from '../vitality/repository'
-import { position } from '../library/reading-model'
+import { activeJourney, position } from '../library/reading-model'
 import {
   type Data,
   type Row,
@@ -40,7 +40,10 @@ export const logs = [
 export type Log = (typeof logs)[number]
 export const pageCount = (from: number, to: number) => Math.max(0, to - from)
 export function completion(book: Row<'books'>, sessions: Row<'reading'>[]) {
-  return position(book, sessions)
+  return position(book, sessions, activeJourney(book))
+}
+export function readingTotal(book: Row<'books'>) {
+  return book.editions?.find(e=>e.id===activeJourney(book)?.editionId)?.total ?? book.total
 }
 export const completedChapters = (sessions: Row<'reading'>[]) =>
   new Set(sessions.flatMap((r) => r.chapters))

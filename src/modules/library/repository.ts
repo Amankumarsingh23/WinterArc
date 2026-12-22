@@ -59,7 +59,7 @@ export async function addNewBooks(db: WinterDB, rows: Book[]) {
   await db.rows('books').bulkAdd(books)
 }
 
-export async function saveBook(db: WinterDB, input: Book) {
+export async function saveBook(db: WinterDB, input: Book, expected: Pick<Book, 'collections'> = input) {
   const book = schemas.books.parse(input)
   await db.transaction(
     'rw',
@@ -79,7 +79,7 @@ export async function saveBook(db: WinterDB, input: Book) {
         throw Error('Reading history changed. Reopen the book before editing.')
       if (
         old &&
-        JSON.stringify(old.collections) !== JSON.stringify(book.collections)
+        JSON.stringify(old.collections) !== JSON.stringify(expected.collections)
       )
         throw Error('Collections changed. Reopen this book to edit it.')
       if (old && old.arcId !== book.arcId)

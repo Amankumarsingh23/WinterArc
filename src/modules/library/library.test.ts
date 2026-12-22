@@ -230,7 +230,7 @@ it('exports and restores new reading fields, goals and passages into the isolate
   expect(await isolated.rows('books').count()).toBe(0)
   const backup = await makeBackup(db, stamp.created)
   const parsed = await readBackup(backup)
-  expect(parsed.version).toBe(21)
+  expect(parsed.version).toBe(27)
   await restore(isolated, parsed, 'replace')
   const restored = await isolated.snapshot()
   expect(restored).toEqual(await db.snapshot())
@@ -372,6 +372,9 @@ it('keeps legacy sessions independent and restores a reread with its own edition
     translator: 'Fictional',
   })
   const active = (await db.rows('books').get(book.id))!
+  expect(scope(await db.snapshot(), 'second').books.map((b) => b.id)).toContain(
+    book.id,
+  )
   await expect(saveBook(db, original)).rejects.toThrow('history changed')
   await expect(
     saveJourney(db, active, { ...journey, id: 'another' }),

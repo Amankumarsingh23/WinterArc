@@ -1,6 +1,6 @@
 ﻿# Lifetime Library 2A | Reading Engine plan
 
-Development checkpoint, 21 December 2026. Stages 2A.1 through 2A.3 are implemented on atlas-library-engine. The later sections describe the wider plan.
+Development checkpoint, 22 December 2026. Stages 2A.1 through 2A.6 are implemented on atlas-library-engine. Earlier checkpoints below describe the state when each stage landed.
 
 ## Stage 2A.1 | Implemented
 
@@ -100,3 +100,24 @@ Full ZIP backups containing editions or journeys use version 26. Workspaces with
 Fictional examples show [journey history](../output/journey-history.png), [completion](../output/journey-finish.png) and [mobile history](../output/journey-mobile.png).
 
 Stage 2A.3 verification passed TypeScript, ESLint, 283 tests across 36 files, the Pages build and nine serial Chromium Library scenarios. A changed validation message broke one existing test on the first run. The original diagnostic was restored with extra journey guidance. The rerun passed. The browser workflow used a 510-page translation alongside a 300-page original, saved a note on page 349, paused and resumed the journey, checked both reflections after reload, then reused the edition. The backup test restored a separate reread with original history into an isolated fictional database. Edition-specific image upload, a complete Atlas browser run and a 5000-book benchmark remain unverified.
+
+
+## Stages 2A.4 and 2A.5 | Capture, study and collections
+
+Book lookup is optional. Searching sends a title or ISBN to Open Library. Selecting a result requests the cover and puts editable values into the form. Title searches return approximate page counts. Manual entry and stored cover thumbnails work offline.
+
+The [chapter workspace](../output/chapter-study.png) stores summaries and takeaways on chapters. A Commonplace record owns the annotation, commentary, tags and optional chapter and journey links. [Collections](../output/collection-mobile.png) are memberships on the canonical book. Local recommendations rank unread wishlist titles by reading priority, source, and similarity to highly rated books, with modes for short books and unfamiliar categories.
+
+## Stage 2A.6 | Connected Atlas
+
+- Search for collection names, ISBNs, edition information, chapter titles and Commonplace tags in Discovery. Chapter notes, personal commentary, recommender names and journey reflections are excluded from the new search fields. Commonplace passage text remains searchable as before.
+- The command palette opens What to read next, Reading analytics and Reading goals. The Home desk book and Resume reading prioritize the saved reading timer.
+- Second Brain can cite the exact chapter or annotation and return to it. The book page also opens linked Life in Chapters and Before 30 drafts. No destination record is saved until its own form is submitted.
+- Global Capture links new passages to an active journey from its start date and supports commentary and tags. Winter Arc uses the relevant edition bounds. A linked journey makes the book available in its arc even before the first session. The arc log uses lifetime bookmark progress but arc totals remain scoped to that arc.
+- Day Machine projects dated starts and completions with stable journey links and avoids duplicate first completions. New Times reports describe finished rereads and selective revisits separately from unique books. Saved editions remain unchanged. The standalone Life Wrapped branch is outside this release.
+- Data Studio supports ISBN, collections, reading priority, recommendation source, original reflection and journey IDs on historical sessions. Import the parent book and use a journey already present on it. Use full workspace ZIP for exact recovery of timers, editions, journeys, covers and chapter annotations.
+- ZIP version 27 protects enhanced Library metadata from silent loss in older readers. Timer-only and journey-only archives still use versions 25 and 26. Versions 22–24 are reserved for pending work in another branch. No Dexie store or version changes. An old build needs its own pre-upgrade backup for recovery.
+
+### Verification at the 2A.6 checkpoint
+
+The fictional workspace suite passed 290 tests across 37 files with one worker and a 30-second per-test timeout. TypeScript, lint and the production Pages build passed. The serial Atlas Chromium run exercised 148 cases, with 134 passes, 12 conditional skips and two failures. The Day Machine locator was narrowed to the exact link, and the Playground initial load timeout did not recur. Both passed on the final build alongside the Library source-navigation and Data Studio undo checks. All 12 Library browser cases passed. The full run preceded the final Data Studio collection update guard adjustment, which is covered by the final unit suite. Large optional benchmarks and external older-build fixtures were not run. Production and personal workspace backups were not accessed.

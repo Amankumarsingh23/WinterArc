@@ -40,7 +40,8 @@ export const handlers: HandlerSet = {
       const book = await db.rows('books').get(String(v.bookId))
       if (!book) return { lines: [], blocked: 'Choose a book from your Library.', observed: ['missing'], write: async () => {} }
       const sessions = await db.rows('reading').where('bookId').equals(book.id).toArray()
-      const journey=activeJourney(book)
+      const active = activeJourney(book)
+      const journey = active && String(v.date) >= active.start ? active : undefined
       const from = position(book, sessions,journey)
       const to = num(v.to) ?? from
       if (to < from) throw Error('The last page is before your current page (' + from + '). Correct your place in Library instead.')
@@ -65,9 +66,13 @@ export const handlers: HandlerSet = {
     async plan(db, { id, values: v }) {
       const book = await db.rows('books').get(String(v.bookId))
       if (!book) return { lines: [], blocked: 'Choose a book from your Library.', observed: ['missing'], write: async () => {} }
-      const row = { ...stampRow(id), bookId: book.id, kind: v.kind as 'Passage', text: String(v.text), page: num(v.page), date: String(v.date) }
+      const active = activeJourney(book)
+      const journey = active && String(v.date) >= active.start ? active : undefined
+      const tags = [...new Set(str(v.tags)?.split(',').map(t => t.trim()).filter(Boolean))]
+      if (tags.length > 30) throw Error('Use up to 30 tags.')
+      const row = { ...stampRow(id), bookId: book.id, journeyId: journey?.id, commentary: str(v.commentary), tags, kind: v.kind as 'Passage', text: String(v.text), page: num(v.page), date: String(v.date) }
       return {
-        lines: [...line('Book', book.title), ...line('Kind', row.kind), ...line('Text', row.text), ...line('Page', row.page), ...line('Date', row.date)],
+        lines: [...line('Book', book.title), ...line('Journey', journey?.kind), ...line('Kind', row.kind), ...line('Text', row.text), ...line('Commentary', row.commentary), ...line('Tags', tags.join(', ')), ...line('Page', row.page), ...line('Date', row.date)],
         date: row.date, observed: ['book:' + stamp(book)], write: (db) => saveCommonplace(db, row),
       }
     },

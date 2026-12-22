@@ -964,10 +964,29 @@ function Details({
   const { id } = useParams()
   const book = data.books.find((row) => row.id === id)
   const [annotationQuery, setAnnotationQuery] = useState('')
+  const [params] = useSearchParams()
+  const target = params.get('journey')
+    ? 'journey-' + params.get('journey')
+    : params.get('chapter')
+      ? 'chapter-' + params.get('chapter')
+      : params.get('entry')
+        ? 'entry-' + params.get('entry')
+        : ''
   const detail = useLiveQuery(
     async () => (id ? bookDetails(db, id) : undefined),
     [db, id],
   )
+  const ready = !!detail
+  useEffect(() => {
+    if (!ready || !target) return
+    const frame = requestAnimationFrame(() => {
+      const element = document.getElementById(target)
+      if (element instanceof HTMLDetailsElement) element.open = true
+      element?.focus({ preventScroll: true })
+      element?.scrollIntoView({ block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [id, ready, target])
   if (!book)
     return (
       <div className="lib-empty">
@@ -1017,6 +1036,26 @@ function Details({
           >
             Capture a connected note
           </Link>
+          <details className="lib-atlas-links">
+            <summary>Connect this book to Atlas</summary>
+            <p>
+              Start a draft with this book as a source. Save it in the
+              destination when ready.
+            </p>
+            <Link
+              to={
+                '/atlas/chapters/new?kind=Story&book=' +
+                encodeURIComponent(book.id)
+              }
+            >
+              Write a life story
+            </Link>
+            <Link
+              to={'/atlas/before-30/new?book=' + encodeURIComponent(book.id)}
+            >
+              Create a Before 30 dream
+            </Link>
+          </details>
           <p>
             {[
               book.author,
@@ -1115,7 +1154,11 @@ function Details({
             <ol className="lib-chapters">
               {chapters.map((chapter) => (
                 <li key={chapter.id}>
-                  <details className="lib-study">
+                  <details
+                    className="lib-study"
+                    tabIndex={-1}
+                    id={'chapter-' + chapter.id}
+                  >
                     <summary>
                       {chapter.number}. {chapter.title}
                       <small>
@@ -1158,6 +1201,15 @@ function Details({
                     >
                       Add annotation
                     </button>
+                    <Link
+                      className="lib-button"
+                      to={
+                        '/atlas/second-brain/capture?source=chapters&id=' +
+                        encodeURIComponent(chapter.id)
+                      }
+                    >
+                      Connect chapter to a note
+                    </Link>
                     {byChapter.get(chapter.id)?.map((e) => (
                       <article key={e.id}>
                         <small>
@@ -1261,7 +1313,7 @@ function Details({
             {!filteredEntries.length && <p>No matching entries.</p>}
             <ul className="lib-passages">
               {filteredEntries.map((entry) => (
-                <li key={entry.id}>
+                <li key={entry.id} id={'entry-' + entry.id} tabIndex={-1}>
                   <small>
                     {[
                       entry.kind,
@@ -1276,6 +1328,15 @@ function Details({
                   </small>
                   <blockquote>{entry.text}</blockquote>
                   <Comment entry={entry} />
+                  <Link
+                    className="lib-button"
+                    to={
+                      '/atlas/second-brain/capture?source=commonplace&id=' +
+                      encodeURIComponent(entry.id)
+                    }
+                  >
+                    Connect to Second Brain
+                  </Link>
                   <button
                     onClick={() =>
                       edit({ kind: 'passage', book, chapters, entry })
@@ -1347,7 +1408,8 @@ export default function Library() {
   const routeAction = params.get('action')
   const quick =
     routeAction === 'log' || routeAction === 'resume'
-      ? data?.books
+      ? (data?.preferences?.readingTimer?.bookId ??
+        data?.books
           .filter(
             (book) => book.status === 'Reading' || Boolean(activeJourney(book)),
           )
@@ -1355,7 +1417,7 @@ export default function Library() {
             (groups.get(b.id)?.at(-1)?.date ?? b.start).localeCompare(
               groups.get(a.id)?.at(-1)?.date ?? a.start,
             ),
-          )[0]?.id
+          )[0]?.id)
       : undefined
   const action: Edit | undefined =
     local ??

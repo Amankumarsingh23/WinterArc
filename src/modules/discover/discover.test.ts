@@ -270,6 +270,16 @@ describe('Canonical references and backlinks', () => {
     expect(shared.map((s) => s.key)).toEqual(['memories:ph2', 'skills:consensus', 'creativeProjects:durable', 'brainEntries:n1'])
     expect(shared.every((s) => s.shared.length === 1)).toBe(true)
   })
+  it('finds collection names, chapter titles and annotation tags without indexing private study fields', async () => {
+    await db.rows('books').update('ddia',{collections:['Moonatlas'],recommendedBy:'Privatesource'})
+    await put(db,'chapters',{...stamp('ch'),bookId:'ddia',number:1,first:1,last:10,title:'Quorumlab',summary:'Hiddenstudy'})
+    await db.rows('commonplace').update('cp',{tags:['Replicaquiz'],chapterId:'ch',commentary:'Hiddencommentary'})
+    for(const [query,key] of [['Moonatlas','books:ddia'],['Quorumlab','chapters:ch'],['Replicaquiz','commonplace:cp']]){
+      expect((await search(db,{query})).hits.map(h=>h.key)).toContain(key)
+    }
+    for(const query of ['Privatesource','Hiddenstudy','Hiddencommentary'])expect((await search(db,{query})).hits).toHaveLength(0)
+  })
+
   it('keeps world route tables consistent with the canonical registry', async () => {
     const check = (targets: Record<string, { path: string }>, skip: string[] = []) => {
       for (const [table, t] of Object.entries(targets)) {
@@ -277,7 +287,8 @@ describe('Canonical references and backlinks', () => {
         const spec = specs[table as Key]
         expect(spec, table).toBeDefined()
         const expected = spec!.path({ id: 'X', bookId: 'X', mediaId: 'X', conceptId: 'X', skillId: 'X', problemId: 'X' })
-        expect(t.path.endsWith('/') ? t.path + 'X' : t.path, table).toBe(expected)
+        const focus = table === 'chapters' ? '?chapter=X' : table === 'commonplace' ? '?entry=X' : ''
+        expect((t.path.endsWith('/') ? t.path + 'X' : t.path) + focus, table).toBe(expected)
       }
     }
     check(circleTargets)

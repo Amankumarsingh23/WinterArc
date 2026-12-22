@@ -23,7 +23,7 @@ import {
 import { Link, useSearchParams, useParams } from 'react-router-dom'
 import {
   awards,
-  completedChapters,
+  completedChapters, readingTotal,
   completion,
   date,
   distance,
@@ -80,8 +80,8 @@ export const logIcons = {
 const dash = (value: number | null | undefined) =>
   value == null ? '—' : Number(value.toFixed(2))
 const percent = (book: Row<'books'>, data: Data) =>
-  book.total
-    ? Math.round((completion(book, data.reading) / book.total) * 100)
+  readingTotal(book)
+    ? Math.round((completion(book, data.reading) / readingTotal(book)) * 100)
     : 0
 export const PageHead = ({
   eyebrow,
@@ -181,8 +181,8 @@ export function Today({
   const award = data.achievements[0]
   const reading = data.books.filter(
     (b) =>
-      b.status === 'Reading' &&
-      (!b.total || completion(b, data.reading) < b.total),
+      (b.status === 'Reading' || b.journeys?.some(j=>j.status==='Reading')) &&
+      (!readingTotal(b) || completion(b, data.reading) < readingTotal(b)),
   )
   const watching = data.media.filter((m) => m.status === 'Watching')
   const dayCount = award?.cabin ?? days.length
@@ -418,9 +418,11 @@ export function Library(props: ScreenProps) {
     const chapters = data.chapters
       .filter((c) => c.bookId === book.id)
       .sort((a, b) => a.number - b.number)
-    const done = completedChapters(sessions)
+    const journey = book.journeys?.find(j=>j.status==='Reading')
+    const relevant = sessions.filter(s=>s.journeyId===journey?.id)
+    const done = completedChapters(relevant)
     const page = completion(book, sessions)
-    const pace = readingPace(sessions, today, book.start, book.total - page)
+    const pace = readingPace(relevant, today, journey?.start ?? book.start, readingTotal(book) - page)
     return (
       <>
         <Link className="back-link" to="/library">
@@ -429,7 +431,7 @@ export function Library(props: ScreenProps) {
         <PageHead
           eyebrow={book.category}
           title={book.title}
-          description={[book.author, book.edition, book.status]
+          description={[book.author, book.editions?.find(e=>e.id===journey?.editionId)?.label ?? book.edition, journey?.kind ?? book.status]
             .filter(Boolean)
             .join(' · ')}
         >
@@ -465,7 +467,7 @@ export function Library(props: ScreenProps) {
         <section className="panel dashboard-panel">
           <h2>
             Page {page}
-            {book.total ? ' of ' + book.total : ''}
+            {readingTotal(book) ? ' of ' + readingTotal(book) : ''}
           </h2>
           <div className="progress">
             <i style={{ width: percent(book, data) + '%' }} />

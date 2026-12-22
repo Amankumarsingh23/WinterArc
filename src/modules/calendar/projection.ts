@@ -1,3 +1,4 @@
+import { journeyEvents } from '../../core/reading-events'
 import type { Key, Row, WinterDB } from '../../core/database'
 import { calendarWorlds } from '../../core/calendar-schema'
 import { historicalBounds } from '../../core/life-schema'
@@ -378,11 +379,11 @@ export async function project({
       ]
     },
     Library: async () => {
-      const [sessions, books, started, notes] = await Promise.all([
+      const [sessions, books, started, notes, milestones] = await Promise.all([
         read('reading'),
         read('books', 'completed'),
         read('books', 'start'),
-        read('commonplace'),
+        read('commonplace'), journeyEvents(db,range),
       ])
       const titles = await lookup('books', [
         ...sessions.map((row) => row.bookId),
@@ -391,7 +392,7 @@ export async function project({
       const route: Route = ['reading', 'Library', '/atlas/library/book/{id}']
       return [
         ...sessions.map((row) =>
-          event(route, row, row.date, 'Reading session', row.bookId, {
+          event(row.journeyId ? ['reading','Library','/atlas/library/book/{id}?journey='+encodeURIComponent(row.journeyId)] : route, row, row.date, 'Reading session', row.bookId, {
             minutes: row.minutes,
             detail: explore
               ? join(
@@ -403,7 +404,12 @@ export async function project({
               : undefined,
           }),
         ),
-        ...books.map((row) =>
+        ...milestones.map(({bookId,title,journey,date,finished}) => {
+          const category = (journey.kind === 'First reading' ? 'Book' : journey.kind) + (finished ? ' completed' : ' started')
+          const item = event(['books','Library','/atlas/library/book/{id}'],{id:bookId,arcId:journey.arcId},date,category,bookId,{detail:explore?title:undefined})
+          return {...item,key:item.key+':'+journey.id,href:item.href+'?journey='+encodeURIComponent(journey.id)}
+        }),
+        ...books.filter(row=>!row.journeys?.some(j=>j.kind==='First reading' && j.completed===row.completed)).map((row) =>
           event(
             ['books', 'Library', '/atlas/library/book/{id}'],
             row,
@@ -415,7 +421,7 @@ export async function project({
         ),
         // The recorded start of reading, not the date the book entered the catalogue.
         ...started
-          .filter((row) => row.status !== 'Planned')
+          .filter((row) => row.status !== 'Planned' && !row.journeys?.some(j=>j.kind==='First reading'))
           .map((row) =>
             event(
               ['books', 'Library', '/atlas/library/book/{id}'],
@@ -428,7 +434,7 @@ export async function project({
           ),
         ...notes.map((row) =>
           event(
-            ['commonplace', 'Library', '/atlas/library/book/{id}'],
+            ['commonplace', 'Library', '/atlas/library/book/{id}?entry='+encodeURIComponent(row.id)],
             row,
             row.date,
             'Commonplace entry',

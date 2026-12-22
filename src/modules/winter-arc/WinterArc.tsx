@@ -315,6 +315,7 @@ export default function WinterArc() {
       await saveChapter(
         db,
         schemas.chapters.parse({
+          ...previous,
           ...input,
           ...common,
           arcId: previous ? previous.arcId : book?.arcId,
@@ -369,6 +370,8 @@ export default function WinterArc() {
         table === 'books' &&
         (row.arcId !== arcId ||
           reading.some((session) => session.arcId !== arcId) ||
+          (await db.rows('books').get(row.id))?.journeys?.length ||
+          (await db.rows('settings').get('preferences'))?.readingTimer?.bookId === row.id ||
           (await db
             .rows('commonplace')
             .where('bookId')
@@ -643,6 +646,7 @@ export default function WinterArc() {
           key={activeEditor.row?.id ?? 'quick'}
           db={db}
           data={data}
+          lifetimeReading={all.reading}
           arcId={arc.id}
           day={activeEditor.day ?? today}
           initial={activeEditor.row}

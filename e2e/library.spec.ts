@@ -475,7 +475,9 @@ test('rereads a completed book in a longer edition without replacing the origina
     .fill('A note from the longer translation.')
   await button('Save').click()
   await expect(
-    page.locator('.lib-passages').getByText('A note from the longer translation.'),
+    page
+      .locator('.lib-passages')
+      .getByText('A note from the longer translation.'),
   ).toBeVisible()
   await button('Finish journey').click()
   await dialog.getByLabel('Journey rating').fill('7')
@@ -611,4 +613,36 @@ test('builds and renames a collection and recommends only unread members', async
   await dialog.getByLabel(/Remove this collection/).check()
   await dialog.getByText('Save collection').click()
   await expect(page.locator('.lib-shelf-book')).toHaveCount(9)
+})
+
+test('follows exact Library sources across Atlas and opens collection picks from the palette', async ({
+  page,
+}) => {
+  await fixture(page)
+  await page.goto(root + '/book/book-0?chapter=ch-one')
+  await expect(page.locator('.lib-study')).toHaveAttribute('open', '')
+  await page.getByRole('link', { name: 'Connect chapter to a note' }).click()
+  await page.getByLabel('Thought or Markdown').fill('A garden thought')
+  await page.getByRole('button', { name: 'Save to inbox' }).click()
+  await page.getByText('Open captured item').click()
+  const source = page.locator('a[href*="chapter=ch-one"]').first()
+  await expect(source).toBeVisible()
+  await source.click()
+  await expect(page.locator('.lib-study')).toHaveAttribute('open', '')
+  await page.getByText('Connect this book to Atlas').click()
+  await page.getByText('Write a life story').click()
+  await expect(
+    page.getByText(/Linked Library source: Stories from the Ridge/),
+  ).toBeVisible()
+  await page.goto(root + '/book/book-0')
+  await page.getByText('Connect this book to Atlas').click()
+  await page.getByText('Create a Before 30 dream').click()
+  await expect(
+    page.getByRole('link', { name: /Library.*Stories from the Ridge/ }),
+  ).toBeVisible()
+  await page.keyboard.press('Control+k')
+  const command = page.getByRole('dialog').getByRole('combobox')
+  await command.fill('What to read next')
+  await command.press('Enter')
+  await expect(page.locator('.lib-picks a').first()).toBeVisible()
 })

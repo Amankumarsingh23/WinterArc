@@ -48,7 +48,7 @@ export function JourneyHistory(props: Props) {
           const total = edition?.total ?? book.total
           const arc = arcs.find((a) => a.id === j.arcId)
           return (
-            <article key={j.id}>
+            <article key={j.id} tabIndex={-1} id={'journey-' + j.id}>
               <div>
                 <strong>
                   {j.kind} · {j.status}

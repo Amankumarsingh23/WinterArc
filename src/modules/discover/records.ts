@@ -115,13 +115,14 @@ const money = (type: string, path: (r: Rec) => string): Spec => ({ world: 'Money
 export const specs: Partial<Record<Table, Spec>> = {
   books: {
     world: 'Library', type: fixed('Book'), path: at('/atlas/library/book/'), title: (r) => s(r.title), tier: standard,
-    search: (r) => ({ tags: list(r.tags), meta: [s(r.author), s(r.category), s(r.genre), s(r.edition)], text: s(r.description), date: s(r.completed ?? r.start), dated: r.completed ? 'Finished' : 'Started' }),
+    search: (r) => ({ tags: list(r.tags), meta: [s(r.author), s(r.category), s(r.genre), s(r.edition), s(r.isbn), ...list(r.collections),
+      ...(Array.isArray(r.editions) ? r.editions.flatMap(e => [s(e.label), s(e.language), s(e.translator), s(e.isbn), s(e.publisher)]) : [])], text: s(r.description), date: s(r.completed ?? r.start), dated: r.completed ? 'Finished' : 'Started' }),
   },
-  chapters: { world: 'Library', type: fixed('Book chapter'), path: at('/atlas/library/book/', 'bookId'), title: (r) => s(r.title), tier: standard },
+  chapters: { world: 'Library', type: fixed('Book chapter'), path: r => at('/atlas/library/book/', 'bookId')(r) + '?chapter=' + encodeURIComponent(s(r.id)), title: (r) => s(r.title), tier: standard, search: r => ({ meta: ['Chapter ' + s(r.number)] }) },
   reading: { world: 'Library', type: fixed('Reading session'), path: at('/atlas/library/book/', 'bookId'), title: (r) => 'Reading session · ' + day(r.date), tier: standard },
   commonplace: {
-    world: 'Library', type: (r) => 'Commonplace ' + s(r.kind).toLowerCase(), path: at('/atlas/library/book/', 'bookId'), title: (r) => clip(s(r.text)), tier: standard,
-    search: (r) => ({ meta: [s(r.kind)], text: s(r.text), date: s(r.date), dated: 'Recorded' }),
+    world: 'Library', type: (r) => 'Commonplace ' + s(r.kind).toLowerCase(), path: r => at('/atlas/library/book/', 'bookId')(r) + '?entry=' + encodeURIComponent(s(r.id)), title: (r) => clip(s(r.text)), tier: standard,
+    search: (r) => ({ tags: list(r.tags), meta: [s(r.kind)], text: s(r.text), date: s(r.date), dated: 'Recorded' }),
   },
   media: {
     world: 'Cinema', type: (r) => s(r.type) || 'Title', path: at('/atlas/cinema/title/'), title: (r) => s(r.title), tier: standard,

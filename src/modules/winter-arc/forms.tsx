@@ -1,3 +1,4 @@
+import { position } from '../library/reading-model'
 import {
   useEffect,
   useId,
@@ -9,7 +10,6 @@ import {
 import { Link } from 'react-router-dom'
 import { X, Check } from 'lucide-react'
 import {
-  completion,
   pageCount,
   problemKey,
   saveLog,
@@ -422,6 +422,7 @@ export function QuickLog({
   arcId,
   initial,
   initialTab,
+  lifetimeReading,
   bookId,
   mediaId,
   photo,
@@ -436,6 +437,7 @@ export function QuickLog({
   arcId: string
   initial?: Row<Log>
   initialTab?: Log
+  lifetimeReading?: Data['reading']
   bookId?: string
   mediaId?: string
   photo: (date: string) => void
@@ -453,7 +455,7 @@ export function QuickLog({
     initial && 'bookId' in initial
       ? initial.bookId
       : (bookId ??
-          data.books.find((b) => b.status === 'Reading')?.id ??
+          data.books.find((b) => b.status === 'Reading' || b.journeys?.some(j=>j.status==='Reading'))?.id ??
           data.books[0]?.id ??
           ''),
   )
@@ -483,10 +485,14 @@ export function QuickLog({
           : undefined
   const previous = initial ?? single
   const bookRow = data.books.find((b) => b.id === book)
-  const progress = bookRow ? completion(bookRow, data.reading) : 0
+  const journey = initial && 'bookId' in initial
+    ? bookRow?.journeys?.find(j=>j.id===initial.journeyId)
+    : bookRow?.journeys?.find(j=>j.status==='Reading' && j.start<=dayValue)
+  const total = bookRow?.editions?.find(e=>e.id===journey?.editionId)?.total ?? bookRow?.total
+  const progress = bookRow ? position(bookRow, lifetimeReading ?? data.reading, journey) : 0
   const form = {
     ...(tab === 'reading'
-      ? { from: progress, to: progress }
+      ? { from: progress, to: progress, journeyId: journey?.id }
       : tab === 'journal'
         ? { mood: '' }
         : {}),
@@ -508,14 +514,14 @@ export function QuickLog({
           'Last page already finished',
           true,
           0,
-          bookRow?.total || undefined,
+          total || undefined,
         ),
         number(
           'to',
           'Last page finished in session',
           true,
           0,
-          bookRow?.total || undefined,
+          total || undefined,
         ),
         number('pages', 'Manual pages read', false, 0),
         number('minutes', 'Minutes'),
@@ -804,6 +810,7 @@ export function QuickLog({
             Enter the full daily total, including any detailed entries.
           </p>
         )}
+        {tab === 'reading' && journey && <p>Reading journey · {journey.kind} · {journey.start}</p>}
         {tab === 'reading' && (
           <p className="hint">
             Page 0 means you haven’t started. From page 20 to page 35 counts as

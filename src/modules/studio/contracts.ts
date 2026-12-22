@@ -75,10 +75,10 @@ export const contracts = {
   books: define(
     library,
     'Books & wishlist',
-    'title author edition category start status genre total starting current completed tags description rating notes arcId',
+    'title author edition isbn category start status genre total starting current completed tags collections recommendedBy priority description rating notes reflection arcId',
     { author: '', status: 'Planned', total: 0, starting: 0, current: 0 },
     'title author edition',
-    'start is the required catalogue or planned start date. Planned is wishlist. total 0 means unknown. starting and current are bookmarks, not pages read.',
+    'start is the required catalogue or planned start date. Planned is wishlist. total 0 means unknown. starting and current are bookmarks, not pages read. Use JSON arrays for collections. Full ZIP backups include covers, editions, journeys and linked study notes.',
   ),
   readingGoals: define(
     library,
@@ -91,10 +91,10 @@ export const contracts = {
   reading: define(
     library,
     'Historical reading',
-    'bookId date from to pages pagesRecorded position chapters minutes concepts notes arcId',
+    'bookId journeyId date from to pages pagesRecorded position chapters minutes concepts notes arcId',
     { chapters: [] },
     'bookId date from to pages position',
-    'from and to are bookmark positions. pages is independent. reread keeps the bookmark, set moves it, advance moves forward. For unknown pages explicitly use pagesRecorded false with pages 0.',
+    'from and to are bookmark positions. pages is independent. reread keeps the bookmark, set moves it, advance moves forward. For unknown pages explicitly use pagesRecorded false with pages 0. A journeyId must belong to this book. For exact timer intervals use a full ZIP backup.',
   ),
   problems: define(
     dsa,

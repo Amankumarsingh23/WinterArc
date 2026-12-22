@@ -201,6 +201,8 @@ export const actions: readonly ActionDescriptor[] = [
       { name: 'bookId', label: 'Book', kind: 'ref', source: 'books', required: true },
       { name: 'kind', label: 'Kind', kind: 'select', required: true, options: ['Passage', 'Observation', 'Question', 'Concept', 'Reflection'], default: 'Passage' },
       { name: 'text', label: 'Text', kind: 'textarea', required: true, maxLength: 20000 },
+      { name: 'commentary', label: 'My commentary', kind: 'textarea', maxLength: 20000 },
+      { name: 'tags', label: 'Tags (comma separated)', kind: 'text', maxLength: 500 },
       { name: 'page', label: 'Page', kind: 'number', min: 1 },
       date(),
     ],

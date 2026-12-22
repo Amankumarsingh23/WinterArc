@@ -1079,3 +1079,21 @@
 .lib-members small {
   display: block;
 }
+
+.lib-atlas-links {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.lib-atlas-links summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.lib-atlas-links a {
+  display: block;
+  text-decoration: underline;
+  margin: 10px 0;
+}
+.lib-study:focus, .lib-passages li:focus, .lib-journeys article:focus {
+  outline: 2px solid var(--lib-leather);
+  outline-offset: 4px;
+}

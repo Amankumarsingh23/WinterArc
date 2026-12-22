@@ -115,12 +115,12 @@ const zipSchema = backupSchema.extend({
     z.literal(10),
     z.literal(11),
     z.literal(12),
-    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(25), z.literal(26),
+    z.literal(13), z.literal(14), z.literal(15), z.literal(16), z.literal(17), z.literal(18), z.literal(19), z.literal(20), z.literal(21), z.literal(25), z.literal(26), z.literal(27),
   ]),
   checksums: z.record(z.string(), z.string().regex(/^[\da-f]{64}$/)),
 })
 export type Backup = {
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 25 | 26
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 25 | 26 | 27
   exported: string
   data: Data
   pictures?: Picture[]
@@ -186,7 +186,11 @@ export async function makeBackup(db: WinterDB, exported: string) {
     }
   }
   // Versions 22-24 belong to pending branches. Older readers strip optional timing fields.
-  const version = data.books.some(b=>b.journeys?.length || b.editions?.length) ? 26 : data.settings.some(row => row.readingTimer) || data.reading.some(row => row.timing) ? 25 : backupVersion
+  // Older readers silently strip optional Library fields. Reserve 22–24 for Life Wrapped.
+  const enhanced = data.books.some(b=>b.isbn || b.collections?.length || b.priority || b.recommendedBy) ||
+    data.chapters.some(c=>c.summary || c.takeaway) ||
+    data.commonplace.some(c=>c.commentary || c.tags?.length)
+  const version = enhanced ? 27 : data.books.some(b=>b.journeys?.length || b.editions?.length) ? 26 : data.settings.some(row => row.readingTimer) || data.reading.some(row => row.timing) ? 25 : backupVersion
   const manifest = strToU8(JSON.stringify({ version, exported, data, checksums }))
   if (manifest.byteLength > maxManifest) throw Error('The workspace record manifest exceeds 50 MB.')
   files['manifest.json'] = manifest
@@ -231,7 +235,7 @@ export async function readBackup(file: Blob): Promise<Backup> {
   if (invalid || !files['manifest.json'])
     throw Error('The archive has an invalid manifest or file list.')
   const manifest = JSON.parse(strFromU8(files['manifest.json']))
-  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26].includes(manifest?.version))
+  if (![2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25, 26, 27].includes(manifest?.version))
     throw Error('This ZIP backup version is unsupported.')
   const backup = zipSchema.parse(manifest)
   backup.data = withoutStrayAwards(backup.data)
@@ -389,7 +393,7 @@ export function validateData(data: Data) {
     throw Error('A reading journey references a missing arc.')
   if (data.settings.some(s=>{
     const t=s.readingTimer
-    return t?.journeyId && !books.get(t.bookId)?.journeys?.some(j=>j.id===t.journeyId)
+    return t && (!books.has(t.bookId) || (t.journeyId && !books.get(t.bookId)?.journeys?.some(j=>j.id===t.journeyId)))
   })) throw Error('A timer references a missing journey.')
   if (data.reading.some(r=>{
     const book=books.get(r.bookId)

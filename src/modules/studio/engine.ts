@@ -1,4 +1,5 @@
-﻿import { ZodError } from 'zod'
+﻿import { validReadingRange } from '../../core/reading-range'
+import { ZodError } from 'zod'
 import { schemas, type Row, type WinterDB } from '../../core/database'
 import { stampRow } from '../../core/identity'
 import { youtubeId } from '../../core/youtube'
@@ -128,8 +129,11 @@ async function dependencies(db: WinterDB, k: Kind, inputs: Input[]) {
     }
   }
   if (k === 'books') {
-    for (const r of await db.rows('reading').toArray())
+    const books = new Map((await db.rows('books').toArray()).map(b => [b.id,b]))
+    for (const r of await db.rows('reading').toArray()) {
+      if (r.journeyId && books.get(r.bookId)?.journeys?.some(j => j.id === r.journeyId && j.editionId)) continue
       bounds.set(r.bookId, Math.max(bounds.get(r.bookId) ?? 0, r.from, r.to))
+    }
     for (const r of await db.rows('chapters').toArray())
       bounds.set(r.bookId, Math.max(bounds.get(r.bookId) ?? 0, r.last))
   }
@@ -141,13 +145,8 @@ async function dependencies(db: WinterDB, k: Kind, inputs: Input[]) {
         const parent = lookup.get(String(id))
         if (!parent || (key === 'chapters' && parent.bookId !== row.bookId))
           throw Error('Unresolved ' + key + ': ' + String(id))
-        if (
-          k === 'reading' &&
-          key === 'bookId' &&
-          parent.total &&
-          Math.max(Number(row.from), Number(row.to)) > Number(parent.total)
-        )
-          throw Error('Bookmark exceeds book total.')
+        if (k === 'reading' && key === 'bookId' && !validReadingRange(parent as unknown as Row<'books'>,row as unknown as Row<'reading'>))
+          throw Error(row.journeyId ? 'Check the reading journey, dates and edition bounds.' : 'Bookmark exceeds book total.')
       }
     }
     if (
