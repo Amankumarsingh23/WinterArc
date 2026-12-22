@@ -93,6 +93,8 @@ test('budgets: create, edit, monthly and annual reporting, delete, with persiste
 
 test('recurring: create, confirm an occurrence, and refuse recording it twice', async ({ page }) => {
   test.setTimeout(120000)
+  // Plans starts at today. Exercise the first due date independently of the host calendar.
+  await page.clock.setFixedTime(new Date('2026-12-20T09:00:00.000Z'))
   await addAccount(page, 'Fictional Savings', 'Savings account', '50,000', '2026-11-01')
   await open(page, 'plans')
   await page.getByRole('button', { name: '＋ Add schedule' }).click()

@@ -272,3 +272,7 @@ Starts from Phase 7A (`ad79f0c`, schema 22, ZIP v22). Schema v23 adds the `keeps
 `e2e/keepsakes-upgrade.spec.ts` checks these against production builds of both, on fictional records.
 
 **Not deployed.** Before an eventual promotion: export a ZIP v21 from Release 8, check it in the import preview, keep it, and close every Atlas tab. If something goes wrong, stop editing, do not clear site data, and fix forward with a v23-compatible build. To go back, restore the kept ZIP v21 into Release 8 in a separate browser profile. Anything entered after the upgrade is not in it.
+
+## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
+
+The Phase 7C candidate adds two stores at v24 without rewriting earlier rows. Its ZIP reader accepts prior versions and supplies empty yearbook collections when absent. The new writer uses v24 so an older reader rejects the archive before restore. For any separately authorized promotion, verify a complete pre-upgrade backup with attachments and rehearse restoration in isolation. A downgrade needs the older backup and a separate profile. No promotion is part of Phase 7C.

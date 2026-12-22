@@ -285,3 +285,7 @@ The engravings are drawn in code with flat colour, dark outlines and ruled lines
 The rooms use a blue-green ground with brass in the dark theme and paper with oxblood in the light one. On a phone the forms come first and **See the page** jumps to the sheet.
 
 Printed specimens are in [`atlas/keepsakes/print/`](atlas/keepsakes/print/), images in [`atlas/keepsakes/images/`](atlas/keepsakes/images/) and screens in [`atlas/keepsakes/screens/`](atlas/keepsakes/screens/).
+
+## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
+
+Almanac is the default edition. Exhibition, Night Sky, Monsoon, Matchbox and Cinema vary lettering, palette and composition. The connecting line carries no amount. Use the chapter legend for the distinction between documentary marks and ornament. Keep the keyboard controls, mobile chapter selector, motion preferences and print containment when changing a chapter.

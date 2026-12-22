@@ -258,3 +258,7 @@ Schema v23 adds one store and changes no other record. Index: `id, date, state, 
 | `date`, `photoIds` | Copied from `leaves` for the index, and checked against them |
 
 The text and figures are copies made on the day of keeping. The references may point to records that no longer exist, and such a row stays valid. **Photographs are never copied into this store.**
+
+## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
+
+Dexie v24 adds `yearbooks` (drafts and kept retrospective snapshots indexed by date, state, fingerprint, update and photograph IDs) and `yearbookStyles` (named styles indexed by update). A revision points to its original. A book is an artifact and contributes no new activity to reports. The v23 keepsake rows are unchanged.

@@ -112,3 +112,7 @@ For reports, comparisons and figures they should use the [Evidence Contract](EVI
 - **7C to 7F**: not started. Each needs its own go-ahead.
 
 An assistant inside Atlas (Phase 9) may later produce the same [editorial response](EDITORIAL_RESPONSE_CONTRACT.md). It would pass through the same checks and the same review, and could not publish.
+
+## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
+
+Life Wrapped is the third Phase 7 experience. The Journey, Almanac, Yearbook Studio and Cabinet shelf are on the acceptance branch. Existing reports stay available. Owner acceptance and any production promotion are separate decisions. Phase 7D has not started.

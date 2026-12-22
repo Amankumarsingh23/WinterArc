@@ -347,3 +347,7 @@ See [Editorial Renaissance](EDITORIAL_RENAISSANCE.md) and [Editorial Response Co
 - Everything loads only below `/atlas/keepsakes`. Connected Discovery knows a keepsake by kind and date.
 
 See [The Daily Portrait & Postcards](DAILY_PORTRAIT.md).
+
+## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
+
+The Home link and command open a lazy route at `/atlas/wrapped`. Journey loads nearby chapters. The Almanac uses the evidence report drill-down and comparison. Studio and the Cabinet load their own views. All three presentations consume the same retrospective, with separate live, kept and share compositions.
