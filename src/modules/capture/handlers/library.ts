@@ -1,7 +1,7 @@
 import { schemas, type WinterDB } from '../../../core/database'
 import { stampRow } from '../../../core/identity'
 import { saveBook, saveCommonplace, saveSession, removeSession } from '../../library/repository'
-import { position } from '../../library/reading-model'
+import { activeJourney, position } from '../../library/reading-model'
 import { fold, line, num, stamp, str, type HandlerSet } from '../kernel'
 
 const arcLine = async (db: WinterDB, arcId: unknown) => {
@@ -40,17 +40,19 @@ export const handlers: HandlerSet = {
       const book = await db.rows('books').get(String(v.bookId))
       if (!book) return { lines: [], blocked: 'Choose a book from your Library.', observed: ['missing'], write: async () => {} }
       const sessions = await db.rows('reading').where('bookId').equals(book.id).toArray()
-      const from = position(book, sessions)
+      const active = activeJourney(book)
+      const journey = active && String(v.date) >= active.start ? active : undefined
+      const from = position(book, sessions,journey)
       const to = num(v.to) ?? from
       if (to < from) throw Error('The last page is before your current page (' + from + '). Correct your place in Library instead.')
       const explicit = num(v.pages)
       const pages = explicit ?? Math.max(0, to - from)
       if (!pages && !num(v.minutes) && !str(v.notes)) throw Error('Enter pages, time or a note.')
       const { lines } = await arcLine(db, v.arcId)
-      const row = { ...stampRow(id), arcId: str(v.arcId), bookId: book.id, date: String(v.date), from, to, pages, pagesRecorded: explicit !== undefined || pages > 0, minutes: num(v.minutes), position: 'advance' as const, notes: str(v.notes), chapters: [] }
+      const row = { ...stampRow(id), arcId: str(v.arcId), bookId: book.id, journeyId:journey?.id, date: String(v.date), from, to, pages, pagesRecorded: explicit !== undefined || pages > 0, minutes: num(v.minutes), position: 'advance' as const, notes: str(v.notes), chapters: [] }
       const same = sessions.filter((s) => s.date === row.date)
       return {
-        lines: [...line('Book', book.title), ...line('Date', row.date), ...line('Pages', pages ? pages + (explicit === undefined ? ' (from page ' + from + ' to ' + to + ')' : '') : 'Not recorded'), ...line('Your place', to === from ? 'Stays at page ' + from : 'Moves to page ' + to, { provenance: 'resolved' }), ...line('Minutes', row.minutes), ...lines, ...line('Notes', row.notes)],
+        lines: [...line('Book', book.title), ...line('Journey',journey?.kind), ...line('Date', row.date), ...line('Pages', pages ? pages + (explicit === undefined ? ' (from page ' + from + ' to ' + to + ')' : '') : 'Not recorded'), ...line('Your place', to === from ? 'Stays at page ' + from : 'Moves to page ' + to, { provenance: 'resolved' }), ...line('Minutes', row.minutes), ...lines, ...line('Notes', row.notes)],
         date: row.date,
         notices: same.length ? ['You already recorded ' + same.length + ' session' + (same.length > 1 ? 's' : '') + ' of this book that day. This one is added as well.'] : [],
         observed: ['book:' + stamp(book), 'sessions:' + sessions.length],
@@ -64,9 +66,13 @@ export const handlers: HandlerSet = {
     async plan(db, { id, values: v }) {
       const book = await db.rows('books').get(String(v.bookId))
       if (!book) return { lines: [], blocked: 'Choose a book from your Library.', observed: ['missing'], write: async () => {} }
-      const row = { ...stampRow(id), bookId: book.id, kind: v.kind as 'Passage', text: String(v.text), page: num(v.page), date: String(v.date) }
+      const active = activeJourney(book)
+      const journey = active && String(v.date) >= active.start ? active : undefined
+      const tags = [...new Set(str(v.tags)?.split(',').map(t => t.trim()).filter(Boolean))]
+      if (tags.length > 30) throw Error('Use up to 30 tags.')
+      const row = { ...stampRow(id), bookId: book.id, journeyId: journey?.id, commentary: str(v.commentary), tags, kind: v.kind as 'Passage', text: String(v.text), page: num(v.page), date: String(v.date) }
       return {
-        lines: [...line('Book', book.title), ...line('Kind', row.kind), ...line('Text', row.text), ...line('Page', row.page), ...line('Date', row.date)],
+        lines: [...line('Book', book.title), ...line('Journey', journey?.kind), ...line('Kind', row.kind), ...line('Text', row.text), ...line('Commentary', row.commentary), ...line('Tags', tags.join(', ')), ...line('Page', row.page), ...line('Date', row.date)],
         date: row.date, observed: ['book:' + stamp(book)], write: (db) => saveCommonplace(db, row),
       }
     },

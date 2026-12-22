@@ -66,7 +66,7 @@ for (const { name, dist, zip: version } of older) {
       await here.page.getByLabel('Title', { exact: true }).fill('A day by the water')
       await keepIt(here.page)
       const newer = await exportBackup(here.page, info.outputPath('phase-7b.zip')), [kept] = await keepsakes(here.page)
-      expect((await manifest(newer)).version).toBe(24)
+      expect((await manifest(newer)).version).toBe(28)
       await here.context.close()
 
       // It restores here, into an empty profile, with the portrait and its photograph.

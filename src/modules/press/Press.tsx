@@ -1,5 +1,6 @@
 ﻿import { lazy, Suspense } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { WorldMural } from '../../atlas/WorldMural'
 import {
   Link,
   NavLink,
@@ -84,7 +85,7 @@ function Home({ db, zone, today }: World) {
             <Link to={pressRoot + '/archive'}>Browse the archive</Link>
           </div>
         </div>
-        <PressArt />
+        <WorldMural world="press"><PressArt /></WorldMural>
       </header>
       <div className="press-home-grid">
         <section>

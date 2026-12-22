@@ -114,7 +114,9 @@ export async function resolveSource(db: WinterDB, ref: Ref) {
   const id = 'bookId' in row ? row.bookId : row.id
   return {
     label: sourceLabel(row),
-    path: targets[ref.table].path + encodeURIComponent(id),
+    path: targets[ref.table].path + encodeURIComponent(id) +
+      (ref.table === 'chapters' ? '?chapter=' + encodeURIComponent(ref.id) :
+        ref.table === 'commonplace' ? '?entry=' + encodeURIComponent(ref.id) : ''),
   }
 }
 

@@ -705,7 +705,7 @@ test('deployed baseline upgrades and recovers in separate Chromium profiles', as
       JSON.parse(
         strFromU8(unzipSync(await readFile(latestBackup))['manifest.json']),
       ).version,
-    ).toBe(24)
+    ).toBe(28)
     for (const archive of [backup, latestBackup]) {
       const candidateRecovery = await browser.newContext()
       try {

@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -53,6 +54,7 @@ export function Living() {
   return (
     <div className="ic-living">
       <header className="ic-hearth"><p className="ic-kicker">The Living Room{demo ? ' · demo workspace' : ''}</p><h1>The people in my life</h1><p>Memories, gratitude and family stories, kept with care.</p></header>
+<WorldMural world="circle" wide />
       <section className="ic-mantelpiece" aria-label="On the mantelpiece">{mantel}</section>
       {capture}
       <div className="ic-columns">{cards.upcoming}{cards.recent}{cards.intentions}{cards.gratitude}{cards.heritage}{cards.groups}</div>

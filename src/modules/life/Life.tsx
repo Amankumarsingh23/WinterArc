@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { DayLink } from '../../core/DayLink'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -148,7 +149,7 @@ function Home({ db }: World) {
           </div>
         </div>
         {!chronicle && (
-          <svg viewBox="0 0 390 245" aria-hidden="true">
+          <WorldMural world="life"><svg viewBox="0 0 390 245" aria-hidden="true">
             <rect
               x="35"
               y="32"
@@ -175,7 +176,7 @@ function Home({ db }: World) {
               stroke="#a28b69"
               strokeWidth="2"
             />
-          </svg>
+          </svg></WorldMural>
         )}
       </header>
       <h2>{chronicle ? 'Chronicle entries' : 'The story so far'}</h2>
@@ -574,6 +575,8 @@ function Editor({
 }
 function New({ db }: World) {
   const [params] = useSearchParams()
+  const bookId = params.get('book')
+  const book = useLiveQuery(async () => bookId ? (await db.rows('books').get(bookId)) ?? null : null,[db,bookId])
   const kind =
     lifeKinds.find((kind) => kind === params.get('kind')) ?? 'Chapter'
   const [initial] = useState(() => ({
@@ -584,11 +587,13 @@ function New({ db }: World) {
   return (
     <>
       <h1>Add {kind.toLowerCase()}</h1>
-      <Editor
+      {book && <p>Linked Library source: {book.title}</p>}
+      {bookId && book===null && <p>Book unavailable. This draft has no Library link.</p>}
+      {(!bookId || book!==undefined) && <Editor
         db={db}
-        initial={initial}
+        initial={book ? {...initial,refs:[{table:'books',id:book.id}]} : initial}
         chapter={params.get('chapter') || undefined}
-      />
+      />}
     </>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { World } from '../../core/practice-ui'
 import { sources, states } from '../../core/dream-schema'
@@ -129,7 +129,14 @@ export function Editor({
   initial?: Dream
   categories: string[]
 }) {
-  const [d, set] = useState(initial || blank)
+  const [params] = useSearchParams()
+  const [d, set] = useState<Dream>(() => {
+    if (initial) return initial
+    const book = params.get('book')
+    const draft = blank()
+    if (book) draft.refs = [{table:'books', id:book}]
+    return draft
+  })
   const [error, fail] = useState('')
   const go = useNavigate()
   const update = (patch: Partial<Dream>) => set({ ...d, ...patch })
@@ -182,6 +189,10 @@ export function Editor({
         e.preventDefault()
         try {
           if (!d.title.trim()) return fail('Give this dream a title.')
+          for (const ref of d.refs) {
+            if (!initial && ref.table==='books' && !await world.db.rows('books').get(ref.id))
+              return fail('Remove the unavailable book before saving.')
+          }
           await save(world.db, d)
           go(root + '/catalogue')
         } catch (err) {

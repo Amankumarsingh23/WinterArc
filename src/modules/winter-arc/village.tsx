@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Download, Maximize2, Mountain } from 'lucide-react'
@@ -440,6 +441,7 @@ export function Village({ data }: PersonalProps) {
           </button>
         </div>
       </PageHead>
+<WorldMural world="village" wide />
       {action.error}
       <div
         ref={frame}

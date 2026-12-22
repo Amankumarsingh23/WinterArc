@@ -328,7 +328,7 @@ describe('the store and backups', () => {
     await db.rows('memories').delete('ph1')
     await db.pictures.delete('memory/ph1')
     const backup = await readBackup(await makeBackup(db, '2031-06-20T06:00:00.000Z')), other = new WinterDB(true)
-    expect(backup.version).toBe(24)
+    expect(backup.version).toBe(28)
     await restore(other, backup, 'replace')
     expect(await other.rows('keepsakes').get('k1')).toEqual(row)
     expect((await drafts(other)).map((r) => r.title)).toEqual(['Unfinished'])

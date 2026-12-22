@@ -20,6 +20,17 @@ import {
 const clock = '2024-02-29T18:30:00.000Z'
 const stamp = (id: string) => ({ id, created: clock, updated: clock })
 
+it('reports a reread without counting a second unique completion or copying reflections', async () => {
+ const db=new WinterDB()
+ try{
+ await db.rows('books').put({...stamp('book'),title:'Test book',author:'Writer',category:'Technical',total:30,current:30,starting:0,start:'2023-01-01',completed:'2023-01-02',status:'Completed',journeys:[{id:'again',kind:'Reread',status:'Finished',initial:0,start:'2024-02-10',completed:'2024-02-11',reflection:'PRIVATE interpretation'}]})
+ const section=(await collect(db,monthPeriod('2024-02'),'Asia/Kolkata')).find(s=>s.id==='literary')!
+ expect(section.metrics.find(m=>m.key==='books')?.value).toBe(0)
+ expect(JSON.stringify(section)).toContain('Reread completed')
+ expect(JSON.stringify(section)).not.toContain('PRIVATE interpretation')
+ }finally {await db.delete()}
+})
+
 it('reports local calendar dates, explicit arc ownership and known zero separately from unknown minutes', async () => {
   const db = new WinterDB()
   try {
@@ -189,7 +200,7 @@ it('deduplicates monthly slots and preserves published figures, privacy, correct
     expect(JSON.stringify(clean.snapshot)).not.toContain(selected.detail)
     await db.rows('reading').delete('later')
     const backup = await readBackup(await makeBackup(db, clock))
-    expect(backup.version).toBe(24)
+    expect(backup.version).toBe(28)
     await restore(restored, backup, 'replace')
     expect(await restored.rows('pressEditions').get(clean.id)).toEqual(clean)
     expect(await archive(restored, { state: 'Published' }, 0)).toMatchObject([

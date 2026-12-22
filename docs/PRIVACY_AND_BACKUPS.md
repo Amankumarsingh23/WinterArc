@@ -205,4 +205,4 @@ Release 8 writes ZIP v21 and reads JSON v1 and ZIP v2 to v21.
 
 ## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
 
-ZIP v24 includes local writing, private figures, styles and kept snapshots. Treat the complete ZIP as private. A shelf label uses only the period. A shared book is rebuilt separately under current permissions. Text and photographs require review. Deleted or hidden image files leave their windows unavailable. Deleting a source does not erase historical words or figures in a kept book.
+A ZIP from this build (v28) includes local writing, private figures, styles and kept snapshots. Treat the complete ZIP as private. A shelf label uses only the period. A shared book is rebuilt separately under current permissions. Text and photographs require review. Deleted or hidden image files leave their windows unavailable. Deleting a source does not erase historical words or figures in a kept book.

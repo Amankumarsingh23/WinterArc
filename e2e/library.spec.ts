@@ -242,7 +242,9 @@ test('creates a standalone chapter-based book, writes a passage and adds a readi
   const entry = page.getByRole('dialog', { name: 'Add to Commonplace Book' })
   await entry.getByLabel('Entry', { exact: true }).fill('A fictional passage.')
   await entry.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('blockquote').getByText('A fictional passage.')).toBeVisible()
+  await expect(
+    page.getByRole('blockquote').getByText('A fictional passage.'),
+  ).toBeVisible()
   await page
     .getByRole('navigation', { name: 'Library navigation' })
     .getByRole('link', { name: 'Goals' })
@@ -308,4 +310,339 @@ test('Library screenshots from a fictional workspace', async ({
       })
     }
   }
+})
+
+test('reading timer recovers, saves measured intervals and discards without logging', async ({
+  page,
+}) => {
+  await fixture(page)
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true })
+  const at = (time: string) =>
+    page.clock.setFixedTime(new Date('2026-12-10T' + time + ':00Z'))
+  await at('14:00')
+  await button('Start timer').click()
+  await expect(button('Pause')).toBeVisible()
+  await offlineReady(page)
+  await page.context().setOffline(true)
+  await at('14:05')
+  await page.reload()
+  await expect(page.getByRole('timer')).toHaveText('00:05:00')
+  await at('14:10')
+  await button('Pause').click()
+  await expect(page.getByRole('timer')).toHaveText('00:10:00')
+  await page.reload()
+  await expect(button('Resume timer')).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 760 })
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320)
+  await page.screenshot({ path: 'output/timer-mobile.png' })
+  await at('14:20')
+  await button('Resume timer').click()
+  await button('Capture thought').click()
+  await page
+    .getByLabel('Entry', { exact: true })
+    .fill('A fictional observation')
+  await button('Save').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.setViewportSize({ width: 1280, height: 850 })
+  await at('14:45')
+  await expect(page.getByRole('timer')).toHaveText('00:35:00')
+  await page.screenshot({ path: 'output/timer-desktop.png' })
+  await button('Finish reading').click()
+  await expect(page.getByLabel('Minutes', { exact: true })).toHaveValue('35')
+  await page.reload()
+  await button('Review session').click()
+  await page.getByLabel('Pages read', { exact: true }).fill('14')
+  await button('Save session').click()
+  await expect(button('Start timer')).toBeVisible()
+  await button('Start timer').click()
+  page.once('dialog', (dialog) => dialog.accept())
+  await button('Discard').click()
+  await expect(button('Start timer')).toBeVisible()
+  await page.reload()
+  await page.locator('.lib-rail').getByText('Analytics').click()
+  const rhythm = page.getByRole('region', { name: 'Reading rhythm' })
+  await expect(
+    rhythm.getByRole('button', { name: /Thu 19:00.*20m/ }),
+  ).toBeVisible()
+  await expect(
+    rhythm.getByRole('button', { name: /Thu 20:00.*15m/ }),
+  ).toBeVisible()
+  await page
+    .getByRole('combobox', { name: 'Period', exact: true })
+    .selectOption('week')
+  await page
+    .getByRole('combobox', { name: 'Book', exact: true })
+    .selectOption('book-0')
+  await expect(rhythm).toContainText('Monday through Thursday')
+  await rhythm.getByRole('button', { name: /Thu 20:00/ }).click()
+  await expect(rhythm).toContainText('Selected hour')
+  await rhythm.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'output/rhythm-desktop.png' })
+  await page.setViewportSize({ width: 320, height: 760 })
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320)
+  await rhythm.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'output/rhythm-mobile.png' })
+  await page
+    .getByRole('combobox', { name: 'Book', exact: true })
+    .selectOption('book-1')
+  await expect(rhythm).toContainText('Start a timer')
+  await page.locator('.lib-rail').getByText('Journal').click()
+  await expect(page.getByText(/24.0 pages\/h/)).toHaveCount(1)
+  await expect(page.getByText(/00:35:00 active/)).toContainText('7:30:00')
+})
+
+test('quick log saves date-only reading and expands for rereads', async ({
+  page,
+}) => {
+  await fixture(page)
+  const log = page.getByRole('button', { name: 'Log reading', exact: true })
+  await log.click()
+  const form = page.getByRole('dialog')
+  await expect(form.getByLabel('Starting page')).toBeHidden()
+  await form.getByLabel('Ending page').fill('82')
+  await form.getByRole('button', { name: 'Save session' }).click()
+  await expect(form).toHaveCount(0)
+  await page.reload()
+  await log.click()
+  await form.getByText('Change book, date, arc or reading progress').click()
+  await expect(form.getByLabel('Starting page')).toHaveValue('82')
+  await form.getByLabel('Reading progress').selectOption('reread')
+  await form.getByLabel('Pages read').fill('5')
+  await form.getByRole('button', { name: 'Save session' }).click()
+  await expect(form).toHaveCount(0)
+  await page.getByRole('link', { name: 'Resume reading' }).click()
+  await expect(page.getByText('Page 82 of 264', { exact: true })).toBeVisible()
+})
+
+test('rereads a completed book in a longer edition without replacing the original', async ({
+  page,
+}) => {
+  await fixture(page)
+  await page.goto(root + '/book/book-3')
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true })
+  const dialog = page.getByRole('dialog')
+  await button('Start journey').click()
+  await expect(dialog.getByLabel('Journey type')).toHaveValue('Reread')
+  await dialog.getByRole('combobox', { name: 'Edition' }).selectOption('new')
+  await dialog.getByLabel('Edition name').fill('Field edition')
+  await dialog.getByLabel('Page count').fill('510')
+  await dialog.getByLabel('Translator').fill('Mira Vale')
+  await dialog.locator('[name=editionCover]').setInputFiles({
+    name: 'edition.png',
+    mimeType: 'image/png',
+    buffer: await page.screenshot({
+      clip: { x: 0, y: 0, width: 120, height: 180 },
+    }),
+  })
+  await dialog.getByLabel('Reading intention').fill('Compare the translations')
+  await button('Begin reading').click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.lib-book-detail img')).toHaveAttribute(
+    'src',
+    /^data:image/,
+  )
+  await button('Log reading').click()
+  await expect(dialog.getByLabel('Starting page')).toHaveValue('0')
+  await dialog.getByLabel('Ending page').fill('340')
+  await button('Save session').click()
+  await expect(page.getByText('Page 340 of 510', { exact: true })).toBeVisible()
+  await button('Manage journey').click()
+  await dialog.getByLabel('Journey status').selectOption('Set aside')
+  await dialog.getByLabel('Reason').fill('Waiting for the other translation')
+  await button('Save journey').click()
+  await page.getByText('Waiting for the other translation').waitFor()
+  await button('Resume or edit').click()
+  await dialog.getByLabel('Journey status').selectOption('Reading')
+  await button('Save journey').click()
+  await button('Start timer').click()
+  await expect(button('Pause')).toBeVisible()
+  await page.clock.setFixedTime(new Date('2026-12-10T14:00:00Z'))
+  await button('Finish reading').click()
+  await expect(dialog.getByLabel('Starting page')).toHaveValue('340')
+  await dialog.getByLabel('Ending page').fill('350')
+  await button('Save session').click()
+  await expect(page.getByText('Page 350 of 510', { exact: true })).toBeVisible()
+  await button('Add entry').click()
+  await dialog.getByLabel('Page', { exact: true }).fill('349')
+  await dialog
+    .getByLabel('Entry', { exact: true })
+    .fill('A note from the longer translation.')
+  await button('Save').click()
+  await expect(
+    page
+      .locator('.lib-passages')
+      .getByText('A note from the longer translation.'),
+  ).toBeVisible()
+  await button('Finish journey').click()
+  await dialog.getByLabel('Journey rating').fill('7')
+  await dialog
+    .getByLabel('Reflection (optional)')
+    .fill('The second translation felt quieter.')
+  await page.screenshot({ path: 'output/journey-finish.png' })
+  await button('Save completion').click()
+  await expect(dialog).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByText(/9 \/ 10/)).toBeVisible()
+  await expect(page.getByText('A quiet, generous book.')).toBeVisible()
+  await page.getByText('Edition, sessions and reflections').click()
+  await expect(
+    page.getByText('The second translation felt quieter.'),
+  ).toBeVisible()
+  await expect(page.getByText(/Translated by Mira Vale/)).toBeVisible()
+  await expect(page.getByText('7 / 10')).toBeVisible()
+  await page.screenshot({ path: 'output/journey-history.png' })
+  await page.setViewportSize({ width: 320, height: 760 })
+  await page.locator('.lib-journeys').scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(320)
+  await page.screenshot({ path: 'output/journey-mobile.png' })
+  await button('Start journey').click()
+  await dialog
+    .getByRole('combobox', { name: 'Edition' })
+    .selectOption({ label: 'Field edition' })
+  await button('Begin reading').click()
+  await expect(page.getByText('Page 0 of 510', { exact: true })).toBeVisible()
+})
+
+test('capture an edition and study its chapter offline', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('https://openlibrary.org/search.json**', (r) =>
+    r.fulfill({
+      json: { docs: [{ title: 'Moon Atlas', author_name: ['Sample Author'] }] },
+    }),
+  )
+  await page.route('https://openlibrary.org/isbn/**', (r) =>
+    r.fulfill({
+      json: {
+        title: 'Moon Atlas',
+        number_of_pages: 123,
+        publishers: ['Sample Press'],
+        covers: [99],
+      },
+    }),
+  )
+  const cover = await page.screenshot({
+    clip: { x: 0, y: 0, width: 120, height: 180 },
+  })
+  await page.route('https://covers.openlibrary.org/**', (r) =>
+    r.fulfill({
+      contentType: 'image/png',
+      body: cover,
+    }),
+  )
+  await page.goto(root)
+  await page.getByRole('button', { name: 'Command palette' }).click()
+  const box = page.getByRole('combobox')
+  await box.fill('add a book')
+  await box.press('Enter')
+  const dialog = page.getByRole('dialog')
+  const q = dialog.getByLabel('Book lookup')
+  await q.fill('Moon')
+  await q.press('Enter')
+  await expect(dialog.getByRole('button', { name: /Moon Atlas/ })).toBeVisible()
+  await q.fill('978-0-306-40615-7')
+  await q.press('Enter')
+  await dialog.getByRole('button', { name: /Moon Atlas/ }).click()
+  await expect(dialog.getByLabel('Total pages')).toHaveValue('123')
+  await expect(dialog.getByAltText('Retrieved cover')).toBeVisible()
+  await dialog.getByLabel('Title', { exact: true }).fill('Moon Atlas Revised')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Add chapter' }).click()
+  await dialog.getByLabel('Chapter title').fill('Craters')
+  await dialog.getByLabel('Chapter summary').fill('A rocky surface')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await page.locator('.lib-study summary').click()
+  await page.getByText('Add annotation').click()
+  await dialog.getByLabel('Entry', { exact: true }).fill('Impact')
+  await dialog.getByLabel('My commentary').fill('Compare the two rims')
+  await dialog.getByLabel('Tags').fill('geology')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(page.locator('.lib-study')).toContainText('Compare the two rims')
+  await offlineReady(page)
+  await page.context().setOffline(true)
+  await page.reload()
+  await expect(page.locator('.lib-book-detail img')).toHaveAttribute(
+    'src',
+    /^data:image/,
+  )
+  await page.locator('.lib-study summary').click()
+  await expect(page.locator('.lib-study')).toContainText('A rocky surface')
+  await page.getByLabel('Find annotations').fill('geology')
+  await expect(page.locator('.lib-passages')).toContainText('Impact')
+  await page
+    .locator('.lib-chapters')
+    .screenshot({ path: 'output/chapter-study.png' })
+})
+
+test('builds and renames a collection and recommends only unread members', async ({
+  page,
+}) => {
+  await fixture(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(root + '/shelf')
+  await page.getByText('New collection', { exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Collection name').fill('Sunday reads')
+  await dialog.getByLabel(/The Floating Library/).check()
+  await dialog.getByLabel(/Stories from the Ridge/).check()
+  await dialog.getByText('Save collection').click()
+  await expect(page.locator('.lib-shelf-book')).toHaveCount(2)
+  await page.getByText('What to read next').click()
+  await expect(page.locator('.lib-picks a')).toHaveCount(1)
+  await expect(page.locator('.lib-picks')).toContainText('The Floating Library')
+  await page
+    .locator('.lib-collections')
+    .screenshot({ path: 'output/collection-mobile.png' })
+  await page.getByText('Manage collection', { exact: true }).click()
+  await dialog.getByLabel('Collection name').fill('Saturday reads')
+  await dialog.getByText('Save collection').click()
+  await expect(page.locator('.lib-collections select')).toHaveValue(
+    'Saturday reads',
+  )
+  await page.reload()
+  await expect(page.locator('.lib-shelf-book')).toHaveCount(2)
+  await page.getByText('Manage collection', { exact: true }).click()
+  await dialog.getByText('Clear selection').click()
+  await dialog.getByLabel(/Remove this collection/).check()
+  await dialog.getByText('Save collection').click()
+  await expect(page.locator('.lib-shelf-book')).toHaveCount(9)
+})
+
+test('follows exact Library sources across Atlas and opens collection picks from the palette', async ({
+  page,
+}) => {
+  await fixture(page)
+  await page.goto(root + '/book/book-0?chapter=ch-one')
+  await expect(page.locator('.lib-study')).toHaveAttribute('open', '')
+  await page.getByRole('link', { name: 'Connect chapter to a note' }).click()
+  await page.getByLabel('Thought or Markdown').fill('A garden thought')
+  await page.getByRole('button', { name: 'Save to inbox' }).click()
+  await page.getByText('Open captured item').click()
+  const source = page.locator('a[href*="chapter=ch-one"]').first()
+  await expect(source).toBeVisible()
+  await source.click()
+  await expect(page.locator('.lib-study')).toHaveAttribute('open', '')
+  await page.getByText('Connect this book to Atlas').click()
+  await page.getByText('Write a life story').click()
+  await expect(
+    page.getByText(/Linked Library source: Stories from the Ridge/),
+  ).toBeVisible()
+  await page.goto(root + '/book/book-0')
+  await page.getByText('Connect this book to Atlas').click()
+  await page.getByText('Create a Before 30 dream').click()
+  await expect(
+    page.getByRole('link', { name: /Library.*Stories from the Ridge/ }),
+  ).toBeVisible()
+  await page.keyboard.press('Control+k')
+  const command = page.getByRole('dialog').getByRole('combobox')
+  await command.fill('What to read next')
+  await command.press('Enter')
+  await expect(page.locator('.lib-picks a').first()).toBeVisible()
 })

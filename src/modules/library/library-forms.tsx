@@ -1,3 +1,6 @@
+import { Lookup, type Draft } from './Lookup'
+import { activeMs, elapsed, timeRange, type Timer } from './timer'
+import { localDay } from '../../core/dates'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { processPhoto } from '../../core/attachments'
@@ -17,9 +20,9 @@ import {
   type Goal,
   type Session,
 } from './repository'
-import { position } from './reading-model'
+import { activeJourney, position } from './reading-model'
 
-function Editor({
+export function Editor({
   title,
   close,
   save,
@@ -102,7 +105,7 @@ const optional = (data: FormData, name: string) =>
 const numeric = (data: FormData, name: string) =>
   value(data, name) === '' ? undefined : Number(data.get(name))
 
-async function coverData(file: File, id: string) {
+export async function coverData(file: File, id: string) {
   const { thumbnail } = await processPhoto(file, 'book/' + id)
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
@@ -128,6 +131,21 @@ export function BookEditor({
   const [status, setStatus] = useState<Book['status']>(
     book?.status ?? 'Planned',
   )
+  const [draft, setDraft] = useState<Draft>({
+    title: book?.title ?? '',
+    author: book?.author ?? '',
+    edition: book?.edition ?? '',
+    isbn: book?.isbn ?? '',
+    total: String(book?.total || ''),
+  })
+  const [retrieved, setRetrieved] = useState<string>()
+  function field(name: keyof Omit<Draft, 'cover'>) {
+    return {
+      value: draft[name],
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+        setDraft({ ...draft, [name]: event.target.value }),
+    }
+  }
   const saved = useRef('')
   return (
     <Editor
@@ -141,13 +159,16 @@ export function BookEditor({
             ? await coverData(file, record.id)
             : data.has('removeCover')
               ? undefined
-              : book?.image
+              : (retrieved ?? book?.image)
         await saveBook(db, {
           ...book,
           ...record,
           title: value(data, 'title'),
           author: value(data, 'author'),
           edition: optional(data, 'edition'),
+          isbn: optional(data, 'isbn'),
+          recommendedBy: optional(data, 'recommendedBy'),
+          priority: data.has('priority'),
           category: value(data, 'category') as Book['category'],
           status,
           total: numeric(data, 'total') ?? 0,
@@ -176,26 +197,40 @@ export function BookEditor({
         saved.current = record.id
       }}
     >
+      {!book && (
+        <Lookup
+          convert={(file) => coverData(file, 'preview')}
+          choose={(d, image) => {
+            setDraft(d)
+            setRetrieved(image)
+          }}
+        />
+      )}
+      {retrieved && (
+        <label className="lib-checkbox">
+          <img width={60} src={retrieved} alt="Retrieved cover" />
+          <input type="checkbox" name="removeCover" /> Skip retrieved cover
+        </label>
+      )}
       <label>
         Title
-        <input
-          name="title"
-          defaultValue={book?.title}
-          required
-          maxLength={400}
-        />
+        <input name="title" {...field('title')} required maxLength={400} />
       </label>
       <div className="lib-form-row">
         <label>
           Author
-          <input name="author" defaultValue={book?.author} />
+          <input name="author" {...field('author')} />
         </label>
         <label>
           Edition
-          <input name="edition" defaultValue={book?.edition} />
+          <input name="edition" {...field('edition')} />
         </label>
       </div>
       <div className="lib-form-row">
+        <label>
+          ISBN
+          <input name="isbn" {...field('isbn')} />
+        </label>
         <label>
           Status
           <select
@@ -221,6 +256,25 @@ export function BookEditor({
       </div>
       <div className="lib-form-row">
         <label>
+          Recommended by
+          <input
+            name="recommendedBy"
+            maxLength={200}
+            defaultValue={book?.recommendedBy}
+            placeholder="Person, podcast or list"
+          />
+        </label>
+        <label className="lib-checkbox">
+          <input
+            type="checkbox"
+            name="priority"
+            defaultChecked={book?.priority}
+          />
+          Reading priority
+        </label>
+      </div>
+      <div className="lib-form-row">
+        <label>
           Genre
           <input name="genre" defaultValue={book?.genre} />
         </label>
@@ -240,7 +294,7 @@ export function BookEditor({
             name="total"
             type="number"
             min={1}
-            defaultValue={book?.total || ''}
+            {...field('total')}
             placeholder="Unknown"
           />
         </label>
@@ -323,6 +377,8 @@ export function BookEditor({
 }
 
 export function SessionEditor({
+  timer,
+  quick,
   db,
   books,
   sessions,
@@ -340,20 +396,43 @@ export function SessionEditor({
   arcs: Row<'arcs'>[]
   today: string
   preferred?: string
+  quick?: boolean
+  timer?: Timer
   prior?: Session
   chapters: Chapter[]
   loadChapters: (id: string) => void
   close: () => void
 }) {
+  const [compact, setCompact] = useState(quick)
   const [book, setBook] = useState(prior?.bookId ?? preferred ?? '')
   const [method, setMethod] = useState<NonNullable<Session['position']>>(
     prior?.position ?? 'advance',
   )
   const selected = books.find((row) => row.id === book)
-  const base = selected ? position(selected, sessions) : 0
+  const [choice, setChoice] = useState<string>()
+  const journeyId = timer
+    ? timer.journeyId
+    : choice !== undefined
+      ? choice || undefined
+      : prior?.bookId === book
+        ? prior.journeyId
+        : selected
+          ? activeJourney(selected)?.id
+          : undefined
+  const journey = selected?.journeys?.find((j) => j.id === journeyId)
+  const total = journey?.editionId
+    ? selected?.editions?.find((e) => e.id === journey.editionId)?.total
+    : selected?.total
+  const base = selected ? position(selected, sessions, journey) : 0
   return (
     <Editor
-      title={prior ? 'Edit reading session' : 'Log reading'}
+      title={
+        timer
+          ? 'Review reading'
+          : prior
+            ? 'Edit reading session'
+            : 'Log reading'
+      }
       close={close}
       submit={prior ? 'Save changes' : 'Save session'}
       save={async (data) => {
@@ -373,91 +452,164 @@ export function SessionEditor({
           !pages &&
           !finished.length &&
           !minutes &&
+          !timer &&
+          !prior?.timing &&
           !optional(data, 'notes') &&
           method !== 'set'
         )
           throw Error('Enter pages, chapters, time, or a note.')
-        await saveSession(db, {
-          ...prior,
-          ...stampRow(prior?.id, prior?.created),
-          arcId: optional(data, 'arc'),
-          bookId: book,
-          date: value(data, 'date'),
-          from,
-          to,
-          pages,
-          pagesRecorded,
-          minutes,
-          position: method,
-          notes: optional(data, 'notes'),
-          concepts: optional(data, 'concepts'),
-          chapters: finished,
-        })
+        if ((timer || prior?.timing) && minutes === undefined)
+          throw Error('Enter the active minutes.')
+        await saveSession(
+          db,
+          {
+            ...prior,
+            ...stampRow(timer?.id ?? prior?.id, prior?.created),
+            journeyId,
+            timing:
+              timer && timer.end !== undefined
+                ? {
+                    start: timer.start,
+                    end: timer.end,
+                    zone: timer.zone,
+                    intervals: timer.intervals,
+                  }
+                : prior?.timing,
+            arcId: optional(data, 'arc'),
+            bookId: book,
+            date: value(data, 'date'),
+            from,
+            to,
+            pages,
+            pagesRecorded,
+            minutes,
+            position: method,
+            notes: optional(data, 'notes'),
+            concepts: optional(data, 'concepts'),
+            chapters: finished,
+          },
+          timer?.revision,
+        )
       }}
     >
-      <label>
-        Book
-        <select
-          required
-          value={book}
-          onChange={(e) => {
-            setBook(e.target.value)
-            loadChapters(e.target.value)
-          }}
-        >
-          <option value="">Choose a book</option>
-          {books.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.title}
-              {row.edition ? ' · ' + row.edition : ''}
-              {row.author ? ' · ' + row.author : ''}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="lib-form-row">
-        <label>
-          Date
-          <input
-            name="date"
-            type="date"
-            required
-            defaultValue={prior?.date ?? today}
-          />
+      {timer && (
+        <p>
+          {timeRange(timer)} &middot; {elapsed(activeMs(timer))} active &middot;{' '}
+          {elapsed((timer.end ?? timer.start) - timer.start - activeMs(timer))}{' '}
+          paused. Check time away before saving. Adjust minutes below if needed.
+        </p>
+      )}
+      {timer && activeMs(timer) >= 4 * 3600000 && (
+        <label className="lib-checkbox">
+          <input type="checkbox" required />I checked this long session for time
+          away.
         </label>
+      )}
+      {compact && (
+        <p>
+          {selected?.title} &middot; {today} &middot; From page {base} &middot;
+          {journey?.kind}{' '}
+          {arcs.find((a) => a.id === journey?.arcId)?.name ?? 'Outside any arc'}
+        </p>
+      )}
+      <div className="lib-log-details" hidden={compact}>
         <label>
-          Arc
-          <select name="arc" aria-label="Arc" defaultValue={prior?.arcId ?? ''}>
-            <option value="">Outside any arc</option>
-            {arcs.map((arc) => (
-              <option key={arc.id} value={arc.id}>
-                {arc.name}
-                {arc.archived ? ' (archived)' : ''}
+          Book
+          <select
+            disabled={Boolean(timer || prior?.timing)}
+            required
+            value={book}
+            onChange={(e) => {
+              setChoice(undefined)
+              setBook(e.target.value)
+              loadChapters(e.target.value)
+            }}
+          >
+            <option value="">Choose a book</option>
+            {books.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.title}
+                {row.edition ? ' · ' + row.edition : ''}
+                {row.author ? ' · ' + row.author : ''}
               </option>
             ))}
           </select>
         </label>
-      </div>
-      <label>
-        Reading progress
-        <select
-          value={method}
-          onChange={(e) => setMethod(e.target.value as typeof method)}
-        >
-          <option value="advance">Continue reading</option>
-          <option value="reread">Reread without moving my bookmark</option>
-          <option value="set">Set my bookmark to a page</option>
-        </select>
-      </label>
-      <div className="lib-form-row" key={book}>
+        {Boolean(selected?.journeys?.length) && (
+          <label>
+            Reading journey
+            <select
+              disabled={Boolean(timer)}
+              value={journeyId ?? ''}
+              onChange={(e) => setChoice(e.target.value)}
+            >
+              <option value="">Unassigned history</option>
+              {selected?.journeys?.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.kind} - {j.start} - {j.status}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="lib-form-row">
+          <label>
+            Date
+            <input
+              name="date"
+              type="date"
+              required
+              readOnly={Boolean(timer || prior?.timing)}
+              defaultValue={
+                timer
+                  ? localDay(timer.zone, new Date(timer.start))
+                  : (prior?.date ?? today)
+              }
+            />
+          </label>
+          <label>
+            Arc
+            <select
+              name="arc"
+              aria-label="Arc"
+              key={book + (journeyId ?? '')}
+              defaultValue={
+                prior ? (prior.arcId ?? '') : (journey?.arcId ?? '')
+              }
+            >
+              <option value="">Outside any arc</option>
+              {arcs.map((arc) => (
+                <option key={arc.id} value={arc.id}>
+                  {arc.name}
+                  {arc.archived ? ' (archived)' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <label>
+          Reading progress
+          <select
+            value={method}
+            onChange={(e) => setMethod(e.target.value as typeof method)}
+          >
+            <option value="advance">Continue reading</option>
+            <option value="reread">Reread without moving my bookmark</option>
+            <option value="set">Set my bookmark to a page</option>
+          </select>
+        </label>
+      </div>
+      <div className="lib-form-row" key={book + (journeyId ?? '')}>
+        <label style={compact ? { display: 'none' } : undefined}>
           Starting page
           <input
             name="from"
             type="number"
             min={0}
-            max={selected?.total || undefined}
-            defaultValue={prior?.bookId === book ? prior.from : base}
+            max={total || undefined}
+            defaultValue={
+              timer?.from ?? (prior?.bookId === book ? prior.from : base)
+            }
           />
         </label>
         <label>
@@ -466,8 +618,10 @@ export function SessionEditor({
             name="to"
             type="number"
             min={0}
-            max={selected?.total || undefined}
-            defaultValue={prior?.bookId === book ? prior.to : base}
+            max={total || undefined}
+            defaultValue={
+              timer?.from ?? (prior?.bookId === book ? prior.to : base)
+            }
           />
         </label>
       </div>
@@ -492,10 +646,21 @@ export function SessionEditor({
             name="minutes"
             type="number"
             min={0}
-            defaultValue={prior?.minutes}
+            defaultValue={
+              timer ? Math.round(activeMs(timer) / 60000) : prior?.minutes
+            }
           />
         </label>
       </div>
+      {compact && (
+        <button
+          type="button"
+          className="lib-text-button"
+          onClick={() => setCompact(false)}
+        >
+          Change book, date, arc or reading progress
+        </button>
+      )}
       {chapters.length > 0 && (
         <details open={Boolean(prior?.chapters.length)}>
           <summary>Chapters finished</summary>
@@ -516,7 +681,7 @@ export function SessionEditor({
         Notes
         <textarea name="notes" rows={2} defaultValue={prior?.notes} />
       </label>
-      <label>
+      <label style={compact ? { display: 'none' } : undefined}>
         Concepts
         <textarea name="concepts" rows={2} defaultValue={prior?.concepts} />
       </label>
@@ -550,6 +715,8 @@ export function ChapterEditor({
           number: numeric(data, 'number')!,
           first: numeric(data, 'first') ?? 0,
           last: numeric(data, 'last') ?? 0,
+          summary: optional(data, 'summary'),
+          takeaway: optional(data, 'takeaway'),
         })
       }}
     >
@@ -590,6 +757,14 @@ export function ChapterEditor({
       <p className="lib-muted">
         Leave both page fields blank for chapter-only tracking.
       </p>
+      <label>
+        Chapter summary
+        <textarea rows={4} name="summary" defaultValue={chapter?.summary} />
+      </label>
+      <label>
+        Key takeaways
+        <textarea rows={3} name="takeaway" defaultValue={chapter?.takeaway} />
+      </label>
     </Editor>
   )
 }
@@ -599,6 +774,7 @@ export function PassageEditor({
   book,
   chapters,
   entry,
+  chapterId,
   today,
   close,
 }: {
@@ -606,6 +782,7 @@ export function PassageEditor({
   book: Book
   chapters: Chapter[]
   entry?: Commonplace
+  chapterId?: string
   today: string
   close: () => void
 }) {
@@ -617,14 +794,42 @@ export function PassageEditor({
         await saveCommonplace(db, {
           ...stampRow(entry?.id, entry?.created),
           bookId: book.id,
+          journeyId: optional(data, 'journey'),
           chapterId: optional(data, 'chapter'),
           page: numeric(data, 'page'),
           date: entry?.date ?? today,
           kind: value(data, 'kind') as Commonplace['kind'],
           text: value(data, 'text'),
+          commentary: optional(data, 'commentary'),
+          tags: [
+            ...new Set(
+              value(data, 'annotationTags')
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean),
+            ),
+          ],
         })
       }}
     >
+      {Boolean(book.journeys?.length) && (
+        <label>
+          Reading journey
+          <select
+            name="journey"
+            defaultValue={
+              (entry ? entry.journeyId : activeJourney(book)?.id) ?? ''
+            }
+          >
+            <option value="">Unassigned history</option>
+            {book.journeys?.map((j) => (
+              <option value={j.id} key={j.id}>
+                {j.kind} - {j.start}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         Entry type
         <select name="kind" defaultValue={entry?.kind}>
@@ -638,7 +843,10 @@ export function PassageEditor({
       <div className="lib-form-row">
         <label>
           Chapter
-          <select name="chapter" defaultValue={entry?.chapterId ?? ''}>
+          <select
+            name="chapter"
+            defaultValue={entry?.chapterId ?? chapterId ?? ''}
+          >
             <option value="">None</option>
             {chapters.map((chapter) => (
               <option key={chapter.id} value={chapter.id}>
@@ -655,6 +863,18 @@ export function PassageEditor({
       <label>
         Entry
         <textarea name="text" rows={5} defaultValue={entry?.text} required />
+      </label>
+      <label>
+        My commentary
+        <textarea name="commentary" rows={3} defaultValue={entry?.commentary} />
+      </label>
+      <label>
+        Tags
+        <input
+          name="annotationTags"
+          placeholder="Separate with commas"
+          defaultValue={entry?.tags?.join(', ')}
+        />
       </label>
     </Editor>
   )

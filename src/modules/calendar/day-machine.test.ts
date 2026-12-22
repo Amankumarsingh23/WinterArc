@@ -142,6 +142,17 @@ const view = (rows: Event[]) =>
   rows.map((row) => [row.world, row.category, row.source.id, row.occurrence]).sort((a, b) => a.join('|').localeCompare(b.join('|')))
 
 describe('Universal Day Machine', () => {
+  it('opens each reread on its own dates without duplicating a first completion or surfacing reflections',async()=>{
+    await db.rows('books').update('done',{journeys:[
+      {id:'first',kind:'First reading',status:'Finished',start:'2031-04-01',completed:D,initial:0},
+      {id:'again',kind:'Reread',status:'Finished',start:D,completed:D,initial:0,reflection:'PRIVATE opinion'}
+    ]})
+    const rows=(await project({db,range:day,zone,scope:'direct',worlds:['Library']})).filter(e=>e.source.id==='done')
+    expect(rows.map(r=>r.category).sort()).toEqual(['Book completed','Reread completed','Reread started'])
+    expect(new Set(rows.map(r=>r.key)).size).toBe(3)
+    expect(rows.find(r=>r.category==='Reread completed')?.href).toContain('?journey=again')
+    expect(JSON.stringify(rows)).not.toContain('PRIVATE opinion')
+  })
   it('projects every world on a selected day against an independently written expectation', async () => {
     const expected = [
       ['Arcs', 'Activity record', 'activity', 'actual'],

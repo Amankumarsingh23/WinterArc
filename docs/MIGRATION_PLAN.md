@@ -276,3 +276,7 @@ Starts from Phase 7A (`ad79f0c`, schema 22, ZIP v22). Schema v23 adds the `keeps
 ## Phase 7C · [Life Wrapped](ATLAS_LIFE_WRAPPED.md)
 
 The Phase 7C candidate adds two stores at v24 without rewriting earlier rows. Its ZIP reader accepts prior versions and supplies empty yearbook collections when absent. The new writer uses v24 so an older reader rejects the archive before restore. For any separately authorized promotion, verify a complete pre-upgrade backup with attachments and rehearse restoration in isolation. A downgrade needs the older backup and a separate profile. No promotion is part of Phase 7C.
+
+## Phase 7 joined with the Release 8 Library work
+
+`atlas-life-wrapped` now contains production `main` (Release 8 with the Living Study, the illustrated worlds and the Library engine). Production kept database v22 and wrote ZIP v25 to v27 for optional Library fields, leaving v22 to v24 to Phase 7. The combined build opens database v24 (keepsakes at v23, yearbooks at v24) and **always writes ZIP v28**. It reads ZIP v2 to v28. Current production reads up to v27, so it refuses a combined backup before touching its workspace. That refusal is tested against a build of production `main`. Production cannot open a v24 database: after a release, fix forward, never roll back to an older build.

@@ -31,6 +31,24 @@ const text = z.string().max(20000)
 const int = z.number().int().nonnegative()
 const positive = int.min(1)
 const rating = z.number().min(0).max(10).optional()
+const instant = int.max(8640000000000000)
+const readingClock = z.object({
+  start: instant,
+  zone: z.string().refine(zone => {
+    try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true }
+    catch { return false }
+  }),
+  intervals: z.array(z.tuple([instant, instant])),
+})
+function validClock(clock: z.infer<typeof readingClock> & {running?:number; end?:number}) {
+  let last = clock.start
+  for (const [start,end] of clock.intervals) {
+    if (start < last || end < start) return false
+    last = end
+  }
+  return !(clock.running !== undefined && clock.end !== undefined) &&
+    (clock.running ?? clock.end ?? last) >= last
+}
 const stamp = {
   id: z.string().min(1),
   created: z.iso.datetime(),
@@ -38,6 +56,23 @@ const stamp = {
 }
 const owned = { ...stamp, arcId: z.string().min(1) }
 const entry = { ...owned, date, notes: text.optional() }
+const journey = z.object({
+  id: text.min(1),
+  kind: z.enum(['First reading','Reread','Selective revisit']),
+  status: z.enum(['Reading','Paused','Set aside','Did not finish','Finished']),
+  start: date, completed: date.optional(),
+  initial: int, intention: text.optional(), reason: text.optional(),
+  rating, reflection: text.optional(), takeaway: text.optional(),
+  reread: z.enum(['Yes','No','Maybe']).optional(),
+  editionId: text.optional(), arcId: text.optional(),
+}).refine(j => j.status === 'Finished' ? Boolean(j.completed && j.completed >= j.start) : !j.completed)
+const cover = z.string().max(2500000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/).optional()
+const edition = z.object({
+  image: cover,
+  id: text.min(1), label: text.min(1), total: int,
+  isbn: text.optional(), publisher: text.optional(), published: text.optional(),
+  language: text.optional(), translator: text.optional(), format: text.optional(),
+})
 const bookOwnership = { ...stamp, arcId: owned.arcId.optional() }
 export const schemas = {
   ...keepsakeSchemas,
@@ -75,6 +110,8 @@ export const schemas = {
   books: z
     .object({
       ...bookOwnership,
+      journeys: z.array(journey).optional(),
+      editions: z.array(edition).optional(),
       title: text.min(1),
       author: text,
       category: z.enum([
@@ -113,6 +150,10 @@ export const schemas = {
         'Writing',
       ]),
       edition: text.optional(),
+      isbn: text.optional(),
+      collections: z.array(z.string().trim().min(1).max(80)).max(100).optional(),
+      recommendedBy: z.string().max(200).optional(),
+      priority: z.boolean().optional(),
       total: int,
       starting: int,
       current: int,
@@ -128,14 +169,22 @@ export const schemas = {
       genre: text.optional(),
       tags: z.array(text).max(30).optional(),
       reflection: text.optional(),
-      image: z
-        .string()
-        .max(2500000)
-        .regex(/^data:image\/(png|jpeg|webp|gif);base64,/)
-        .optional(),
+      image: cover,
       description: text.optional(),
       rating,
       notes: text.optional(),
+    })
+    .refine(b => {
+      const list = b.journeys ?? []
+      const editions = new Map(b.editions?.map(e => [e.id,e]))
+      return editions.size === (b.editions?.length ?? 0) &&
+        new Set(list.map(j=>j.id)).size === list.length &&
+        list.filter(j=>j.status==='Reading').length <= 1 &&
+        list.filter(j=>j.kind==='First reading').length <= 1 &&
+        list.every(j=>{
+          const total = j.editionId ? editions.get(j.editionId)?.total : b.total
+          return total!==undefined && (!total || j.initial<=total)
+        })
     })
     .refine(
       (b) => b.starting <= b.current && (!b.total || b.current <= b.total),
@@ -146,11 +195,15 @@ export const schemas = {
       bookId: z.string(),
       title: text.min(1),
       number: positive,
+      summary: text.optional(),
+      takeaway: text.optional(),
       first: int,
       last: int,
     })
     .refine((c) => c.first <= c.last && Boolean(c.first) === Boolean(c.last)),
   reading: z.object({
+    journeyId: text.optional(),
+    timing: readingClock.extend({ end: instant }).refine(validClock).optional(),
     ...entry,
     arcId: owned.arcId.optional(),
     position: z.enum(['advance', 'reread', 'set']).optional(),
@@ -179,9 +232,12 @@ export const schemas = {
         (row.kind !== 'book' || (Boolean(row.bookId) && row.target === 1)),
     ),
   commonplace: z.object({
+    journeyId: text.optional(),
     ...stamp,
     bookId: z.string().min(1),
     chapterId: z.string().optional(),
+    commentary: text.optional(),
+    tags: z.array(text).max(30).optional(),
     page: positive.optional(),
     kind: z.enum([
       'Passage',
@@ -313,6 +369,15 @@ export const schemas = {
   }),
   activities: z.object({ ...entry, ...arcJournalFields, title: text.min(1) }),
   settings: z.object({
+    readingTimer: readingClock.extend({
+      journeyId: text.optional(),
+      id: z.string(),
+      bookId: z.string(),
+      from: int,
+      revision: int,
+      running: instant.optional(),
+      end: instant.optional(),
+    }).refine(validClock).optional(),
     ...stamp,
     id: z.literal('preferences'),
     name: text,

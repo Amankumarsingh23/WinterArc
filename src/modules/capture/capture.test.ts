@@ -134,6 +134,14 @@ describe('Lifecycle', () => {
     expect(await counts()).toEqual(before)
   })
 
+  it('links captured thoughts to the active edition only after the journey begins',async()=>{
+    await db.rows('books').update('ddia',{journeys:[{id:'second',kind:'Reread',status:'Reading',initial:0,start:DAY}]})
+    const {receipt}=await capture('library.commonplace.create',{bookId:'ddia',text:'A passage',commentary:'An interpretation',tags:'design, design, history'})
+    expect(await db.rows('commonplace').get(receipt.id)).toMatchObject({journeyId:'second',commentary:'An interpretation',tags:['design','history']})
+    const prior=await capture('library.commonplace.create',{bookId:'ddia',date:'2031-01-01',text:'Before the reread'})
+    expect((await db.rows('commonplace').get(prior.receipt.id))?.journeyId).toBeUndefined()
+  })
+
   it('records a reading session from the current page without inferring progress', async () => {
     const { prepared, receipt } = await capture('library.session.create', { bookId: 'ddia', pages: 35, minutes: 40 })
     expect(prepared.values.arcId).toBe('arc')

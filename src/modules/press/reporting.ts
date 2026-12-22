@@ -1,4 +1,5 @@
-﻿import { occurrenceWithin } from '../life/repository'
+﻿import { journeyEvents } from '../../core/reading-events'
+import { occurrenceWithin } from '../life/repository'
 import { comparisonHeading } from './repository'
 import type { Key, Row, WinterDB } from '../../core/database'
 import { localDay } from '../../core/date-label'
@@ -144,7 +145,7 @@ async function instantRows<K extends Key>(
     .toArray()
 }
 async function literary({ db, range }: Context) {
-  const [sessions, completed, started, goals] = await Promise.all([
+  const [sessions, completed, started, goals, milestones] = await Promise.all([
     dated(db, 'reading', range),
     db
       .rows('books')
@@ -156,21 +157,23 @@ async function literary({ db, range }: Context) {
       .where('start')
       .between(range.from, range.to, true, true)
       .toArray(),
-    db.rows('readingGoals').toArray(),
+    db.rows('readingGoals').toArray(), journeyEvents(db,range),
   ])
   const related = new Set(sessions.map((row) => row.bookId))
+  const revisits = milestones.filter(m=>m.finished && m.journey.kind!=='First reading')
+  const firsts = new Set(milestones.filter(m=>m.finished && m.journey.kind==='First reading').map(m=>m.bookId))
   const done = completed.filter(
-    (row) => belongs(row, range) || related.has(row.id),
+    (row) => firsts.has(row.id) || belongs(row, range) || related.has(row.id),
   )
   const beginnings = started.filter(
-    (row) => belongs(row, range) || related.has(row.id),
+    (row) => row.status !== 'Planned' && !row.journeys?.some(j=>j.kind==='First reading') && (belongs(row, range) || related.has(row.id)),
   )
   const books = useful(
     await db
       .rows('books')
       .bulkGet(
         unique([
-          ...related,
+          ...related, ...milestones.map(m=>m.bookId),
           ...done.map((row) => row.id),
           ...beginnings.map((row) => row.id),
         ]),
@@ -179,7 +182,7 @@ async function literary({ db, range }: Context) {
   const pageRecords = sessions.filter((row) => row.pagesRecorded !== false)
   const pages = pageRecords.reduce((sum, row) => sum + row.pages, 0)
   const doneIds = new Set(done.map((row) => row.id))
-  const newIds = new Set(beginnings.map((row) => row.id))
+  const newIds = new Set([...beginnings.map((row) => row.id), ...milestones.filter(m=>!m.finished).map(m=>m.bookId)])
   return ready(
     !!books.length || !!sessions.length,
     [
@@ -195,14 +198,15 @@ async function literary({ db, range }: Context) {
     ],
     books.map((row) =>
       ref('book', row.id, row.title, {
-        date: doneIds.has(row.id) ? row.completed : undefined,
+        date: doneIds.has(row.id) ? row.completed : revisits.find(m=>m.bookId===row.id)?.date,
         detail: [
           row.author,
+          ...revisits.filter(m=>m.bookId===row.id).map(m=>m.journey.kind+' completed'),
           doneIds.has(row.id)
             ? 'Completed'
             : newIds.has(row.id)
               ? 'Started'
-              : 'Continued',
+              : revisits.some(m=>m.bookId===row.id) ? '' : 'Continued',
         ]
           .filter(Boolean)
           .join(' · '),
@@ -214,7 +218,8 @@ async function literary({ db, range }: Context) {
       label(sessions.length, 'reading session') +
       '. ' +
       label(done.length, 'book') +
-      ' had a completion date in the period.',
+      ' had a completion date in the period.' +
+      (revisits.length ? ' Also finished: ' + label(revisits.length,'reread or selective revisit') + '.' : ''),
     goals
       .filter((row) => row.start <= range.to && row.end >= range.from)
       .map((row) => row.title + ' (' + row.target + ' target)')

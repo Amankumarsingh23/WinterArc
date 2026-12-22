@@ -192,7 +192,7 @@ test('travels to any recorded day across worlds with privacy-safe defaults', asy
 
   // Entry points: Home quick action, command palette dates and record date links.
   await page.goto('./#/atlas')
-  await page.getByRole('link', { name: 'Day Machine' }).click()
+  await page.getByRole('link', { name: 'Day Machine', exact: true }).click()
   await expect(page.getByRole('heading', { name: /20 May 2031/ })).toBeVisible()
   await page.goto('./#/atlas')
   await page.getByRole('button', { name: /Command palette/ }).click()

@@ -158,6 +158,7 @@ async function edges(db: WinterDB): Promise<Adjacency> {
 
 /** Derived ownership summarised through existing indexes: history, never copies. */
 const owned: Partial<Record<Table, { table: Table; index: string; label: string; date: string; list?: boolean }[]>> = {
+  chapters: [{ table: 'commonplace', index: 'chapterId', label: 'Chapter annotations', date: 'date', list: true }],
   books: [
     { table: 'reading', index: 'bookId', label: 'Reading history', date: 'date' },
     { table: 'commonplace', index: 'bookId', label: 'Commonplace entries', date: 'date', list: true },

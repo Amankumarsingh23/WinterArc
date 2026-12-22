@@ -386,7 +386,7 @@ describe('backup and migration', () => {
     await db.table('pressEditions').delete('ed1')
     await db.rows('circleShared').filter((s) => s.target === 'ed1').delete()
     const backup = await readBackup(await makeBackup(db, new Date().toISOString()))
-    expect(backup.version).toBe(24)
+    expect(backup.version).toBe(28)
     await restore(demo, backup, 'replace')
     for (const k of circleKeys) expect(await demo.rows(k).toArray(), k).toEqual(await db.rows(k).toArray())
     expect(await demo.pictures.get(pictureKey('memory', 'wed'))).toBeTruthy()

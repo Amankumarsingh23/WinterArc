@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -59,6 +60,7 @@ export default function Office() {
   return (
     <div className="la-office">
       <header className="la-desk"><p className="la-kicker">The Steward’s Office{demo ? ' · demo workspace' : ''}</p><h1>What needs a little care</h1><p>Documents, renewals, the household and the paperwork of a life, kept calmly in one place.</p></header>
+<WorldMural world="admin" wide />
       {board}
       <Capture />
       <div className="la-columns">{cards.attention}{cards.upcoming}{cards.waiting}{cards.kits}{cards.maintenance}{cards.unknown}{cards.recent}</div>

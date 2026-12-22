@@ -1,3 +1,14 @@
+import { JourneyHistory } from './JourneyHistory'
+import { ReadingTimer } from './ReadingTimer'
+import {
+  startTimer,
+  timeRange,
+  activeMs,
+  elapsed,
+  durationMinutes,
+  type Timer,
+} from './timer'
+import { WorldMural } from '../../atlas/WorldMural'
 import { ConnectionsPanel } from '../../core/ConnectionsPanel'
 import { importPlan } from './reading-plan'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
@@ -23,6 +34,8 @@ import {
 } from 'react-router-dom'
 import { openCommandPalette } from '../../atlas/command-trigger'
 import { formatDay, localDay } from '../../core/dates'
+import { Collections } from './CollectionPanel'
+import type { WinterDB } from '../../core/database'
 import { matchesSearch } from '../../core/search'
 import { isDemoWorkspace } from '../../core/workspace-identity'
 import { workspace } from '../../core/workspace'
@@ -46,6 +59,7 @@ import {
   type Session,
 } from './repository'
 import {
+  activeJourney,
   chronological,
   forecast,
   goalValue,
@@ -72,9 +86,22 @@ const spineColours = ['moss', 'umber', 'oxblood', 'indigo', 'olive', 'clay']
 type Context = Awaited<ReturnType<typeof readingContext>>
 type Edit =
   | { kind: 'book'; book?: Book }
-  | { kind: 'session'; id?: string; row?: Session }
+  | {
+      kind: 'session'
+      id?: string
+      row?: Session
+      timer?: Timer
+      start?: boolean
+      quick?: boolean
+    }
   | { kind: 'chapter'; book: Book; chapter?: Chapter; next: number }
-  | { kind: 'passage'; book: Book; chapters: Chapter[]; entry?: Commonplace }
+  | {
+      kind: 'passage'
+      book: Book
+      chapters: Chapter[]
+      entry?: Commonplace
+      chapterId?: string
+    }
   | { kind: 'goal'; goal?: Goal }
 
 function ReadingLamp() {
@@ -189,6 +216,9 @@ function Cover({
   book: Book
   horizontal?: boolean
 }) {
+  const editionId = activeJourney(book)?.editionId
+  const image =
+    book.editions?.find((e) => e.id === editionId)?.image ?? book.image
   const hash = Array.from(book.id).reduce(
     (sum, letter) => sum + letter.charCodeAt(0),
     0,
@@ -202,8 +232,8 @@ function Cover({
       }
       aria-hidden="true"
     >
-      {book.image ? (
-        <img src={book.image} loading="lazy" decoding="async" alt="" />
+      {image ? (
+        <img src={image} loading="lazy" decoding="async" alt="" />
       ) : (
         <>
           <Bookmark size={17} />
@@ -216,26 +246,29 @@ function Cover({
 }
 
 function PagePosition({ book, reads }: { book: Book; reads: Session[] }) {
-  if (book.status === 'Completed')
+  const journey = activeJourney(book)
+  const total =
+    book.editions?.find((e) => e.id === journey?.editionId)?.total ?? book.total
+  if (!journey && book.status === 'Completed')
     return (
       <div className="lib-position">
-        {book.total ? book.total + '-page edition' : 'Page total unknown'}
+        {total ? total + '-page edition' : 'Page total unknown'}
       </div>
     )
-  const page = position(book, reads)
+  const page = position(book, reads, journey)
   return (
     <div className="lib-position">
       <span>
-        {book.total
-          ? 'Page ' + page + ' of ' + book.total
+        {total
+          ? 'Page ' + page + ' of ' + total
           : page
             ? 'Page ' + page + ' · total unknown'
             : 'Page total unknown'}
       </span>
-      {book.total > 0 && (
+      {total > 0 && (
         <progress
-          max={book.total}
-          value={Math.min(page, book.total)}
+          max={total}
+          value={Math.min(page, total)}
           aria-label={'Progress for ' + book.title}
         />
       )}
@@ -250,7 +283,11 @@ function BookRow({ book, reads }: { book: Book; reads: Session[] }) {
       <span>
         <strong>{book.title}</strong>
         <small>
-          {[book.author, book.edition, statusName(book.status)]
+          {[
+            book.author,
+            book.edition,
+            activeJourney(book)?.kind ?? statusName(book.status),
+          ]
             .filter(Boolean)
             .join(' · ')}
         </small>
@@ -291,7 +328,7 @@ function ReadingRoom({
   edit: (item: Edit) => void
 }) {
   const current = data.books
-    .filter((book) => book.status === 'Reading')
+    .filter((book) => book.status === 'Reading' || Boolean(activeJourney(book)))
     .sort((a, b) =>
       (groups.get(b.id)?.at(-1)?.date ?? b.start).localeCompare(
         groups.get(a.id)?.at(-1)?.date ?? a.start,
@@ -323,10 +360,26 @@ function ReadingRoom({
                 Resume reading <ArrowRight size={16} />
               </Link>
             )}
+            {featured && !data.preferences?.readingTimer && (
+              <button
+                className="lib-button"
+                onClick={() =>
+                  edit({ kind: 'session', id: featured.id, start: true })
+                }
+              >
+                Start timer
+              </button>
+            )}
             {data.books.length ? (
               <button
                 className={'lib-button ' + (featured ? '' : 'lib-primary')}
-                onClick={() => edit({ kind: 'session', id: featured?.id })}
+                onClick={() =>
+                  edit({
+                    kind: 'session',
+                    id: featured?.id,
+                    quick: Boolean(featured),
+                  })
+                }
               >
                 <Plus size={16} /> Log reading
               </button>
@@ -343,7 +396,9 @@ function ReadingRoom({
             </Link>
           </div>
         </div>
-        <ReadingLamp />
+        <WorldMural world="library">
+          <ReadingLamp />
+        </WorldMural>
       </header>
       <div className="lib-room-grid">
         <Section
@@ -429,10 +484,12 @@ function ReadingRoom({
 }
 
 function Bookshelf({
+  db,
   data,
   groups,
   edit,
 }: {
+  db: WinterDB
   data: Context
   groups: Map<string, Session[]>
   edit: (item: Edit) => void
@@ -443,6 +500,10 @@ function Bookshelf({
   const [sort, setSort] = useState('title')
   const [list, setList] = useState(false)
   const [limit, setLimit] = useState(48)
+  const requested = params.get('collection') ?? ''
+  const collection = data.books.some((b) => b.collections?.includes(requested))
+    ? requested
+    : ''
   const status = params.get('status') ?? ''
   const rows = useMemo(
     () =>
@@ -452,12 +513,17 @@ function Bookshelf({
             (!status ||
               (status === 'archive'
                 ? ['Completed', 'Abandoned', 'Paused'].includes(book.status)
-                : book.status === status)) &&
+                : book.status === status ||
+                  (status === 'Reading' && Boolean(activeJourney(book))))) &&
+            (!collection || book.collections?.includes(collection)) &&
             (!category || book.category === category) &&
             matchesSearch(search, [
               book.title,
               book.author,
               book.edition ?? '',
+              book.isbn ?? '',
+              book.recommendedBy ?? '',
+              ...(book.collections ?? []),
               book.genre ?? '',
               ...(book.tags ?? []),
             ]),
@@ -480,7 +546,7 @@ function Bookshelf({
             a.id.localeCompare(b.id)
           )
         }),
-    [data.books, groups, status, category, search, sort],
+    [data.books, groups, status, category, search, sort, collection],
   )
   return (
     <>
@@ -499,6 +565,19 @@ function Bookshelf({
           <Plus size={16} /> Add a book
         </button>
       </header>
+      <Collections
+        sessions={groups}
+        db={db}
+        books={data.books}
+        collection={collection}
+        select={(name) => {
+          const next = new URLSearchParams(params)
+          if (name) next.set('collection', name)
+          else next.delete('collection')
+          setParams(next)
+          setLimit(48)
+        }}
+      />
       <div className="lib-filters">
         <label className="lib-search">
           <Search size={17} />
@@ -519,7 +598,10 @@ function Bookshelf({
           <select
             value={status}
             onChange={(e) => {
-              setParams(e.target.value ? { status: e.target.value } : {})
+              const next = new URLSearchParams(params)
+              if (e.target.value) next.set('status', e.target.value)
+              else next.delete('status')
+              setParams(next)
               setLimit(48)
             }}
           >
@@ -571,8 +653,24 @@ function Bookshelf({
         </div>
       </div>
       <div className="lib-shelf-links" aria-label="Collection shortcuts">
-        <Link to={root + '/shelf?status=Planned'}>Wishlist</Link>
-        <Link to={root + '/shelf?status=archive'}>Archive</Link>
+        <Link
+          to={
+            root +
+            '/shelf?status=Planned' +
+            (collection ? '&collection=' + encodeURIComponent(collection) : '')
+          }
+        >
+          Wishlist
+        </Link>
+        <Link
+          to={
+            root +
+            '/shelf?status=archive' +
+            (collection ? '&collection=' + encodeURIComponent(collection) : '')
+          }
+        >
+          Archive
+        </Link>
       </div>
       {!rows.length && (
         <div className="lib-empty">
@@ -601,7 +699,9 @@ function Bookshelf({
             >
               <Cover book={book} />
               <strong>{book.title}</strong>
-              <small>{statusName(book.status)}</small>
+              <small>
+                {activeJourney(book)?.kind ?? statusName(book.status)}
+              </small>
             </Link>
           ),
         )}
@@ -660,6 +760,26 @@ function SessionRows({
                   : row.minutes + ' min'}{' '}
                 · {row.arcId ? arcs.get(row.arcId) : 'Outside any arc'}
               </span>
+              {row.journeyId && (
+                <small>
+                  {
+                    books
+                      .get(row.bookId)
+                      ?.journeys?.find((j) => j.id === row.journeyId)?.kind
+                  }
+                </small>
+              )}
+              {row.timing && (
+                <small>
+                  {timeRange(row.timing)} &middot;{' '}
+                  {elapsed(activeMs(row.timing))} active
+                  {row.pages && durationMinutes(row)
+                    ? ' \u00b7 ' +
+                      ((row.pages * 60) / durationMinutes(row)!).toFixed(1) +
+                      ' pages/h'
+                    : ''}
+                </small>
+              )}
               {row.chapters.length > 0 && (
                 <small>
                   {row.chapters.length}{' '}
@@ -843,10 +963,30 @@ function Details({
 }) {
   const { id } = useParams()
   const book = data.books.find((row) => row.id === id)
+  const [annotationQuery, setAnnotationQuery] = useState('')
+  const [params] = useSearchParams()
+  const target = params.get('journey')
+    ? 'journey-' + params.get('journey')
+    : params.get('chapter')
+      ? 'chapter-' + params.get('chapter')
+      : params.get('entry')
+        ? 'entry-' + params.get('entry')
+        : ''
   const detail = useLiveQuery(
     async () => (id ? bookDetails(db, id) : undefined),
     [db, id],
   )
+  const ready = !!detail
+  useEffect(() => {
+    if (!ready || !target) return
+    const frame = requestAnimationFrame(() => {
+      const element = document.getElementById(target)
+      if (element instanceof HTMLDetailsElement) element.open = true
+      element?.focus({ preventScroll: true })
+      element?.scrollIntoView({ block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [id, ready, target])
   if (!book)
     return (
       <div className="lib-empty">
@@ -856,11 +996,26 @@ function Details({
     )
   const sessions = groups.get(book.id) ?? []
   const chapters = detail?.chapters ?? []
-  const finished = new Set(sessions.flatMap((row) => row.chapters))
+  const journey = activeJourney(book)
+  const relevant = sessions.filter((s) => s.journeyId === journey?.id)
+  const byChapter = new Map<string, Commonplace[]>()
+  for (const item of detail?.entries ?? []) {
+    if (!item.chapterId) continue
+    const group = byChapter.get(item.chapterId) ?? []
+    group.push(item)
+    byChapter.set(item.chapterId, group)
+  }
+  const filteredEntries = (detail?.entries ?? []).filter((e) =>
+    [e.text, e.commentary, e.kind, ...(e.tags ?? [])]
+      .join(' ')
+      .toLowerCase()
+      .includes(annotationQuery.trim().toLowerCase()),
+  )
+  const finished = new Set(relevant.flatMap((row) => row.chapters))
   const associations = new Set(
     [book.arcId, ...sessions.map((row) => row.arcId)].filter(Boolean),
   )
-  const estimate = forecast(book, sessions, today)
+  const estimate = journey ? undefined : forecast(book, sessions, today)
   return (
     <>
       <article className="lib-book-detail">
@@ -868,6 +1023,11 @@ function Details({
         <div>
           <Link to={root + '/shelf'}>Bookshelf</Link>
           <h1>{book.title}</h1>
+          {book.isbn && (
+            <div>
+              <small>Original ISBN · {book.isbn}</small>
+            </div>
+          )}
           <Link
             to={
               '/atlas/second-brain/capture?source=books&id=' +
@@ -876,22 +1036,60 @@ function Details({
           >
             Capture a connected note
           </Link>
+          <details className="lib-atlas-links">
+            <summary>Connect this book to Atlas</summary>
+            <p>
+              Start a draft with this book as a source. Save it in the
+              destination when ready.
+            </p>
+            <Link
+              to={
+                '/atlas/chapters/new?kind=Story&book=' +
+                encodeURIComponent(book.id)
+              }
+            >
+              Write a life story
+            </Link>
+            <Link
+              to={'/atlas/before-30/new?book=' + encodeURIComponent(book.id)}
+            >
+              Create a Before 30 dream
+            </Link>
+          </details>
           <p>
-            {[book.author, book.edition, book.category, book.genre]
+            {[
+              book.author,
+              book.editions?.find((e) => e.id === journey?.editionId)?.label ??
+                book.edition,
+              book.category,
+              book.genre,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
           <p>
             {[
-              statusName(book.status),
-              book.completed &&
+              activeJourney(book)?.kind ?? statusName(book.status),
+              !journey &&
+                book.completed &&
                 'Finished ' +
                   formatDay(book.completed, { dateStyle: 'medium' }),
-              book.rating !== undefined && book.rating + ' / 10',
+              !journey && book.rating !== undefined && book.rating + ' / 10',
             ]
               .filter(Boolean)
               .join(' · ')}
           </p>
+          {book.priority && <p>Reading priority</p>}
+          {book.recommendedBy && <p>Recommended by {book.recommendedBy}</p>}
+          {book.collections?.map((n) => (
+            <Link
+              className="lib-button"
+              key={n}
+              to={root + '/shelf?collection=' + encodeURIComponent(n)}
+            >
+              {n}
+            </Link>
+          ))}
           {book.tags?.length ? (
             <p className="lib-tags">{book.tags.join(' · ')}</p>
           ) : null}
@@ -909,6 +1107,16 @@ function Details({
             >
               <Plus size={16} /> Log reading
             </button>
+            {!data.preferences?.readingTimer && (
+              <button
+                className="lib-button"
+                onClick={() =>
+                  edit({ kind: 'session', id: book.id, start: true })
+                }
+              >
+                Start timer
+              </button>
+            )}
             <button
               className="lib-button"
               onClick={() => edit({ kind: 'book', book })}
@@ -918,6 +1126,13 @@ function Details({
           </div>
         </div>
       </article>
+      <JourneyHistory
+        book={book}
+        db={db}
+        sessions={sessions}
+        arcs={data.arcs}
+        today={today}
+      />
       <div className="lib-room-grid">
         <Section
           title="Chapters"
@@ -939,15 +1154,92 @@ function Details({
             <ol className="lib-chapters">
               {chapters.map((chapter) => (
                 <li key={chapter.id}>
-                  <span>
-                    {chapter.number}. {chapter.title}
-                    <small>
-                      {chapter.first
-                        ? 'Pages ' + chapter.first + '–' + chapter.last + ' · '
-                        : ''}
-                      {finished.has(chapter.id) ? 'Finished' : 'Unfinished'}
-                    </small>
-                  </span>
+                  <details
+                    className="lib-study"
+                    tabIndex={-1}
+                    id={'chapter-' + chapter.id}
+                  >
+                    <summary>
+                      {chapter.number}. {chapter.title}
+                      <small>
+                        {chapter.first
+                          ? 'Pages ' +
+                            chapter.first +
+                            '–' +
+                            chapter.last +
+                            ' · '
+                          : ''}
+                        {finished.has(chapter.id) ? 'Finished' : 'Unfinished'}
+                        {' · '}
+                        {byChapter.get(chapter.id)?.length ?? 0} linked{' '}
+                        {byChapter.get(chapter.id)?.length === 1
+                          ? 'entry'
+                          : 'entries'}
+                      </small>
+                    </summary>
+                    {chapter.summary && (
+                      <>
+                        <strong>Summary</strong>
+                        <p>{chapter.summary}</p>
+                      </>
+                    )}
+                    {chapter.takeaway && (
+                      <>
+                        <strong>Key takeaways</strong>
+                        <p>{chapter.takeaway}</p>
+                      </>
+                    )}
+                    <button
+                      onClick={() =>
+                        edit({
+                          kind: 'passage',
+                          book,
+                          chapters,
+                          chapterId: chapter.id,
+                        })
+                      }
+                    >
+                      Add annotation
+                    </button>
+                    <Link
+                      className="lib-button"
+                      to={
+                        '/atlas/second-brain/capture?source=chapters&id=' +
+                        encodeURIComponent(chapter.id)
+                      }
+                    >
+                      Connect chapter to a note
+                    </Link>
+                    {byChapter.get(chapter.id)?.map((e) => (
+                      <article key={e.id}>
+                        <small>
+                          {[
+                            e.kind,
+                            e.date,
+                            e.page && 'p. ' + e.page,
+                            book.journeys?.find((j) => j.id === e.journeyId)
+                              ?.start,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                        <p>{e.text}</p>
+                        <Comment entry={e} />
+                        <button
+                          onClick={() =>
+                            edit({
+                              kind: 'passage',
+                              book,
+                              chapters,
+                              entry: e,
+                            })
+                          }
+                        >
+                          Edit annotation
+                        </button>
+                      </article>
+                    ))}
+                  </details>
                   <button
                     onClick={() =>
                       edit({
@@ -985,7 +1277,20 @@ function Details({
           {sessions.some((row) => !row.arcId) && (
             <p>Includes reading outside an arc.</p>
           )}
-          <ProgressCurve book={book} rows={sessions} />
+          <ProgressCurve
+            book={
+              journey
+                ? {
+                    ...book,
+                    current: journey.initial,
+                    total:
+                      book.editions?.find((e) => e.id === journey.editionId)
+                        ?.total ?? book.total,
+                  }
+                : book
+            }
+            rows={relevant}
+          />
         </Section>
       </div>
       <Section
@@ -997,30 +1302,52 @@ function Details({
         }
       >
         {detail?.entries.length ? (
-          <ul className="lib-passages">
-            {detail.entries.map((entry) => (
-              <li key={entry.id}>
-                <small>
-                  {[
-                    entry.kind,
-                    chapters.find((chapter) => chapter.id === entry.chapterId)
-                      ?.title,
-                    entry.page && 'Page ' + entry.page,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </small>
-                <blockquote>{entry.text}</blockquote>
-                <button
-                  onClick={() =>
-                    edit({ kind: 'passage', book, chapters, entry })
-                  }
-                >
-                  Edit entry
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <input
+              type="search"
+              aria-label="Find annotations"
+              placeholder="Find text, type or tag"
+              value={annotationQuery}
+              onChange={(e) => setAnnotationQuery(e.target.value)}
+            />
+            {!filteredEntries.length && <p>No matching entries.</p>}
+            <ul className="lib-passages">
+              {filteredEntries.map((entry) => (
+                <li key={entry.id} id={'entry-' + entry.id} tabIndex={-1}>
+                  <small>
+                    {[
+                      entry.kind,
+                      book.journeys?.find((j) => j.id === entry.journeyId)
+                        ?.kind,
+                      chapters.find((chapter) => chapter.id === entry.chapterId)
+                        ?.title,
+                      entry.page && 'Page ' + entry.page,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                  <blockquote>{entry.text}</blockquote>
+                  <Comment entry={entry} />
+                  <Link
+                    className="lib-button"
+                    to={
+                      '/atlas/second-brain/capture?source=commonplace&id=' +
+                      encodeURIComponent(entry.id)
+                    }
+                  >
+                    Connect to Second Brain
+                  </Link>
+                  <button
+                    onClick={() =>
+                      edit({ kind: 'passage', book, chapters, entry })
+                    }
+                  >
+                    Edit entry
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="lib-muted">
             Save a passage, observation, or question from this book.
@@ -1081,13 +1408,16 @@ export default function Library() {
   const routeAction = params.get('action')
   const quick =
     routeAction === 'log' || routeAction === 'resume'
-      ? data?.books
-          .filter((book) => book.status === 'Reading')
+      ? (data?.preferences?.readingTimer?.bookId ??
+        data?.books
+          .filter(
+            (book) => book.status === 'Reading' || Boolean(activeJourney(book)),
+          )
           .sort((a, b) =>
             (groups.get(b.id)?.at(-1)?.date ?? b.start).localeCompare(
               groups.get(a.id)?.at(-1)?.date ?? a.start,
             ),
-          )[0]?.id
+          )[0]?.id)
       : undefined
   const action: Edit | undefined =
     local ??
@@ -1113,6 +1443,22 @@ export default function Library() {
   }
   function edit(value: Edit) {
     loadChapters('')
+    if (value.kind === 'session' && value.start && value.id) {
+      const book = data?.books.find((b) => b.id === value.id)
+      if (book) {
+        setWriteError('')
+        const journey = activeJourney(book)
+        void startTimer(
+          db,
+          book.id,
+          position(book, groups.get(book.id) ?? [], journey),
+          journey?.id,
+        )
+          .then(() => window.scrollTo(0, 0))
+          .catch((e) => setWriteError(String(e)))
+      }
+      return
+    }
     setLocal(value)
   }
   function open(id: string) {
@@ -1176,6 +1522,26 @@ export default function Library() {
             {writeError}
           </p>
         )}
+        {data.preferences?.readingTimer && (
+          <ReadingTimer
+            key={data.preferences.readingTimer.id}
+            db={db}
+            timer={data.preferences.readingTimer}
+            book={data.books.find(
+              (b) => b.id === data.preferences?.readingTimer?.bookId,
+            )}
+            review={(timer) =>
+              edit({ kind: 'session', id: timer.bookId, timer })
+            }
+            capture={async (book) =>
+              edit({
+                kind: 'passage',
+                book,
+                chapters: (await bookDetails(db, book.id)).chapters,
+              })
+            }
+          />
+        )}
         <Routes>
           <Route
             index
@@ -1191,6 +1557,7 @@ export default function Library() {
             path="shelf"
             element={
               <Bookshelf
+                db={db}
                 key={location.pathname}
                 data={data}
                 groups={groups}
@@ -1335,6 +1702,8 @@ export default function Library() {
           arcs={data.arcs}
           today={today}
           preferred={action.id}
+          quick={action.quick}
+          timer={action.timer}
           prior={action.row}
           chapters={chapterData?.id === chapterBook ? chapterData.chapters : []}
           loadChapters={loadChapters}
@@ -1356,6 +1725,7 @@ export default function Library() {
           book={action.book}
           chapters={action.chapters}
           entry={action.entry}
+          chapterId={action.chapterId}
           today={today}
           close={close}
         />
@@ -1370,5 +1740,16 @@ export default function Library() {
         />
       )}
     </div>
+  )
+}
+
+function Comment({ entry }: { entry: Commonplace }) {
+  return (
+    <>
+      {entry.commentary && (
+        <p style={{ whiteSpace: 'pre-wrap' }}>{entry.commentary}</p>
+      )}
+      <small>{entry.tags?.map((t) => '#' + t).join(' ')}</small>
+    </>
   )
 }

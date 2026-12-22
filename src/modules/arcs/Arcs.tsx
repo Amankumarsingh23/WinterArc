@@ -1,3 +1,4 @@
+import { WorldMural } from '../../atlas/WorldMural'
 import { lazy, Suspense, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
@@ -93,7 +94,7 @@ function Hall({ arcs, db, prefs }: World) {
             <Link to={arcsRoot + '/journal'}>Open lifetime journal</Link>
           </div>
         </div>
-        <Artwork theme={current?.theme} />
+        <WorldMural world="arcs"><Artwork theme={current?.theme} /></WorldMural>
       </header>
       {current && (
         <section className="pw-card">

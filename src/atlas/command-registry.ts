@@ -97,6 +97,15 @@ export function commandResults(
     ? []
     : [
         {
+          id: 'library-picks', title: 'What to read next', keywords: 'library recommendations wishlist short reads collections', href: '/atlas/library/shelf?picks=1', icon: Search,
+        },
+        {
+          id: 'library-insights', title: 'Reading analytics', keywords: 'library hours pace weekly rhythm time', href: '/atlas/library/analytics', icon: Search,
+        },
+        {
+          id: 'library-goals', title: 'Reading goals', keywords: 'library targets pages books', href: '/atlas/library/goals', icon: Search,
+        },
+        {
           id: 'library-find',
           title: 'Find a book',
           keywords: 'library bookshelf search',

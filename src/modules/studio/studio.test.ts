@@ -41,7 +41,7 @@ const samples: Record<Kind, Input> = {
   adminWarranties: { title: 'Fictional rice cooker warranty', possessionId: 'thing-1', start: '2023-11', end: '2025-11-30' },
   adminCases: { title: 'Fictional address change', category: 'Address update', opened: '2025-02', status: 'Waiting', expected: '2025-04-01' },
   adminTemplates: { title: 'Fictional move', kind: 'Transition kit', sections: [{ id: 's1', title: 'Before', items: [{ id: 'i1', text: 'Pack books' }, { id: 'i2', text: 'Label boxes', dependsOn: ['i1'] }] }] },
-  books: { ...book, id: 'book-1', arcId: 'arc-1' },
+  books: { ...book, id: 'book-1', arcId: 'arc-1', isbn:'9780306406157', collections:['Study','A | B'], recommendedBy:'Sample reader', priority:true },
   media: {
     id: 'movie-1',
     title: 'Evening',
@@ -127,6 +127,7 @@ it('round trips supported records, keeps history separate and clears the private
       const [duplicate] = await preview(db, k, parse(encoded, k))
       expect(duplicate.action).toBe('Skip')
       expect(duplicate.update).toBeDefined()
+      if(k==='books')expect(duplicate.update).toMatchObject({isbn:'9780306406157',collections:['Study','A | B'],priority:true,recommendedBy:'Sample reader'})
     }
   }
   expect(await history(db)).toHaveLength(Math.min(kinds.length, 10)) // the journal keeps the ten most recent batches
@@ -179,12 +180,12 @@ it('preserves blanks, reverses changes and refuses edited or linked records', as
   )
   const [saved] = await db.rows('books').toArray()
   const updates = await preview(db, 'books', [
-    { id: saved.id, notes: ' ', title: 'Changed' },
+    { id: saved.id, notes: ' ', title: 'Changed', collections:['On my desk'], recommendedBy:'A friend' },
   ])
   updates[0].action = 'Update'
   const batch = await commit(db, 'books', updates)
   expect(await db.rows('books').get(saved.id)).toMatchObject({
-    title: 'Changed',
+    title: 'Changed', collections:['On my desk'], recommendedBy:'A friend',
     notes: 'private',
   })
   await undo(db, batch.id)

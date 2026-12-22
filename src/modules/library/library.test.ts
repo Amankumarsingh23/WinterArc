@@ -1,4 +1,6 @@
 import 'fake-indexeddb/auto'
+import { changeCollection, suggest } from './collections'
+import { startTimer, changeTimer, activeMs, durationMinutes } from './timer'
 import { afterEach, expect, it } from 'vitest'
 import { WinterDB } from '../../core/database'
 import {
@@ -11,6 +13,7 @@ import { scope } from '../../core/relationships'
 import {
   removeSession,
   saveBook,
+  saveJourney,
   saveChapter,
   saveCommonplace,
   saveGoal,
@@ -182,6 +185,10 @@ it('exports and restores new reading fields, goals and passages into the isolate
     status: 'Completed',
     completed: '2025-01-08',
     image: 'data:image/jpeg;base64,/9j/2Q==',
+    isbn: '9780306406157',
+    collections: ['Winter'],
+    priority: true,
+    recommendedBy: 'Ria',
     tags: ['systems'],
     reflection: 'Private sample',
   })
@@ -197,6 +204,17 @@ it('exports and restores new reading fields, goals and passages into the isolate
     end: '2025-12-31',
   }
   await saveGoal(db, goal)
+  await saveChapter(db, {
+    ...stamp,
+    id: 'study',
+    bookId: book.id,
+    number: 1,
+    title: 'Sample',
+    first: 0,
+    last: 0,
+    summary: 'Summary',
+    takeaway: 'Takeaway',
+  })
   await saveCommonplace(db, {
     ...stamp,
     id: 'passage',
@@ -204,15 +222,25 @@ it('exports and restores new reading fields, goals and passages into the isolate
     kind: 'Passage',
     date: '2025-01-07',
     text: 'Fictional passage',
+    chapterId: 'study',
+    commentary: 'My note',
+    tags: ['sample'],
     page: 122,
   })
   expect(await isolated.rows('books').count()).toBe(0)
   const backup = await makeBackup(db, stamp.created)
   const parsed = await readBackup(backup)
-  expect(parsed.version).toBe(24)
+  expect(parsed.version).toBe(28)
   await restore(isolated, parsed, 'replace')
   const restored = await isolated.snapshot()
   expect(restored).toEqual(await db.snapshot())
+  expect(restored.chapters.find((c) => c.id === 'study')?.summary).toBe(
+    'Summary',
+  )
+  expect(restored.commonplace[0].commentary).toBe('My note')
+  expect(restored.books[0].collections).toEqual(['Winter'])
+  expect(restored.books[0].recommendedBy).toBe('Ria')
+  expect(restored.books[0].isbn).toBe('9780306406157')
   expect(goalValue(goal, restored.books, restored.reading)).toBe(1)
   expect(restored.books[0].image).toEqual('data:image/jpeg;base64,/9j/2Q==')
 })
@@ -229,6 +257,263 @@ it('imports the 2027 syllabus once and tracks distinct days and minutes', async 
   const sessions = ['2027-01-01', '2027-01-01', '2027-12-31', '2028-01-01'].map(
     (day, i) => ({ ...session(String(i), day), minutes: 20 }),
   )
-  expect(goalValue(goals.find(g => g.kind === 'days')!, [], sessions)).toBe(2)
-  expect(goalValue(goals.find(g => g.kind === 'minutes')!, [], sessions)).toBe(60)
+  expect(
+    goalValue(
+      goals.find((g) => g.kind === 'days')!,
+      [],
+      sessions,
+    ),
+  ).toBe(2)
+  expect(
+    goalValue(
+      goals.find((g) => g.kind === 'minutes')!,
+      [],
+      sessions,
+    ),
+  ).toBe(60)
+})
+
+it('serializes timer changes and restores drafts and saved sessions independently', async () => {
+  const db = await workspace()
+  const isolated = new WinterDB(true)
+  dbs.push(isolated)
+  await saveBook(db, book)
+  const results = await Promise.allSettled([
+    startTimer(db, book.id, 2),
+    startTimer(db, book.id, 2),
+  ])
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
+  const draft = (await db.rows('settings').get('preferences'))!.readingTimer!
+  const paused = (await changeTimer(db, draft, 'pause'))!
+  await expect(changeTimer(db, draft, 'discard')).rejects.toThrow('another tab')
+  const backup = await readBackup(await makeBackup(db, stamp.created))
+  expect(backup.version).toBe(28)
+  await restore(isolated, backup, 'replace')
+  expect(
+    (await isolated.rows('settings').get('preferences'))?.readingTimer,
+  ).toEqual(paused)
+  const done = (await changeTimer(db, paused, 'finish'))!
+  const row = {
+    ...session(done.id, '2026-12-10'),
+    minutes: 0,
+    timing: {
+      start: done.start,
+      end: done.end!,
+      zone: done.zone,
+      intervals: done.intervals,
+    },
+  }
+  await expect(
+    saveSession(db, { ...row, to: 999 }, done.revision),
+  ).rejects.toThrow()
+  expect((await db.rows('settings').get('preferences'))?.readingTimer).toEqual(
+    done,
+  )
+  await saveSession(db, row, done.revision)
+  await expect(saveSession(db, row, done.revision)).rejects.toThrow()
+  await restore(
+    isolated,
+    await readBackup(await makeBackup(db, stamp.created)),
+    'replace',
+  )
+  expect(
+    (await isolated.rows('reading').toArray()).map((r) => r.timing),
+  ).toEqual([row.timing])
+  expect(
+    (await isolated.rows('settings').get('preferences'))?.readingTimer,
+  ).toBeUndefined()
+})
+it('keeps seconds and respects corrections without inventing dates for manual logs', () => {
+  const row = {
+    ...session('x', '2026-12-10'),
+    minutes: 1,
+    timing: {
+      start: 0,
+      end: 120000,
+      zone: 'UTC',
+      intervals: [
+        [0, 20000],
+        [65000, 120000],
+      ] as [number, number][],
+    },
+  }
+  expect(activeMs(row.timing)).toBe(75000)
+  expect(durationMinutes(row)).toBe(1.25)
+  expect(durationMinutes({ ...row, minutes: 2 })).toBe(2)
+  expect(durationMinutes(session('manual', '2026-12-10'))).toBeUndefined()
+})
+
+it('keeps legacy sessions independent and restores a reread with its own edition', async () => {
+  const db = await workspace()
+  const isolated = new WinterDB(true)
+  dbs.push(isolated)
+  const original: Book = {
+    ...book,
+    status: 'Completed',
+    completed: '2025-01-31',
+    rating: 9,
+    reflection: 'Original',
+  }
+  await saveBook(db, original)
+  await saveSession(db, session('legacy', '2025-01-15', 'first'))
+  const journey = {
+    id: 'again',
+    start: '2026-01-01',
+    initial: 0,
+    kind: 'Reread',
+    status: 'Reading',
+    editionId: 'translation',
+    arcId: 'second',
+  } as const
+  await saveJourney(db, original, journey, {
+    id: 'translation',
+    label: 'Translated',
+    total: 610,
+    translator: 'Fictional',
+  })
+  const active = (await db.rows('books').get(book.id))!
+  expect(scope(await db.snapshot(), 'second').books.map((b) => b.id)).toContain(
+    book.id,
+  )
+  await expect(saveBook(db, original)).rejects.toThrow('history changed')
+  await expect(
+    saveJourney(db, active, { ...journey, id: 'another' }),
+  ).rejects.toThrow('active journey')
+  const row = {
+    ...session('later', '2026-01-12', 'second'),
+    journeyId: 'again',
+    from: 400,
+    to: 420,
+  }
+  await expect(
+    saveSession(db, { ...row, journeyId: 'missing' }),
+  ).rejects.toThrow()
+  await expect(saveSession(db, { ...row, to: 620 })).rejects.toThrow()
+  await saveSession(db, row)
+  const done = {
+    ...journey,
+    status: 'Finished',
+    completed: '2026-01-15',
+    rating: 7,
+    reflection: 'Second',
+  } as const
+  await expect(
+    saveJourney(db, active, { ...done, completed: '2026-01-05' }),
+  ).rejects.toThrow('completion date')
+  await saveJourney(db, active, done)
+  const parsed = await readBackup(await makeBackup(db, stamp.created))
+  expect(parsed.version).toBe(28)
+  await restore(isolated, parsed, 'replace')
+  const restored = await isolated.snapshot()
+  const saved = restored.books[0]
+  expect(saved).toMatchObject({
+    rating: 9,
+    reflection: 'Original',
+    completed: '2025-01-31',
+    journeys: [done],
+  })
+  expect(position(saved, restored.reading)).toBe(22)
+  expect(position(saved, restored.reading, done)).toBe(420)
+  expect(
+    restored.reading.find((r) => r.id === 'legacy')?.journeyId,
+  ).toBeUndefined()
+  const report = readingReport(
+    [saved],
+    restored.reading,
+    { start: '', end: '', arc: '' },
+    '2026-02-01',
+  )
+  expect(report.pages).toBe(40)
+  expect(report.completed).toHaveLength(1)
+})
+it('finishes the first journey without a questionnaire and protects pending timers', async () => {
+  const db = await workspace()
+  await saveBook(db, book)
+  const first = {
+    id: 'first-read',
+    kind: 'First reading',
+    initial: 0,
+    start: '2025-01-01',
+    status: 'Reading',
+  } as const
+  await saveJourney(db, book, first)
+  const saved = (await db.rows('books').get(book.id))!
+  await startTimer(db, book.id, 0, first.id)
+  const done = {
+    ...first,
+    status: 'Finished',
+    completed: '2026-01-01',
+  } as const
+  await expect(saveJourney(db, saved, done)).rejects.toThrow('timer')
+  const timer = (await db.rows('settings').get('preferences'))!.readingTimer!
+  await changeTimer(db, timer, 'discard')
+  await saveJourney(db, saved, done)
+  expect(await db.rows('books').get(book.id)).toMatchObject({
+    status: 'Completed',
+    completed: done.completed,
+  })
+})
+
+it('renames shared collections atomically and removes membership without deleting books', async () => {
+  const db = await workspace()
+  await saveBook(db, book)
+  await saveBook(db, { ...book, id: 'other', collections: ['Keep'] })
+  const both = new Set([book.id, 'other'])
+  await changeCollection(db, '', 'Winter', new Set(), both)
+  await expect(
+    changeCollection(db, 'Winter', 'keep', both, both),
+  ).rejects.toThrow('already exists')
+  await changeCollection(db, 'Winter', 'Spring', both, new Set(['other']))
+  await expect(
+    changeCollection(db, 'Spring', 'Stale', both, both),
+  ).rejects.toThrow('changed')
+  await changeCollection(db, 'Spring', 'Spring', new Set(['other']), new Set())
+  expect((await db.rows('books').get('other'))?.collections).toEqual(['Keep'])
+  expect(await db.rows('books').count()).toBe(2)
+})
+it('explains local picks, respects priorities and excludes journeys and unknown lengths from short reads', () => {
+  const liked: Book = { ...book, status: 'Completed', rating: 9 }
+  const planned: Book = {
+    ...book,
+    status: 'Planned',
+    id: 'new',
+    current: 0,
+    total: 120,
+  }
+  const other: Book = {
+    ...planned,
+    id: 'another',
+    category: 'Literature',
+    author: 'Other',
+    total: 0,
+  }
+  const pool = [
+    other,
+    planned,
+    liked,
+    {
+      ...planned,
+      id: 'read',
+      journeys: [
+        {
+          id: 'j',
+          kind: 'First reading' as const,
+          status: 'Paused' as const,
+          start: book.start,
+          initial: 0,
+        },
+      ],
+    },
+  ]
+  expect(suggest([liked], pool, 'Personalized')[0].reasons.join()).toContain(
+    liked.title,
+  )
+  expect(suggest([liked], pool, 'Explore')[0].book).toBe(other)
+  expect(suggest([liked], pool, 'Short reads').map((p) => p.book)).toEqual([
+    planned,
+  ])
+  expect(
+    suggest([liked], [planned, { ...other, priority: true }], 'Personalized')[0]
+      .book.id,
+  ).toBe(other.id)
 })

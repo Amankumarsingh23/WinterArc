@@ -1,3 +1,4 @@
+import { durationMinutes } from './timer'
 import type { Book, Goal, Session } from './repository'
 import { distance, shift } from '../../core/dates'
 
@@ -15,11 +16,14 @@ export function positionAfter(page: number, session: Session) {
   return Math.max(page, session.to)
 }
 
-export function position(book: Book, sessions: Session[]) {
+export type Journey = NonNullable<Book['journeys']>[number]
+export const activeJourney = (book: Book) =>
+  book.journeys?.find((j) => j.status === 'Reading')
+export function position(book: Book, sessions: Session[], journey?: Journey) {
   return sessions
-    .filter((row) => row.bookId === book.id)
+    .filter((row) => row.bookId === book.id && row.journeyId === journey?.id)
     .sort(chronological)
-    .reduce(positionAfter, book.current)
+    .reduce(positionAfter, journey?.initial ?? book.current)
 }
 
 export function groupReading(sessions: Session[]) {
@@ -81,14 +85,15 @@ export function readingReport(
     if (row.pagesRecorded !== false) {
       measured++
       pages += row.pages
-      if (row.minutes && row.minutes > 0) {
+      const duration = durationMinutes(row)
+      if (duration && duration > 0) {
         timedPages += row.pages
-        pageMinutes += row.minutes
+        pageMinutes += duration
       }
     }
     if (row.minutes !== undefined) {
       timed++
-      minutes += row.minutes
+      minutes += durationMinutes(row) ?? 0
     }
     if (!first || row.date < first) first = row.date
     if (!last || row.date > last) last = row.date
@@ -167,6 +172,7 @@ export function forecast(book: Book, history: Session[], today: string) {
   const recent = history
     .filter(
       (row) =>
+        !row.journeyId &&
         row.date >= shift(today, -29) &&
         row.date <= today &&
         row.position !== 'reread',

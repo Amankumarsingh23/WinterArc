@@ -170,7 +170,7 @@ test('a Release 8 backup restores here, and Release 8 refuses a Phase 7A backup 
     await seedEditorial(modern.page)
     await draft(modern.page, 'new', { ...monthly, layout: layouts.journal })
     const newer = await exportBackup(modern.page, info.outputPath('phase-7a.zip'))
-    expect((await manifest(newer)).version).toBe(24)
+    expect((await manifest(newer)).version).toBe(28)
     await modern.context.close()
 
     web.serve(release8!)

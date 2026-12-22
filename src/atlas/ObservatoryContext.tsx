@@ -1,3 +1,9 @@
+import { lazy, Suspense } from 'react'
+import { signals } from './desk-signals'
+import { windowLight } from './local-sky'
+import { openCapture } from './capture-trigger'
+import type { Choices, Study } from './study'
+import type { Destination } from './destinations'
 import Dexie from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
@@ -35,7 +41,7 @@ function MemoryNote({
   )
 }
 
-const workspaces = [
+export const workspaces = [
   new Dexie(workspaceName(false)),
   new Dexie(workspaceName(true)),
 ] as const
@@ -59,17 +65,36 @@ export default function ObservatoryContext({
       const memories = memoryTable
         ? db.table<Row<'memories'>, string>('memories')
         : undefined
-      const collections = memories && db.tables.some((table) => table.name === 'photoCollections')
-        ? db.table<Row<'photoCollections'>, string>('photoCollections')
+      const collections =
+        memories && db.tables.some((table) => table.name === 'photoCollections')
+          ? db.table<Row<'photoCollections'>, string>('photoCollections')
+          : undefined
+      const envelopes = db.tables.some((table) => table.name === 'envelopes')
+        ? db.table<Envelope, string>('envelopes')
         : undefined
-      const envelopes = db.tables.some(table => table.name === 'envelopes') ? db.table<Envelope, string>('envelopes') : undefined
       return await db.transaction(
         'r',
-        [settings, arcs, ...(memories ? [memories] : []), ...(collections ? [collections] : []), ...(envelopes ? [envelopes] : [])],
+        [
+          settings,
+          arcs,
+          ...(memories ? [memories] : []),
+          ...(collections ? [collections] : []),
+          ...(envelopes ? [envelopes] : []),
+        ],
         async () => {
           const preferences = await settings.get('preferences')
-          const today = localDay(preferences?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)
-          const ready = preferences?.capsuleReadiness !== false && Boolean(await envelopes?.where('[state+eligibility]').between(['Sealed', ''], ['Sealed', today], true, true).first())
+          const today = localDay(
+            preferences?.zone ??
+              Intl.DateTimeFormat().resolvedOptions().timeZone,
+          )
+          const ready =
+            preferences?.capsuleReadiness !== false &&
+            Boolean(
+              await envelopes
+                ?.where('[state+eligibility]')
+                .between(['Sealed', ''], ['Sealed', today], true, true)
+                .first(),
+            )
           const rows = await arcs.toArray()
           const arc =
             rows.find((row) => row.id === preferences?.active) ??
@@ -84,9 +109,21 @@ export default function ObservatoryContext({
             .limit(12)
             .toArray()
           const ids = recent?.map((row) => row.id) ?? []
-          const related = ids.length ? await collections?.where('photos').anyOf(ids).distinct().toArray() : undefined
-          const hidden = new Set(related?.filter((row) => row.kind === 'album' && row.hidden).flatMap((row) => row.photos))
-          return { arc, ready, memories: (recent ?? []).filter((row) => !hidden.has(row.id)).slice(0, 2) }
+          const related = ids.length
+            ? await collections?.where('photos').anyOf(ids).distinct().toArray()
+            : undefined
+          const hidden = new Set(
+            related
+              ?.filter((row) => row.kind === 'album' && row.hidden)
+              .flatMap((row) => row.photos),
+          )
+          return {
+            arc,
+            ready,
+            memories: (recent ?? [])
+              .filter((row) => !hidden.has(row.id))
+              .slice(0, 2),
+          }
         },
       )
     } catch {
@@ -116,7 +153,13 @@ export default function ObservatoryContext({
         </section>
       )}
       {children}
-      {context?.ready && <p><Link to="/atlas/time-capsule/archive?ready=1">Letters are ready to open</Link></p>}
+      {context?.ready && (
+        <p>
+          <Link to="/atlas/time-capsule/archive?ready=1">
+            Letters are ready to open
+          </Link>
+        </p>
+      )}
       {context && context.memories.length > 0 && (
         <section className="atlas-section observatory-memories">
           <div className="atlas-section-title">
@@ -136,6 +179,103 @@ export default function ObservatoryContext({
           </div>
         </section>
       )}
+    </>
+  )
+}
+
+const DeskItems = lazy(() => import('./desk-items'))
+export function DeskLinks({
+  choices: c,
+  items,
+  study,
+  now,
+  updateStudy,
+}: {
+  choices: Choices
+  items: Destination[]
+  study: Study
+  now: Date
+  updateStudy: (value: Choices) => void
+}) {
+  const [demo] = useState(isDemoWorkspace)
+  const db = workspaces[Number(demo)]
+  const allowed = items.map((item) => item.id)
+  const libraryVisible = allowed.includes('library')
+  const hasTimer = useLiveQuery(async () => {
+    if (!libraryVisible) return false
+    try {
+      if (!db.isOpen()) await db.open()
+      if (!db.tables.some(t=>t.name==='settings')) return false
+      return Boolean((await db.table<Row<'settings'>,string>('settings').get('preferences'))?.readingTimer)
+    } catch { return false }
+  }, [db,libraryVisible])
+  const day = windowLight(now).day
+  const change = (patch: Partial<Choices>) => updateStudy({ ...c, ...patch })
+  const recent = useLiveQuery(
+    () => (c.objects ? signals(db, allowed, day) : Promise.resolve([])),
+    [db, items, day, c.objects],
+  )
+  const align = (x: number, w: number) => ({
+    left: (study.flip ? 630 - x - w : x) / 6.3 + '%',
+    width: w / 6.3 + '%',
+  })
+  return (
+    <>
+      <button
+        className="study-hit"
+        title="Toggle desk lamp"
+        aria-label="Toggle desk lamp"
+        aria-pressed={c.lamp < 0 ? windowLight(now).dark > 0.2 : !!c.lamp}
+        style={{
+          ...align(study.variant === 2 ? 68 : 28, 88),
+          bottom: '19%',
+          height: '26%',
+        }}
+        onClick={() =>
+          change({
+            lamp:
+              c.lamp < 0 ? Number(windowLight(now).dark <= 0.2) : 1 - c.lamp,
+          })
+        }
+      />
+      <button
+        className="study-hit"
+        style={align(218 + [0, 33, -17][study.variant], 142)}
+        aria-label="Capture from notebook"
+        title="Quick capture"
+        onClick={() => openCapture()}
+      />
+      <Link
+        className="study-hit"
+        style={{ ...align(483, 119), height: '29%', bottom: '7%' }}
+        to="/atlas/discover"
+        aria-label="Explore with telescope"
+        title="Discover"
+      />
+      {allowed.includes('library') && (
+        <Link
+          className="study-hit"
+          style={align(10, 106)}
+          to={hasTimer ? '/atlas/library?action=resume' : '/atlas/library'}
+          aria-label={hasTimer ? 'Return to reading timer' : 'Open Library'}
+          title={hasTimer ? 'Return to reading timer' : 'Library'}
+        />
+      )}
+      {allowed.includes('life-calendar') &&
+        (now.getHours() < 5 || now.getHours() >= 12) && (
+          <Link
+            className="study-hit"
+            style={{ ...align(165, 50), bottom: '22%', height: '13%' }}
+            to="/atlas/calendar/day"
+            aria-label="Open Day Machine"
+            title="Day Machine"
+          />
+        )}
+      {c.objects && recent?.length ? (
+        <Suspense fallback={null}>
+          <DeskItems recent={recent ?? []} allowed={allowed} study={study} />
+        </Suspense>
+      ) : null}
     </>
   )
 }
